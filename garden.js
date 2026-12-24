@@ -1,0 +1,154 @@
+'use strict';
+const saveKey='pennybrook.3d.farm.v1';
+const seeds=[
+ {name:'Carrot',icon:'carrot',days:3,price:12,cost:0},
+ {name:'Tomato',icon:'tomato',days:4,price:21,cost:3},
+ {name:'Corn',icon:'corn',days:5,price:32,cost:5}
+];
+function freshStart(){
+ return {day:1,minutes:420,coins:15,water:3,level:0,feed:0,goods:[0,0,0],harvest:0,
+  beds:Array(6).fill(null),look:{skin:0,shirt:0,hair:0,style:0},x:0,z:5.65,angle:pi,yaw:0}
+}
+let canSave=true;
+function readFarm(){
+ try{
+  const data=JSON.parse(localStorage.getItem(saveKey));
+  if(data?.beds?.length===6&&data.goods?.length===3&&data.look&&data.day>0)return {...freshStart(),...data}
+ }catch(e){canSave=false}
+ return freshStart()
+}
+const farm=readFarm(),plots=[];
+const capacity=()=>farm.level?8:3;
+const ready=b=>b&&b.age>=seeds[b.id].days;
+const dry=b=>b&&!ready(b)&&!b.wet;
+const value=()=>farm.goods.reduce((n,count,i)=>n+seeds[i].price*count,0);
+function crop(o,id,age){
+ const mature=age>=seeds[id].days;
+ if(!age){
+  for(let i=-1;i<=1;i++)for(let s of [-1,1])
+   oval(o,0xffda7d,s*.29,.183,i*.34,.115,.075,.085,7);
+  return
+ }
+ const leafy=(p,r,y,n,tilt=.88)=>{
+  for(let i=0;i<n;i++){
+   const leaf=group(p,0,y,0);leaf.rotation.y=i*tau/n+y*9;
+   const shape=gem(leaf,i%2?0x5fbc34:0x388b3d,r*.3,r*.36,0,r*.39,r*1.15,r*.5,1);
+   shape.rotation.z=-tilt
+  }
+ };
+ for(let x of [-.28,.28])for(let z of [-.29,.29]){
+  const p=group(o,x,.165,z);p.rotation.y=x*6+z*3;
+  if(age===1){leafy(p,.24,.005,2);continue}
+  if(id===0){
+   if(mature){tube(p,0xfe701d,0,.069,0,.146,.063,.251,9);oval(p,0xff8726,0,.193,0,.294,.122,.291)}
+   leafy(p,mature?.425:.316,mature?.2:0,6,.57);
+  }else if(id===1){
+   const h=age===2?.41:.76;
+   rod(p,0x317139,[0,0,0],[0,h,0],.034);
+   for(let y=.14;y<h+.04;y+=.224)leafy(p,.32,y,4,1.03);
+   if(age>2)for(let i=0;i<3;i++){
+    let a=tau*i/3,h=.33+.133*i;
+    const q=group(p,Math.cos(a)*.226,h,Math.sin(a)*.226);
+    oval(q,mature?0xed351d:0xffdc3b,0,0,0,mature?.284:.115,mature?.263:.105,mature?.28:.11);
+    leafy(q,.09,mature?.112:.05,5,1.3)
+   }
+  }else{
+   const h=.345*(age-1);
+   rod(p,0x84a830,[0,0,0],[0,h,0],.035);
+   for(let i=0;i<age;i++)leafy(p,.384,i*h/age,2,.64);
+   if(age>=4)for(let s of [-1,1]){
+    const cob=group(p,.12*s,h*.61,0);cob.rotation.z=-s*.414;
+    oval(cob,mature?0xffbd22:0xaec837,0,0,0,.189,.454,.19);
+    leafy(cob,.218,-.16,3,.41);
+    if(mature)for(let j=0;j<3;j++)ring(cob,0xffdb51,0,-.06+j*.076,0,.09,.013).rotation.x=pi/2
+   }
+   if(mature)for(let k=-1;k<=1;k++)rod(p,0xedba43,[0,h,0],[k*.08,h+.19,0],.014)
+  }
+ }
+}
+function drawBed(i){
+ const b=farm.beds[i],s=plots[i],p=s.art;
+ p.children[0]?.geometry.dispose();p.clear();
+ const wet=b?.wet;
+ box(p,0x683c27,0,.06,0,1.396,.134,1.418);
+ box(p,wet?0x633822:0xa85731,0,.112,0,1.355,.074,1.36);
+ for(let j=-2;j<3;j++){
+  const c=wet?(j%2?0x643828:0x764832):(j%2?0xbb6940:0xc7794c);
+  oval(p,c,0,.139,j*.263,1.474,.103,.354,8);
+  for(let k=0;k<3;k++)gem(p,wet?0x57301e:0x96542f,Math.sin(k*4+j)*.51,.19,j*.26,.074,.043,.054)
+ }
+ if(!b){
+  for(let dir of [0,1])box(p,cream,0,.203,0,dir?.484:.135,.03,dir?.135:.484)
+ }else crop(p,b.id,b.age);
+ if(farm.level===2){
+  tube(p,0x3b6c74,.57,.279,.55,.05,.05,.31);
+  tube(p,0xffc343,.57,.454,.55,.108,.058,.065)
+ }
+ bake(p,false);
+ s.h=!b?.age? .32 : .52+ (b.id===2?.33*b.age:b.age*.159)
+}
+function makeGarden(){
+ for(let i=0;i<6;i++){
+  const x=-1.12-(i%3)*1.49,z=2.82-1.55*Math.floor(i/3);
+  let p=spot('plot',x,z,1.86,.36,i);p.art=group(scene,x,0,z);plots.push(p);
+  drawBed(i)
+ }
+}
+function goal(){
+ const find=kind=>places.find(s=>s.kind===kind);
+ let n=farm.beds.findIndex(ready);
+ if(n!==-1)return ['basket','Harvest '+seeds[farm.beds[n].id].name.toLowerCase(),plots[n]];
+ n=farm.beds.findIndex(dry);
+ if(n!==-1)return !farm.water?['drop','Refill at the river',find('water')]:['can','Water '+seeds[farm.beds[n].id].name.toLowerCase(),plots[n]];
+ if(value())return ['coin','Sell your harvest',find('market')];
+ if(farm.beds.some(Boolean))return ['moon','Sleep to grow crops',find('home')];
+ return ['sprout','Plant a seed',plots[0]]
+}
+function morning(){
+ for(let i=0;i<plots.length;i++){
+  let b=farm.beds[i];if(!b)continue;
+  if(!ready(b)&&b.wet)b.age++;
+  b.wet=farm.level===2&&!ready(b);drawBed(i)
+ }
+ farm.day++;farm.minutes=420;
+ closePanel();warp(-4.83,-1.82,0,pi);saveFarm();
+ tell('Day '+farm.day+'  ·  '+(farm.beds.some(ready)?'Harvest time!':'Good morning!'),'sun')
+}
+function plant(i,id){
+ const seed=seeds[id];
+ if(farm.beds[i]||farm.coins<seed.cost)return;
+ farm.coins-=seed.cost;
+ farm.beds[i]={id,age:0,wet:farm.level===2};
+ closePanel();perform(plots[i],'plant');drawBed(i);
+ tell(seed.name+' planted  ·  '+seed.days+' nights',seed.icon);saveFarm()
+}
+function workBed(s){
+ const i=s.index,b=farm.beds[i];
+ if(!b){seedPanel(i);return}
+ const seed=seeds[b.id];
+ if(ready(b)){
+  perform(s,'harvest');farm.goods[b.id]++;farm.harvest++;farm.beds[i]=null;
+  tell('+1 '+seed.name+' in your bag',seed.icon)
+ }else if(!b.wet){
+  if(!farm.water){riverPanel();return}
+  perform(s,'water');farm.water--;b.wet=true;
+  tell('Watered for today','drop')
+ }else{
+  const left=seed.days-b.age;
+  tell(seed.name+'  ·  '+left+' more '+(left===1?'night':'nights'),seed.icon);return
+ }
+ drawBed(i);saveFarm()
+}
+function chore(s){
+ if(s.kind==='plot')workBed(s);
+ if(s.kind==='home')sleepPanel();
+ if(s.kind==='market')marketPanel();
+ if(s.kind==='water'){
+  if(farm.water===capacity()){tell('Your can is full','can');return}
+  farm.water=capacity();perform(s,'water');tell('Can refilled!','can');saveFarm()
+ }
+ if(s.kind==='barn'){
+  if(farm.feed===farm.day){tell('Everyone is full today','heart');return}
+  farm.feed=farm.day;farm.coins+=4;perform(s,'feed');tell('Animals fed!  +4 coins','heart');saveFarm()
+ }
+}

@@ -1,0 +1,155 @@
+'use strict';
+const skins=[0xffc68d,0xe7995f,0xa75c37,0x714532],hairColors=[0x5b3327,0xef9f36,0x2b2121,0x9a4727];
+const clothColors=[0xf35838,0x14947f,0x7961c6,0xf3a224,0xd34870];
+function farmer(look){
+ const root=group(scene),body=group(root,0,.64,0),chest=group(body),head=group(body,0,.807,.02);
+ const skin=skins[look.skin],hair=hairColors[look.hair],shirt=clothColors[look.shirt],jeans=0x225884,boot=0x7d3b21;
+ oval(chest,jeans,0,.041,0,.591,.399,.422);
+ tube(chest,shirt,0,.323,0,.234,.264,.475);
+ box(chest,jeans,0,.242,.197,.362,.31,.074);
+ box(chest,0x3275a1,0,.218,.241,.209,.12,.041);
+ for(const s of [-1,1]){
+  box(chest,jeans,s*.151,.432,.184,.091,.273,.062,-s*.198);
+  box(chest,jeans,s*.14,.423,-.191,.098,.302,.055,s*.191);
+  oval(chest,0xffcd32,s*.149,.348,.237,.058)
+ }
+ oval(chest,shirt,0,.549,0,.523,.155,.5);oval(chest,cream,0,.559,0,.383,.127,.351);
+ // Small leather pack with straps, a folded map, and a brass clasp.
+ box(chest,0x764230,0,.284,-.265,.448,.411,.21);
+ box(chest,0xd88736,0,.291,-.307,.405,.369,.19);
+ box(chest,0x9d5129,0,.374,-.401,.435,.173,.057);
+ box(chest,0xffc646,0,.303,-.44,.077,.094,.04);
+ rod(chest,0x58a99b,[-.272,.498,-.31],[.272,.498,-.31],.075);
+ for(let k of [-1,1])rod(chest,timber,[k*.123-.025,.498,-.31],[k*.123+.025,.498,-.31],.079);
+ bake(chest,false);
+ oval(head,skin,0,.063,.035,.836,.791,.799,20);
+ oval(head,hair,0,.148,-.067,.897,.886,.859,16);
+ for(let s of [-1,1]){
+  oval(head,skin,.417*s,.027,.055,.136,.176,.121);
+  oval(head,hair,.349*s,.185,.222,.163,.344,.191);
+  oval(head,0x372528,s*.159,.051,.404,.084,.118,.053,12);
+  oval(head,white,s*.159-.014,.076,.434,.029);
+  oval(head,0xf28969,s*.249,-.038,.342,.104,.054,.055);
+  rod(head,hair,[s*.108,.163,.412],[s*.202,.171,.382],.015)
+ }
+ oval(head,skin,0,-.006,.442,.081,.059,.06);
+ for(let s of [-1,1])rod(head,0x7d3928,[0,-.099,.403],[s*.066,-.078,.405],.012);
+ for(let j=-2;j<=2;j++)oval(head,hair,j*.132,.302,.326,.225,.193+Math.abs(j)*.031,.161);
+ for(let j=-2;j<=2;j++)oval(head,hair,j*.144,-.007,-.272,.219,.342,.247);
+ if(look.style===1)for(let s of [-1,1]){
+  oval(head,hair,s*.375,-.23,-.182,.248,.4,.273);oval(head,shirt,s*.386,-.387,-.191,.169,.121,.174);
+  oval(head,hair,s*.391,-.462,-.173,.195,.175,.19)
+ }
+ const hat=group(head,0,.354,0);hat.rotation.x=-.084;
+ const straw=0xffc15a;
+ tube(hat,straw,0,.049,0,.68,.737,.075,32);
+ ring(hat,0xc67c29,0,.026,0,.725,.031).rotation.x=pi/2;
+ for(let r of [.564,.634])ring(hat,0xdf962f,0,.091,0,r,.009).rotation.x=pi/2;
+ tube(hat,straw,0,.234,0,.387,.495,.346,24);
+ oval(hat,0xffcc6d,0,.391,0,.777,.157,.777,20);
+ tube(hat,shirt,0,.164,0,.483,.518,.148,24);
+ const flower=group(hat,-.398,.214,-.306);flower.rotation.y=.83;
+ for(let j=0;j<6;j++)oval(flower,white,Math.cos(j*pi/3)*.092,Math.sin(j*pi/3)*.092,-.035,.123,.126,.077);
+ oval(flower,0xffac10,0,0,-.077,.132);
+ bake(head,false);
+ const legs=[],arms=[];
+ for(let s of [-1,1]){
+  const l=group(body,s*.151,-.02,0),a=group(body,s*.277,.476,.004);
+  const thigh=group(l);
+  tube(thigh,jeans,0,-.153,0,.149,.129,.335,10);
+  oval(thigh,jeans,0,-.282,0,.249,.235,.263);bake(thigh,false);
+  const foot=group(l,0,-.269,0);
+  tube(foot,boot,0,-.164,0,.137,.125,.287,10);tube(foot,0xc27131,0,-.059,0,.157,.152,.089,10);
+  oval(foot,0x904627,0,-.245,.045,.277,.204,.401);
+  oval(foot,0x503239,0,-.31,.042,.282,.08,.403);
+  bake(foot,false);
+  oval(a,shirt,s*.038,-.096,0,.246,.306,.288);rod(a,skin,[s*.05,-.204,0],[s*.097,-.424,.042],.088);
+  oval(a,skin,s*.089,-.468,.073,.192,.219,.217);bake(a,false);
+  legs.push({l,foot,s});arms.push(a)
+ }
+ const can=group(arms[1],.097,-.546,.254);
+ const teal=0x2daaba;
+ tube(can,teal,0,-.133,0,.169,.192,.32);
+ ring(can,honey,0,.02,0,.169,.017).rotation.x=pi/2;
+ ring(can,teal,0,.017,-.046,.152,.031).rotation.y=pi/2;
+ rod(can,teal,[0,-.229,.132],[0,.012,.435],.062,10,.037);
+ rod(can,0xffca52,[0,.012,.429],[0,.056,.51],.054,12,.105);
+ bake(can,false);can.visible=false;
+ let phase=0;
+ return {root,body,head,can,animate(dt,t,speed,running,pour,bend){
+  phase+=dt*speed*2.61;
+  const amount=clamp(speed/2.24,0,1),wave=Math.sin(phase)*amount,travel=running?.89:.596;
+  body.position.y=.643+Math.abs(wave)*(running?.106:.05)+.009*Math.sin(t*3.4)-bend*.157;
+  body.rotation.x=amount*(running?.17:.06)+bend*.356;
+  body.rotation.z=.052*wave;head.rotation.x=Math.sin(t*2.1)*.026-amount*.052+pour*.19;
+  for(let i=0;i<2;i++){
+   const {l,foot,s}=legs[i];
+   l.rotation.x=s*wave*travel-.16*amount-bend*.73;
+   foot.rotation.x=Math.max(0,s*Math.cos(phase))*.945*amount+bend*.676;
+   arms[i].rotation.x=-s*wave*travel*.72-.175-bend*.45
+  }
+  can.visible=pour>.01;
+  if(can.visible){arms[1].rotation.x=-.91*pour;can.rotation.x=1.88*pour}
+ }}
+}
+function puppy(){
+ const root=group(scene),p=group(root),gold=0xe49138,ear=0x9d4921;
+ const core=group(p);
+ oval(core,gold,0,.387,0,.5,.514,.815,14);
+ oval(core,0xffe0a6,0,.374,.207,.436,.417,.502);
+ tube(core,0xe14332,0,.557,.264,.212,.229,.128);oval(core,0xffc935,0,.516,.487,.117);bake(core,false);
+ const h=group(p,0,.763,.343);oval(h,0xffb651,0,0,0,.674,.608,.605,16);
+ for(let s of [-1,1]){
+  oval(h,ear,s*.293,-.046,-.026,.21,.473,.341).rotation.z=s*.201;
+  oval(h,ink,s*.137,.026,.272,.076,.092,.057);
+  oval(h,white,s*.137-.012,.047,.301,.026)
+ }
+ oval(h,cream,0,-.099,.283,.379,.226,.223);
+ oval(h,ink,0,-.047,.395,.131,.09,.084);
+ oval(h,0xf8676c,0,-.196,.349,.113,.097,.087);
+ bake(h,false);
+ const tail=group(p,0,.414,-.318);rod(tail,gold,[0,0,0],[0,.28,-.234],.059,8,.086);oval(tail,cream,0,.305,-.255,.155,.187,.151);bake(tail,false);
+ const paws=[];
+ for(let x of [-1,1])for(let z of [-1,1]){
+  const a=group(p,x*.144,.356,z*.235);
+  tube(a,gold,0,-.12,0,.091,.07,.24,8);
+  oval(a,0xffe1a3,0,-.261,.011,.17,.172,.218,8);
+  paws.push([bake(a,false),x*z])
+ }
+ return {root,animate(t,speed,joy){
+  const f=Math.min(1,speed/2.2);tail.rotation.y=Math.sin(t*10)*(joy?1.28:.67);
+  h.rotation.z=Math.sin(t*3)*.063+(joy?.245:0);h.rotation.x=Math.sin(t*4)*.07;
+  for(let [a,s] of paws)a.rotation.x=Math.sin(12*t)*s*f*.691;
+  p.position.y=f*.079*Math.abs(Math.cos(t*12))+(joy?Math.abs(Math.sin(10*t))*.29:0)
+ }}
+}
+function livestock(){
+ const cow=group(scene,5.78,0,-.71),milk=0xfffcdd,spots=0x473437;
+ const body=group(cow);
+ oval(body,milk,0,1,0,1.16,1.12,1.99,16);oval(body,spots,-.32,1.018,-.159,.722,1.015,.972);
+ oval(body,spots,.309,.961,.205,.676,.9,.93);
+ for(let s of [-1,1])for(let j of [-1,1]){
+  tube(body,milk,s*.328,.431,j*.527,.157,.104,.66,8);
+  tube(body,spots,s*.328,.12,j*.527,.126,.156,.205,8)
+ }
+ bake(body,false);
+ const h=group(cow,0,1.378,.887);
+ oval(h,milk,0,.038,0,1.031,.971,.992,14);
+ oval(h,spots,.216,.119,.384,.443,.476,.19);
+ for(let s of [-1,1]){
+  oval(h,spots,s*.523,.288,0,.416,.196,.219).rotation.z=.39*s;
+  tube(h,cream,s*.289,.507,0,.016,.117,.337);
+  oval(h,0x2f2932,s*.202,.117,.456,.094,.123,.077)
+ }
+ oval(h,0xf29882,0,-.147,.423,.843,.442,.464);
+ for(let s of [-1,1])oval(h,0x9a5645,.18*s,-.114,.627,.099,.086,.068);
+ bake(h,false);cow.rotation.y=-.58;contact(scene,5.68,-.76,2.7,2.18);
+ const hen=group(scene,3.96,0,-.65);
+ oval(hen,white,0,.355,0,.535,.565,.678);oval(hen,white,0,.646,.223,.363,.406,.399);
+ oval(hen,0xf13f1e,0,.864,.187,.12,.175,.268);oval(hen,0xfa9223,0,.624,.427,.14,.095,.153);
+ for(let s of [-1,1]){
+  oval(hen,ink,s*.111,.682,.359,.072);rod(hen,honey,[s*.097,0,0],[s*.097,.248,0],.03)
+ }
+ bake(hen,false);contact(scene,3.96,-.6,.98,.82);
+ return t=>{h.rotation.y=Math.sin(.72*t)*.38;h.rotation.x=.172+.43*Math.max(0,Math.sin(t*.9));hen.rotation.y=t*.92;hen.position.y=.019*Math.sin(t*5)}
+}
