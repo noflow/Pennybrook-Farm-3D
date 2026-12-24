@@ -1,6 +1,6 @@
 'use strict';
 const env=landscape(),chimney=buildings(),animateAnimals=livestock();
-makeGarden();town();flowerBeds();
+makeGarden();town();flowerBeds();fishingPier();farmProjects();fairGround();
 let hero=farmer(farm.look);
 const dog=puppy(),dogPos=dog.root.position,pos=V(),crumbs=[];
 const footShade=contact(scene,0,0,1.62,1.3),pawShade=contact(scene,0,0,1.15,1);
@@ -192,7 +192,7 @@ function tapWorld(x,y){
   if(a.visible&&Math.hypot(a.x-x,a.y-y)<26){travel(s);return}
  }
  for(const s of places){
-  if(s.kind==='plot'||s.livestock)continue;
+  if(s.kind==='plot'||s.livestock||s.kind==='festival'&&!fairDay())continue;
   if(s.kind==='keeper'||s.kind==='friend'){
    const npc=activePeople.find(n=>n.s===s),v=npc.a.root.position;
    let face=project(v.x,1.43,v.z);
@@ -328,6 +328,7 @@ function walk(dt){
  if(moveSpeed>.01||!active||!nearby(active)){
   let best=Infinity;active=null;
   for(let s of places){
+   if(s.kind==='festival'&&!fairDay())continue;
    const d=dist(pos,s);if(d>s.r||!nearby(s))continue;
    const score=d-.36*Math.cos(heading-Math.atan2(s.x-pos.x,s.z-pos.z));
    if(score<best){best=score;active=s}
@@ -413,8 +414,8 @@ function light(){
  const uniforms=sky.material.uniforms;
  uniforms.top.value.setHex(0x259aff).lerp(dusk,k*.82+.12*dawn).lerp(night,late);
  uniforms.low.value.setHex(0xadf0ff).lerp(sunset,k+.21*dawn).lerp(nightBlue,late);
- scene.fog.color.copy(uniforms.low.value);
  env.stars.material.opacity=late;env.stars.visible=late>0;
+ weatherFX(clock,late);scene.fog.color.copy(uniforms.low.value);
  for(let o of windows){o.visible=k>0;o.material.opacity=.76*k}
 }
 // Skip pins on the far side of a building or tree. Leave room for the door itself.
@@ -440,6 +441,8 @@ function markers(){
   const a=project((s.anchor||s).x,s.h+.42+.047*Math.sin(clock*2),(s.anchor||s).z);
   const d=dist(pos,s),plot=s.kind==='plot';
   let visible=a.visible&&a.y>innerHeight*.145&&a.y<innerHeight*.79&&d<15&&d>.72;
+  if(s.kind==='festival')visible=visible&&fairDay();
+  if(s.kind==='fish'||s.kind==='orchard')visible=visible&&d<9;
   if(s.livestock)visible=visible&&!s.away&&(room||d<8.65);
   if(plot)visible=visible&&!!farm.beds[s.index]&&(s===focus||s===active);
   if(visible&&Math.abs(a.x-innerWidth*.5)<innerHeight*.093&&a.y>innerHeight*.457&&a.y<innerHeight*.79)visible=false;
@@ -447,6 +450,7 @@ function markers(){
   if(!room&&inTown()&&s.x<17)visible=false;
   if(!room&&pos.x<10&&s.x>17)visible=false;
   if(visible&&!room&&pinObscured(s))visible=false;
+  if(visible&&s.model&&!s.model.visible)visible=false;
   if(visible){
    a.x=clamp(a.x,20,innerWidth-20);
    if(used.some(pt=>Math.hypot(pt.x-a.x,pt.y-a.y)<40))visible=false

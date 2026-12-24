@@ -40,6 +40,14 @@ Tap an animal in the pasture or use **Backpack → Visit the barn → Animal car
 - Brush, pet, play fetch or finish a chore to build friendship. Each activity gives half a heart once per day. Three hearts unlock a fourth egg or a golden fetch ball. Five cow hearts unlock a second jug. Missing a day never costs hearts.
 - Tap **Backpack → My animals** for today's progress. Tap the puppy to play. Choose **Change name** on an animal's page to give it a nickname. Nicknames stay with this browser's save.
 
+## A year in the valley
+
+Tap the clock for weather and the village calendar. Each season lasts seven days. Clover Seeds offers spring radishes, summer strawberries, autumn pumpkins and winter cabbages alongside year-round crops. You keep unused seeds. Rain and storms water crops automatically. Snow still needs watering.
+
+- **Fishing**. Use the watering can menu or backpack to walk to Willow Bend. Cast, tap Hook when the float dips, then hold to lift the net and release to lower it. Keep the fish in the net to fill the bar. Copper Tools has two rod upgrades. The star rod can attract one legend per season before 10 AM, after 6 PM or in rain, storms or snow.
+- **Farm projects**. In the backpack, choose free farmhouse colours, add a barn wing for 135 coins or walk to West Orchard. The wing earns another jug and egg when you complete the respective games. Orchard land costs 85 coins including an apple sapling. Choose two more trees for 18 coins each. Trees grow for four nights and produce two fruits every other day. Tap the orchard sign to harvest.
+- **Village life**. Each neighbour has an annual birthday and a new request each season. Check the calendar to find them and bring the requested item to earn coins and friendship. On the seventh day visit the fountain in town and play the lantern memory game to earn a ribbon and 25 coins.
+
 ## Running the game
 
 Open the play link in a WebGL-enabled browser. The clock pauses during menus and when the page is hidden. Saves use a separate local storage key, `pennybrook.3d.farm.v1`, in each browser on each device. Clearing site data removes local progress.

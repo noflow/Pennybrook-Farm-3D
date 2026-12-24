@@ -62,16 +62,20 @@ function sleepPanel(forced=false){
  requiredSleep=forced;$('#close').hidden=forced;
  const thirsty=farm.beds.filter(dry).length;
  note((forced?'It’s 10 PM. Time to rest. ':'')+(thirsty?thirsty+' dry '+(thirsty===1?'plot':'plots')+' will wait until you water again.':'Watered crops grow one stage while you sleep.'));
+ note('Tomorrow  ·  '+dateOf(farm.day+1)+'  ·  '+skies[forecast(farm.day+1)]);
  option('sun','Sleep until morning','Day '+(farm.day+1)+'  ·  7 AM',morning)
 }
 function riverPanel(){
  dialog('Watering can','can');note(farm.water+' of '+capacity()+' pours left. Water each plant once a day.');
  option('drop','Walk to the river','Refill at the wooden landing',()=>goTo('water'));
+ option('fish','Go fishing','Walk to Willow Bend',()=>goTo('fish'));
+ option('basket','Fish journal',Object.keys(farm.catches).length+' species caught',fishBook);
  if(farm.level<2)option('coin','Walk to Copper Tools','Shop for watering upgrades',()=>goTo('tools'))
 }
 function items(){
  const lines=farm.goods.map((v,i)=>v?v+' × '+seeds[i].name:'');
  for(const id of produce)if(farm.pals[id].count)lines.push(farm.pals[id].count+' × '+(id==='cow'?'Milk':'Egg'));
+ for(const name of packed())lines.push(farm.crate[name]+' × '+name);
  return lines.filter(Boolean).join('  ·  ')
 }
 function helpPanel(){
@@ -120,7 +124,7 @@ function updateText(sel,html){
 function refresh(active,t){
  const [id,name]=offer(active),[type,task]=goal();
  travelHud();
- updateText('#time',icon(farm.minutes<1120?'sun':'moon')+'<span>Day '+farm.day+'<small>'+formatTime()+'</small></span>');
+ updateText('#time',icon(forecast(farm.day)?weatherIcon(farm.day):farm.minutes<1120?'sun':'moon')+'<span>Day '+farm.day+'<small>'+formatTime()+'</small></span>');
  updateText('#can',icon('can')+(farm.level===2?'Auto':'<span style="--fill:'+Math.round(100*farm.water/capacity())+'%">'+farm.water+'/'+capacity()+'</span>'));
  updateText('#wallet',icon('coin')+(farm.coins>=10000&&innerWidth<551?Math.floor(farm.coins/1000)+'k':farm.coins));
  updateText('#goal',icon(type)+task+icon('next'));
@@ -131,7 +135,7 @@ function refresh(active,t){
 $('#close').onclick=closePanel;
 panel.oncancel=e=>{e.preventDefault();if(!requiredSleep)closePanel()};
 panel.onclick=e=>{if(e.target!==panel||requiredSleep)return;let r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePanel()};
-$('#time').onclick=()=>goTo('home');
+$('#time').onclick=()=>almanac();
 $('#can').onclick=riverPanel;
 $('#bag').onclick=$('#wallet').onclick=()=>bagPanel();
 $('#menu').onclick=helpPanel;

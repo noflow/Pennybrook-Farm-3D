@@ -36,7 +36,7 @@ function tileSurface(){
  return map
 }
 const paintMap=tileSurface(),surface={
- grain:{value:paintMap},contactMap:{value:null},area:{value:new T.Vector4()},dusk:{value:0},inside:{value:0},time:{value:0}
+ season:{value:0},wetSky:{value:0},grain:{value:paintMap},contactMap:{value:null},area:{value:new T.Vector4()},dusk:{value:0},inside:{value:0},time:{value:0}
 };
 const areas=new Map();
 function selectSurface(id,objects){
@@ -104,7 +104,7 @@ function paintMaterial(m,kind){
   'localP=transformed;worldP=(modelMatrix*vec4(transformed,1.)).xyz;\n#include <project_vertex>');
   shader.fragmentShader=[
    'varying vec3 worldP;varying vec3 localP;',
-   'uniform sampler2D grain,contactMap; uniform vec4 area;uniform float dusk,inside,time;',
+   'uniform sampler2D grain,contactMap; uniform vec4 area;uniform float dusk,inside,time,season,wetSky;',
    shader.fragmentShader
   ].join('\n').replace('#include <opaque_fragment>',[
    'vec3 col=outgoingLight;',
@@ -120,6 +120,15 @@ function paintMaterial(m,kind){
    kind==='lawn'?
    'vec3 pat=texture2D(grain,base*.139).rgb;float m=texture2D(grain,base*.062+.61).r;col*=vec3(.84,1.,.95)*(.985+(pat.r-.5)*.61+(m-.5)*.49-.266*pat.g+.113*pat.b);':
    'vec2 uv=mix(vec2(localP.x+localP.z,localP.y*2.35),localP.xz,level);vec3 pat=texture2D(grain,uv*.238).rgb;float rough=mix(.156,.39,low*level);col*=1.+(pat.r-.51)*rough+pat.b*.12*low*level;',
+   (kind==='lawn'||kind==='foliage')?[
+    'float leaf=smoothstep(.005,.088,diffuseColor.g-diffuseColor.r*.64);',
+    'float warm=.5+.5*sin(worldP.x*.57+worldP.z*.753+worldP.y*.524);',
+    'if(season==1.) col*=mix(vec3(1.),vec3(.87,.93,.87),leaf);',
+    'if(season==2.) col=mix(col,col.g*mix(vec3(1.32,.78,.157),vec3(1.74,.313,.062),warm),leaf*.93);',
+    'if(season==3.){float snow=leaf*smoothstep(-.08,.53,wn.y);col=mix(col,col.g*vec3(.47,.89,.95),leaf*.64);',
+    'col=mix(col,vec3(.877,.962,1.)*(.26+.68*col.g)*(1.-dusk*.71),snow);}',
+    'col*=1.-.146*wetSky;'
+   ].join('\n'):'',
    'col*=vec3(1.-contact,1.-contact*.92,1.-contact*.74);',
    'col+=vec3(1.,.79,.43)*rim*rim*rim*(.052+.098*max(0.,wn.y))*(1.-.82*dusk);',
    'col+=dusk*(rim*rim*vec3(.045,.084,.14)+.036*diffuseColor.rgb)*(1.-level);',
@@ -131,6 +140,7 @@ function paintMaterial(m,kind){
  return m
 }
 paintMaterial(solid,'finish');
+const foliage=paintMaterial(new T.MeshLambertMaterial({vertexColors:true}),'foliage');
 const lawn=paintMaterial(new T.MeshLambertMaterial({vertexColors:true}),'lawn');
 
 // Indexed chamfered edges, kept for foreground props to avoid extra draw calls.

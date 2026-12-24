@@ -3,7 +3,11 @@ const saveKey='pennybrook.3d.farm.v1';
 const seeds=[
  {name:'Carrot',icon:'carrot',days:3,price:12,cost:1},
  {name:'Tomato',icon:'tomato',days:4,price:21,cost:3},
- {name:'Corn',icon:'corn',days:5,price:32,cost:5}
+ {name:'Corn',icon:'corn',days:5,price:32,cost:5},
+ {name:'Radish',icon:'radish',days:3,price:16,cost:2},
+ {name:'Strawberry',icon:'berry',days:4,price:26,cost:4},
+ {name:'Pumpkin',icon:'pumpkin',days:5,price:39,cost:6},
+ {name:'Cabbage',icon:'cabbage',days:4,price:25,cost:3}
 ];
 function freshStart(){
  return {day:1,minutes:420,coins:15,water:3,level:0,feed:0,goods:[0,0,0],harvest:0,
@@ -14,7 +18,7 @@ let canSave=true;
 function readFarm(){
  try{
   const data=JSON.parse(localStorage.getItem(saveKey));
-  if(data?.beds?.length===6&&data.goods?.length===3&&data.look&&data.day>0){
+  if(data?.beds?.length===6&&data.goods?.length>=3&&data.look&&data.day>0){
    // Move pre-pasture farm saves once. Keep interiors, town and the river in place.
    if(!data.layout&&!data.room&&data.x<7.3){
     data.x+=farmX;if(data.z< -1.16)data.z-=3
@@ -25,6 +29,8 @@ function readFarm(){
  return freshStart()
 }
 const farm=readFarm(),plots=[];
+for(let i=3;i<seeds.length;i++){farm.stock[i]??=0;farm.goods[i]??=0}
+if(rains(farm.day))for(const b of farm.beds)if(b&&b.age<seeds[b.id].days)b.wet=true;
 const animalTypes={
  cow:{name:'Buttercup',kind:'Cow',product:'milk',price:14},
  hen:{name:'Poppy',kind:'Hen',product:'egg',price:4},
@@ -42,7 +48,7 @@ const produce=['cow','hen'];
 const capacity=()=>farm.level?8:3;
 const ready=b=>b&&b.age>=seeds[b.id].days;
 const dry=b=>b&&!ready(b)&&!b.wet;
-const value=()=>farm.goods.reduce((n,count,i)=>n+seeds[i].price*count,0)+produce.reduce((v,id)=>v+farm.pals[id].count*animalTypes[id].price,0);
+const value=()=>extraValue()+farm.goods.reduce((n,count,i)=>n+seeds[i].price*count,0)+produce.reduce((v,id)=>v+farm.pals[id].count*animalTypes[id].price,0);
 // A double-sided leaf with a folded midrib. The tip arches back down on corn.
 function leafBlade(type){
  return geo('blade'+type,()=>{
@@ -81,7 +87,7 @@ function crop(o,id,age){
  const leafy=(p,r,y,n,tilt=.88)=>{
   for(let i=0;i<n;i++){
    const leaf=group(p,0,y,0);leaf.rotation.y=i*tau/n+y*9;
-   const kind=age===1?3:id;
+   const kind=age===1?3:id>2?1:id;
    const green=[[0x479431,0x79bb32,0x378e43],[0x337637,0x5caf3e,0x27844d],[0x449438,0x74b737,0x4da740],[0x69c735,0x309947]][kind];
    const length=r*(1+.135*Math.sin(i*7+y*23));
    const blade=shape(leaf,leafBlade(kind),green[i%green.length],0,0,0,length,length,length);
@@ -97,6 +103,7 @@ function crop(o,id,age){
  for(let x of [-.28,.28])for(let z of [-.29,.29]){
   const p=group(o,x,.165,z);p.rotation.y=x*6+z*3;
   if(age===1){leafy(p,.24,.005,2);continue}
+  if(id>2){seasonalCrop(p,id,age,mature,leafy);continue}
   if(id===0){
    if(mature){tube(p,0xfe701d,0,.069,0,.146,.063,.251,9);oval(p,0xff8726,0,.193,0,.294,.122,.291)}
    leafy(p,mature?.51:.375,mature?.19:.012,6,.54);
@@ -177,6 +184,7 @@ function goal(){
   const [id]=offer(s);
   return [id,kind==='keeper'?(farm.friends[s.index]?roomTitle(room.id):'Meet shopkeeper'):kind==='feed'?'Animal care':'Sleep until morning',s]
  }
+ if(inTown()&&fairDay()&&farm.fair!==farm.day)return ['star',fairName(),places.find(s=>s.kind==='festival')];
  if(inTown())return ['town','Town guide',{kind:'guide'}];
  const find=kind=>places.find(s=>s.kind===kind);
  let n=farm.beds.findIndex(ready);
@@ -191,17 +199,17 @@ function morning(){
  for(let i=0;i<plots.length;i++){
   let b=farm.beds[i];if(!b)continue;
   if(!ready(b)&&b.wet)b.age++;
-  b.wet=farm.level===2&&!ready(b);drawBed(i)
+  b.wet=wetDay(farm.day+1)&&!ready(b);drawBed(i)
  }
- farm.day++;farm.minutes=420;
+ farm.day++;farm.minutes=420;advanceOrchard();decorateSquare();
  closePanel();if(room)selectRoom(null);warp(homeSite.x+.07,homeSite.z+3.9,0,pi);saveFarm();
- tell('Day '+farm.day+'  ·  '+(farm.beds.some(ready)?'Harvest time!':'Good morning!'),'sun')
+ tell(dateOf(farm.day)+'  ·  '+skies[forecast(farm.day)]+(farm.beds.some(ready)?'  ·  Harvest time!':''),weatherIcon(farm.day))
 }
 function plant(i,id){
  const seed=seeds[id];
  if(farm.beds[i]||!(farm.stock[id]>0))return;
  farm.stock[id]--;
- farm.beds[i]={id,age:0,wet:farm.level===2};
+ farm.beds[i]={id,age:0,wet:wetDay(farm.day)};
  closePanel();perform(plots[i],'plant');drawBed(i);
  tell(seed.name+' planted  ·  '+seed.days+' nights',seed.icon);saveFarm()
 }
@@ -234,6 +242,9 @@ function chore(s){
   if(farm.water===capacity()){tell('Your can is full','can');return}
   farm.water=capacity();perform(s,'water');tell('Can refilled!','can');saveFarm()
  }
+ if(s.kind==='fish')return fishPanel();
+ if(s.kind==='orchard')return orchardPanel();
+ if(s.kind==='festival')return festivalPanel();
  if(s.kind==='feed')return carePanel();
  if(s.livestock){
   if(s.away)return goTo('barn');

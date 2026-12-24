@@ -22,7 +22,7 @@ function terrain(){
   const m=gem(backHills,band?pick([0x779fc0,0x6f9cb3,0x668eae]):pick([0x78ae6a,0x85bd77,0x67a774]),r*Math.cos(a),-.85,r*Math.sin(a),between(18,28),h*1.65,between(18,26),1);
   m.rotation.y=rnd()*tau
  }
- bake(backHills,false);
+ bake(backHills,false,foliage);
  for(let i=0;i<17;i++){
   let a=i*tau/17,c=group(scene,Math.cos(a)*43,between(8,16),Math.sin(a)*43);
   for(let j=-2;j<3;j++)oval(c,0xfffdf1,j*2,.6*(2-Math.abs(j)),between(-1,1),between(3.6,6.5),between(2,4),4,8);
@@ -141,7 +141,7 @@ function tree(x,z,s,pine=false,details=true){
    apple(p,pick([0xff4733,0xef3022,0xff6d2c]),Math.cos(a)*1.736,between(2.23,3.12),Math.sin(a)*1.736)
   }
  }
- if(details){dressTree(p,pine);block(x,z,.43*s,.43*s);contact(scene,x,z,s*3.3,s*3);hideable(bake(p),x,z,2.83*s,2.98*s,4.4*s)}
+ if(details){dressTree(p,pine);block(x,z,.43*s,.43*s);contact(scene,x,z,s*3.3,s*3);hideable(bake(p,true,foliage),x,z,2.83*s,2.98*s,4.4*s)}
 }
 function blooms(p,x,y,z,size,color){
  const a=rnd()*tau,h=size*1.4;
@@ -165,12 +165,12 @@ function meadow(){
   let a=tau*i/70,r=between(21,29);
   const x=r*Math.cos(a),z=r*Math.sin(a);if(Math.abs(x-riverX(z))>2.5)tree(x>14&&Math.abs(z)<16?x+23:x,z,between(.85,1.82),i%3!==0,false)
  }
- for(const [x,z,s,pine] of [[-15.6,-9,1.65],[-14.7,-3.3,1.18],[-16.7,4.7,1.28,1],[-12.4,10.7,1.1],[-10.01,12.85,1.12,1],[-.56,12.92,1.14],[1.49,10.92,1.16],[5.8,-11.4,1.4,1],[-7.05,-13.43,.91],[-14.8,-13.76,1.52,1],[4.5,-9.04,1.13],[5.8,7.85,1.12,1],[14.5,-8,1.49,1],[15,4.3,1.14],[14.3,8.6,1.22,1],[-17.4,9,.95]])tree(x,z,s,pine);
+ for(const [x,z,s,pine] of [[-15.6,-9,1.65],[-14.7,-3.3,1.18],[-16.7,4.7,1.28,1],[-13.43,12.76,1.03],[-10.01,12.85,1.12,1],[-.56,12.92,1.14],[1.49,10.92,1.16],[5.8,-11.4,1.4,1],[-7.05,-13.43,.91],[-14.8,-13.76,1.52,1],[4.5,-9.04,1.13],[5.8,7.85,1.12,1],[14.5,-8,1.49,1],[15,4.3,1.14],[14.3,8.6,1.22,1],[-17.87,11.67,.95]])tree(x,z,s,pine);
  for(let i=0;i<105;i++){
   const x=between(-20,18),z=pick([-16.8,14.5])+between(-.66,.66);
   if(Math.abs(x-riverX(z))>2)gem(farLayer,pick([0x639d3a,0x408247,0x92bb38]),x,.34,z,1.84,between(.8,2.36),1.76,1)
  }
- bake(farLayer,false);bake(plants,false)
+ bake(farLayer,false,foliage);bake(plants,false,foliage)
 }
 function landscape(){
  trail([[-5,15],[-5.34,6.8],[-5.15,3.3],[-5.34,-3.68],[-7.16,-5.62],[-10.35,-5.8]],1.7);

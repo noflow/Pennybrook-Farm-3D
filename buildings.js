@@ -86,7 +86,7 @@ function house(){
  for(let k of [-1,1])for(let j=0;j<4;j++)gem(p,j%2?0x458335:0x709a28,k*(2.86-j*.393),.416,f+.375,.91,.927,.84,1);
  cottageFinish(p,f);
  hideable(bake(p),x,z,w+.56,d+.57,4.8);
- spot('home',x,z+f+1.02,2.15,1.42);
+ housePaint(p);spot('home',x,z+f+1.02,2.15,1.42);
  return {x:x-1.95,z:z-.8}
 }
 function barn(){
@@ -159,7 +159,7 @@ function stand(){
  const coin=tube(p,0xf4aa13,0,.545,.804,.364,.364,.141,16);coin.rotation.x=pi/2;
  ring(p,0xffdb5a,0,.544,.886,.293,.045);
  box(p,cream,0,.541,.91,.075,.32,.04,.03);
- hideable(bake(p),farmX-7,3.2,3.42,2.22,2.99);spot('market',farmX-6.31,4.42,2.08,1.54)
+ hideable(bake(p),farmX-7,3.2,3.42,2.22,2.99);spot('market',farmX-6.31,4.42,2.08,1.54).model=p
 }
 function mill(){
  const m=group(scene,farmX+.86,0,-20.3);tube(m,0xfce0a5,0,3,0,1.26,1.92,6,12);

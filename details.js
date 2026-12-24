@@ -48,7 +48,7 @@ function flowerBeds(){
   tuft(bed,farmX+x,0,z,.111+fleck()*.153);
   if(i%7===0)daisy(bed,farmX+x,.176,z,.089,0xfffdeb)
  }
- bake(bed,false)
+ bake(bed,false,foliage)
 }
 function dressTree(p,pine){
  if(pine){

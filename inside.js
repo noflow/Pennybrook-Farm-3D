@@ -166,6 +166,7 @@ function buildRoom(id){
  else if(id==='barn')tick=insideBarn(g,root);
  else insideShop(g,root,people,d);
  bake(g,false);g.children[0].receiveShadow=false;
+ if(id==='home')housePaint(g);
  root.visible=false;
  return {id,root,people,places,blockers,tick,lights:indoorLights(root,id)}
 }
