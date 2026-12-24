@@ -6,6 +6,10 @@ body{background:#b6e6f8}#view{width:100%;height:100%;display:block;cursor:grab}
 #loading{display:grid;place-content:center;text-align:center;justify-items:center;gap:13px;background:linear-gradient(#b5ebfc,#eeffd5);z-index:4;padding:30px}
 #loading img{width:84px}#loading strong{font-size:1.6rem}#loading span{font-weight:600}
 [hidden]{display:none!important}
+.soundSamples{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:9px;padding:2px 0 10px}
+.soundSamples button{height:42px;border-color:#d8ac6a;border-radius:13px;background:#fffdfa;font-size:14px;padding:0 6px;box-shadow:0 2px #deb873}
+.soundSamples button[aria-pressed=true]{color:white;background:#158777;border-color:#116a57;box-shadow:0 2px #116a57}
+.soundSamples button:disabled{opacity:.55}
 #hud{pointer-events:none;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 button{font:inherit;color:inherit;cursor:pointer;pointer-events:auto;background:var(--panel);border:2px solid var(--rim);border-radius:17px;box-shadow:var(--lift);display:flex;gap:6px;align-items:center;justify-content:center;padding:0 11px;min-width:var(--btn);height:var(--btn);white-space:nowrap;touch-action:manipulation;transition:filter .1s,scale .1s}
 @media(hover:hover){button:hover{filter:brightness(1.07)}}

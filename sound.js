@@ -14,12 +14,16 @@ const sound=(()=>{
   thunder:['93','Thunder','Bidgee','by/3.0'],
   crickets:['0d','Field_cricket_unedited','Thatcher','by-sa/3.0']
  };
+ const names={birds:'Birds',crickets:'Crickets',river:'River',rain:'Rain',thunder:'Thunder',dog:'Dog',cow:'Cow',hen:'Hen',door:'Door',water:'Watering can'};
+ let audition=null;
  const clips={},loading=new Map(),unavailable=new Set(),loops=new Map(),lastPlayed={},key='pennybrook.3d.sound';
  let ctx,master,enabled=true,soft=false,nextCall=4,lastFlash=-1,checkIn=0,active=false;
  try{const setting=localStorage.getItem(key);enabled=setting!=='off';soft=setting==='soft'}catch{}
  const preferOgg=!!document.createElement('audio').canPlayType('audio/ogg; codecs="vorbis"');
  function status(){
   const message=$('#soundState');
+  const retry=$('#retryClips');if(retry)retry.hidden=!enabled||!unavailable.size;
+  for(const button of content.querySelectorAll('[data-clip]'))button.disabled=!enabled||!clips[button.dataset.clip];
   if(message)message.textContent=!enabled?'Muted on this device.':!ctx?'Tap to enable audio on this device.':
    unavailable.size?'Couldn’t load '+Array.from(unavailable).join(', ')+'. Check your connection and tap Retry.':
    loading.size?'Loading valley sounds…':Object.keys(clips).length+' of '+Object.keys(files).length+' recordings ready';
@@ -91,11 +95,11 @@ const sound=(()=>{
   }
   if(!value&&voice.gain.value<.0005){voice.node.stop();loops.delete(name)}
  }
- const cues={door:[.51,.79],water:[.74,.96],hen:[.44,2.42],dog:[.28,1.55],cow:[.52,3.78],thunder:[.45,5.4]};
- function play(name,volume=1){
+ const cues={birds:[.46,4],river:[.43,3],rain:[.39,3],crickets:[.28,3],door:[.51,.79],water:[.74,.96],hen:[.44,2.42],dog:[.28,1.55],cow:[.52,3.78],thunder:[.45,5.4]};
+ function play(name,volume=1,button=null){
   if(!active||!enabled||!ctx||!cues[name]||unavailable.has(name))return;
   const now=ctx.currentTime;
-  if(now-(lastPlayed[name]??-5)<.47)return;
+  if(!button&&now-(lastPlayed[name]??-5)<.47)return;
   lastPlayed[name]=now;
   request(name).then(clip=>{
    if(!clip||!enabled||!active||ctx.currentTime-now>.48)return;
@@ -110,9 +114,20 @@ const sound=(()=>{
    }
    gain.value=0;gain.setValueAtTime(0,t);gain.linearRampToValueAtTime(strength*volume,t+.024);
    gain.setValueAtTime(strength*volume,t+duration*.72);gain.linearRampToValueAtTime(0,t+duration);
+   if(button){
+    stopPreview();
+    const previous=node.onended;
+    audition={node,button};button.setAttribute('aria-pressed','true');
+    node.onended=()=>{previous();button.setAttribute('aria-pressed','false');if(audition?.node===node)audition=null}
+   }
    node.start(t,start,duration)
   })
  }
+ function stopPreview(){
+  if(!audition)return;
+  audition.button.setAttribute('aria-pressed','false');audition.node.stop();audition=null
+ }
+ panel.addEventListener('close',stopPreview);
  function update(dt){
   if(!active||!enabled||document.hidden||ctx.state!=='running'||(checkIn-=dt)>0)return;
   checkIn=.117;
@@ -141,26 +156,37 @@ const sound=(()=>{
   }
  }
  function choose(setting){
+  stopPreview();
   enabled=setting!=='off';soft=setting==='soft';
   try{localStorage.setItem(key,setting)}catch{}
   if(enabled)unlock();
   level();checkIn=0;
-  if(enabled)play('water',.65);
   show()
  }
  function label(){return enabled?soft?'Quiet':'On':'Off'}
  function show(){
   dialog('Valley sounds','speaker');
+  if(requiredSleep)option('moon','Back to bedtime','',()=>{stopPreview();sleepPanel(true)});
   const p=document.createElement('p');p.id='soundState';content.append(p);status();
   for(const [mode,title,subtitle] of [['on','On','Birds, animals, weather and the river'],['soft','Quiet','A softer mix of all the sounds'],['off','Off','Mute the game']]){
    const row=option(mode==='off'?'mute':'speaker',title+(label()===title?'  ✓':''),subtitle,()=>choose(mode));
    row.setAttribute('aria-pressed',String(label()===title))
   }
-  option('drop','Retry sounds','Reload missing recordings',()=>{
+  const pads=document.createElement('div');pads.className='soundSamples';
+  for(const [name,label] of Object.entries(names)){
+   const button=document.createElement('button');button.textContent=label;
+   button.dataset.clip=name;button.setAttribute('aria-pressed','false');
+   button.onclick=()=>{if(audition?.button===button)stopPreview();else play(name,1,button)};
+   pads.append(button)
+  }
+  note('Tap a sound to listen. Tap again to stop.');
+  content.append(pads);
+  const retry=option('drop','Retry sounds','Reload missing recordings',()=>{
    unlock();if(!enabled||!ctx)return;
    for(const name of [...unavailable]){unavailable.delete(name);request(name)}
    status()
   });
+  retry.id='retryClips';status();
   const credits=document.createElement('details'),summary=document.createElement('summary');
   summary.textContent='Recording credits';credits.append(summary);
   const info=document.createElement('p');

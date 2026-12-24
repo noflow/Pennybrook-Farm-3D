@@ -51,7 +51,7 @@ Tap the clock for weather and the village calendar. Each season lasts seven days
 ## Motion and sound
 
 - Tap the watering can and walk to the river with a partly empty can. The farmer dips it at the end of the dock. The meter updates when the scoop is complete. Walking away early cancels the scoop.
-- Tap to start sound. Open the top-right menu and choose **Valley sounds** to switch between On, Quiet and Off. Your choice stays on this device. Recording credits and a retry button are in the same menu.
+- Tap to start sound. Open the top-right menu and choose **Valley sounds** to switch between On, Quiet and Off. Your choice stays on this device. Preview any sound in that menu, even at bedtime. Recording credits appear below the previews, along with a retry button if any recordings fail to load.
 - The sounds change near water, in the barn, at dusk and during storms. Shorter door transitions and a steady refill camera follow your device’s reduced motion setting.
 
 ## Running the game

@@ -65,7 +65,8 @@ function sleepPanel(forced=false){
  const thirsty=farm.beds.filter(dry).length;
  note((forced?'It’s 10 PM. Time to rest. ':'')+(thirsty?thirsty+' dry '+(thirsty===1?'plot':'plots')+' will wait until you water again.':'Watered crops grow one stage while you sleep.'));
  note('Tomorrow  ·  '+dateOf(farm.day+1)+'  ·  '+skies[forecast(farm.day+1)]);
- option('sun','Sleep until morning','Day '+(farm.day+1)+'  ·  7 AM',morning)
+ option('sun','Sleep until morning','Day '+(farm.day+1)+'  ·  7 AM',morning);
+ if(forced)option(sound.label()==='Off'?'mute':'speaker','Valley sounds  ·  '+sound.label(),'Listen or change volume',sound.show)
 }
 function riverPanel(){
  dialog('Watering can','can');note(farm.water+' of '+capacity()+' pours left. Water each plant once a day.');
