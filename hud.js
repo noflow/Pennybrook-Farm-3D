@@ -46,7 +46,7 @@ function closePanel(){
  requiredSleep=false;content.replaceChildren();$('#close').hidden=false;panel.className=''
 }
 function dialog(title,id,style=''){
- stopMoving();panel.className=style;
+ stopMoving();panel.className=style;panel.scrollTop=0;
  $('#title').innerHTML=icon(id)+title;content.replaceChildren();
  if(!panel.open)panel.showModal();
  content.scrollTop=0
@@ -69,15 +69,20 @@ function riverPanel(){
  option('drop','Walk to the river','Refill at the wooden landing',()=>goTo('water'));
  if(farm.level<2)option('coin','Walk to Copper Tools','Shop for watering upgrades',()=>goTo('tools'))
 }
-function items(){return farm.goods.map((v,i)=>v?v+' × '+seeds[i].name:'').filter(Boolean).join('  ·  ')}
+function items(){
+ const lines=farm.goods.map((v,i)=>v?v+' × '+seeds[i].name:'');
+ for(const id of produce)if(farm.pals[id].count)lines.push(farm.pals[id].count+' × '+(id==='cow'?'Milk':'Egg'));
+ return lines.filter(Boolean).join('  ·  ')
+}
 function helpPanel(){
  dialog('Pennybrook Farm 3D','home');
  note('Tap a spot to walk there or use the stick. Drag the view to turn. Pinch to zoom. Tap the boot to run. Use the yellow arrow to jump.');
  note('On a keyboard, move with WASD or the arrows. Hold Shift to run, press Space to jump and E to interact.');
  note('Tap a + to plant. Water once a day, refill at the landing and sleep at the cottage. Dry crops pause. Tap the puppy for a cuddle!');
  option('town','Town guide','Shops and neighbours',townPanel);
+ option('dog','My animals','Friendship and daily care',()=>carePanel(true));
  option('hat','Customize farmer','Change your look',dressPanel);
- option('compass','Return to the path','Walk again from the starting spot',()=>{closePanel();if(room)selectRoom(null);warp(0,5.65,pi,0);saveFarm()});
+ option('compass','Return to the path','Walk again from the starting spot',()=>{closePanel();if(room)selectRoom(null);warp(farmX,5.65,pi,0);saveFarm()});
  note(canSave?'Your 3D farm saves automatically in this browser.':'Saving is unavailable in this browser session.')
 }
 function dressPanel(){

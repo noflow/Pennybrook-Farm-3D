@@ -50,7 +50,7 @@ function lantern(p,x,y,z){
  box(p,0xffd36a,x,y,z+.17,.22,.316,.255);tube(p,timber,x,y+.24,z+.131,.072,.235,.14,4).rotation.y=pi/4
 }
 function house(){
- const x=-4.9,z=-5.72,p=group(scene,x,0,z),d=4.55,w=5.87,f=d*.5;
+ const {x,z}=homeSite,p=group(scene,x,0,z),d=4.55,w=5.87,f=d*.5;
  contact(scene,x,z,8,6.6);block(x,z,w,d);
  box(p,0xc28b61,0,.285,0,w+.16,.57,d+.16);
  box(p,0xffda91,0,1.61,0,w,2.57,d);
@@ -90,7 +90,7 @@ function house(){
  return {x:x-1.95,z:z-.8}
 }
 function barn(){
- const x=4.04,z=-6.89,f=2.31,w=5.43,p=group(scene,x,0,z);
+ const {x,z}=barnSite,f=2.31,w=5.43,p=group(scene,x,0,z);
  contact(scene,x,z,7.65,6.99);block(x,z,w,f*2);
  box(p,barnRed,0,1.51,0,w,3.02,f*2);
  for(let i=-8;i<=8;i++)for(let k of [-1,1]){
@@ -124,14 +124,14 @@ function barn(){
  barnFinish(p,f);
  hideable(bake(p),x,z,w+.51,f*2+.5,6.36);
  spot('barn',x,z+f+.69,2.25,1.55);
- const silo=group(scene,7.07,0,-8.7);
+ const silo=group(scene,x+3.03,0,z-1.81);
  tube(silo,0xc2c9bc,0,2.64,0,1.09,1.09,5.28,16);
  for(let i=0;i<10;i++)tube(silo,0x809298,0,.29+i*.55,0,1.122,1.122,.075,16);
  oval(silo,roofRed,0,5.26,0,2.36,2.26,2.36,16);tube(silo,deepRed,0,5.32,0,1.206,1.206,.162,16);
- hideable(bake(silo),7.07,-8.7,2.22,2.22,6.4);block(7.07,-8.7,2.18,2.18)
+ hideable(bake(silo),x+3.03,z-1.81,2.22,2.22,6.4);block(x+3.03,z-1.81,2.18,2.18)
 }
 function stand(){
- const p=group(scene,-7,0,3.2);block(-7,3.2,2.9,1.52);contact(scene,-7,3.2,4.7,2.4);
+ const p=group(scene,farmX-7,0,3.2);block(farmX-7,3.2,2.9,1.52);contact(scene,farmX-7,3.2,4.7,2.4);
  p.rotation.y=.4;
  box(p,timber,0,.476,0,3,.947,1.35);
  for(let i=-1;i<=1;i++){
@@ -159,10 +159,10 @@ function stand(){
  const coin=tube(p,0xf4aa13,0,.545,.804,.364,.364,.141,16);coin.rotation.x=pi/2;
  ring(p,0xffdb5a,0,.544,.886,.293,.045);
  box(p,cream,0,.541,.91,.075,.32,.04,.03);
- hideable(bake(p),-7,3.2,3.42,2.22,2.99);spot('market',-6.31,4.42,2.08,1.54)
+ hideable(bake(p),farmX-7,3.2,3.42,2.22,2.99);spot('market',farmX-6.31,4.42,2.08,1.54)
 }
 function mill(){
- const m=group(scene,.86,0,-18.3);tube(m,0xfce0a5,0,3,0,1.26,1.92,6,12);
+ const m=group(scene,farmX+.86,0,-20.3);tube(m,0xfce0a5,0,3,0,1.26,1.92,6,12);
  tube(m,rust,0,6.95,0,.092,1.97,2.26,12);windowBox(m,0,3.21,1.58,.68,.99,false);
  bake(m,false);
  const blades=group(m,0,5.8,1.87);
@@ -183,6 +183,6 @@ function bale(x,z){
  block(x,z,2.1,.76)
 }
 function buildings(){
- const chimney=house();barn();stand();mill();bale(1.39,-4.87);bale(6.84,-4.6);
+ const chimney=house();barn();stand();mill();bale(-4.01,-7.87);bale(1.44,-7.6);
  bake(staticLayer);return chimney
 }

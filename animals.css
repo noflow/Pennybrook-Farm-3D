@@ -1,0 +1,63 @@
+/* Animal journal and touch activities */
+.petPage input{font:inherit;font-size:17px;min-height:46px;color:#523722;background:white;padding:8px 12px;border:2px solid #d2a066;border-radius:12px;user-select:text;-webkit-user-select:text;touch-action:auto}
+.petPage .choice{min-height:55px}
+.petPage .choice .ico:first-child{width:2.32rem;height:2.32rem}
+.hearts{align-self:center;display:flex;justify-content:center;gap:6px}
+.hearts i{display:grid}.hearts .ico{grid-area:1/1;width:2.22rem;height:2.22rem}
+.hearts .ico:first-child{filter:sepia(.92);opacity:.35}
+.hearts .ico:last-child{clip-path:inset(-6% var(--cover) -6% -6%)}
+.chorePage{width:min(94vw,464px);overflow-x:hidden}
+.chorePage #content{padding:14px}
+.choreGame{display:grid;gap:14px}
+.choreGame p{font-size:.98rem;line-height:1.3;text-align:center}
+.milkScene,.coop{height:clamp(163px,31dvh,234px);position:relative;border-radius:19px;background:repeating-linear-gradient(90deg,#ac5732 0 3px,#da7847 3px 33px,#cd623a 33px 36px);border:3px solid #884321;box-shadow:inset 0 -14px 25px #593a2a33,0 2px #fff}
+.milkScene{overflow:hidden}
+.milkScene *{position:absolute}
+.barnWindow{width:79%;height:95%;top:12%;left:10%;background:radial-gradient(ellipse at 8% 103%,#8ecd64 45%,transparent 46%),radial-gradient(ellipse at 84% 74%,#6eb657 36%,transparent 37%),linear-gradient(#93dcfb,#fefad7);border:7px solid #ffde97;box-shadow:0 0 0 3px #8f4726;border-radius:70px 70px 0 0}
+.rail{bottom:0;height:26%;width:100%;background:linear-gradient(#ffc277 12%,#a9532c 13%,#c77240 24%,#af5e32 93%);border-top:3px solid #7b4326}
+.cowFace{left:4%;top:7%;width:55%;height:85%;transform:rotate(-9deg);transform-origin:bottom;z-index:1}
+.cowFace .ico{width:100%;height:100%;stroke-width:1.08}
+.score{top:7%;right:4%;font-size:1.17rem;color:white;background:#165f53;border:2px solid #fff8ce;box-shadow:0 3px #4e321778;padding:5px 13px;border-radius:19px}
+.pail{bottom:7%;width:28%;height:39%;right:9%;border:3px solid #4d352e;border-radius:8px 8px 22px 22px;background:linear-gradient(90deg,#6e9dab,#b5e6ee 47%,#578796);box-shadow:0 5px 4px #40221145}
+.pail:before{content:"";position:absolute;width:106%;height:9%;left:-6%;top:-6%;background:#caeaf2;border-radius:8px;border:3px solid #4d352e;z-index:1}
+.milkLevel{left:0;bottom:0;width:100%;background:#fffce0;border-radius:30% 30% 20px 20px;border-top:3px solid white;transition:height .27s}
+.milkStream{background:#fffce0;width:7%;height:25%;border-radius:90%;right:19%;bottom:42%;opacity:0;transform:rotate(5deg)}
+.milkStream.pour{animation:stream .32s ease-out}
+@keyframes stream{0%{opacity:0;translate:0 -10px}30%{opacity:1}100%{opacity:0;translate:0 13px}}
+.milkTrack{background:#e4924c;border:3px solid #805027;box-shadow:inset 0 3px #73473830,0 2px white;border-radius:20px;height:32px;position:relative;margin:4px 6px}
+.target{height:100%;position:absolute;background:repeating-linear-gradient(65deg,#158b61 0 10px,#1d9e6e 10px 20px);border-inline:3px solid #fff4c7}
+.needle{position:absolute;width:13px;height:calc(100% + 21px);top:-10px;transform:translateX(-50%);border:3px solid #653627;border-radius:9px;background:white;box-shadow:0 2px 3px #58331c68}
+.needle.onTarget{background:#e0ff8d;box-shadow:0 0 0 4px #faffe985}
+.gatherRow,.pumpRow{display:flex;justify-content:space-around;align-items:center;gap:8px;color:#1d6751;line-height:1.18;text-align:center}
+.pump{width:53%;height:54px;background:linear-gradient(#ffe88a,#ffb640);font-size:1.12rem}
+.coop{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:7px;padding:6px}
+.nest{position:relative;height:100%;min-width:0;min-height:0;background:linear-gradient(#814021,#a45d2c);border-radius:45% 45% 10px 10px;border:3px solid #f0a95e;box-shadow:0 2px #7d411f,inset 0 5px 9px #49201360;touch-action:none}
+.nest .ico{position:absolute;width:68%;height:71%;top:8%;stroke-width:1.56;filter:drop-shadow(0 3px 2px #3a190954)}
+.hasEgg .ico{transform:rotate(-9deg);cursor:grab}
+.hasEgg:nth-child(2n) .ico{transform:rotate(13deg)}
+.straw{width:89%;height:47%;border-radius:50%;background:repeating-linear-gradient(28deg,#ffd55c 0 2px,#e79939 2px 6px);box-shadow:inset 0 -7px #cb7429,0 3px #69341f;position:absolute;bottom:7%}
+.nest.picked{border-color:#d6ffb0;background:#458855}
+.nest.carried{z-index:3;scale:1;filter:none}
+.nest:disabled{opacity:1;filter:none}
+.gatherRow{height:79px;margin-top:3px}
+.trug{height:100%;width:55%;background:none;border:0;box-shadow:none;position:relative;touch-action:none}
+.trug:before,.trug:after{content:"";position:absolute}
+.trug:before{width:69%;height:70%;border:8px solid #95582e;border-radius:75% 75% 0 0;top:0}
+.trug:after{bottom:0;width:90%;height:44%;background:repeating-linear-gradient(54deg,#d98534 0 4px,#f3ae53 4px 10px);border:3px solid #7e421e;border-top:7px solid #a55c2b;border-radius:10px 10px 27px 27px;box-shadow:0 3px #af753f,inset 0 3px #ffe17e}
+.trug.waiting{background:#addc8a99;outline:2px dashed #257953;outline-offset:3px}
+.trug span{position:absolute;display:flex;align-items:center;justify-content:center;width:93%;height:80%;top:-1%}
+.trug .ico{width:24%;height:90%}
+@media(max-height:540px) and (orientation:landscape){
+ .chorePage{width:min(93vw,610px);max-height:97dvh}
+ .chorePage #content{padding:10px}
+ .choreGame{grid-template-columns:1.2fr 1fr;gap:10px 15px;align-items:center}
+ .choreGame p{grid-column:1/-1;font-size:.93rem}
+ .coop,.milkScene{grid-column:1;grid-row:2/4;height:clamp(123px,48dvh,223px)}
+ .gatherRow{flex-direction:column;grid-row:2/4;height:118px}
+ .trug{width:82%;height:78px}.milkTrack{margin:12px 7px 2px}
+ .pumpRow{flex-direction:column}.pump{height:43px;width:90%}
+ .petPage #content{gap:9px;padding:12px}
+ .petPage .choice{min-height:44px;padding:6px 11px}
+}
+@media(max-width:375px){.choreGame{gap:9px}.gatherRow{height:63px}.pump{font-size:1rem}.petPage #content{padding:11px;gap:11px}}
+

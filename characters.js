@@ -141,33 +141,95 @@ function puppy(){
   p.position.y=f*.079*Math.abs(Math.cos(t*12))+(joy?Math.abs(Math.sin(10*t))*.29:0)
  }}
 }
-function livestock(){
- const cow=group(scene,5.78,0,-.71),milk=0xfffcdd,spots=0x473437;
+function livestock(parent=scene,inside=false){
+ const both=group(parent),cow=group(both),milk=0xfffcdd,spots=0x473437;
  const body=group(cow);
  oval(body,milk,0,1,0,1.16,1.12,1.99,16);oval(body,spots,-.32,1.018,-.159,.722,1.015,.972);
  oval(body,spots,.309,.961,.205,.676,.9,.93);
+ const legs=[];
  for(let s of [-1,1])for(let j of [-1,1]){
-  tube(body,milk,s*.328,.431,j*.527,.157,.104,.66,8);
-  tube(body,spots,s*.328,.12,j*.527,.126,.156,.205,8)
+  const leg=group(cow,s*.328,.75,j*.527);
+  tube(leg,milk,0,-.319,0,.157,.104,.66,8);
+  tube(leg,spots,0,-.63,0,.126,.156,.205,8);legs.push([bake(leg,false),s*j])
  }
+ tube(body,0x268779,0,1.205,.664,.419,.388,.142);
+ tube(body,0xf4b72b,0,1.045,1.05,.077,.139,.19);
+ oval(body,0x984418,0,.938,1.052,.075);
  bake(body,false);
+ const tail=group(cow,0,1.236,-.908);
+ rod(tail,milk,[0,0,0],[0,-.495,-.229],.045);oval(tail,spots,0,-.557,-.224,.16,.28,.15);
+ bake(tail,false);
  const h=group(cow,0,1.378,.887);
  oval(h,milk,0,.038,0,1.031,.971,.992,14);
  oval(h,spots,.216,.119,.384,.443,.476,.19);
  for(let s of [-1,1]){
   oval(h,spots,s*.523,.288,0,.416,.196,.219).rotation.z=.39*s;
   tube(h,cream,s*.289,.507,0,.016,.117,.337);
-  oval(h,0x2f2932,s*.202,.117,.456,.094,.123,.077)
+  oval(h,0x2f2932,s*.202,.117,.456,.094,.123,.077);
+  oval(h,white,s*.202-.014,.142,.492,.034);oval(h,0xfaa097,s*.526,.287,.063,.254,.09,.085).rotation.z=.39*s
  }
  oval(h,0xf29882,0,-.147,.423,.843,.442,.464);
  for(let s of [-1,1])oval(h,0x9a5645,.18*s,-.114,.627,.099,.086,.068);
- bake(h,false);cow.rotation.y=-.58;contact(scene,5.68,-.76,2.7,2.18);
- const hen=group(scene,3.96,0,-.65);
- oval(hen,white,0,.355,0,.535,.565,.678);oval(hen,white,0,.646,.223,.363,.406,.399);
- oval(hen,0xf13f1e,0,.864,.187,.12,.175,.268);oval(hen,0xfa9223,0,.624,.427,.14,.095,.153);
+ bake(h,false);
+ const hen=group(both),plumes=group(hen),neck=group(hen,0,.444,.146);
+ oval(plumes,white,0,.355,0,.575,.569,.711);
+ for(let j=-1;j<=1;j++)oval(plumes,j?cream:0xffdea1,j*.108,.54,-.317,.139,.44,.19).rotation.x=-.48;
+ const wings=[];
  for(let s of [-1,1]){
-  oval(hen,ink,s*.111,.682,.359,.072);rod(hen,honey,[s*.097,0,0],[s*.097,.248,0],.03)
+  const wing=group(hen,s*.222,.524,0);
+  oval(wing,cream,s*.043,-.144,0,.176,.313,.455).rotation.x=-.32;
+  wings.push([bake(wing,false),s]);
+  rod(plumes,honey,[s*.103,0,0],[s*.103,.248,0],.03);
+  oval(plumes,0xff9426,s*.103,.055,.06,.135,.072,.22)
  }
- bake(hen,false);contact(scene,3.96,-.6,.98,.82);
- return t=>{h.rotation.y=Math.sin(.72*t)*.38;h.rotation.x=.172+.43*Math.max(0,Math.sin(t*.9));hen.rotation.y=t*.92;hen.position.y=.019*Math.sin(t*5)}
+ bake(plumes,false);
+ oval(neck,white,0,.226,.115,.411,.445,.42);
+ for(let j=-1;j<=1;j++)oval(neck,0xe44632,0,.463,.094+j*.084,.123,.186-j*j*.07,.123);
+ oval(neck,0xe44632,0,.117,.295,.096,.154,.096);
+ tube(neck,0xff9d17,0,.201,.363,.01,.094,.16,6).rotation.x=pi/2;
+ for(let j of [-1,1]){
+  oval(neck,ink,j*.122,.249,.277,.073);
+  oval(neck,white,j*.122,.26,.308,.024)
+ }
+ bake(neck,false);hen.scale.setScalar(1.18);
+ const cx=inside?-3.07:.761,cz=inside?-2.206:-1.111,hx=inside?3.136:-2.124,hz=inside?-1.964:-.905;
+ const cowShadow=contact(both,cx,cz,2.58,2.74),henShadow=contact(both,hx,hz,1.27,1.22);
+ const c=spot('cow',cx,inside?.728:1.56,1.74,2.029);
+ const b=spot('hen',hx,inside?.728:1.56,1.74,1.18);
+ c.anchor=cow.position;b.anchor=hen.position;
+ c.livestock=b.livestock=true;
+ const nest=group(parent,inside?3.927:-2.895,inside?.043:.068,inside?-.749:-.194);
+ for(let i=0;i<17;i++){
+  let a=i*tau/17;
+  const straw=box(nest,i%2?0xf6b63e:0xffdb79,.333*Math.sin(a),.098,.33*Math.cos(a),.26,.153,.141);
+  straw.rotation.y=a;straw.rotation.z=.24*Math.cos(a*3)
+ }
+ oval(nest,0x9c5c2b,0,.081,0,.76,.15,.76);bake(nest,false);
+ const eggs=group(nest);
+ for(let i=0;i<3;i++)oval(eggs,white,.137*Math.sin(i*tau/3),.218,.137*Math.cos(i*tau/3),.189,.264,.195);
+ bake(eggs,false);
+ function tick(t){
+  const sleepy=farm.minutes>=1140,dining=farm.feed===farm.day;
+  both.visible=inside||!sleepy;
+  c.away=b.away=!both.visible;
+  eggs.visible=both.visible&&dining&&farm.pals.hen.collected!==farm.day;
+  if(!both.visible)return;
+  const small=inside?.41:1,calm=sleepy?.08:1,pace=t*.355;
+  const stroll=small*calm*Math.sin(pace);
+  const approach=dining?.22:0;
+  cow.position.set(cx+stroll*.521,.018*Math.abs(Math.sin(t*3))*calm,cz+.162*Math.cos(pace*2)+approach);
+  cow.rotation.y=inside?.33+.21*stroll:-.534+.382*Math.cos(pace);
+  cowShadow.position.x=cow.position.x;cowShadow.position.z=cow.position.z;
+  for(const [leg,s] of legs)leg.rotation.x=Math.sin(t*3)*s*.213*calm*Math.abs(Math.cos(pace));
+  tail.rotation.z=Math.sin(t*2.385)*.61;
+  h.rotation.y=Math.sin(.72*t)*.314;h.rotation.x=sleepy?.76:.084+.539*Math.max(0,Math.sin(t*.91));
+  h.position.y=sleepy?1.09:1.347-.184*Math.max(0,Math.sin(t*.91));
+  const flap=Math.max(0,Math.cos(t*.797))**9*calm;
+  for(const [wing,s] of wings)wing.rotation.z=s*(.261+flap*(.71+.31*Math.sin(t*19)));
+  hen.position.set(hx+small*calm*.613*Math.sin(t*.711),calm*.061*Math.abs(Math.sin(t*5)),hz+.432*calm*Math.cos(t*.654));
+  hen.rotation.y=(inside?-.51:.45)+calm*.94*Math.cos(t*.711);
+  neck.rotation.x=sleepy?.54:1.479*Math.max(0,Math.sin(t*3.57))**3;
+  henShadow.position.x=hen.position.x;henShadow.position.z=hen.position.z
+ }
+ tick(0);return tick
 }

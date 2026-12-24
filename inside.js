@@ -120,10 +120,12 @@ function insideBarn(g,root){
   }
   block(s*3.65,2.671,2.39,1.022)
  }
- const old=scene.children.length,tick=livestock();
- const parts=scene.children.slice(old);
- for(let i=0;i<parts.length;i++){
-  let item=parts[i];root.add(item);item.position.x+=i<2?-8.63:-.876;item.position.z-=1.174
+ const tick=livestock(root,true);
+ for(let side of [-1,1]){
+  const post=group(g,side*3.01,.593,-.004);
+  box(post,0x915737,0,0,0,1.19,.586,.097);box(post,side<0?0x248272:0xce562b,0,0,.053,1.089,.488,.05);
+  if(side>0)oval(post,white,0,0,.115,.287,.376,.08);
+  else{tube(post,white,0,-.029,.123,.115,.128,.247);tube(post,white,0,.113,.119,.064,.102,.08);tube(post,0x86cded,0,.171,.117,.077,.077,.054)}
  }
  crate(g,0,0,-1.765,2);block(0,-1.765,1.12,.862);
  spot('feed',0,-.97,1.924,1.172);

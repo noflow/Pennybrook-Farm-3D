@@ -13,11 +13,11 @@ renderer.shadowMap.type=T.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate=false;
 renderer.shadowMap.needsUpdate=true;
 const ambient=new T.HemisphereLight(0xfff8ff,0xffdeb5,1.94),sun=new T.DirectionalLight(0xffedc5,2.38);
-sun.target.position.x=12;sun.position.set(-12,34,16);
+sun.target.position.x=12;sun.position.set(-15,34,16);
 scene.add(ambient,sun,sun.target);sun.castShadow=true;
 const mobile=matchMedia('(pointer:coarse)').matches;
 sun.shadow.mapSize.setScalar(mobile?1536:2048);
-Object.assign(sun.shadow.camera,{left:-32,right:32,bottom:-32,top:32,near:1,far:88});
+Object.assign(sun.shadow.camera,{left:-36,right:36,bottom:-34,top:34,near:1,far:88});
 sun.shadow.normalBias=.025;sun.shadow.bias=-.00028;sun.shadow.camera.updateProjectionMatrix();
 scene.fog=new T.FogExp2(0xb4e7fa,.022);
 const sky=new T.Mesh(new T.SphereGeometry(104,32,16),new T.ShaderMaterial({

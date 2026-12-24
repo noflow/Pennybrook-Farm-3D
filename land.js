@@ -1,4 +1,6 @@
 'use strict';
+// The bridge and town keep their world coordinates. Set the homestead west of the river.
+const farmX=-5.4,homeSite={x:farmX-4.9,z:-8.72},barnSite={x:farmX+4.04,z:-9.89};
 const timber=0x895036,honey=0xd18a45,cream=0xffedbe,white=0xfff8db,ink=0x412e32,stone=0x8a8b80;
 const windThings=[],motes=[],clouds=[];
 const waterMat=new T.MeshPhongMaterial({color:0x86d9ef,shininess:55,specular:0x84efff,side:T.DoubleSide});
@@ -7,10 +9,10 @@ function terrain(){
  for(let zi=0;zi<=steps;zi++)for(let xi=0;xi<=cols;xi++){
   let x=xi*.7-33.6,z=zi*.7-33.6;
   const idx=zi*(cols+1)+xi;
-  const y=Math.min(1,Math.max(0,Math.max(Math.max(-x-18,x-38),Math.abs(z)-16)/9))*(1.4+Math.sin(x*.4)*.8+Math.sin(z*.36));
+  const y=Math.min(1,Math.max(0,Math.max(Math.max(-x-21,x-38),Math.abs(z)-17)/9))*(1.4+Math.sin(x*.4)*.8+Math.sin(z*.36));
   pos.push(x,y,z);
   const c=new T.Color(0x68bf70).lerp(new T.Color(0xaddf64),clamp(.5+.21*Math.sin(x*1.2+z*.75)+.12*Math.sin(z*2.4)+between(-.18,.19),0,1));
-  if(Math.hypot(x,z)<9)c.lerp(new T.Color(0xc4e76e),.25);
+  if(Math.hypot(x-farmX,z)<10)c.lerp(new T.Color(0xc4e76e),.25);
   rgb.push(c.r,c.g,c.b);
   if(xi&&zi)indices.push(idx-cols-2,idx-1,idx,idx-cols-2,idx,idx-cols-1)
  }
@@ -152,8 +154,8 @@ function blooms(p,x,y,z,size,color){
 }
 function meadow(){
  for(let i=0;i<2400;i++){
-  const x=between(-19,19),z=between(-16,18);
-  if(Math.abs(x-riverX(z))<2||Math.abs(x)<1.11||x>-5&&x<-.2&&z>-.5&&z<4||Math.abs(z-2.2)<1.1&&x>0||x<0&&Math.abs(z+1.4)<1.1||x>0&&Math.abs(z+2.51)<1.7)continue;
+  const x=between(-20,19),z=between(-17,18);
+  if(Math.abs(x-riverX(z))<2||Math.abs(x-farmX)<1.06||x>-10.61&&x< -5.52&&z>-.5&&z<4||Math.abs(z-2.2)<1&&x>farmX||x<0&&Math.abs(z+5.32)<1.81||x>0&&Math.abs(z+4.18)<1.4||x<farmX&&x>-12&&Math.abs(z-4.97)<.84)continue;
   const s=between(.07,.23);
   if(i%2)oval(plants,pick([0x84bf56,0xa8d755,0x67aa53,0xafdb62]),x,.007,z,s*2.52,.01,s,6);
   else for(let j=-1;j<2;j++)gem(plants,pick([0x499f39,0x64af39,0x97c83f,0xc2ea58]),x+j*s*.36,.035,z,s*.34,s*1.12,s*.32).rotation.z=-j*.45;
@@ -163,35 +165,34 @@ function meadow(){
   let a=tau*i/70,r=between(21,29);
   const x=r*Math.cos(a),z=r*Math.sin(a);if(Math.abs(x-riverX(z))>2.5)tree(x>14&&Math.abs(z)<16?x+23:x,z,between(.85,1.82),i%3!==0,false)
  }
- for(const [x,z,s,pine] of [[-10,-6,1.65],[-9,-1.2,1],[-11.3,4.7,1.28,1],[-7,10.7,1.1],[-4.61,12.85,1.12,1],[4.84,12.92,1.14],[6.89,10.92,1.16],[7.5,-10.9,1.4,1],[-1.65,-10.1,.91],[-9.4,-11.35,1.52,1],[14.5,-8,1.49,1],[15,4.3,1.14],[14.3,8.6,1.22,1],[-12,9,.95]])tree(x,z,s,pine);
+ for(const [x,z,s,pine] of [[-15.6,-9,1.65],[-14.7,-3.3,1.18],[-16.7,4.7,1.28,1],[-12.4,10.7,1.1],[-10.01,12.85,1.12,1],[-.56,12.92,1.14],[1.49,10.92,1.16],[5.8,-11.4,1.4,1],[-7.05,-13.43,.91],[-14.8,-13.76,1.52,1],[4.5,-9.04,1.13],[5.8,7.85,1.12,1],[14.5,-8,1.49,1],[15,4.3,1.14],[14.3,8.6,1.22,1],[-17.4,9,.95]])tree(x,z,s,pine);
  for(let i=0;i<105;i++){
-  const x=between(-16,18),z=pick([-14.1,14.5])+between(-.66,.66);
+  const x=between(-20,18),z=pick([-16.8,14.5])+between(-.66,.66);
   if(Math.abs(x-riverX(z))>2)gem(farLayer,pick([0x639d3a,0x408247,0x92bb38]),x,.34,z,1.84,between(.8,2.36),1.76,1)
  }
  bake(farLayer,false);bake(plants,false)
 }
 function landscape(){
- trail([[.42,15],[.06,6.8],[.25,3.3],[.06,-1.1],[-1.5,-2.63],[-4.95,-2.74]],1.7);
- trail([[.12,-.7],[1.34,-2.64],[4.05,-3.58],[7.25,-3.87],[9.2,-3.9]],1.52,.013);
- trail([[.32,2.45],[2.49,2.37],[6.1,2.15],[9,2.17]],1.31,.012);
- trail([[0,4.8],[-2,5.36],[-4.33,5.16],[-6.25,4.02]],1.36,.014);
+ trail([[-5,15],[-5.34,6.8],[-5.15,3.3],[-5.34,-3.68],[-7.16,-5.62],[-10.35,-5.8]],1.7);
+ trail([[-5.32,-3.37],[-3.74,-4.94],[-1.42,-5.12],[3.2,-4.42],[7.25,-3.87],[9.2,-3.9]],1.8,.013);
+ trail([[-1.38,-5.12],[-1.34,-6.98]],1.61,.016);
+ trail([[-5.2,2.45],[-2.49,2.37],[3.44,2.36],[6.1,2.15],[9,2.17]],1.39,.012);
+ trail([[-5.4,4.8],[-7.4,5.36],[-9.73,5.16],[-11.65,4.02]],1.36,.014);
  trail([[11.98,-3.9],[14,-3.84],[17.9,-3.9],[21,-3.9]],2.06);
- fence([-13.5,-13.4],[7.5,-13.4],12,honey);fence([-13.5,-13.4],[-13.5,13.4],15,honey);
- fence([-13.5,13.4],[7.8,13.4],12,honey);fence([17,-13.4],[17,-5.43],5,honey);
+ fence([-18.9,-16.4],[7.5,-16.4],15,honey);fence([-18.9,-16.4],[-18.9,13.4],17,honey);
+ fence([-18.9,13.4],[7.8,13.4],15,honey);fence([7.5,-16.4],[7.5,-13.4],2,honey);fence([17,-13.4],[17,-5.43],5,honey);
  fence([17,-2.37],[17,13.4],9,honey);
  fence([17,-13.4],[37.5,-13.4],12,honey);
  fence([17,6.1],[37.5,6.1],12,honey);
  fence([37.5,-13.4],[37.5,6.1],11,honey);
- fence([-8.7,-1.25],[-5.65,-1.25],2,cream,true);
- fence([-3.9,-1.25],[-1.48,-1.25],2,cream,true);
- fence([3.12,.37],[7.15,.37],3,cream,true);
- fence([7.15,-1.86],[7.15,.37],2,cream,true);
- fence([3.12,-1.86],[3.12,.37],2,cream,true);
- fence([3.12,-1.86],[7.15,-1.86],3,cream,true);
- block(5.11,-.74,4,2.1);
+ fence([-14.1,-4.25],[-11.05,-4.25],2,cream,true);
+ fence([-9.3,-4.25],[-6.88,-4.25],2,cream,true);
+ for(const z of [-2.96,.86])fence([-3.48,z],[2.52,z],4,cream,true);
+ for(const x of [-3.48,2.52])fence([x,-2.96],[x,.86],3,cream,true);
+ block(-.48,-1.05,6,3.82);blockers.at(-1).paddock=true;
  for(let i=0;i<36;i++){
-  const x=pick([between(-8.8,-5.7),between(-3.93,-1.39),between(3.02,7.14)]);
-  blooms(staticLayer,x,0,x<0?between(-1.11,-.68):between(.48,.89),between(.16,.32),pick([0xffe247,0xfffbde,0xff6a7c,0xff9880]))
+  const x=pick([between(-14.2,-11.1),between(-9.33,-6.79),between(-3.45,2.49)]);
+  blooms(staticLayer,x,0,x< -5?between(-4.11,-3.68):between(1.01,1.32),between(.16,.32),pick([0xffe247,0xfffbde,0xff6a7c,0xff9880]))
  }
  const stars=terrain(),flow=stream();meadow();
  return {stars,flow}

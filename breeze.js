@@ -72,13 +72,13 @@ function indoorLights(root,id){
  }
 }
 function streetGlow(){
- for(let x of [-6.068,-3.732])windows.push(lightSprite(scene,x,1.91,-3.035,1.61,1.723,0xffa934));
- for(let s of [-1,1])windows.push(lightSprite(scene,4.04+1.604*s,2.204,-4.032,1.71,2.15,0xffad41));
+ for(let s of [-1,1])windows.push(lightSprite(scene,homeSite.x+1.168*s,1.91,homeSite.z+2.685,1.61,1.723,0xffa934));
+ for(let s of [-1,1])windows.push(lightSprite(scene,barnSite.x+1.604*s,2.204,barnSite.z+2.858,1.71,2.15,0xffad41));
  for(let d of shops)for(let s of [-1,1]){
   const door=doors[d.id];
   windows.push(lightSprite(scene,29.816,1.718,door.z+1.802*s,2.179,2.539,0xffcf71))
  }
- windows.push(lightSprite(scene,-7,1.8,3.924,3.118,2.555,0xffad3d))
+ windows.push(lightSprite(scene,farmX-7,1.8,3.924,3.118,2.555,0xffad3d))
 }
 const pollen=particles();
 movingWater()

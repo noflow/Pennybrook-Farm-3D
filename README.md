@@ -27,7 +27,18 @@ Meet five neighbours, including three shopkeepers. Talk to the two locals by the
 1. Tap a plus sign to pick from the seeds in your bag. Existing farms also get a starter pack of five carrot, two tomato and one corn seed.
 2. Water each planted plot once a day. The starter can holds three pours. Tap the can to find the river landing.
 3. Enter the farmhouse, walk to the bed and sleep, or wait for bedtime at 10 PM. Watered plants grow one stage overnight. Dry plants wait. Carrots, tomatoes and corn need three, four and five watered nights respectively.
-4. Pick crops and take them to market. Feed the animals inside the barn once a day for extra coins.
+4. Pick crops and take them to market. Follow the main path through the yard, past Sunny Barn and across the bridge.
+
+## Animal Life
+
+Tap an animal in the pasture or use **Backpack → Visit the barn → Animal care**. The cow and hen come inside for the night at 7 PM. A barn visit calls them into their stalls during the day too.
+
+- Fill the feeders for free once each day. Feed unlocks both chores. It gives no instant payout.
+- Milk the cow by tapping **Squeeze** five times while the pointer is in the green band. Misses make the next try easier.
+- Drag each egg to the basket or tap an egg and then the basket. Leave the nesting hen alone.
+- Finish each game once per day to add its produce to your bag. A jug sells for 14 coins and an egg for 4. Each earns 3 more in town.
+- Brush, pet, play fetch or finish a chore to build friendship. Each activity gives half a heart once per day. Three hearts unlock a fourth egg or a golden fetch ball. Five cow hearts unlock a second jug. Missing a day never costs hearts.
+- Tap **Backpack → My animals** for today's progress. Tap the puppy to play. Choose **Change name** on an animal's page to give it a nickname. Nicknames stay with this browser's save.
 
 ## Running the game
 

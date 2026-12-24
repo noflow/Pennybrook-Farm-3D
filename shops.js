@@ -8,18 +8,19 @@ function townOffer(s){
   if(s.kind==='keeper')return [roomType(room.id).icon,room.id==='produce'?'Sell':'Shop'];
   return ['talk','Talk']
  }
- if(s.kind==='feed'&&farm.feed===farm.day)return ['heart','Visit'];
+ if(s.kind==='feed')return ['heart','Care'];
+ if(s.livestock)return s.away?['barn','Barn']:[s.kind,'Visit'];
  return offers[s.kind]||['compass','Guide']
 }
 const who=i=>farm.friends[i]?villagers[i].name:'New neighbour';
 const stockText=()=>seeds.map((s,i)=>farm.stock[i]+' '+s.name.toLowerCase()).join('  ·  ');
-const countGoods=()=>farm.goods.reduce((a,b)=>a+b,0);
+const countGoods=()=>farm.goods.reduce((a,b)=>a+b,0)+farm.pals.cow.count+farm.pals.hen.count;
 function goTo(kind){
  closePanel();
  if(room?.id===kind)return travel(places.find(s=>s.kind===(roomType(kind)?'keeper':kind==='home'?'bed':'feed')),true);
  if(room)leaveRoom();
  if(kind==='square')return travel(townCentre,true);
- if(kind==='farm')return travel({x:0,z:4.95},true);
+ if(kind==='farm')return travel({x:farmX,z:4.95},true);
  if(kind==='garden')return travel(plots[Math.max(0,farm.beds.indexOf(null))],true);
  travel(typeof kind==='number'?places.find(s=>s.kind==='friend'&&s.index===kind):places.find(s=>s.kind===kind),true)
 }
@@ -38,7 +39,7 @@ $('#jump').onclick=e=>{if(e.detail===0)jump()};
 function townPanel(){
  dialog('Town guide','town');
  note('Pick a place to walk there. You’ve met '+Object.keys(farm.friends).length+' of 5 neighbours.');
- for(const d of shops)option(d.icon,d.title,(farm.friends[d.keeper]?who(d.keeper)+'  ·  ':'')+({seeds:'Buy seeds',produce:'Sell crops for extra coins',tools:'Upgrade gear and buy boots'})[d.id],()=>goTo(d.id));
+ for(const d of shops)option(d.icon,d.title,(farm.friends[d.keeper]?who(d.keeper)+'  ·  ':'')+({seeds:'Buy seeds',produce:'Sell crops, milk and eggs',tools:'Upgrade gear and buy boots'})[d.id],()=>goTo(d.id));
  for(const i of [0,1]){
   const f=farm.friends[i],name=who(i);
   option(f?.gifted?'heart':'talk',name,f?(f.gifted?'Visit your friend':'Bring 1 '+seeds[i].name.toLowerCase()):i?'Beside the east bench':'By the flower beds',()=>goTo(i))
@@ -57,7 +58,8 @@ function bagPanel(){
  option('town','Town guide','Shops and neighbours  ·  '+Object.keys(farm.friends).length+' of 5 met',townPanel);
  option('basket','Harvest Market','Walk to town  ·  Sell for '+(value()+countGoods()*3)+' coins',()=>goTo('produce'));
  option('sprout','Walk to the garden',farm.harvest+' crops harvested',()=>goTo('garden'));
- option('barn','Visit the barn',farm.feed===farm.day?'Animals fed for today':'Feed the animals  ·  Earn 4 coins',()=>goTo('barn'));
+ option('barn','Visit the barn',farm.feed===farm.day?'Milking and egg gathering':'Feed the cow and hen',()=>goTo('barn'));
+ option('dog','My animals',farm.pals.dog.name+' and friends  ·  '+careCount()+' of 2 chores done',()=>carePanel(true));
  note(farm.coins+' coins  ·  '+['Small can','Large can','Irrigation'][farm.level]+(farm.boots?'  ·  Trail boots':''))
 }
 function talk(id){
@@ -105,16 +107,24 @@ function marketPanel(town=false,status=''){
  function sell(i){
   const amount=i<0?value()+countGoods()*bonus:seeds[i].price+bonus;
   if(!amount||(i>=0&&!farm.goods[i]))return;
-  if(i<0)farm.goods.fill(0);else farm.goods[i]--;
+  if(i<0){farm.goods.fill(0);for(const id of produce)farm.pals[id].count=0}
+  else farm.goods[i]--;
   farm.coins+=amount;saveFarm();marketPanel(town,'Earned '+amount+' coins')
  }
- option('coin',total?'Sell all  ·  '+total+' coins':'Your basket is empty',total?items():'Pick ripe vegetables to sell here.',()=>sell(-1),!total);
+ option('coin',total?'Sell all  ·  '+total+' coins':'Your basket is empty',total?items():'Bring ripe crops, milk or eggs to sell.',()=>sell(-1),!total);
+ for(const id of produce){
+  const p=farm.pals[id],type=animalTypes[id],price=type.price+bonus;
+  if(p.count)option(type.product,id==='cow'?'Sell 1 jug of milk':'Sell 1 egg',price+' coins  ·  '+p.count+' in bag',()=>{
+   if(!p.count)return;
+   p.count--;farm.coins+=price;saveFarm();marketPanel(town,'Earned '+price+' coins')
+  })
+ }
  if(town){
   seeds.forEach((s,i)=>{if(farm.goods[i])option(s.icon,'Sell 1 '+s.name.toLowerCase(),(s.price+bonus)+' coins  ·  '+farm.goods[i]+' in bag',()=>sell(i))});
-  note('Prices include a 3 coin town bonus for every vegetable.');
+  note('Prices include a 3 coin town bonus for every crop, jug of milk or egg.');
   option('exit','Back to the square','',()=>{closePanel();leaveRoom()})
  }else{
-  option('town','Walk to Harvest Market','Earn 3 extra coins per crop in town',()=>goTo('produce'));
+  option('town','Walk to Harvest Market','Earn 3 extra coins per item in town',()=>goTo('produce'));
   option('can','Walk to Copper Tools','Buy equipment in town',()=>goTo('tools'))
  }
 }

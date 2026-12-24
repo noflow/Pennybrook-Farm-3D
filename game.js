@@ -44,7 +44,7 @@ function canWalk(x,z,vault=false){
   if(Math.abs(x)>4.81||z< -3.61||z>3.972)return false;
   if(z>3.763&&Math.abs(x)> .836)return false
  }else{
- if(x< -13||x>37.04||z< -13||z>13)return false;
+ if(x< -18.4||x>37.04||z< (x<7.12?-16:-13)||z>13)return false;
  if(x>16.61&&z>5.68)return false;
  if(Math.abs(x-17)<.407&&Math.abs(z-townZ)>1.17)return false;
  if(Math.abs(x-riverX(z))<2.07&&Math.abs(z-bridgeZ)>.88&&!(Math.abs(z-2.2)<.72&&x<riverX(2.2)-.73))return false;
@@ -64,7 +64,7 @@ function stopMoving(){
 }
 let viewTilt,viewLength;
 function warp(x,z,turn,view){
- viewTilt=viewLength=null;reward=null;gesture.hidden=true;
+ viewTilt=viewLength=null;reward=null;gesture.hidden=true;cancelFetch();
  stopMoving();work=null;lift=rise=0;grounded={x,z};active=null;heading=turn;yaw=view;pitch=.30;zoom=7.6;
  pos.set(x,ground(x,z),z);hero.root.position.copy(pos);hero.root.rotation.y=turn;
  const side=[[1.32,.28],[-1.32,.28],[0,1.31],[0,-1.31],[0,0]].find(([dx,dz])=>canWalk(x+dx,z+dz))||[0,0];
@@ -114,7 +114,7 @@ function arrive(){
    autoYaw=-pi/2;pitch=.224;zoom=8.91;heading=pi*.5;
    if(innerWidth<841)tell('Pennybrook Square','town')
   }
-  else if(s?.x===0&&s.z===4.95){autoYaw=0;pitch=.3;zoom=7.6}
+  else if(s?.x===farmX&&s.z===4.95){autoYaw=0;pitch=.3;zoom=7.6}
   return
  }
  if(!nearby(s)){tell('Move closer to try again','boot');return}
@@ -140,7 +140,7 @@ function useNearby(){
 function centerView(){
  if(room){zoom=7.6;return}
  if(inTown()){pitch=.224;zoom=8.91;autoYaw=-pi/2;return}
- pitch=.36;zoom=7.6;autoYaw=Math.atan2(pos.x+2.4,pos.z-2)
+ pitch=.36;zoom=7.6;autoYaw=Math.atan2(pos.x-farmX+2.4,pos.z-2)
 }
 let reward=null;
 const gesture=$('#gesture'),quietMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -167,7 +167,7 @@ function perform(s,type){
 function tapWorld(x,y){
  const dogHit=project(dogPos.x,dogPos.y+.55,dogPos.z);
  if(dogHit.visible&&Math.hypot(x-dogHit.x,y-dogHit.y)<clamp(innerHeight/zoom*.47,26,76)){
-  petUntil=clock+1.66;celebrate(dogPos,dogPos.y+1.04,'heart');tell('Biscuit loves you!','heart');return
+  petPanel('dog');return
  }
  if(!room&&pos.x>14){
   for(const shop of shops){
@@ -178,6 +178,11 @@ function tapWorld(x,y){
    }
   }
  }
+ for(const s of places)if(s.livestock&&!s.away){
+  const a=project(s.anchor.x,s.h*.57,s.anchor.z),b=project(s.anchor.x,.03,s.anchor.z);
+  const size=Math.max(24,Math.abs(a.y-b.y)*1.03);
+  if(a.visible&&Math.hypot(x-a.x,y-a.y)<size&&(!room?!pinObscured(s):true)){travel(s,true);return}
+ }
  let p=rayToGround(x,y,.18);
  const tile=!room&&p&&plots.find(s=>Math.abs(s.x-p.x)<.75&&Math.abs(s.z-p.z)<.78);
  if(tile){travel(tile);return}
@@ -187,7 +192,7 @@ function tapWorld(x,y){
   if(a.visible&&Math.hypot(a.x-x,a.y-y)<26){travel(s);return}
  }
  for(const s of places){
-  if(s.kind==='plot')continue;
+  if(s.kind==='plot'||s.livestock)continue;
   if(s.kind==='keeper'||s.kind==='friend'){
    const npc=activePeople.find(n=>n.s===s),v=npc.a.root.position;
    let face=project(v.x,1.43,v.z);
@@ -204,7 +209,7 @@ function tapWorld(x,y){
  if(!p)return;
  if(room){p.x=clamp(p.x,-4.7,4.7);p.z=clamp(p.z,-3.6,3.9);travel(p);return}
  if(Math.abs(p.x-riverX(p.z))<1.95&&Math.abs(p.z-bridgeZ)>1.3&&p.z>0&&p.z<4.7){goTo('water');return}
- p.x=clamp(p.x,-13,37.02);p.z=clamp(p.z,-13,13);travel(p)
+ p.x=clamp(p.x,-18.4,37.02);p.z=clamp(p.z,-16,13);travel(p)
 }
 function steer(e){
  const r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width*.5,y=e.clientY-r.top-r.height*.5;
@@ -307,7 +312,8 @@ function walk(dt){
  if(u>=1)work=null;
  if(moveSpeed>.02&&(!crumbs.length||dist(crumbs.at(-1),pos)>.16))crumbs.push(pos.clone());
  let speed=0;
- if(crumbs.length){
+ if(fetchGame)speed=moveFetch(dt);
+ else if(crumbs.length){
   let p=crumbs[0],d=dist(dogPos,p);
   if(crumbs.length>6||dist(pos,dogPos)>1.66){
    const a=Math.atan2(p.x-dogPos.x,p.z-dogPos.z);
@@ -377,11 +383,11 @@ function breeze(t){
   puff.scale.setScalar(.82+u*.98);puff.material.opacity=.46*(1-u)
  });
  butterfly.visible=farm.minutes<1090;
- butterfly.position.set(3.6*Math.sin(t*.41)+.21,.63+.27*Math.cos(t*2.18),1.57+1.45*Math.cos(t*.74));
+ butterfly.position.set(farmX+3.6*Math.sin(t*.41)+.21,.63+.27*Math.cos(t*2.18),1.57+1.45*Math.cos(t*.74));
  butterfly.rotation.y=t*.52;
  butterfly.children.forEach((wing,i)=>wing.rotation.z=(i?1:-1)*(.51+.71*Math.sin(t*20)))
 }
-for(let [x,y,z] of [...streetLights.map(p=>[p.x,3.315,p.z]),[-6.69,1.71,-3.17],[-3.11,1.71,-3.17],[2.14,1.72,-4.24],[5.94,1.72,-4.24]]){
+for(let [x,y,z] of [...streetLights.map(p=>[p.x,3.315,p.z]),...[1,-1].flatMap(s=>[[homeSite.x+s*1.79,1.71,homeSite.z+2.55],[barnSite.x+s*1.9,1.72,barnSite.z+2.65]])]){
  const glow=new T.Sprite(new T.SpriteMaterial({map:soft,color:0xffb545,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));
  glow.position.set(x,y,z);glow.scale.set(2.9,2.7,1);scene.add(glow);windows.push(glow)
 }
@@ -434,6 +440,7 @@ function markers(){
   const a=project((s.anchor||s).x,s.h+.42+.047*Math.sin(clock*2),(s.anchor||s).z);
   const d=dist(pos,s),plot=s.kind==='plot';
   let visible=a.visible&&a.y>innerHeight*.145&&a.y<innerHeight*.79&&d<15&&d>.72;
+  if(s.livestock)visible=visible&&!s.away&&(room||d<8.65);
   if(plot)visible=visible&&!!farm.beds[s.index]&&(s===focus||s===active);
   if(visible&&Math.abs(a.x-innerWidth*.5)<innerHeight*.093&&a.y>innerHeight*.457&&a.y<innerHeight*.79)visible=false;
   if(work?.s===s)visible=false;
@@ -448,7 +455,7 @@ function markers(){
   const pin=s.pin;pin.hidden=!visible;
   if(!visible)continue;
   const [id,label]=offer(s);
-  const person=s.kind==='friend'||s.kind==='keeper',tag=person&&farm.friends[s.index]?who(s.index):'';
+  const person=s.kind==='friend'||s.kind==='keeper',tag=person&&farm.friends[s.index]?who(s.index):s.livestock&&d<4?farm.pals[s.kind].name:'';
   if(pin.dataset.symbol!==id+tag){pin.dataset.symbol=id+tag;pin.innerHTML=icon(id)+(tag?'<span>'+tag+'</span>':'');pin.setAttribute('aria-label',person?label+' '+who(s.index):label+' '+(roomType(s.kind)?.title||s.kind))}
   pin.classList.toggle('focus',s===focus);
   pin.style.transform='translate('+Math.round(a.x)+'px,'+Math.round(a.y)+'px) translate(-50%,-50%)'
@@ -483,7 +490,7 @@ const persistent=new Set([world,sun,sun.target,ambient,hero.root,dog.root,footSh
 for(const o of [...scene.children])if(!persistent.has(o))world.add(o);
 if(doors[farm.room])selectRoom(farm.room);else selectSurface(null,blockers);
 const valid=canWalk(farm.x,farm.z);
-warp(valid?farm.x:0,valid?farm.z:room?2.348:5.65,farm.angle,room?0:farm.yaw);
+warp(valid?farm.x:room?0:farmX,valid?farm.z:room?2.348:5.65,farm.angle,room?0:farm.yaw);
 resize();
 addEventListener('resize',()=>{resize();view(.001);dirty=true});
 view(.016);light();
