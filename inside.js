@@ -3,6 +3,7 @@ const rooms={};
 const roomType=id=>shops.find(s=>s.id===id);
 const roomTitle=id=>roomType(id)?.title||(id==='home'?'Farmhouse':'Sunny Barn');
 function rug(g,x,z,w,d,c){
+ if(d>2)fancyRug(g,x,z,w,d);
  box(g,c,x,.027,z,w,.052,d);
  for(let s of [-1,1]){
   box(g,cream,x,.059,z+s*(d/2-.152),w-.214,.017,.041);
@@ -73,8 +74,9 @@ function roomShell(g,id,color){
  spot('exit',0,3.92,1.042,.46)
 }
 function insideHouse(g){
+ cosyHouse(g);
  cabinet(g,3.246,-3.607,'home');
- windowBox(g,-2.862,2.481,-4.01,2.215,1.695,true);
+ windowBox(g,-2.862,2.481,-4.01,2.215,1.695,false);
  pot(g,4.371,0,2.634,1.663);
  rug(g,.682,.089,3.53,3.213,0x399897);
  for(let s of [-1,1]){
@@ -163,7 +165,7 @@ function buildRoom(id){
  else insideShop(g,root,people,d);
  bake(g,false);g.children[0].receiveShadow=false;
  root.visible=false;
- return {id,root,people,places,blockers,tick}
+ return {id,root,people,places,blockers,tick,lights:indoorLights(root,id)}
 }
 function selectRoom(id){
  if(room)room.root.visible=false;
@@ -175,9 +177,9 @@ function selectRoom(id){
  $('#markers').replaceChildren();
  for(let s of places)s.pin=null;
  if(room)room.root.visible=true;
- scene.background=room?new T.Color(0x45324a):null;
+ scene.background=room?roomBackdrop:null;
  scene.fog.density=room?.006:.022;
- farm.room=id||null;
+ farm.room=id||null;selectSurface(farm.room,blockers);
  active=null;dirty=true;resize()
 }
 function enterRoom(id){

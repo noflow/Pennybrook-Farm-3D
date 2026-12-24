@@ -116,8 +116,8 @@ function refresh(active,t){
  const [id,name]=offer(active),[type,task]=goal();
  travelHud();
  updateText('#time',icon(farm.minutes<1120?'sun':'moon')+'<span>Day '+farm.day+'<small>'+formatTime()+'</small></span>');
- updateText('#can',icon('can')+(farm.level===2?'Auto':farm.water+'/'+capacity()));
- updateText('#wallet',icon('coin')+farm.coins);
+ updateText('#can',icon('can')+(farm.level===2?'Auto':'<span style="--fill:'+Math.round(100*farm.water/capacity())+'%">'+farm.water+'/'+capacity()+'</span>'));
+ updateText('#wallet',icon('coin')+(farm.coins>=10000&&innerWidth<551?Math.floor(farm.coins/1000)+'k':farm.coins));
  updateText('#goal',icon(type)+task+icon('next'));
  updateText('#action',icon(active?id:type)+(active?name:'Guide'));
  updateText('#hint',t<helpUntil?(mobile?'Tap to walk  ·  Drag to look':'WASD to walk  ·  Drag to look'):'');

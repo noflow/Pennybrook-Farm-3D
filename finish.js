@@ -1,0 +1,174 @@
+'use strict';
+// Shared hand-painted surface maps. Fixed seeds keep the brushwork independent of world generation.
+function brushSeed(seed){
+ return ()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+}
+function tileSurface(){
+ const c=document.createElement('canvas'),n=512; c.width=c.height=n;
+ const ctx=c.getContext('2d'),r=brushSeed(964);
+ ctx.fillStyle='#808080';ctx.fillRect(0,0,n,n);
+ for(let [count,w,h,opacity] of [[110,65,43,.092],[550,26,14,.088],[2800,6,3,.14],[9900,1.6,1,.157]]){
+  for(let i=0;i<count;i++){
+   const x=r()*n,y=r()*n,rx=w*(.43+r()),ry=h*(.43+r()),a=(r()-.5)*.55;
+   ctx.globalAlpha=opacity;ctx.fillStyle=r()>.47?'#fff':'#000';
+   for(let u of [x,x<n/2?x+n:x-n])for(let v of [y,y<n/2?y+n:y-n]){
+    if(u+rx<0||v+ry<0||u-rx>n||v-ry>n)continue;
+    ctx.beginPath();ctx.ellipse(u,v,rx,ry,a,0,tau);ctx.fill()
+   }
+  }
+ }
+ // R for pigment, G for grass strokes, B for water flecks.
+ const pixels=ctx.getImageData(0,0,n,n),data=pixels.data;
+ for(let i=0;i<data.length;i+=4){data[i+1]=0;data[i+2]=0}
+ ctx.putImageData(pixels,0,0);ctx.globalCompositeOperation='lighter';
+ for(let i=0;i<168;i++){
+  const x=r()*(n-20)+10,y=r()*(n-20)+10;
+  ctx.globalAlpha=.28+r()*.65;ctx.strokeStyle='#00ff00';ctx.lineWidth=1.45+r();
+  for(let j=-1;j<=1;j++){
+   ctx.beginPath();ctx.moveTo(x+j*2,y);ctx.lineTo(x+j*5+.5,y-2-r()*4);ctx.stroke()
+  }
+ }
+ for(let i=0;i<330;i++){
+  ctx.globalAlpha=.32+r()*.62;ctx.fillStyle='#0000ff';ctx.beginPath();
+  ctx.ellipse(r()*n,r()*n,1+r()*6,.52+r()*1.63,.02,0,tau);ctx.fill()
+ }
+ const map=new T.CanvasTexture(c);map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=2;
+ return map
+}
+const paintMap=tileSurface(),surface={
+ grain:{value:paintMap},contactMap:{value:null},area:{value:new T.Vector4()},dusk:{value:0},inside:{value:0},time:{value:0}
+};
+const areas=new Map();
+function selectSurface(id,objects){
+ const indoor=!!id,key=id||'outside';
+ if(!areas.has(key)){
+  // Red stores soft contact shade. Green stores the pool of light under each lamp.
+  const w=indoor?12:56,h=indoor?10:32,x=indoor?-6:-16,z=indoor?-5:-16;
+  const c=document.createElement('canvas');c.width=indoor?512:1024;c.height=512;
+  const g=c.getContext('2d');g.scale(c.width/w,c.height/h);g.translate(-x,-z);
+  g.fillStyle='#000';g.fillRect(x,z,w,h);g.globalCompositeOperation='lighter';
+  function ovalShade(px,pz,dx,dz,amount,color='#f00'){
+   g.save();g.translate(px,pz);g.scale(dx,dz);g.globalAlpha=amount;
+   let gradient=g.createRadialGradient(0,0,0,0,0,1);
+   gradient.addColorStop(0,color);gradient.addColorStop(1,'#000');
+   g.fillStyle=gradient;g.fillRect(-1,-1,2,2);g.restore()
+  }
+  function edge(px,pz,dx,dz,spread,weight){
+   for(let j=0;j<=15;j++){
+    let d=spread*(j/15)**1.63;
+    g.fillStyle='red';g.globalAlpha=weight*(16-j)/136;
+    g.fillRect(px-dx-d,pz-dz-d,2*(dx+d),2*(dz+d))
+   }
+  }
+  for(let b of objects){
+   if(b.w<.22&&b.d<.22){ovalShade(b.x,b.z,.65,.56,.92);continue}
+   edge(b.x,b.z,b.w,b.d,b.low?.59:1.47,b.low?.65:1);
+   edge(b.x,b.z,b.w,b.d,.47,.82)
+  }
+  if(indoor){
+   for(let side of [-1,1]){
+    edge(side*5.16,0,.12,4.38,1.17,.94);
+    edge(side*3.14,4.34,2.01,.18,.82,.87);
+    ovalShade(side*4.39,2.71,.78,.7,.92);
+    ovalShade(side*4,-2.34,2.75,1.64,.72,'#0f0')
+   }
+   edge(0,-4.18,5.29,.14,1.55,1.16);
+   if(id==='home')ovalShade(0,-2.99,2.8,2.27,1,'#0f0')
+  }else{
+   for(let s of plots)edge(s.x,s.z,.675,.68,.315,.34);
+   for(let [u,v] of [[-4.9,-2.5],[4,-3.7],[-6.7,4.13],...streetLights.map(p=>[p.x,p.z]),...shops.map(d=>[doors[d.id].x,doors[d.id].z])]){
+    ovalShade(u,v,3.55,3.56,.96,'#0f0')
+   }
+   for(let side of [-1,1])for(let x of [1.2,2.82,4.37,5.82]){
+    ovalShade(townX+x,townZ+side*6.16,1.7,1.8,.37,'#0f0')
+   }
+   for(let k of [-1,1]){
+    ovalShade(-4.9+k*1.96,-3.12,1.93,.89,.86);
+    ovalShade(4.04+k*2.28,-4.21,1.78,.71,.68);
+    for(let s of shops)ovalShade(29.23,doors[s.id].z+k*1.86,1.18,.92,.78)
+   }
+  }
+  const map=new T.CanvasTexture(c);map.flipY=false;map.anisotropy=2;
+  areas.set(key,{map,area:new T.Vector4(x,z,1/w,1/h)})
+ }
+ const data=areas.get(key);
+ surface.contactMap.value=data.map;surface.area.value.copy(data.area);surface.inside.value=indoor?1:0
+}
+// Lambert lighting keeps the low-poly silhouettes. Use the same two maps across all batches.
+function paintMaterial(m,kind){
+ m.customProgramCacheKey=()=>kind;
+ m.onBeforeCompile=shader=>{
+  Object.assign(shader.uniforms,surface);
+  shader.vertexShader='varying vec3 worldP; varying vec3 localP;\n'+shader.vertexShader.replace('#include <project_vertex>',
+  'localP=transformed;worldP=(modelMatrix*vec4(transformed,1.)).xyz;\n#include <project_vertex>');
+  shader.fragmentShader=[
+   'varying vec3 worldP;varying vec3 localP;',
+   'uniform sampler2D grain,contactMap; uniform vec4 area;uniform float dusk,inside,time;',
+   shader.fragmentShader
+  ].join('\n').replace('#include <opaque_fragment>',[
+   'vec3 col=outgoingLight;',
+   'vec3 wn=normalize(inverseTransformDirection(normal,viewMatrix));',
+   'float rim=1.0-clamp(dot(normal,normalize(vViewPosition)),0.,1.);',
+   'vec2 base=worldP.xz;',
+   'vec2 groundLight=texture2D(contactMap,(base-area.xy)*area.zw).rg;',
+   'float low=1.-smoothstep(.05,1.45,worldP.y);',
+   'float level=smoothstep(.58,.94,wn.y);',
+   'float lit=groundLight.y*(dusk+inside*.28)*(1.-smoothstep(.2,3.2,worldP.y));',
+   'float strength=inside>.5?.59:.68;',
+   'float contact=groundLight.x*low*strength*mix(.33,1.,level);',
+   kind==='lawn'?
+   'vec3 pat=texture2D(grain,base*.139).rgb;float m=texture2D(grain,base*.062+.61).r;col*=vec3(.84,1.,.95)*(.985+(pat.r-.5)*.61+(m-.5)*.49-.266*pat.g+.113*pat.b);':
+   'vec2 uv=mix(vec2(localP.x+localP.z,localP.y*2.35),localP.xz,level);vec3 pat=texture2D(grain,uv*.238).rgb;float rough=mix(.156,.39,low*level);col*=1.+(pat.r-.51)*rough+pat.b*.12*low*level;',
+   'col*=vec3(1.-contact,1.-contact*.92,1.-contact*.74);',
+   'col+=vec3(1.,.79,.43)*rim*rim*rim*(.052+.098*max(0.,wn.y))*(1.-.82*dusk);',
+   'col+=dusk*(rim*rim*vec3(.045,.084,.14)+.036*diffuseColor.rgb)*(1.-level);',
+   'col+=lit*(diffuseColor.rgb*vec3(1.,.64,.25)*.78+vec3(.112,.05,.009));',
+   'outgoingLight=col;',
+   '#include <opaque_fragment>'
+  ].join('\n'))
+ };
+ return m
+}
+paintMaterial(solid,'finish');
+const lawn=paintMaterial(new T.MeshLambertMaterial({vertexColors:true}),'lawn');
+
+// Indexed chamfered edges, kept for foreground props to avoid extra draw calls.
+const bevelCache=new Map();
+function bevelBox(w,h,d,b){
+ const k=[w,h,d,b].join('/');
+ if(bevelCache.has(k))return bevelCache.get(k);
+ let half=[w/2,h/2,d/2],points=[],index=[],normal=[];
+ const signs=[-1,1],vertex=(s,a)=>3*((s[0]>0?1:0)+(s[1]>0?2:0)+(s[2]>0?4:0))+a;
+ for(let z of signs)for(let y of signs)for(let x of signs){
+  const s=[x,y,z];
+  for(let a=0;a<3;a++){
+   let n=V();
+   for(let j=0;j<3;j++){points.push(s[j]*(half[j]-(j===a?0:b)));n.setComponent(j,s[j]*(j===a?1:.09))}
+   normal.push(...n.normalize().toArray())
+  }
+ }
+ function face(a,b,c,d){
+  const v=i=>V().fromArray(points,i*3),q=v(a);
+  if(v(b).sub(q).cross(v(c).sub(q)).dot(q)<0){index.push(c,b,a);if(d!==undefined)index.push(d,c,a)}
+  else{index.push(a,b,c);if(d!==undefined)index.push(a,c,d)}
+ }
+ for(let i=0;i<24;i+=3)face(i,i+1,i+2);
+ for(let a=0;a<3;a++){
+  const i=(a+1)%3,j=(a+2)%3;
+  for(let v of signs){
+   let f=[-1,-1,-1];f[a]=v;
+   const p=(x,y)=>{f[i]=x;f[j]=y;return vertex(f,a)};
+   face(p(-1,-1),p(1,-1),p(1,1),p(-1,1));
+   for(let t of signs){
+    f[i]=v;f[j]=t;f[a]=-1;const one=vertex(f,i),two=vertex(f,j);
+    f[a]=1;face(one,two,vertex(f,j),vertex(f,i))
+   }
+  }
+ }
+ const out=geometry(points,index);out.setAttribute('normal',new T.Float32BufferAttribute(normal,3));
+ bevelCache.set(k,out);return out
+}
+function softBox(p,c,x,y,z,w,h,d,b=.038,tilt=0){
+ const o=shape(p,bevelBox(w,h,d,Math.min(b,w*.32,h*.32,d*.32)),c,x,y,z);
+ o.rotation.z=tilt;return o
+}

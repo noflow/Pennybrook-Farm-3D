@@ -2,7 +2,7 @@
 
 [Play the farm prototype](https://noflow.github.io/Pennybrook-Farm-3D/) · [Play the original Pennybrook Farm](https://noflow.github.io/Pennybrook-Farm/)
 
-A third-person farm for touch screens and desktop browsers. Start with six garden plots, a small watering can, a few seed packets and Biscuit the puppy. Tap the hat to design your farmer.
+A third-person farm for touch screens and desktop browsers. Start with six garden plots, a small watering can, a few seed packets and Biscuit the puppy. Tap the portrait in the top left to design your farmer. The bar under the water count shows how much is left in your can.
 
 ## Getting around
 

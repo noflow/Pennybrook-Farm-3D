@@ -24,8 +24,15 @@ function board(parent,text,x,y,z,w,h,paint){
  box(g,cream,0,0,.051,w,h,.072);
  const c=document.createElement('canvas');c.width=512;c.height=128;
  const ctx=c.getContext('2d');ctx.fillStyle='#'+paint.toString(16).padStart(6,'0');ctx.fillRect(0,0,512,128);
- ctx.font='1000 86px "Trebuchet MS",Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
- ctx.fillStyle='#fff6d6';ctx.fillText(text,256,69,458);
+ const shade=ctx.createLinearGradient(0,0,0,128);
+ shade.addColorStop(0,'#ffffff25');shade.addColorStop(.38,'#ffffff05');shade.addColorStop(1,'#25151033');
+ ctx.fillStyle=shade;ctx.fillRect(0,0,512,128);
+ ctx.strokeStyle='#ffe993c2';ctx.lineWidth=3;ctx.strokeRect(9,9,494,110);
+ ctx.font='900 81px "Trebuchet MS",Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.fillStyle='#552c2466';ctx.fillText(text,256,74,410);ctx.fillStyle='#fff6d6';ctx.fillText(text,256,69,410);
+ for(let x of [28,484]){
+  ctx.save();ctx.translate(x,64);ctx.rotate(pi/4);ctx.fillStyle='#ffd970';ctx.fillRect(-7,-7,14,14);ctx.restore()
+ }
  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
  shape(g,geo('plane',()=>new T.PlaneGeometry()),new T.MeshBasicMaterial({map:tex}),0,0,.091,w-.094,h-.094,1);
  return g
@@ -90,7 +97,7 @@ function storeFront(data,i){
   for(let k=0;k<6;k++){
    box(p,k%2?light:paint,0,top+.224+.216*k,s*(2.21-.396*k),6.024,.221,.573).rotation.x=s*.48
   }
-  for(let k=0;k<6;k++)box(p,wall,0,top+.107+k*.213,0,5.73,.232,4.21-k*.76);
+  if(s===1)for(let k=0;k<6;k++)box(p,wall,0,top+.107+k*.213,0,5.73,.232,4.21-k*.76);
  }
  box(p,paint,0,top+1.479,0,6.04,.284,.31);
  if(i===1){
@@ -111,6 +118,11 @@ function storeFront(data,i){
   box(p,cream,1.756,top+2.03,-.742,.804,.18,.791)
  }
  for(let s of [-1,1]){
+  for(let j=0;j<3;j++){
+   const vine=group(p,s*(2.593-.065*j),2.071+.141*j,2.379);
+   tuft(vine,0,0,0,.314);daisy(vine,0,.161,.159,.104,[0xffc04d,0xfff5d9,0xf47855][j])
+  }
+  for(let j=-2;j<=2;j++)box(p,cream,s*1.81+j*.212,2.161,2.321,.033,.287,.026,-.608);
   if(i===0)pot(p,1.85*s,.62,2.57,.97);
   if(i===1)crate(p,1.83*s,.614,2.6,s===1?1:0);
   if(i===2)toolDisplay(p,1.79*s,.638,2.603)
@@ -195,7 +207,12 @@ function town(){
    for(let a of [-1,1])for(let b of [-1,1])box(g,0x324348,s*x+a*.186,3.322,4.61+b*.186,.038,.692,.038);
    block(pt.x,pt.z,.22,.22);streetLights.push(pt)
   }
-  for(let j=0;j<3;j++)box(g,timber,5.47*s, .476+j*.245,4.11+j*.15,2.312,.151,.321);
+  for(let j=-1;j<2;j++)box(g,0xbf7041,5.47*s,.505,4.036+j*.206,2.344,.119,.187);
+  for(let j=0;j<2;j++)box(g,0xa36337,5.47*s,.822+j*.242,4.373+j*.05,2.354,.202,.103);
+  for(let j of [-1,1]){
+   box(g,0x30524e,5.47*s+j*.912,.74,4.50,.093,.786,.119).rotation.x=.166;
+   for(let n of [0,1])oval(g,0xe4ae5e,5.47*s+j*.912,.822+n*.242,4.309+n*.05,.06,.059,.029,6)
+  }
   for(let k of [-1,1])box(g,0x465361,5.47*s+k*.919,.283,4.11,.15,.497,.51);
   block(townX-4.11,townZ+s*5.47,.64,2.3);
   for(let j=0;j<32;j++){

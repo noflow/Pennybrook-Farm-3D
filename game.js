@@ -1,6 +1,6 @@
 'use strict';
 const env=landscape(),chimney=buildings(),animateAnimals=livestock();
-makeGarden();town();
+makeGarden();town();flowerBeds();
 let hero=farmer(farm.look);
 const dog=puppy(),dogPos=dog.root.position,pos=V(),crumbs=[];
 const footShade=contact(scene,0,0,1.62,1.3),pawShade=contact(scene,0,0,1.15,1);
@@ -18,15 +18,15 @@ function saveFarm(){
 }
 function changeLook(){
  scene.remove(hero.root);hero.root.traverse(o=>{if(o.isMesh)o.geometry.dispose()});
- hero=farmer(farm.look);hero.root.position.copy(pos);hero.root.rotation.y=heading
+ hero=farmer(farm.look);hero.root.position.copy(pos);hero.root.rotation.y=heading;previewLook($('#face'),true)
 }
-function previewLook(thumb){
+function previewLook(thumb,badge=false){
  const model=hero.root,oldPosition=model.position.clone(),oldTurn=model.rotation.y;
  const photo=new T.Scene(),lens=new T.PerspectiveCamera(34,thumb.width/thumb.height,.05,10);
- photo.background=new T.Color(0xade6cd);
+ photo.background=new T.Color(badge?0x62c7b1:0xade6cd);
  const key=new T.DirectionalLight(0xfff1cf,2.25);key.position.set(-3,5,4);
  photo.add(new T.HemisphereLight(0xffffff,0xffdca5,2),key,model);
- lens.position.set(0,1.64,4.28);lens.lookAt(0,1.12,0);
+ lens.position.set(0,badge?1.88:1.64,badge?2.18:4.28);lens.lookAt(0,badge?1.58:1.12,0);
  model.position.set(0,0,0);model.rotation.y=-.22;
  const w=canvas.width,h=canvas.height,s=Math.min(w/thumb.width,h/thumb.height);
  renderer.setViewport(0,0,s*thumb.width/renderer.getPixelRatio(),s*thumb.height/renderer.getPixelRatio());
@@ -62,7 +62,9 @@ function stopMoving(){
  axisX=axisY=0;joyId=-1;$('#thumb').style.transform='';keys.clear();touches.clear();
  destination=null;route=[];autoYaw=null;moveSpeed=0;followRoute=false
 }
+let viewTilt,viewLength;
 function warp(x,z,turn,view){
+ viewTilt=viewLength=null;reward=null;gesture.hidden=true;
  stopMoving();work=null;lift=rise=0;grounded={x,z};active=null;heading=turn;yaw=view;pitch=.30;zoom=7.6;
  pos.set(x,ground(x,z),z);hero.root.position.copy(pos);hero.root.rotation.y=turn;
  const side=[[1.32,.28],[-1.32,.28],[0,1.31],[0,-1.31],[0,0]].find(([dx,dz])=>canWalk(x+dx,z+dz))||[0,0];
@@ -140,14 +142,32 @@ function centerView(){
  if(inTown()){pitch=.224;zoom=8.91;autoYaw=-pi/2;return}
  pitch=.36;zoom=7.6;autoYaw=Math.atan2(pos.x+2.4,pos.z-2)
 }
+let reward=null;
+const gesture=$('#gesture'),quietMotion=matchMedia('(prefers-reduced-motion: reduce)');
+function celebrate(at,h,symbol){
+ if(quietMotion.matches)return;
+ gesture.innerHTML=icon(symbol);reward={at,h,start:clock}
+}
+function showGesture(){
+ if(!reward)return;
+ const {at,h,start}=reward,u=(clock-start)/1.08;
+ if(u>1){gesture.hidden=true;reward=null;return}
+ const a=project(at.x,h+.62*(1-(1-u)**2),at.z);
+ gesture.hidden=!a.visible;
+ const size=Math.min(1,u*6)*(1+.16*Math.sin(u*12)*Math.exp(-u*2));
+ gesture.style.opacity=clamp((1-u)*3.5,0,1);
+ gesture.style.transform='translate('+Math.round(a.x)+'px,'+Math.round(a.y)+'px) scale('+size+') rotate('+Math.sin(u*9)*7+'deg)'
+}
 function perform(s,type){
+ if(type==='harvest')celebrate(s,.69,seeds[farm.beds[s.index].id].icon);
+ if(type==='feed')celebrate(s,1.14,'heart');
  work={s,type,elapsed:0};aim(s);
  if(type==='water'){autoYaw=heading-pi-1.1;pitch=Math.max(.47,pitch)}
 }
 function tapWorld(x,y){
  const dogHit=project(dogPos.x,dogPos.y+.55,dogPos.z);
  if(dogHit.visible&&Math.hypot(x-dogHit.x,y-dogHit.y)<clamp(innerHeight/zoom*.47,26,76)){
-  petUntil=clock+1.66;tell('Biscuit loves you!','heart');return
+  petUntil=clock+1.66;celebrate(dogPos,dogPos.y+1.04,'heart');tell('Biscuit loves you!','heart');return
  }
  if(!room&&pos.x>14){
   for(const shop of shops){
@@ -320,10 +340,13 @@ function view(dt){
   yaw=nearAngle(yaw,autoYaw,1-Math.exp(-dt*5.9));
   if(Math.abs(Math.sin((yaw-autoYaw)/2))<.002)autoYaw=null
  }
- const targetY=pos.y-lift*.82+mix(2.08,.75,clamp((pitch-.34)/.8,0,1));
- const length=zoom*(camera.aspect<.75?1.12:1);
- const horizontal=length*Math.cos(pitch);
- camera.position.set(pos.x+Math.sin(yaw)*horizontal,targetY+Math.sin(pitch)*length,pos.z+Math.cos(yaw)*horizontal);
+ // Ease into the garden close-up and the wide view as the path meets the square.
+ const follow=1-Math.exp(-dt*(touches.size?25:10));
+ const length=zoom*(camera.aspect<.75?1.15:inTown()?1:1.08);
+ viewTilt=mix(viewTilt??pitch,pitch,follow);viewLength=mix(viewLength??length,length,follow);
+ const targetY=pos.y-lift*.82+mix(2.17,.75,clamp((viewTilt-.34)/.8,0,1));
+ const horizontal=viewLength*Math.cos(viewTilt);
+ camera.position.set(pos.x+Math.sin(yaw)*horizontal,targetY+Math.sin(viewTilt)*viewLength,pos.z+Math.cos(yaw)*horizontal);
  camera.lookAt(pos.x,targetY,pos.z);camera.updateMatrixWorld();sky.position.copy(camera.position);townMotion();
  for(let {o,x,z,w,d,height} of occluders){
   o.visible=true;
@@ -335,7 +358,7 @@ function view(dt){
  targetRing.visible=!!destination;
  if(destination)targetRing.position.set(destination.x,.066+ground(destination.x,destination.z),destination.z)
 }
-const sunset=new T.Color(0xffaf83),nightBlue=new T.Color(0x243065),dusk=new T.Color(0xdc8490),night=new T.Color(0x080f3d);
+const moonlight=new T.Color(0x9abfff),sunset=new T.Color(0xffaf83),nightBlue=new T.Color(0x243065),dusk=new T.Color(0xdc8490),night=new T.Color(0x080f3d);
 const windows=[];
 const smoke=Array.from({length:5},()=>{
  const puff=new T.Sprite(new T.SpriteMaterial({map:soft,color:0xfff8da,transparent:true,depthWrite:false}));
@@ -362,20 +385,44 @@ for(let [x,y,z] of [...streetLights.map(p=>[p.x,3.315,p.z]),[-6.69,1.71,-3.17],[
  const glow=new T.Sprite(new T.SpriteMaterial({map:soft,color:0xffb545,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));
  glow.position.set(x,y,z);glow.scale.set(2.9,2.7,1);scene.add(glow);windows.push(glow)
 }
+streetGlow();
 function light(){
- if(room){sun.color.setHex(0xffefd6);sun.intensity=1.76;ambient.color.setHex(0xfff6f0);ambient.groundColor.setHex(0xffdda8);ambient.intensity=2.148;return}
+ surface.time.value=clock;surface.dusk.value=0;
+ if(room){
+  const night=clamp((farm.minutes-1000)/200,0,1);
+  sun.color.setHex(0xffefd6).lerp(sunset,night);sun.intensity=1.76-.23*night;
+  ambient.color.setHex(0xfff6f0).lerp(nightBlue,.54*night);
+  ambient.groundColor.setHex(0xffdda8);ambient.intensity=2.148;
+  room.lights(clock,farm.minutes);return
+ }
+ pollen.material.uniforms.scale.value=canvas.height;
  const k=clamp((farm.minutes-1000)/205,0,1),late=clamp((farm.minutes-1100)/129,0,1);
- const gold=Math.sin(k*pi*.78);
- sun.color.setHex(0xffedc5).lerp(sunset,gold).lerp(nightBlue,late);sun.intensity=2.38-k*1.34;
- ambient.color.setHex(0xfff8ff).lerp(dusk,gold*.33).lerp(nightBlue,late*.86);ambient.groundColor.setHex(0xffdeb5).lerp(nightBlue,late*.9);
- ambient.intensity=1.94-.27*k;
- if(late)ambient.color.lerp(new T.Color(0x93b9ff),late*.36);
+ const dawn=clamp((616-farm.minutes)/220,0,1);
+ const gold=Math.sin(k*pi*.78)+.367*dawn;
+ surface.dusk.value=k;
+ sun.color.setHex(0xffefd5).lerp(sunset,gold).lerp(nightBlue,late);sun.intensity=2.42-k*1.25;
+ ambient.color.setHex(0xe1efff).lerp(dusk,gold*.33).lerp(nightBlue,late*.86);ambient.groundColor.setHex(0xffdbcc).lerp(nightBlue,late*.9);
+ ambient.intensity=1.98-.243*k;
+ if(late)ambient.color.lerp(moonlight,late*.58);
  const uniforms=sky.material.uniforms;
- uniforms.top.value.setHex(0x279ff0).lerp(dusk,k).lerp(night,late);
- uniforms.low.value.setHex(0xb3edff).lerp(sunset,k).lerp(nightBlue,late);
+ uniforms.top.value.setHex(0x259aff).lerp(dusk,k*.82+.12*dawn).lerp(night,late);
+ uniforms.low.value.setHex(0xadf0ff).lerp(sunset,k+.21*dawn).lerp(nightBlue,late);
  scene.fog.color.copy(uniforms.low.value);
  env.stars.material.opacity=late;env.stars.visible=late>0;
- for(let o of windows){o.visible=k>0;o.material.opacity=.85*k}
+ for(let o of windows){o.visible=k>0;o.material.opacity=.76*k}
+}
+// Skip pins on the far side of a building or tree. Leave room for the door itself.
+function pinObscured(s){
+ const a=s.anchor||s,cam=camera.position;
+ const dx=cam.x-a.x||.0001,dz=cam.z-a.z||.0001;
+ for(const b of occluders){
+  if(!b.o.visible)continue;
+  const tx=(b.x-a.x)/dx,tz=(b.z-a.z)/dz;
+  const wx=(b.w-.17)/Math.abs(dx),wz=(b.d-.17)/Math.abs(dz);
+  const t=Math.max(.059,tx-wx,tz-wz);
+  if(t<Math.min(.996,tx+wx,tz+wz)&&mix(s.h+.42,cam.y,t)<b.height-.26)return true
+ }
+ return false
 }
 function markers(){
  const focus=goal()[2],used=[];
@@ -387,12 +434,16 @@ function markers(){
   const a=project((s.anchor||s).x,s.h+.42+.047*Math.sin(clock*2),(s.anchor||s).z);
   const d=dist(pos,s),plot=s.kind==='plot';
   let visible=a.visible&&a.y>innerHeight*.145&&a.y<innerHeight*.79&&d<15&&d>.72;
-  if(plot)visible=visible&&(s===focus||s===active);
+  if(plot)visible=visible&&!!farm.beds[s.index]&&(s===focus||s===active);
   if(visible&&Math.abs(a.x-innerWidth*.5)<innerHeight*.093&&a.y>innerHeight*.457&&a.y<innerHeight*.79)visible=false;
   if(work?.s===s)visible=false;
   if(!room&&inTown()&&s.x<17)visible=false;
   if(!room&&pos.x<10&&s.x>17)visible=false;
-  if(visible&&used.some(pt=>Math.hypot(pt.x-a.x,pt.y-a.y)<37))visible=false;
+  if(visible&&!room&&pinObscured(s))visible=false;
+  if(visible){
+   a.x=clamp(a.x,20,innerWidth-20);
+   if(used.some(pt=>Math.hypot(pt.x-a.x,pt.y-a.y)<40))visible=false
+  }
   if(visible)used.push(a);
   const pin=s.pin;pin.hidden=!visible;
   if(!visible)continue;
@@ -414,7 +465,7 @@ function update(dt){
   animateAnimals(clock);breeze(clock);
   sprays.forEach((o,i)=>o.position.y=.776+.238*Math.abs(Math.sin(clock*5.45+i)))
  }
- animatePeople(dt);light();view(dt);markers();refresh(active,clock);
+ animatePeople(dt);light();view(dt);markers();showGesture();refresh(active,clock);
  if((saveIn-=dt)<=0)saveFarm()
 }
 let lastFrame=0,dirty=true;
@@ -430,7 +481,7 @@ function frame(now){
 world=group(scene);
 const persistent=new Set([world,sun,sun.target,ambient,hero.root,dog.root,footShade,pawShade,drops,targetRing]);
 for(const o of [...scene.children])if(!persistent.has(o))world.add(o);
-if(doors[farm.room])selectRoom(farm.room);
+if(doors[farm.room])selectRoom(farm.room);else selectSurface(null,blockers);
 const valid=canWalk(farm.x,farm.z);
 warp(valid?farm.x:0,valid?farm.z:room?2.348:5.65,farm.angle,room?0:farm.yaw);
 resize();
@@ -439,6 +490,7 @@ view(.016);light();
 for(const o of occluders)o.o.visible=true;
 if(room)renderer.shadowMap.needsUpdate=false;
 renderer.render(scene,camera);
+previewLook($('#face'),true);
 $('#hud').hidden=false;$('#loading').hidden=true;
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();saveFarm();$('#loading').hidden=false;$('#loadStatus').innerText='Reopening your farm…'});
 canvas.addEventListener('webglcontextrestored',()=>location.reload());

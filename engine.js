@@ -13,17 +13,17 @@ renderer.shadowMap.type=T.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate=false;
 renderer.shadowMap.needsUpdate=true;
 const ambient=new T.HemisphereLight(0xfff8ff,0xffdeb5,1.94),sun=new T.DirectionalLight(0xffedc5,2.38);
-sun.target.position.x=12;sun.position.set(-8,37,17);
+sun.target.position.x=12;sun.position.set(-12,34,16);
 scene.add(ambient,sun,sun.target);sun.castShadow=true;
 const mobile=matchMedia('(pointer:coarse)').matches;
-sun.shadow.mapSize.setScalar(mobile?1024:1536);
+sun.shadow.mapSize.setScalar(mobile?1536:2048);
 Object.assign(sun.shadow.camera,{left:-32,right:32,bottom:-32,top:32,near:1,far:88});
 sun.shadow.normalBias=.025;sun.shadow.bias=-.00028;sun.shadow.camera.updateProjectionMatrix();
 scene.fog=new T.FogExp2(0xb4e7fa,.022);
 const sky=new T.Mesh(new T.SphereGeometry(104,32,16),new T.ShaderMaterial({
  side:T.BackSide,depthWrite:false,uniforms:{top:{value:new T.Color(0x279ff0)},low:{value:new T.Color(0xb3edff)}},
  vertexShader:'varying float h; void main(){h=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:'uniform vec3 low;uniform vec3 top;varying float h; void main(){gl_FragColor=vec4(mix(low,top,smoothstep(-.07,.56,h)),1.);\n#include <colorspace_fragment>\n}'
+ fragmentShader:'uniform vec3 low;uniform vec3 top;varying float h; void main(){gl_FragColor=vec4(mix(low,top,smoothstep(-.045,.41,h)),1.);\n#include <colorspace_fragment>\n}'
 }));
 scene.add(sky);
 const matCache=new Map(),geoCache=new Map();
@@ -39,9 +39,17 @@ function group(parent,x=0,y=0,z=0){
 function shape(parent,g,c,x,y,z,w=1,h=1,d=1){
  const o=new T.Mesh(g,mat(c));o.position.set(x,y,z);o.scale.set(w,h,d);o.receiveShadow=true;parent.add(o);return o
 }
-function box(p,c,x,y,z,w,h,d,tilt=0){let o=shape(p,geo('cube',()=>new T.BoxGeometry()),c,x,y,z,w,h,d);o.rotation.z=tilt;return o}
-function oval(p,c,x,y,z,w,h=w,d=w,n=10){return shape(p,geo('ball'+n,()=>new T.SphereGeometry(.5,n,Math.max(5,n*.65|0))),c,x,y,z,w,h,d)}
-function gem(p,c,x,y,z,w,h=w,d=w,l=0){return shape(p,geo('gem'+l,()=>new T.IcosahedronGeometry(.55,l)),c,x,y,z,w,h,d)}
+function box(p,c,x,y,z,w,h,d,tilt=0){
+ if(Math.min(w,h,d)>=.109&&Math.max(w,h,d)>.385&&p!==staticLayer&&p!==farLayer)return softBox(p,c,x,y,z,w,h,d,.039,tilt);
+ let o=shape(p,geo('cube',()=>new T.BoxGeometry()),c,x,y,z,w,h,d);o.rotation.z=tilt;return o}
+function oval(p,c,x,y,z,w,h=w,d=w,n=10){
+ if(h<.026&&w>.06){
+  let o=shape(p,geo('disc',()=>new T.CircleGeometry(.5,7)),c,x,y+h*.29,z,w,d,1);o.rotation.x=-pi/2;return o
+ }
+ return shape(p,geo('ball'+n,()=>new T.SphereGeometry(.5,n,Math.max(5,n*.65|0))),c,x,y,z,w,h,d)}
+function gem(p,c,x,y,z,w,h=w,d=w,l=0){
+ if(!l&&Math.max(w,h,d)<.367)return shape(p,geo('petal',()=>new T.OctahedronGeometry(.595)),c,x,y,z,w,h,d);
+ return shape(p,geo('gem'+l,()=>new T.IcosahedronGeometry(.55,l)),c,x,y,z,w,h,d)}
 function tube(p,c,x,y,z,top,base,h,n=12){
  const r=Math.max(top,base);
  return shape(p,geo('pipe'+n+'/'+(top/r).toFixed(3)+'/'+(base/r).toFixed(3),()=>new T.CylinderGeometry(top/r,base/r,1,n)),c,x,y,z,r,h,r)
@@ -74,7 +82,7 @@ function bake(root,casts=true,material=solid){
   for(let i=0;i<a.count;i++){
    v.fromBufferAttribute(a,i).applyMatrix4(m);ps.push(v.x,v.y,v.z);
    temp.fromBufferAttribute(b,i).applyNormalMatrix(norm);ns.push(temp.x,temp.y,temp.z);
-   const shade=1+Math.min(.09,a.getY(i)*.14);
+   const shade=.945+clamp(a.getY(i)*.235,-.19,.13);
    if(attrs.color)rgb.push(attrs.color.getX(i),attrs.color.getY(i),attrs.color.getZ(i));
    else rgb.push(col.r*shade,col.g*shade,col.b*shade)
   }
@@ -93,7 +101,7 @@ function radial(){
  let c=document.createElement('canvas');c.width=c.height=96;let ctx=c.getContext('2d');
  let g=ctx.createRadialGradient(48,48,0,48,48,48);g.addColorStop(0,'#fff');g.addColorStop(.42,'#ffffffa9');g.addColorStop(1,'#ffffff00');ctx.fillStyle=g;ctx.fillRect(0,0,96,96);return new T.CanvasTexture(c)
 }
-const soft=radial(),shadeMat=new T.MeshBasicMaterial({color:0x35220e,map:soft,transparent:true,opacity:.47,depthWrite:false});
+const soft=radial(),shadeMat=new T.MeshBasicMaterial({color:0x271531,map:soft,transparent:true,opacity:.58,depthWrite:false});
 function contact(parent,x,z,w,d,y=.027){
  const m=shape(parent,geo('plane',()=>new T.PlaneGeometry()),shadeMat,x,y,z,w,d,1);m.rotation.x=-pi/2;return m
 }

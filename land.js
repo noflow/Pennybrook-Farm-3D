@@ -1,7 +1,7 @@
 'use strict';
 const timber=0x895036,honey=0xd18a45,cream=0xffedbe,white=0xfff8db,ink=0x412e32,stone=0x8a8b80;
 const windThings=[],motes=[],clouds=[];
-const waterMat=new T.MeshPhongMaterial({color:0x31c6da,shininess:55,specular:0x84efff,side:T.DoubleSide});
+const waterMat=new T.MeshPhongMaterial({color:0x86d9ef,shininess:55,specular:0x84efff,side:T.DoubleSide});
 function terrain(){
  const pos=[],rgb=[],indices=[],steps=96,cols=139;
  for(let zi=0;zi<=steps;zi++)for(let xi=0;xi<=cols;xi++){
@@ -9,12 +9,12 @@ function terrain(){
   const idx=zi*(cols+1)+xi;
   const y=Math.min(1,Math.max(0,Math.max(Math.max(-x-18,x-38),Math.abs(z)-16)/9))*(1.4+Math.sin(x*.4)*.8+Math.sin(z*.36));
   pos.push(x,y,z);
-  const c=new T.Color(0x7dbc52).lerp(new T.Color(0xbfde69),clamp(.5+.21*Math.sin(x*1.2+z*.75)+.12*Math.sin(z*2.4)+between(-.18,.19),0,1));
-  if(Math.hypot(x,z)<9)c.lerp(new T.Color(0xcde272),.25);
+  const c=new T.Color(0x68bf70).lerp(new T.Color(0xaddf64),clamp(.5+.21*Math.sin(x*1.2+z*.75)+.12*Math.sin(z*2.4)+between(-.18,.19),0,1));
+  if(Math.hypot(x,z)<9)c.lerp(new T.Color(0xc4e76e),.25);
   rgb.push(c.r,c.g,c.b);
   if(xi&&zi)indices.push(idx-cols-2,idx-1,idx,idx-cols-2,idx,idx-cols-1)
  }
- shape(scene,geometry(pos,indices,rgb),solid,0,0,0);
+ shape(scene,geometry(pos,indices,rgb),lawn,0,0,0);
  for(let band=0;band<2;band++)for(let i=0;i<34;i++){
   let a=i*tau/34,r=(band?between(45,56):between(30,40))+Math.max(0,Math.cos(a))*22,h=band?between(9,21):between(5,12);
   const m=gem(backHills,band?pick([0x779fc0,0x6f9cb3,0x668eae]):pick([0x78ae6a,0x85bd77,0x67a774]),r*Math.cos(a),-.85,r*Math.sin(a),between(18,28),h*1.65,between(18,26),1);
@@ -46,9 +46,9 @@ function trail(points,width,y=.01){
  }
  const g=geometry(arr,ix);g.computeBoundingBox();
  if(g.attributes.normal.getY(1)<0){for(let i=0;i<ix.length;i+=3){const p=ix[i];ix[i]=ix[i+1];ix[i+1]=p}g.setIndex(ix);g.computeVertexNormals()}
- shape(staticLayer,g,0xebb771,0,0,0);
+ shape(staticLayer,g,0xe5b77e,0,0,0);
  for(const i of [0,1]){
-  let v=curve.getPoint(i);tube(staticLayer,0xebb771,v.x,y-.01,v.z,width*.5,width*.5,.02,16)
+  let v=curve.getPoint(i);tube(staticLayer,0xe5b77e,v.x,y-.01,v.z,width*.5,width*.5,.02,16)
  }
 }
 function fence(a,b,panels,color=0xfce0a1,solidFence=false){
@@ -136,10 +136,10 @@ function tree(x,z,s,pine=false,details=true){
   gem(p,c[2],-.27,3.94,.19,1.91,1.44,1.98,1);
   if(details)for(let j=0;j<12;j++){
    let a=j*tau/12;
-   oval(p,pick([0xff4733,0xef3022,0xff6d2c]),Math.cos(a)*1.63,between(2.23,3.12),Math.sin(a)*1.63,.273,.273,.27,7)
+   apple(p,pick([0xff4733,0xef3022,0xff6d2c]),Math.cos(a)*1.736,between(2.23,3.12),Math.sin(a)*1.736)
   }
  }
- if(details){block(x,z,.43*s,.43*s);contact(scene,x,z,s*3.3,s*3);hideable(bake(p),x,z,2.83*s,2.98*s,4.4*s)}
+ if(details){dressTree(p,pine);block(x,z,.43*s,.43*s);contact(scene,x,z,s*3.3,s*3);hideable(bake(p),x,z,2.83*s,2.98*s,4.4*s)}
 }
 function blooms(p,x,y,z,size,color){
  const a=rnd()*tau,h=size*1.4;
@@ -155,15 +155,15 @@ function meadow(){
   const x=between(-19,19),z=between(-16,18);
   if(Math.abs(x-riverX(z))<2||Math.abs(x)<1.11||x>-5&&x<-.2&&z>-.5&&z<4||Math.abs(z-2.2)<1.1&&x>0||x<0&&Math.abs(z+1.4)<1.1||x>0&&Math.abs(z+2.51)<1.7)continue;
   const s=between(.07,.23);
-  if(i%2)oval(plants,pick([0x9fc957,0xb2d25a,0x86bd4c,0xafd765]),x,.007,z,s*2.52,.01,s,6);
-  else for(let j=-1;j<2;j++)gem(plants,pick([0x7fb332,0x78a83e,0x98c348,0xb9dc60]),x+j*s*.36,.035,z,s*.34,s*1.12,s*.32).rotation.z=-j*.45;
+  if(i%2)oval(plants,pick([0x84bf56,0xa8d755,0x67aa53,0xafdb62]),x,.007,z,s*2.52,.01,s,6);
+  else for(let j=-1;j<2;j++)gem(plants,pick([0x499f39,0x64af39,0x97c83f,0xc2ea58]),x+j*s*.36,.035,z,s*.34,s*1.12,s*.32).rotation.z=-j*.45;
   if(i%23===0)blooms(plants,x,0,z,between(.115,.21),pick([0xffffff,0xffb436,0xff8463,0xff92c8]))
  }
  for(let i=0;i<70;i++){
   let a=tau*i/70,r=between(21,29);
   const x=r*Math.cos(a),z=r*Math.sin(a);if(Math.abs(x-riverX(z))>2.5)tree(x>14&&Math.abs(z)<16?x+23:x,z,between(.85,1.82),i%3!==0,false)
  }
- for(const [x,z,s,pine] of [[-10,-6,1.65],[-9,-1.2,1],[-11.3,4.7,1.28,1],[-7,10.7,1.1],[-3,12.3,1.21,1],[3.8,11.9,1.24],[7.2,7.8,1.19],[7.5,-10.9,1.4,1],[-1.65,-10.1,.91],[-9.4,-11.35,1.52,1],[14.5,-8,1.49,1],[15,4.3,1.14],[14.3,8.6,1.22,1],[-12,9,.95]])tree(x,z,s,pine);
+ for(const [x,z,s,pine] of [[-10,-6,1.65],[-9,-1.2,1],[-11.3,4.7,1.28,1],[-7,10.7,1.1],[-4.61,12.85,1.12,1],[4.84,12.92,1.14],[6.89,10.92,1.16],[7.5,-10.9,1.4,1],[-1.65,-10.1,.91],[-9.4,-11.35,1.52,1],[14.5,-8,1.49,1],[15,4.3,1.14],[14.3,8.6,1.22,1],[-12,9,.95]])tree(x,z,s,pine);
  for(let i=0;i<105;i++){
   const x=between(-16,18),z=pick([-14.1,14.5])+between(-.66,.66);
   if(Math.abs(x-riverX(z))>2)gem(farLayer,pick([0x639d3a,0x408247,0x92bb38]),x,.34,z,1.84,between(.8,2.36),1.76,1)

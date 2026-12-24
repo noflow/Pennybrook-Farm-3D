@@ -23,6 +23,34 @@ const capacity=()=>farm.level?8:3;
 const ready=b=>b&&b.age>=seeds[b.id].days;
 const dry=b=>b&&!ready(b)&&!b.wet;
 const value=()=>farm.goods.reduce((n,count,i)=>n+seeds[i].price*count,0);
+// A double-sided leaf with a folded midrib. The tip arches back down on corn.
+function leafBlade(type){
+ return geo('blade'+type,()=>{
+  const pts=[],idx=[];
+  const outline=[
+   [[.32,.082,.125],[.51,.147,.234],[.74,.237,.185],[.91,.288,.143]],
+   [[.29,.155,.102],[.52,.298,.253],[.75,.439,.179],[.91,.469,.108]],
+   [[.25,.108,.115],[.49,.278,.17],[.73,.48,.148],[.9,.55,.084]],
+   [[.34,.172,.231],[.67,.39,.307],[.90,.50,.176]]
+  ][type];
+  const tip=[.28,.394,.383,.517][type];
+  for(let side of [1,-1]){
+   let start=pts.length/3;
+   pts.push(0,0,0);
+   for(let [u,v,w] of outline){
+    pts.push(u,v,-w*side,u,v+w*.34,0,u,v,w*side)
+   }
+   const tipIndex=pts.length/3;
+   pts.push(1,tip,0);
+   for(let lane=0;lane<2;lane++){
+    let a=start+1+lane;idx.push(start,a+1,a);
+    for(let j=1;j<outline.length;j++,a+=3)idx.push(a,a+1,a+3,a+3,a+1,a+4);
+    idx.push(a,a+1,tipIndex)
+   }
+  }
+  return geometry(pts,idx)
+ })
+}
 function crop(o,id,age){
  const mature=age>=seeds[id].days;
  if(!age){
@@ -33,8 +61,17 @@ function crop(o,id,age){
  const leafy=(p,r,y,n,tilt=.88)=>{
   for(let i=0;i<n;i++){
    const leaf=group(p,0,y,0);leaf.rotation.y=i*tau/n+y*9;
-   const shape=gem(leaf,i%2?0x5fbc34:0x388b3d,r*.3,r*.36,0,r*.39,r*1.15,r*.5,1);
-   shape.rotation.z=-tilt
+   const kind=age===1?3:id;
+   const green=[[0x479431,0x79bb32,0x378e43],[0x337637,0x5caf3e,0x27844d],[0x449438,0x74b737,0x4da740],[0x69c735,0x309947]][kind];
+   const length=r*(1+.135*Math.sin(i*7+y*23));
+   const blade=shape(leaf,leafBlade(kind),green[i%green.length],0,0,0,length,length,length);
+   blade.rotation.z=1.332-tilt+.19*Math.sin(i*4+y*8);
+   if(kind===0){
+    for(let s of [-1,1]){
+     const branch=shape(blade,leafBlade(0),i%2?0x4da333:0x77be38,.34,.103,0,.497,.5,.43);
+     branch.rotation.y=s*.55;branch.rotation.z=-.14
+    }
+   }
   }
  };
  for(let x of [-.28,.28])for(let z of [-.29,.29]){
@@ -42,26 +79,36 @@ function crop(o,id,age){
   if(age===1){leafy(p,.24,.005,2);continue}
   if(id===0){
    if(mature){tube(p,0xfe701d,0,.069,0,.146,.063,.251,9);oval(p,0xff8726,0,.193,0,.294,.122,.291)}
-   leafy(p,mature?.425:.316,mature?.2:0,6,.57);
+   leafy(p,mature?.51:.375,mature?.19:.012,6,.54);
   }else if(id===1){
    const h=age===2?.41:.76;
    rod(p,0x317139,[0,0,0],[0,h,0],.034);
-   for(let y=.14;y<h+.04;y+=.224)leafy(p,.32,y,4,1.03);
+   for(let y=.14;y<h+.04;y+=.224)leafy(p,.325,y,5,1.23);
    if(age>2)for(let i=0;i<3;i++){
     let a=tau*i/3,h=.33+.133*i;
     const q=group(p,Math.cos(a)*.226,h,Math.sin(a)*.226);
-    oval(q,mature?0xed351d:0xffdc3b,0,0,0,mature?.284:.115,mature?.263:.105,mature?.28:.11);
-    leafy(q,.09,mature?.112:.05,5,1.3)
+    q.rotation.y=-a;
+    if(mature){
+     oval(q,0xf13621,0,0,0,.295,.275,.29);
+     oval(q,0xffb276,.117,.081,.01,.039,.046,.033,6);
+     leafy(q,.101,.126,5,1.67)
+    }else{
+     for(let j=0;j<5;j++)gem(q,0xffe95e,0,.065*Math.sin(j*tau/5),.065*Math.cos(j*tau/5),.07,.083,.079);
+     oval(q,0xff9d23,.03,0,0,.061,.062,.061,6)
+    }
    }
   }else{
    const h=.345*(age-1);
    rod(p,0x84a830,[0,0,0],[0,h,0],.035);
-   for(let i=0;i<age;i++)leafy(p,.384,i*h/age,2,.64);
+   for(let i=0;i<age;i++)leafy(p,.395,i*h/age,2,.9);
    if(age>=4)for(let s of [-1,1]){
     const cob=group(p,.12*s,h*.61,0);cob.rotation.z=-s*.414;
     oval(cob,mature?0xffbd22:0xaec837,0,0,0,.189,.454,.19);
-    leafy(cob,.218,-.16,3,.41);
-    if(mature)for(let j=0;j<3;j++)ring(cob,0xffdb51,0,-.06+j*.076,0,.09,.013).rotation.x=pi/2
+    leafy(cob,mature?.235:.29,-.193,3,mature?.52:.416);
+    if(mature)for(let j=0;j<4;j++)for(let k=0;k<8;k++){
+     const a=k*pi*.25,rad=j===3?.065:.084;
+     gem(cob,j%2?0xffda39:0xffcc27,Math.sin(a)*rad,-.047+j*.064,Math.cos(a)*rad,.069,.071,.071)
+    }
    }
    if(mature)for(let k=-1;k<=1;k++)rod(p,0xedba43,[0,h,0],[k*.08,h+.19,0],.014)
   }
@@ -78,8 +125,16 @@ function drawBed(i){
   oval(p,c,0,.139,j*.263,1.474,.103,.354,8);
   for(let k=0;k<3;k++)gem(p,wet?0x57301e:0x96542f,Math.sin(k*4+j)*.51,.19,j*.26,.074,.043,.054)
  }
+ for(let side of [-1,1]){
+  softBox(p,0xb87545,side*.666,.126,0,.076,.134,1.416,.023);
+  softBox(p,0xc08451,0,.127,side*.672,1.417,.144,.081,.023);
+  for(let j of [-1,1]){
+   softBox(p,0xd3944e,side*.648,.147,j*.657,.132,.147,.132,.014);
+   tube(p,0xffdc7e,side*.648,.231,j*.657,.037,.031,.022,7)
+  }
+ }
  if(!b){
-  for(let dir of [0,1])box(p,cream,0,.203,0,dir?.484:.135,.03,dir?.135:.484)
+  for(let dir of [0,1])softBox(p,0xffedb4,0,.213,0,dir?.458:.112,.056,dir?.112:.458,.017)
  }else crop(p,b.id,b.age);
  if(farm.level===2){
   tube(p,0x3b6c74,.57,.279,.55,.05,.05,.31);

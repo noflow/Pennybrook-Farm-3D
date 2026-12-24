@@ -84,6 +84,7 @@ function house(){
  for(let i=0;i<4;i++)box(p,0xffc08a,-1.95,4.18+i*.27,-.8,.722,.048,.741);
  box(p,rust,-1.95,5.22,-.8,.906,.286,.89);
  for(let k of [-1,1])for(let j=0;j<4;j++)gem(p,j%2?0x458335:0x709a28,k*(2.86-j*.393),.416,f+.375,.91,.927,.84,1);
+ cottageFinish(p,f);
  hideable(bake(p),x,z,w+.56,d+.57,4.8);
  spot('home',x,z+f+1.02,2.15,1.42);
  return {x:x-1.95,z:z-.8}
@@ -120,6 +121,7 @@ function barn(){
  tube(p,0x324969,0,6.28,-.41,.077,1.04,.656,4).rotation.y=pi/4;
  rod(p,ink,[0,6.49,-.41],[0,7.229,-.41],.039);
  box(p,0xf5bf45,.353,7.01,-.41,.681,.334,.07);
+ barnFinish(p,f);
  hideable(bake(p),x,z,w+.51,f*2+.5,6.36);
  spot('barn',x,z+f+.69,2.25,1.55);
  const silo=group(scene,7.07,0,-8.7);
@@ -132,6 +134,11 @@ function stand(){
  const p=group(scene,-7,0,3.2);block(-7,3.2,2.9,1.52);contact(scene,-7,3.2,4.7,2.4);
  p.rotation.y=.4;
  box(p,timber,0,.476,0,3,.947,1.35);
+ for(let i=-1;i<=1;i++){
+  let h=1.939+.087*Math.abs(i);
+  rod(p,timber,[i*.735-.365,h-.065*i,.84],[i*.735+.365,h+.065*i,.84],.016,5);
+  tube(p,[0xff8742,0xffdb4f,0xf76d58][i+1],i*.735,h-.163,.84,.187,.003,.317,4)
+ }
  for(let k=-5;k<=5;k++)box(p,k%2?honey:0xe2a45a,k*.263,.481,.693,.248,.894,.129);
  box(p,0x9b5327,0,.954,0,3.22,.156,1.52);
  for(let s of [-1,1])box(p,timber,1.395*s,1.47,-.39,.151,2.94,.16);
