@@ -3,7 +3,7 @@ const skins=[0xffc68d,0xe7995f,0xa75c37,0x714532],hairColors=[0x5b3327,0xef9f36,
 const clothColors=[0xf35838,0x14947f,0x7961c6,0xf3a224,0xd34870];
 function farmer(look){
  const root=group(scene),body=group(root,0,.64,0),chest=group(body),head=group(body,0,.807,.02);
- const skin=skins[look.skin],hair=hairColors[look.hair],shirt=clothColors[look.shirt],jeans=0x225884,boot=0x7d3b21;
+ const skin=skins[look.skin],hair=hairColors[look.hair],shirt=clothColors[look.shirt],jeans=look.npc?0x664235:0x225884,boot=0x7d3b21;
  oval(chest,jeans,0,.041,0,.591,.399,.422);
  tube(chest,shirt,0,.323,0,.234,.264,.475);
  box(chest,jeans,0,.242,.197,.362,.31,.074);
@@ -14,6 +14,10 @@ function farmer(look){
   oval(chest,0xffcd32,s*.149,.348,.237,.058)
  }
  oval(chest,shirt,0,.549,0,.523,.155,.5);oval(chest,cream,0,.559,0,.383,.127,.351);
+ if(look.npc){
+  box(chest,cream,0,.189,.247,.426,.325,.029);
+  box(chest,shirt,0,.228,.271,.267,.127,.031);
+ }else{
  // Small leather pack with straps, a folded map, and a brass clasp.
  box(chest,0x764230,0,.284,-.265,.448,.411,.21);
  box(chest,0xd88736,0,.291,-.307,.405,.369,.19);
@@ -21,6 +25,7 @@ function farmer(look){
  box(chest,0xffc646,0,.303,-.44,.077,.094,.04);
  rod(chest,0x58a99b,[-.272,.498,-.31],[.272,.498,-.31],.075);
  for(let k of [-1,1])rod(chest,timber,[k*.123-.025,.498,-.31],[k*.123+.025,.498,-.31],.079);
+ }
  bake(chest,false);
  oval(head,skin,0,.063,.035,.836,.791,.799,20);
  oval(head,hair,0,.148,-.067,.897,.886,.859,16);
@@ -41,6 +46,18 @@ function farmer(look){
   oval(head,hair,s*.391,-.462,-.173,.195,.175,.19)
  }
  const hat=group(head,0,.354,0);hat.rotation.x=-.084;
+ if(look.npc){
+  const cap=look.hat;
+  if(look.style){
+   oval(head,hair,0,.527,-.123,.507,.409,.483);
+   for(let s of [-1,1])oval(head,cap,s*.152,.473,.304,.331,.232,.166).rotation.z=.33*s;
+   oval(head,white,0,.451,.36,.127);
+  }else{
+   oval(head,cap,0,.311,-.029,.987,.555,.962,14);
+   oval(head,cap,0,.293,.349,1.082,.103,.596);
+   oval(head,white,0,.41,.401,.127)
+  }
+ }else{
  const straw=0xffc15a;
  tube(hat,straw,0,.049,0,.68,.737,.075,32);
  ring(hat,0xc67c29,0,.026,0,.725,.031).rotation.x=pi/2;
@@ -51,6 +68,7 @@ function farmer(look){
  const flower=group(hat,-.398,.214,-.306);flower.rotation.y=.83;
  for(let j=0;j<6;j++)oval(flower,white,Math.cos(j*pi/3)*.092,Math.sin(j*pi/3)*.092,-.035,.123,.126,.077);
  oval(flower,0xffac10,0,0,-.077,.132);
+ }
  bake(head,false);
  const legs=[],arms=[];
  for(let s of [-1,1]){

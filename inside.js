@@ -1,0 +1,204 @@
+'use strict';
+const rooms={};
+const roomType=id=>shops.find(s=>s.id===id);
+const roomTitle=id=>roomType(id)?.title||(id==='home'?'Farmhouse':'Sunny Barn');
+function rug(g,x,z,w,d,c){
+ box(g,c,x,.027,z,w,.052,d);
+ for(let s of [-1,1]){
+  box(g,cream,x,.059,z+s*(d/2-.152),w-.214,.017,.041);
+  box(g,cream,x+s*(w/2-.152),.059,z,.041,.017,d-.26);
+  for(let j=0;j<16;j++)box(g,cream,x-w*.46+w*.92*j/15,.034,z+s*d/2,.051,.031,.178)
+ }
+}
+function cabinet(g,x,z,id){
+ const r=group(g,x,0,z),w=2.506;
+ box(r,0x995338,0,1.379,0,w,2.766,.548);
+ for(let s of [-1,1])box(r,timber,s*1.238,1.397,.194,.113,2.822,.685);
+ for(let i=0;i<4;i++){
+  box(r,honey,0,.261+i*.838,.191,w+.16,.123,.821);
+  if(i===3)break;
+  for(let j=0;j<2;j++){
+   const a=j*1.164-.587,y=.317+i*.838;
+   if(id==='tools'&&i===0)toolDisplay(r,a,y,.278);
+   else if(id==='seeds'){
+    for(let k=-1;k<=1;k++){
+     const color=[0xf1a235,0xef7760,0xfad445][i];
+     box(r,cream,a+k*.348,y+.282,.255,.308,.55,.229);
+     box(r,color,a+k*.348,y+.11,.38,.305,.207,.025);
+     gem(r,0x5eab46,a+k*.348,y+.351,.391,.151,.226,.051)
+    }
+   }else if(id==='produce')crate(r,a,y,.214,i);
+   else for(let k=-2;k<=2;k++){
+    const h=between(.36,.688),c=pick([0xe8634a,0xffbd34,0x458588,0x68ac70,0xfff1be,0x4b6487]);
+    if(id==='tools'){
+     tube(r,k%2?0x63849b:0xc87239,a+k*.214,y+h/2,.372,.091,.09,h,8);
+     tube(r,cream,a+k*.214,y+h,.372,.112,.108,.08,8)
+    }else{
+     box(r,c,a+k*.218,y+h*.5,.32,.196,h,.313);
+     box(r,cream,a+k*.218,y+.135,.493,.184,.037,.023)
+    }
+   }
+  }
+ }
+ block(x,z+.13,w,.919)
+}
+function roomShell(g,id,color){
+ const barn=id==='barn',wall=barn?0xc37946:0xffe1ae;
+ box(g,0x77412b,0,-.259,0,10.82,.428,8.87);
+ for(let j=0;j<23;j++){
+  const x=(j-11)*.46;
+  box(g,pick(barn?[0xc37e49,0xcf9053,0xd69359]:[0xe9ae69,0xe7a461,0xecb373,0xe9b270]),x,-.048,0,.448,.095,8.68);
+  for(let k=0;k<2;k++)box(g,0xc68c55,x,.004,-3.418+(j%3)*.856+k*3.73,.438,.009,.017)
+ }
+ box(g,wall,0,2.155,-4.212,10.74,4.327,.25);
+ box(g,color,0,.515,-4.054,10.41,1.03,.168);
+ for(let i=-10;i<=10;i++)box(g,0xffd69c,i*.503,.495,-3.958,.031,1.006,.039);
+ for(let s of [-1,1]){
+  box(g,wall,s*5.214,1.829,-2.364,.239,3.658,3.716);
+  box(g,wall,s*5.214,.693,1.991,.229,1.387,4.986);
+  for(let i=0;i<6;i++)box(g,color,s*5.073,.582,-3.518+1.246*i,.144,1.164,1.216);
+  box(g,timber,s*5.053,1.167,0,.196,.155,8.67);
+  box(g,timber,s*5.194,2.093,-4, .234,4.25,.281);
+  box(g,timber,s*5.194,1.825,-.522,.243,3.683,.246);
+  box(g,honey,s*5.21,3.683,-2.317,.298,.19,3.82);
+  box(g,honey,s*5.217,1.413,1.96,.29,.156,5.093);
+  box(g,color,s*3.124,.34,4.289,4.073,.68,.211);
+  box(g,timber,s*3.124,.715,4.289,4.185,.139,.293);
+  box(g,cream,s*1.166,.515,4.263,.239,1.03,.251);
+  windowBox(g,s*4.977,2.454,-2.334,1.73,1.55,false).rotation.y=-s*pi*.5
+ }
+ for(let y of [1.036,4.237])box(g,timber,0,y,-4.01,10.589,.216,.245);
+ rug(g,0,3.61,1.84,1.014,color);
+ for(let s of [-1,1])box(g,cream,s*.196,.087,3.61,.504,.048,.13).rotation.y=.601*s;
+ spot('exit',0,3.92,1.042,.46)
+}
+function insideHouse(g){
+ cabinet(g,3.246,-3.607,'home');
+ windowBox(g,-2.862,2.481,-4.01,2.215,1.695,true);
+ pot(g,4.371,0,2.634,1.663);
+ rug(g,.682,.089,3.53,3.213,0x399897);
+ for(let s of [-1,1]){
+  box(g,timber,-3.125,.553,-1.59+s*1.672,2.668,s===1?1:1.98,.153);
+  for(let b of [-1,1])box(g,honey,-3.125+b*1.299,.619,-1.59+s*1.674,.183,s===1?1.23:2.088,.229)
+ }
+ box(g,white,-3.125,.785,-1.59,2.577,.513,3.323);
+ oval(g,white,-3.125,1.082,-2.759,1.835,.45,.807);
+ for(let j=-2;j<=2;j++)for(let k=0;k<5;k++)box(g,(j+k)%2?0xf36849:0xffac71,-3.125+j*.51,1.037,-2.088+k*.48,.509,.106,.479);
+ box(g,cream,-3.125,1.124,-2.019,2.563,.114,.322);
+ block(-3.125,-1.59,2.761,3.56);spot('bed',-3.031,.716,1.616,1.168);
+ // A kettle by the brick hearth.
+ for(let i=0;i<9;i++)for(let j=-1;j<=1;j++){
+  if(i<3&&j===0)continue;
+  box(g,i%2?0xc26944:0xd17751,j*.633,i*.318+.16,-3.622,.618,.306,.714)
+ }
+ box(g,timber,0,1.136,-3.624,2.284,.19,1.099);box(g,ink,0,.453,-3.52,.765,.951,.131);
+ for(let j=-1;j<=1;j++)gem(g,j?0xff9332:0xffda36,j*.134,.322,-3.214,.251,j?.492:.722,.29,1);
+ ring(g,honey,0,2.27,-3.233,.421,.054);
+ tube(g,cream,0,2.27,-3.236,.386,.386,.084,24).rotation.x=pi/2;
+ rod(g,ink,[0,2.27,-3.17],[.157,2.452,-3.17],.025);
+ block(0,-3.58,2.1,1);
+ tube(g,0x8f522d,3.427,.453,-.637,.218,.462,.913);
+ tube(g,honey,3.427,.924,-.637,1.013,1.007,.134,16);pot(g,3.372,1.021,-.724,.723);
+ block(3.427,-.637,1.984,1.936);
+ spot('wardrobe',2.358,-2.222,1.564,1.204)
+}
+function insideBarn(g,root){
+ windowBox(g,0,2.773,-4.02,2.422,1.838,false);
+ for(let s of [-1,1]){
+  for(let i=0;i<4;i++){
+   box(g,timber,s*(1.56+.97*i),.665,-.123,.177,1.316,.191);
+   if(i<3)for(let y of [.47,1.023])box(g,cream,s*(2.045+.97*i),y,-.123,1.059,.197,.139)
+  }
+  block(s*3.127,-2.019,3.487,3.996);
+  for(let i=0;i<57;i++)box(g,pick([0xffdf6a,0xe5aa33,0xf9bd45]),s*between(1.78,4.739),.032,between(-3.581,.037),.049,.042,.396).rotation.y=rnd()*pi;
+  for(let j=0;j<3;j++){
+   const x=s*(j===2?3.65:3.05+1.2*j);
+   box(g,0xf8bd47,x,j===2?1.223:.416,2.671,1.18,.794,.967);
+   for(let k of [-1,1])box(g,0xab7531,x+k*.31,j===2?1.231:.42,2.67,.071,.832,1.013)
+  }
+  block(s*3.65,2.671,2.39,1.022)
+ }
+ const old=scene.children.length,tick=livestock();
+ const parts=scene.children.slice(old);
+ for(let i=0;i<parts.length;i++){
+  let item=parts[i];root.add(item);item.position.x+=i<2?-8.63:-.876;item.position.z-=1.174
+ }
+ crate(g,0,0,-1.765,2);block(0,-1.765,1.12,.862);
+ spot('feed',0,-.97,1.924,1.172);
+ return tick
+}
+function insideShop(g,root,people,d){
+ for(let s of [-1,1]){
+  cabinet(g,s*3.36,-3.632,d.id);
+  pot(g,s*4.39,0,2.749,1.353);
+  windowBox(g,s*1.381,2.452,-4.032,1.005,1.641,false);
+  const display=group(g,s*3.861,0,.257);
+  box(display,honey,0,.398,0,1.503,.796,2.526);
+  box(display,cream,0,.828,0,1.626,.103,2.65);block(s*3.861,.257,1.626,2.633);
+  for(let j=-1;j<=1;j++){
+   if(d.id==='seeds')pot(display,0,.893,j*.821,.939);
+   else if(d.id==='produce')crate(display,0,.888,j*.831,j+1);
+   else toolDisplay(display,0,.888,j*.841)
+  }
+ }
+ board(root,d.title.toUpperCase(),0,3.514,-3.82,3.474,.837,d.paint);
+ rug(g,0,.847,3.63,2.392,d.paint);
+ box(g,d.paint,0,.451,-1.362,3.701,.919,.918);
+ for(let i=-5;i<=5;i++)box(g,d.light,i*.324,.463,-.889,.299,.748,.044);
+ box(g,cream,0,.977,-1.362,3.923,.151,1.06);
+ pot(g,-1.519,1.056,-1.404,.684);
+ box(g,timber,1.225,1.252,-1.44,.617,.391,.528);
+ box(g,ink,1.225,1.546,-1.467,.521,.207,.283);box(g,0xb8eab5,1.225,1.555,-1.317,.385,.132,.036);
+ block(0,-1.363,3.968,1.103);
+ neighbour(root,people,d.keeper,0,-2.471,0,'keeper');
+ const s=places.at(-1);s.z=-.316;s.h=1.366;s.r=1.74
+}
+function buildRoom(id){
+ const root=group(scene),g=group(root),people=[],d=roomType(id);
+ blockers=[];places=[];
+ roomShell(g,id,d?.paint||(id==='home'?0x56a297:0xbf4d36));
+ let tick=null;
+ if(id==='home')insideHouse(g);
+ else if(id==='barn')tick=insideBarn(g,root);
+ else insideShop(g,root,people,d);
+ bake(g,false);g.children[0].receiveShadow=false;
+ root.visible=false;
+ return {id,root,people,places,blockers,tick}
+}
+function selectRoom(id){
+ if(room)room.root.visible=false;
+ room=id?(rooms[id]??=buildRoom(id)):null;
+ world.visible=!room;
+ if(!room)renderer.shadowMap.needsUpdate=true;
+ const area=room||exterior;
+ places=area.places;blockers=area.blockers;activePeople=area.people;
+ $('#markers').replaceChildren();
+ for(let s of places)s.pin=null;
+ if(room)room.root.visible=true;
+ scene.background=room?new T.Color(0x45324a):null;
+ scene.fog.density=room?.006:.022;
+ farm.room=id||null;
+ active=null;dirty=true;resize()
+}
+function enterRoom(id){
+ selectRoom(id);warp(0,2.348,pi,0);
+ if(innerWidth<841)tell(roomTitle(id),roomType(id)?.icon||id);saveFarm()
+}
+function leaveRoom(){
+ if(!room)return;
+ const id=room.id,p=doors[id],shop=roomType(id);
+ messageBox.classList.remove('show');
+ selectRoom(null);
+ if(shop)warp(p.x-.748,p.z,-pi/2,pi/2);
+ else warp(p.x,p.z+.523,0,pi);
+ saveFarm()
+}
+function indoorView(){
+ const f=camera.aspect<1?1.35:1;
+ const h=clamp(zoom/7.6,.8,1.38)*f;
+ const x=pos.x*(camera.aspect<1?.8:.29),z=pos.z*.35;
+ camera.position.set(x,1.18+7.65*h,z+9.073*h);
+ camera.lookAt(x,1.155,z);camera.updateMatrixWorld();
+ targetRing.visible=!!destination;
+ if(destination)targetRing.position.set(destination.x,.117,destination.z)
+}

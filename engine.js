@@ -13,11 +13,11 @@ renderer.shadowMap.type=T.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate=false;
 renderer.shadowMap.needsUpdate=true;
 const ambient=new T.HemisphereLight(0xfff8ff,0xffdeb5,1.94),sun=new T.DirectionalLight(0xffedc5,2.38);
-sun.position.set(-13,22,10);
+sun.target.position.x=12;sun.position.set(-8,37,17);
 scene.add(ambient,sun,sun.target);sun.castShadow=true;
 const mobile=matchMedia('(pointer:coarse)').matches;
 sun.shadow.mapSize.setScalar(mobile?1024:1536);
-Object.assign(sun.shadow.camera,{left:-22,right:22,bottom:-21,top:21,near:1,far:64});
+Object.assign(sun.shadow.camera,{left:-32,right:32,bottom:-32,top:32,near:1,far:88});
 sun.shadow.normalBias=.025;sun.shadow.bias=-.00028;sun.shadow.camera.updateProjectionMatrix();
 scene.fog=new T.FogExp2(0xb4e7fa,.022);
 const sky=new T.Mesh(new T.SphereGeometry(104,32,16),new T.ShaderMaterial({
@@ -98,7 +98,8 @@ function contact(parent,x,z,w,d,y=.027){
  const m=shape(parent,geo('plane',()=>new T.PlaneGeometry()),shadeMat,x,y,z,w,d,1);m.rotation.x=-pi/2;return m
 }
 const staticLayer=group(scene),farLayer=group(scene),backHills=group(scene),plants=group(scene);
-const blockers=[],occluders=[],places=[],bridgeZ=-3.9;
+const occluders=[],bridgeZ=-3.9;
+let blockers=[],places=[];
 const riverX=z=>10.55+.68*Math.sin(z*.39);
 function block(x,z,w,d){blockers.push({x,z,w:w*.5,d:d*.5})}
 function hideable(o,x,z,w,d,height){occluders.push({o,x,z,w:w*.5,d:d*.5,height})}

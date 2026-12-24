@@ -1,5 +1,9 @@
 'use strict';
 const art={
+ jump:'<path fill="#ffce43" d="M16 2 2 17h8v8h12v-8h8Z"/><path stroke-width="3" d="M9 30h14"/>',
+ town:'<path fill="#f3c260" d="M4 14h24v15H4Z"/><path fill="#ff7451" d="M5 4h22l4 10q-3 6-7 1-4 5-8 0-4 5-8 0-4 5-7-1Z"/><path stroke="#fff3cb" stroke-width="3" d="m11 6-2 7m12-7 2 7"/><path fill="#259b8b" d="M12 29v-9h8v9Z"/>',
+ talk:'<path fill="#fffcdb" d="M6 24C-5 16 3 3 16 3c18 0 21 23 0 23l-10 4Z"/><path stroke-width="3.4" d="M9 15h.2m6.8 0h.2m6.8 0h.2"/>',
+ exit:'<path fill="#e59755" d="M3 3h16v26H3Z"/><path fill="#fff5d8" d="m21 6 10 10-10 10v-6H9v-8h12Z"/>',
  hat:'<path fill="#efa742" d="M6 18l2-9q1-6 8-6t8 6l2 9"/><path fill="#ee6943" d="M7 12q9 3 18 0l1 7H6z"/><path fill="#ffc94f" d="M6 16q10 4 20 0c8 1 6 7 0 9q-10 4-20 0c-6-2-8-8 0-9Z"/><circle cx="23" cy="16" r="3" fill="#fff9dc"/>',
  sun:'<path stroke="#b87126" stroke-width="3" d="M16 2v3m10 1-2.2 2.2M30 16h-3m-1 10-2.2-2.2M16 30v-3M6 26l2.2-2.2M2 16h3M6 6l2.2 2.2"/><circle fill="#ffc737" stroke="#c4751a" cx="16" cy="16" r="7.8"/><path stroke="#fffaba" d="M12 15q0-3 3-3"/>',
  moon:'<path fill="#ffe384" d="M21 3C2-1-3 25 14 29q11 2 15-10C16 24 10 9 21 3Z"/><path fill="#fff" d="m24 6 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/>',
@@ -26,7 +30,7 @@ for(const el of document.querySelectorAll('[data-icon]'))el.innerHTML=icon(el.da
 // Resolve HUD taps on release and consume the corresponding compatibility click.
 $('#hud').addEventListener('touchend',e=>{
  const button=e.target.closest('button');
- if(!button||!e.cancelable)return;
+ if(!button||button.id==='jump'||!e.cancelable)return;
  e.preventDefault();
  const t=e.changedTouches[0],r=button.getBoundingClientRect();
  if(t&&t.clientX>=r.left-8&&t.clientX<=r.right+8&&t.clientY>=r.top-8&&t.clientY<=r.bottom+8)button.click()
@@ -53,11 +57,6 @@ function option(id,title,subtitle,call,disabled=false){
  row.innerHTML=icon(id)+'<span>'+title+(subtitle?'<small>'+subtitle+'</small>':'')+'</span>'+icon('next');
  row.onclick=call;content.append(row);return row
 }
-function seedPanel(i){
- dialog('Choose a seed','sprout');
- seeds.forEach(({icon,name,cost,days,price},id)=>option(icon,name+(cost?'  ·  '+cost+' coins':'  ·  Free'),days+' watered nights  ·  Sells for '+price,()=>plant(i,id),farm.coins<cost));
- note('The seed price comes out of your '+farm.coins+' coins when you plant.')
-}
 function sleepPanel(forced=false){
  dialog(forced?'Bedtime!':'End the day?','moon');
  requiredSleep=forced;$('#close').hidden=forced;
@@ -65,46 +64,20 @@ function sleepPanel(forced=false){
  note((forced?'It’s 10 PM. Time to rest. ':'')+(thirsty?thirsty+' dry '+(thirsty===1?'plot':'plots')+' will wait until you water again.':'Watered crops grow one stage while you sleep.'));
  option('sun','Sleep until morning','Day '+(farm.day+1)+'  ·  7 AM',morning)
 }
-function goTo(kind){
- closePanel();travel(places.find(s=>s.kind===kind),true)
-}
 function riverPanel(){
  dialog('Watering can','can');note(farm.water+' of '+capacity()+' pours left. Water each plant once a day.');
  option('drop','Walk to the river','Refill at the wooden landing',()=>goTo('water'));
- if(farm.level<2)option('coin','Visit the farm stand','Shop for watering upgrades',()=>goTo('market'))
-}
-function marketPanel(){
- dialog('Farm stand','coin');
- const total=value();
- note('You have '+farm.coins+' coins.');
- option('basket',total?'Sell harvest  ·  +'+total:'Your basket is empty',total?items():'Bring ripe crops here to sell.',()=>{
-  farm.coins+=value();farm.goods.fill(0);saveFarm();marketPanel()
- },!total);
- const cost=farm.level?150:60;
- if(farm.level<2)option('can',(farm.level?'Irrigation':'Big watering can')+'  ·  '+cost+' coins',farm.level?'All plots water themselves every day.':'Holds eight pours per refill.',()=>{
-  if(farm.coins<cost)return;
-  farm.coins-=cost;farm.level++;farm.water=capacity();
-  if(farm.level===2)plots.forEach((s,i)=>{if(dry(farm.beds[i]))farm.beds[i].wet=true;drawBed(i)});
-  saveFarm();marketPanel()
- },farm.coins<cost);
- else note('Irrigation is on. Your garden waters itself every day.');
- option('sprout','Back to the garden','Check your crops',()=>{closePanel();travel(plots[0],true)})
+ if(farm.level<2)option('coin','Walk to Copper Tools','Shop for watering upgrades',()=>goTo('tools'))
 }
 function items(){return farm.goods.map((v,i)=>v?v+' × '+seeds[i].name:'').filter(Boolean).join('  ·  ')}
-function bagPanel(){
- dialog('Farm bag','bag');
- note(items()||'Harvest a ripe crop to add it to your bag.');
- option('coin',farm.coins+' coins','Walk to the farm stand  ·  Sell or upgrade',()=>goTo('market'));
- option('sprout',farm.harvest+' harvested so far','Carrot seeds are always free.',()=>{closePanel();travel(plots[Math.max(0,farm.beds.indexOf(null))],true)});
- option('barn','Visit the barn',farm.feed===farm.day?'Animals fed for today':'Feed the animals  ·  Earn 4 coins',()=>goTo('barn'))
-}
 function helpPanel(){
  dialog('Pennybrook Farm 3D','home');
- note('Tap a spot to walk there or use the stick. Drag the view to turn. Pinch to zoom. Tap the boot to run.');
- note('On a keyboard, move with WASD or the arrows. Hold Shift to run. Use E or space to interact.');
+ note('Tap a spot to walk there or use the stick. Drag the view to turn. Pinch to zoom. Tap the boot to run. Use the yellow arrow to jump.');
+ note('On a keyboard, move with WASD or the arrows. Hold Shift to run, press Space to jump and E to interact.');
  note('Tap a + to plant. Water once a day, refill at the landing and sleep at the cottage. Dry crops pause. Tap the puppy for a cuddle!');
+ option('town','Town guide','Shops and neighbours',townPanel);
  option('hat','Customize farmer','Change your look',dressPanel);
- option('compass','Return to the path','Walk again from the starting spot',()=>{closePanel();warp(0,5.65,pi,0);saveFarm()});
+ option('compass','Return to the path','Walk again from the starting spot',()=>{closePanel();if(room)selectRoom(null);warp(0,5.65,pi,0);saveFarm()});
  note(canSave?'Your 3D farm saves automatically in this browser.':'Saving is unavailable in this browser session.')
 }
 function dressPanel(){
@@ -127,10 +100,9 @@ function formatTime(){
  const m=Math.floor(farm.minutes/10)*10,h=Math.floor(m/60);
  return (h%12||12)+':'+String(m%60).padStart(2,'0')+(h>=12?' PM':' AM')
 }
-const offers={water:['can','Refill'],market:['coin','Shop'],home:['moon','Sleep'],barn:['heart','Feed']};
 function offer(s){
  if(!s)return ['compass','Guide'];
- if(s.kind!=='plot')return s.kind==='barn'&&farm.feed===farm.day?['heart','Visit']:offers[s.kind];
+ if(s.kind!=='plot')return townOffer(s);
  const b=farm.beds[s.index];
  if(!b)return ['sprout','Plant'];
  if(ready(b))return ['basket','Pick'];
@@ -142,6 +114,7 @@ function updateText(sel,html){
 }
 function refresh(active,t){
  const [id,name]=offer(active),[type,task]=goal();
+ travelHud();
  updateText('#time',icon(farm.minutes<1120?'sun':'moon')+'<span>Day '+farm.day+'<small>'+formatTime()+'</small></span>');
  updateText('#can',icon('can')+(farm.level===2?'Auto':farm.water+'/'+capacity()));
  updateText('#wallet',icon('coin')+farm.coins);
@@ -155,7 +128,7 @@ panel.oncancel=e=>{e.preventDefault();if(!requiredSleep)closePanel()};
 panel.onclick=e=>{if(e.target!==panel||requiredSleep)return;let r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePanel()};
 $('#time').onclick=()=>goTo('home');
 $('#can').onclick=riverPanel;
-$('#bag').onclick=$('#wallet').onclick=bagPanel;
+$('#bag').onclick=$('#wallet').onclick=()=>bagPanel();
 $('#menu').onclick=helpPanel;
 $('#avatar').onclick=dressPanel;
 $('#goal').onclick=()=>travel(goal()[2],true);

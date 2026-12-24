@@ -43,6 +43,7 @@ function windowBox(p,x,y,z,w=1,h=1.12,flower=true){
   box(a,0xa94f26,0,-h*.64,.21,w*1.19,.22,.34);
   for(let j=-2;j<3;j++){oval(a,0x5d9730,j*w*.21,-h*.46,.31,.31,.24,.27,6);oval(a,j%2?0xff5f79:0xffcd3c,j*w*.21,-h*.4,.42,.159,.145,.158,6)}
  }
+ return a
 }
 function lantern(p,x,y,z){
  box(p,ink,x,y+.28,z,.07,.09,.37);box(p,ink,x,y,z+.125,.28,.44,.26);

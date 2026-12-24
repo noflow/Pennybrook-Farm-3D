@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Pennybrook 3D">
 <title>Pennybrook Farm 3D</title>
 <link rel="icon" href="sprout.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=town1">
 </head>
 <body>
 <canvas id="view" aria-label="Pennybrook Farm 3D. Walk with the stick or arrow keys, drag to look around, or tap a place to walk there."></canvas>
@@ -16,7 +16,10 @@
 <div id="hud" hidden>
 <header><div class="left"><button id="avatar" aria-label="Customize farmer" data-icon="hat"></button><button id="time" aria-label="Farm clock"></button><button id="can" aria-label="Watering can"></button></div>
 <div class="right"><button id="wallet" aria-label="Farm bag"></button><button id="bag" aria-label="Backpack" data-icon="bag"></button><button id="menu" aria-label="Help and settings" data-icon="menu"></button></div></header>
-<button id="goal"></button><button id="center" aria-label="Face the garden" data-icon="compass"></button>
+<button id="goal"></button>
+<button id="town" aria-label="Town"></button>
+<button id="jump" aria-label="Jump" data-icon="jump"></button>
+<div id="where" hidden></div><button id="center" aria-label="Face the garden" data-icon="compass"></button>
 <div id="markers"></div>
 <div id="messages" role="status" aria-live="polite"></div>
 <div id="stick" role="group" aria-label="Movement stick"><div id="thumb"></div></div>
@@ -27,12 +30,15 @@
 <dialog id="panel"><div class="titlebar"><h1 id="title"></h1><button id="close" aria-label="Close">×</button></div><div id="content"></div></dialog>
 <script>window.addEventListener('error',function(){if(!document.getElementById('loading').hidden)document.getElementById('loadStatus').textContent='The valley couldn’t open. Refresh in a browser with WebGL enabled.'})</script>
 <script src="three.min.js"></script>
-<script src="engine.js"></script>
-<script src="land.js"></script>
-<script src="buildings.js"></script>
-<script src="characters.js"></script>
-<script src="garden.js"></script>
-<script src="hud.js"></script>
-<script src="game.js"></script>
+<script src="engine.js?v=town1"></script>
+<script src="land.js?v=town1"></script>
+<script src="buildings.js?v=town1"></script>
+<script src="characters.js?v=town1"></script>
+<script src="garden.js?v=town1"></script>
+<script src="town.js?v=town1"></script>
+<script src="inside.js?v=town1"></script>
+<script src="hud.js?v=town1"></script>
+<script src="shops.js?v=town1"></script>
+<script src="game.js?v=town1"></script>
 </body>
 </html>

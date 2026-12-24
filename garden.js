@@ -1,12 +1,13 @@
 'use strict';
 const saveKey='pennybrook.3d.farm.v1';
 const seeds=[
- {name:'Carrot',icon:'carrot',days:3,price:12,cost:0},
+ {name:'Carrot',icon:'carrot',days:3,price:12,cost:1},
  {name:'Tomato',icon:'tomato',days:4,price:21,cost:3},
  {name:'Corn',icon:'corn',days:5,price:32,cost:5}
 ];
 function freshStart(){
  return {day:1,minutes:420,coins:15,water:3,level:0,feed:0,goods:[0,0,0],harvest:0,
+  stock:[5,2,1],friends:{},boots:false,room:null,
   beds:Array(6).fill(null),look:{skin:0,shirt:0,hair:0,style:0},x:0,z:5.65,angle:pi,yaw:0}
 }
 let canSave=true;
@@ -95,6 +96,13 @@ function makeGarden(){
  }
 }
 function goal(){
+ if(room){
+  let kind=room.id==='home'?'bed':room.id==='barn'?'feed':'keeper';
+  const s=places.find(o=>o.kind===kind);
+  const [id]=offer(s);
+  return [id,kind==='keeper'?(farm.friends[s.index]?roomTitle(room.id):'Meet shopkeeper'):kind==='feed'?'Visit the animals':'Sleep until morning',s]
+ }
+ if(inTown())return ['town','Town guide',{kind:'guide'}];
  const find=kind=>places.find(s=>s.kind===kind);
  let n=farm.beds.findIndex(ready);
  if(n!==-1)return ['basket','Harvest '+seeds[farm.beds[n].id].name.toLowerCase(),plots[n]];
@@ -102,7 +110,7 @@ function goal(){
  if(n!==-1)return !farm.water?['drop','Refill at the river',find('water')]:['can','Water '+seeds[farm.beds[n].id].name.toLowerCase(),plots[n]];
  if(value())return ['coin','Sell your harvest',find('market')];
  if(farm.beds.some(Boolean))return ['moon','Sleep to grow crops',find('home')];
- return ['sprout','Plant a seed',plots[0]]
+ return farm.stock.some(Boolean)?['sprout','Plant a seed',plots[0]]:['sprout','Visit seed shop',doors.seeds];
 }
 function morning(){
  for(let i=0;i<plots.length;i++){
@@ -111,13 +119,13 @@ function morning(){
   b.wet=farm.level===2&&!ready(b);drawBed(i)
  }
  farm.day++;farm.minutes=420;
- closePanel();warp(-4.83,-1.82,0,pi);saveFarm();
+ closePanel();if(room)selectRoom(null);warp(-4.83,-1.82,0,pi);saveFarm();
  tell('Day '+farm.day+'  ·  '+(farm.beds.some(ready)?'Harvest time!':'Good morning!'),'sun')
 }
 function plant(i,id){
  const seed=seeds[id];
- if(farm.beds[i]||farm.coins<seed.cost)return;
- farm.coins-=seed.cost;
+ if(farm.beds[i]||!(farm.stock[id]>0))return;
+ farm.stock[id]--;
  farm.beds[i]={id,age:0,wet:farm.level===2};
  closePanel();perform(plots[i],'plant');drawBed(i);
  tell(seed.name+' planted  ·  '+seed.days+' nights',seed.icon);saveFarm()
@@ -141,13 +149,17 @@ function workBed(s){
 }
 function chore(s){
  if(s.kind==='plot')workBed(s);
- if(s.kind==='home')sleepPanel();
+ if(doors[s.kind])return enterRoom(s.kind);
+ if(s.kind==='exit')return leaveRoom();
+ if(s.kind==='bed')return sleepPanel();
+ if(s.kind==='wardrobe')return dressPanel();
+ if(s.kind==='friend'||s.kind==='keeper')return talk(s.index);
  if(s.kind==='market')marketPanel();
  if(s.kind==='water'){
   if(farm.water===capacity()){tell('Your can is full','can');return}
   farm.water=capacity();perform(s,'water');tell('Can refilled!','can');saveFarm()
  }
- if(s.kind==='barn'){
+ if(s.kind==='feed'){
   if(farm.feed===farm.day){tell('Everyone is full today','heart');return}
   farm.feed=farm.day;farm.coins+=4;perform(s,'feed');tell('Animals fed!  +4 coins','heart');saveFarm()
  }
