@@ -29,11 +29,12 @@ function farmer(look){
  bake(chest,false);
  oval(head,skin,0,.063,.035,.836,.791,.799,20);
  oval(head,hair,0,.148,-.067,.897,.886,.859,16);
+ const eyes=group(root,0,.051,0);
  for(let s of [-1,1]){
   oval(head,skin,.417*s,.027,.055,.136,.176,.121);
   oval(head,hair,.349*s,.185,.222,.163,.344,.191);
-  oval(head,0x372528,s*.159,.051,.404,.084,.118,.053,12);
-  oval(head,white,s*.159-.014,.076,.434,.029);
+  oval(eyes,0x372528,s*.159,0,.404,.084,.118,.053,12);
+  oval(eyes,white,s*.159-.014,.025,.434,.029);
   oval(head,0xf28969,s*.249,-.038,.342,.104,.054,.055);
   rod(head,hair,[s*.108,.163,.412],[s*.202,.171,.382],.015)
  }
@@ -69,7 +70,7 @@ function farmer(look){
  for(let j=0;j<6;j++)oval(flower,white,Math.cos(j*pi/3)*.092,Math.sin(j*pi/3)*.092,-.035,.123,.126,.077);
  oval(flower,0xffac10,0,0,-.077,.132);
  }
- bake(head,false);
+ bake(head,false);bake(eyes,false);head.add(eyes);
  const legs=[],arms=[];
  for(let s of [-1,1]){
   const l=group(body,s*.151,-.02,0),a=group(body,s*.277,.476,.004);
@@ -81,33 +82,75 @@ function farmer(look){
   oval(foot,0x904627,0,-.245,.045,.277,.204,.401);
   oval(foot,0x503239,0,-.31,.042,.282,.08,.403);
   bake(foot,false);
-  oval(a,shirt,s*.038,-.096,0,.246,.306,.288);rod(a,skin,[s*.05,-.204,0],[s*.097,-.424,.042],.088);
-  oval(a,skin,s*.089,-.468,.073,.192,.219,.217);bake(a,false);
-  legs.push({l,foot,s});arms.push(a)
+  oval(a,shirt,s*.036,-.107,0,.245,.31,.277);
+  tube(a,cream,s*.049,-.21,0,.115,.107,.044);bake(a,false);
+  const elbow=group(a,s*.047,-.228,0);
+  rod(elbow,skin,[0,0,0],[s*.039,-.2,.023],.086);
+  oval(elbow,skin,s*.043,-.239,.045,.196,.217,.216);bake(elbow,false);
+  legs.push({l,foot,s});arms.push({a,elbow})
  }
- const can=group(arms[1],.097,-.546,.254);
- const teal=0x2daaba;
- tube(can,teal,0,-.133,0,.169,.192,.32);
- ring(can,honey,0,.02,0,.169,.017).rotation.x=pi/2;
- ring(can,teal,0,.017,-.046,.152,.031).rotation.y=pi/2;
- rod(can,teal,[0,-.229,.132],[0,.012,.435],.062,10,.037);
- rod(can,0xffca52,[0,.012,.429],[0,.056,.51],.054,12,.105);
- bake(can,false);can.visible=false;
- let phase=0;
- return {root,body,head,can,animate(dt,t,speed,running,pour,bend){
-  phase+=dt*speed*2.61;
-  const amount=clamp(speed/2.24,0,1),wave=Math.sin(phase)*amount,travel=running?.89:.596;
-  body.position.y=.643+Math.abs(wave)*(running?.106:.05)+.009*Math.sin(t*3.4)-bend*.157;
-  body.rotation.x=amount*(running?.17:.06)+bend*.356;
-  body.rotation.z=.052*wave;head.rotation.x=Math.sin(t*2.1)*.026-amount*.052+pour*.19;
-  for(let i=0;i<2;i++){
-   const {l,foot,s}=legs[i];
-   l.rotation.x=s*wave*travel-.16*amount-bend*.73;
-   foot.rotation.x=Math.max(0,s*Math.cos(phase))*.945*amount+bend*.676;
-   arms[i].rotation.x=-s*wave*travel*.72-.175-bend*.45
+ const grip=group(arms[1].elbow,.043,-.244,.049),can=group(grip,0,-.15,.035);
+ if(!look.npc){
+  const teal=0x2daaba;
+  tube(can,teal,0,-.138,0,.177,.19,.307);
+  tube(can,0x176077,0,.021,0,.161,.16,.011,20);
+  for(let y of [.022,-.247])ring(can,0xffbf41,0,y,0,y>0?.17:.19,.017).rotation.x=pi/2;
+  ring(can,teal,0,.005,-.035,.168,.028).rotation.y=pi/2;
+  rod(can,teal,[0,-.229,.132],[0,.012,.435],.062,10,.037);
+  rod(can,0xffca52,[0,.012,.429],[0,.056,.51],.054,12,.105);
+  for(let s of [-1,1]){
+   oval(can,cream,.181*s,-.119,0,.021,.132,.132);
+   oval(can,0xffb522,.191*s,-.119,0,.018,.081,.081)
   }
-  can.visible=pour>.01;
-  if(can.visible){arms[1].rotation.x=-.91*pour;can.rotation.x=1.88*pour}
+  bake(can,false)
+ }
+ const surface=look.npc?null:tube(can,0x75effa,0,.029,0,.15,.15,.005,16);
+ grip.visible=false;
+ let phase=0,pace=0,run=0;
+ return {root,body,head,can,animate(dt,t,speed,running,pose={}){
+  const {kneel=0,dip=0,pour=0,hold=0,air=0,land=0,reach=0,pat=0,wave=0,throwing=0,pick=0,fill=0}=pose;
+  const ease=1-Math.exp(-dt*17);
+  pace=mix(pace,clamp(speed/2.28,0,1),ease);
+  run=mix(run,running?1:0,ease);
+  phase+=dt*Math.min(14.4,3*speed);
+  const stride=pace*(1-air),swing=Math.sin(phase)*stride,squat=kneel+land*.63;
+  const lean=.08*stride+.12*run*stride+.58*kneel+.33*dip+.19*pour+.28*land+.14*air+.12*reach;
+  const bounce=(1-Math.abs(Math.cos(phase)))*(.054+.045*run)*stride;
+  body.position.set(.027*swing,.643+bounce+.012*Math.sin(3.4*t)-.21*squat-.148*dip,.084*dip);
+  body.rotation.set(lean,.14*swing-.13*pour-.13*pat+.22*throwing,.06*swing-.076*dip-.08*pat);
+  head.rotation.x=.026*Math.sin(t*2.1)-lean*.56+.29*kneel+.17*pour+.104*wave*Math.sin(8*t);
+  head.rotation.y=-.117*swing+.1*Math.sin(1.42*t)*(1-pace)-.1*hold;
+  eyes.scale.y=1-.95*Math.max(0,1-Math.abs((t+1.26)%4.17-2.1)*12);
+  for(let i=0;i<2;i++){
+   const {l,foot,s}=legs[i],{a,elbow}=arms[i];
+   const trail=Math.max(0,s*Math.cos(phase))*stride;
+   l.rotation.x=s*swing*(.56+.26*run)-.18*trail-.83*squat-.16*dip-lean-air*(.67+.38*s);
+   foot.rotation.x=trail*(.74+.43*run)+1.63*squat+.36*dip+air*(1-.26*s);
+   a.rotation.set(-s*swing*(.52+.18*run)-.1+air*.24-lean*.48,0,s*(.074+.06*stride+.89*air));
+   elbow.rotation.set(-.12-.45*run*stride-.19*stride-.33*air,0,0);
+   if(i===0){
+    a.rotation.x-=reach*1.11+kneel*.61+pour*.47;
+    a.rotation.z+=.42*kneel+.31*pour;
+    elbow.rotation.x-=.27*reach+.74*pick+.48*pour
+   }else{
+    a.rotation.x-=.64*kneel+.32*pat*Math.cos(t*13)+1.74*throwing;
+    elbow.rotation.x-=.84*pick+.52*throwing;
+    a.rotation.z+=wave*(1.87+.24*Math.sin(11*t));
+    elbow.rotation.z+=wave*(.76+.29*Math.sin(11*t));
+    if(hold){
+     a.rotation.x=mix(a.rotation.x,-.56-lean*.665-.34*pour,hold);
+     a.rotation.z=mix(a.rotation.z,.145+.13*pour,hold);
+     elbow.rotation.x=mix(elbow.rotation.x,-.31+.16*dip-.22*pour,hold)
+    }
+   }
+  }
+  grip.visible=hold>.01;
+  if(grip.visible){
+   grip.scale.setScalar(Math.min(1,hold*1.38));
+   grip.rotation.x=1.12*pour-.45*dip-lean-arms[1].a.rotation.x-arms[1].elbow.rotation.x;
+   grip.rotation.z=-.14+.15*pour+.29*dip;
+   surface.scale.x=surface.scale.z=.15*Math.max(.01,fill)
+  }
  }}
 }
 function puppy(){

@@ -66,6 +66,9 @@ function petPanel(id,status=''){
   closePanel();
   const s=places.find(v=>v.kind===id);
   if(doggy)petUntil=clock+1.72;
+  const target=doggy?dogPos:s?.anchor;
+  if(target&&dist(pos,target)<2.26)perform(target,'pet');
+  sound.play(id);
   if(doggy||s)celebrate(doggy?dogPos:s.anchor,doggy?dogPos.y+1.031:s.h,'heart');
   tell(p.name+(loved?' is happy!':'  ·  '+(p.bond/2)+' of 5 hearts'),'heart')
  });
@@ -102,7 +105,7 @@ function playFetch(){
   if(clearPath(start,q)&&clearPath(dogPos,q)&&dist(dogPos,q)>1.36)end=q
  }
  if(!end)return petPanel('dog','Let’s find a bit more room to throw the ball!');
- closePanel();crumbs.length=0;
+ closePanel();crumbs.length=0;perform(end,'throw');sound.play('dog');
  if(!room)pitch=Math.max(.565,pitch);
  heading=Math.atan2(end.x-pos.x,end.z-pos.z);hero.root.rotation.y=heading;
  if(!fetchBall){

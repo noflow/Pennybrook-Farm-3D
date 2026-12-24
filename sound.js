@@ -1,0 +1,182 @@
+'use strict';
+// Only recorded sound is played. Wait for a user gesture before loading or resuming audio.
+// Wikimedia Commons source pages, authors and licenses are also available in the sound menu.
+const sound=(()=>{
+ const files={
+  birds:['2f','Birds_chirping_in_a_garden','Akum20','zero'],
+  river:['26','Flowing-water-100019','Fg2','pd'],
+  door:['74','Door_handle_creaking','stephan','pd'],
+  water:['15','Pouring_water_in_mug_in_sink','earthcalling','pd'],
+  hen:['57','Hen_cluck','Edo.pt2','zero'],
+  cow:['48','Mudchute_cow_1','Secretlondon','by-sa/3.0'],
+  dog:['1c','Perro_ladrando','Armartinell','by-sa/4.0'],
+  rain:['3d','Rain','ジダネ','pd'],
+  thunder:['93','Thunder','Bidgee','by/3.0'],
+  crickets:['0d','Field_cricket_unedited','Thatcher','by-sa/3.0']
+ };
+ const clips={},loading=new Map(),unavailable=new Set(),loops=new Map(),lastPlayed={},key='pennybrook.3d.sound';
+ let ctx,master,enabled=true,soft=false,nextCall=4,lastFlash=-1,checkIn=0,active=false;
+ try{const setting=localStorage.getItem(key);enabled=setting!=='off';soft=setting==='soft'}catch{}
+ const preferOgg=!!document.createElement('audio').canPlayType('audio/ogg; codecs="vorbis"');
+ function status(){
+  const message=$('#soundState');
+  if(message)message.textContent=!enabled?'Muted on this device.':!ctx?'Tap to enable audio on this device.':
+   unavailable.size?'Couldn’t load '+Array.from(unavailable).join(', ')+'. Check your connection and tap Retry.':
+   loading.size?'Loading valley sounds…':Object.keys(clips).length+' of '+Object.keys(files).length+' recordings ready';
+ }
+ async function get(name){
+  const [prefix,title]=files[name],file=title+'.ogg',path=prefix[0]+'/'+prefix+'/'+file;
+  const base='https://upload.wikimedia.org/wikipedia/commons/';
+  const urls=[base+path,base+'transcoded/'+path+'/'+file+'.mp3'];
+  for(const url of preferOgg?urls:urls.reverse()){
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),13500);
+   try{
+    const res=await fetch(url,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'force-cache'});
+    if(!res.ok)continue;
+    const data=await res.arrayBuffer();
+    const clip=await new Promise((done,fail)=>ctx.decodeAudioData(data,done,fail));
+    if(clip.duration>.05){clips[name]=clip;return clip}
+   }catch{}finally{clearTimeout(timer)}
+  }
+  unavailable.add(name)
+ }
+ function request(name){
+  if(clips[name])return Promise.resolve(clips[name]);
+  if(!loading.has(name))loading.set(name,get(name).finally(()=>{loading.delete(name);status()}));
+  return loading.get(name)
+ }
+ function level(){
+  if(master)master.gain.setTargetAtTime(!enabled||document.hidden?0:soft?.26:.61,ctx.currentTime,.035)
+ }
+ function unlock(){
+  if(!enabled||document.hidden)return;
+  try{
+   if(!ctx){
+    const Audio=window.AudioContext||window.webkitAudioContext;
+    if(!Audio)return;
+    ctx=new Audio();master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);
+    for(const name of Object.keys(files))request(name);
+    level()
+   }
+   if(ctx.state!=='running')ctx.resume().catch(()=>{});
+   active=true
+  }catch{active=false}
+ }
+ for(const type of ['pointerdown','touchend','keydown','click'])addEventListener(type,unlock,{capture:true,passive:true});
+ document.addEventListener('visibilitychange',()=>{
+  if(!ctx)return;
+  level();
+  if(document.hidden){active=false;ctx.suspend().catch(()=>{})}
+  else unlock()
+ });
+ function source(clip){
+  const node=ctx.createBufferSource(),gain=ctx.createGain();
+  node.buffer=clip;node.connect(gain);gain.connect(master);
+  node.onended=()=>{node.disconnect();gain.disconnect()};
+  return {node,gain:gain.gain}
+ }
+ // Start and fade recordings at the actual walking distance from their source.
+ function blend(name,value){
+  const clip=clips[name];
+  if(!clip)return;
+  let voice=loops.get(name);
+  if(!voice&&value<.003)return;
+  const t=ctx.currentTime;
+  if(!voice){
+   voice=source(clip);voice.node.loop=true;
+   voice.gain.value=0;voice.node.start();loops.set(name,voice)
+  }
+  if(Math.abs((voice.level||0)-value)>.002||!value&&voice.level){
+   voice.level=value;voice.gain.setTargetAtTime(value,t,.42)
+  }
+  if(!value&&voice.gain.value<.0005){voice.node.stop();loops.delete(name)}
+ }
+ const cues={door:[.51,.79],water:[.74,.96],hen:[.44,2.42],dog:[.28,1.55],cow:[.52,3.78],thunder:[.45,5.4]};
+ function play(name,volume=1){
+  if(!active||!enabled||!ctx||!cues[name]||unavailable.has(name))return;
+  const now=ctx.currentTime;
+  if(now-(lastPlayed[name]??-5)<.47)return;
+  lastPlayed[name]=now;
+  request(name).then(clip=>{
+   if(!clip||!enabled||!active||ctx.currentTime-now>.48)return;
+   const {node,gain}=source(clip),t=ctx.currentTime,[strength,len]=cues[name];
+   const duration=Math.min(len,clip.duration);
+   // Select the first clear section of the longer door and water recordings.
+   let start=0;
+   if(name==='water'||name==='door'){
+    const samples=clip.getChannelData(0);
+    while(start<samples.length&&Math.abs(samples[start])<.04)start++;
+    start=clamp(start/clip.sampleRate-.042,0,clip.duration-duration);
+   }
+   gain.value=0;gain.setValueAtTime(0,t);gain.linearRampToValueAtTime(strength*volume,t+.024);
+   gain.setValueAtTime(strength*volume,t+duration*.72);gain.linearRampToValueAtTime(0,t+duration);
+   node.start(t,start,duration)
+  })
+ }
+ function update(dt){
+  if(!active||!enabled||document.hidden||ctx.state!=='running'||(checkIn-=dt)>0)return;
+  checkIn=.117;
+  const indoors=!!room,barn=room?.id==='barn',weather=forecast(farm.day);
+  const wet=weather===1||weather===2,evening=easeInto(1050,1140,farm.minutes);
+  const river=1-easeInto(1.6,7.1,Math.abs(pos.x-riverX(pos.z)));
+  const fountain=1-easeInto(1.48,6,Math.hypot(pos.x-townX,pos.z-townZ));
+  const garden=(indoors?.073:inTown()?.19:.32)*(wet?.15:1)*(seasonIndex()===3?.31:1);
+  blend('birds',garden*(1-evening));
+  blend('crickets',seasonIndex()===3?0:garden*evening*.62);
+  blend('river',indoors?0:.36*river+.215*fountain);
+  blend('rain',wet?(indoors?.092:weather===2?.415:.278):0);
+  const flash=Math.floor((clock-1.65)/10);
+  if(weather===2&&lastFlash!==flash&&clock>1.65){
+   lastFlash=flash;play('thunder',indoors?.37:.84)
+  }
+  if(clock>=nextCall){
+   nextCall=clock+9+Math.random()*11;
+   const id=Math.random()>.5?'hen':'cow';
+   const s=places.find(s=>s.kind===id&&!s.away);
+   if(barn)play(id,.77);
+   else if(!indoors&&s&&farm.minutes<1140){
+    const near=1-easeInto(2,11,dist(pos,s.anchor||s));
+    if(near>.06)play(id,.84*near)
+   }
+  }
+ }
+ function choose(setting){
+  enabled=setting!=='off';soft=setting==='soft';
+  try{localStorage.setItem(key,setting)}catch{}
+  if(enabled)unlock();
+  level();checkIn=0;
+  if(enabled)play('water',.65);
+  show()
+ }
+ function label(){return enabled?soft?'Quiet':'On':'Off'}
+ function show(){
+  dialog('Valley sounds','speaker');
+  const p=document.createElement('p');p.id='soundState';content.append(p);status();
+  for(const [mode,title,subtitle] of [['on','On','Birds, animals, weather and the river'],['soft','Quiet','A softer mix of all the sounds'],['off','Off','Mute the game']]){
+   const row=option(mode==='off'?'mute':'speaker',title+(label()===title?'  ✓':''),subtitle,()=>choose(mode));
+   row.setAttribute('aria-pressed',String(label()===title))
+  }
+  option('drop','Retry sounds','Reload missing recordings',()=>{
+   unlock();if(!enabled||!ctx)return;
+   for(const name of [...unavailable]){unavailable.delete(name);request(name)}
+   status()
+  });
+  const credits=document.createElement('details'),summary=document.createElement('summary');
+  summary.textContent='Recording credits';credits.append(summary);
+  const info=document.createElement('p');
+  info.textContent='Wikimedia Commons recordings play as loops or short excerpts with volume fades. Each recording retains its listed license.';
+  credits.append(info);credits.style.padding='12px';
+  for(const [,title,author,license] of Object.values(files)){
+   const line=document.createElement('p');
+   const link=(text,url)=>{const a=document.createElement('a');a.textContent=text;a.href=url;a.target='_blank';a.rel='noreferrer';line.append(a)};
+   link(title.replaceAll('_',' '),'https://commons.wikimedia.org/wiki/File:'+title+'.ogg');
+   line.append(' · '+author+' · ');
+   if(license==='pd')line.append('Public domain');
+   else if(license==='zero')link('CC0','https://creativecommons.org/publicdomain/zero/1.0/');
+   else link('CC '+license.toUpperCase().replace('/',' '),'https://creativecommons.org/licenses/'+license+'/');
+   credits.append(line)
+  }
+  content.append(credits)
+ }
+ return {update,play,label,show}
+})();

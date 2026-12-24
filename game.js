@@ -11,7 +11,8 @@ const keys=new Set(),touches=new Map(),stick=$('#stick');
 let yaw=0,pitch=.34,zoom=7.6,heading=pi,running=false,autoYaw=null,axisX=0,axisY=0,joyId=-1;
 let route=[],destination=null,active=null,clock=0,moveSpeed=0,petUntil=0,work=null,saveIn=4;
 function saveFarm(){
- Object.assign(farm,{x:pos.x,z:pos.z,yaw,angle:heading});
+ const point=doorMotion?.origin||pos;
+ Object.assign(farm,{x:point.x,z:point.z,yaw,angle:heading});
  try{localStorage.setItem(saveKey,JSON.stringify(farm));canSave=true}
  catch(e){if(canSave)tell('Saving unavailable on this device');canSave=false}
  saveIn=4
@@ -36,7 +37,7 @@ function previewLook(thumb,badge=false){
 }
 let lift=0,rise=0,grounded=null,followRoute=false;
 function jump(){
- if(panel.open||lift>0||rise>0)return;
+ if(doorMotion||panel.open||lift>0||rise>0)return;
  rise=farm.boots?8.95:7.82;work=null;helpUntil=0
 }
 function canWalk(x,z,vault=false){
@@ -64,7 +65,7 @@ function stopMoving(){
 }
 let viewTilt,viewLength;
 function warp(x,z,turn,view){
- viewTilt=viewLength=null;reward=null;gesture.hidden=true;cancelFetch();
+ ripples.visible=drops.visible=false;landedAt=-2;viewTilt=viewLength=null;reward=null;gesture.hidden=true;cancelFetch();
  stopMoving();work=null;lift=rise=0;grounded={x,z};active=null;heading=turn;yaw=view;pitch=.30;zoom=7.6;
  pos.set(x,ground(x,z),z);hero.root.position.copy(pos);hero.root.rotation.y=turn;
  const side=[[1.32,.28],[-1.32,.28],[0,1.31],[0,-1.31],[0,0]].find(([dx,dz])=>canWalk(x+dx,z+dz))||[0,0];
@@ -77,6 +78,7 @@ function clearPath(a,b){
 }
 // Shortest route on a small eight-way grid. Trim visible corners so walking feels continuous.
 function findPath(target,radius){
+ if(target.r)radius=Math.min(radius,target.r*.85);
  const step=.33,queue=[{x:pos.x,z:pos.z,i:0,j:0}],seen=new Set([0]);
  let best=queue[0],distance=dist(pos,target);
  for(let idx=0;idx<queue.length;idx++){
@@ -126,7 +128,7 @@ function arrive(){
  chore(s)
 }
 function travel(s,guide=false){
- if(panel.open||!s)return;
+ if(doorMotion||panel.open||!s||work?.type==='refill'&&s.kind==='water')return;
  if(s.kind==='guide')return townPanel();
  stopMoving();work=null;helpUntil=0;destination=s;
  if(s.kind&&nearby(s)){arrive();return}
@@ -161,10 +163,15 @@ function showGesture(){
 function perform(s,type){
  if(type==='harvest')celebrate(s,.69,seeds[farm.beds[s.index].id].icon);
  if(type==='feed')celebrate(s,1.14,'heart');
- work={s,type,elapsed:0};aim(s);
+ work={s,type,elapsed:0,origin:pos.clone(),startFill:farm.water/capacity()};aim(s);
+ if(type==='refill'){
+  heading=pi/2;hero.root.rotation.y=heading;
+  if(!quietMotion.matches)autoYaw=-pi+.035
+ }
  if(type==='water'){autoYaw=heading-pi-1.1;pitch=Math.max(.47,pitch)}
 }
 function tapWorld(x,y){
+ if(doorMotion)return;
  const dogHit=project(dogPos.x,dogPos.y+.55,dogPos.z);
  if(dogHit.visible&&Math.hypot(x-dogHit.x,y-dogHit.y)<clamp(innerHeight/zoom*.47,26,76)){
   petPanel('dog');return
@@ -222,7 +229,7 @@ stick.onlostpointercapture=stick.onpointercancel=stick.onpointerup=e=>{
  if(joyId===e.pointerId){axisX=axisY=0;joyId=-1;$('#thumb').style.transform=''}
 };
 canvas.onpointerdown=e=>{
- if(e.button!==0)return;
+ if(doorMotion||e.button!==0)return;
  canvas.setPointerCapture(e.pointerId);
  touches.set(e.pointerId,{x:e.clientX,y:e.clientY,X:e.clientX,Y:e.clientY,drag:false});
  if(touches.size>1)touches.forEach(t=>t.drag=true)
@@ -246,7 +253,7 @@ canvas.onpointerup=e=>{
 canvas.onpointercancel=canvas.onlostpointercapture=e=>touches.delete(e.pointerId);
 canvas.onwheel=e=>{zoom=clamp(zoom+e.deltaY*.008,4.6,11);e.preventDefault()};
 addEventListener('keydown',e=>{
- if(panel.open||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(doorMotion||panel.open||e.altKey||e.ctrlKey||e.metaKey)return;
  const k=e.key.toLowerCase();
  if([' ','e','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
  keys.add(k);
@@ -261,6 +268,68 @@ addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 addEventListener('blur',()=>{stopMoving();saveFarm()});
 addEventListener('pagehide',saveFarm);
 document.addEventListener('visibilitychange',()=>{lastFrame=0;if(document.hidden){stopMoving();saveFarm()}});
+// The scoop, pour and landing all follow simulation time, including when paused.
+const ripples=group(scene),glint=new T.MeshBasicMaterial({color:0xd3feff,transparent:true,opacity:.85});
+for(let i=0;i<3;i++)ring(ripples,glint,0,.066+i*.002,0,.49,.019).rotation.x=pi/2;
+ripples.visible=false;
+function animateFarmer(dt,fast){
+ const type=work?.type,duration=({water:1.48,refill:2.32,pet:1.6,throw:.54,plant:1.04,harvest:1.1})[type]||1;
+ const u=work?clamp((work.elapsed+=dt)/duration,0,1):0;
+ const pose={air:easeInto(0,1.15,lift),land:Math.sin(pi*clamp((clock-landedAt)/.26,0,1))};
+ const scoop=type==='refill',pour=type==='water';
+ if(scoop||pour){
+  pose.hold=span(u,0,.179,.873,1);
+  pose.pour=pour?span(u,.14,.367,.646,.882):0;
+  pose.dip=scoop?span(u,.168,.423,.543,.775):0;
+  pose.kneel=scoop?span(u,.118,.419,.553,.865):.25*pose.pour;
+  pose.fill=scoop?mix(work.startFill,1,easeInto(.393,.615,u)):mix(work.startFill,farm.water/capacity(),easeInto(.3,.737,u));
+  if(scoop){
+   pos.x=mix(work.origin.x,work.s.x,easeInto(0,.19,u));pos.z=mix(work.origin.z,work.s.z,easeInto(0,.19,u));
+   hero.root.position.copy(pos);
+   if(u>=.554&&!work.filled){
+    work.filled=true;farm.water=capacity();saveFarm();
+    tell('Can refilled!','can');celebrate(work.s,1.27,'drop')
+   }
+  }
+  if(u>=(scoop?.339:.243)&&!work.heard){work.heard=true;sound.play('water')}
+ }else if(type==='throw')pose.throwing=span(u,0,.266,.293,.918);
+ else if(type==='pet'){pose.pat=pose.kneel=span(u,0,.237,.779,1)}
+ else if(type){
+  pose.kneel=span(u,0,.36,.509,.94);
+  pose.pick=type==='harvest'?span(u,.396,.696,.792,1):span(u,0,.22,.225,.451)
+ }
+ hero.animate(dt,clock,moveSpeed,fast,pose);
+ drops.visible=pour&&u>.295&&u<.834||scoop&&u>.375&&u<.849;
+ ripples.visible=scoop&&u>.328&&u<.91;
+ if(ripples.visible){
+  ripples.position.set(work.s.x+.705,0,work.s.z-.469);
+  ripples.children.forEach((o,i)=>o.scale.setScalar(.084+1.61*clamp((u-.328-.073*i)*2.48,0,1)));
+  glint.opacity=.84*span(u,.325,.413,.644,.91)
+ }
+ if(drops.visible&&pour){
+  const source=hero.can.localToWorld(V(0,.056,.51));
+  drops.children.forEach((o,i)=>{
+   const t=(i/12+u*3.6)%1;
+   o.position.set(mix(source.x,work.s.x,t)+.18*t*Math.sin(i*7),mix(source.y,.192,t*t),mix(source.z,work.s.z,t)+.18*t*Math.cos(i*9));
+   o.scale.set(.056,.135,.056).multiplyScalar(.93*span(u,.295,.379,.736,.834))
+  })
+ }else if(drops.visible){
+  const bottom=hero.can.localToWorld(V(0,-.273,.14));
+  drops.children.forEach((o,i)=>{
+   const t=(u-.375-i*.005)*4.87;
+   if(t<=1){
+    const k=clamp(t,0,1);
+    o.position.set(ripples.position.x+.54*k*Math.cos(i*7.39),.057+1.63*k*(1-k),ripples.position.z+.52*k*Math.sin(i*7.39));
+    o.scale.set(.071,.115,.073).multiplyScalar(k>0?.92:0)
+   }else{
+    const k=(u-.57)*4.9-i*.089;
+    o.position.set(bottom.x+.071*Math.cos(i*8),mix(bottom.y,.045,k*k),bottom.z+.069*Math.sin(i*4));
+    o.scale.set(.049,.113,.049).multiplyScalar(k>0&&k<1?.9:0)
+   }
+  })
+ }
+ if(u>=1)work=null
+}
 function walk(dt){
  const held=(a,b)=>Number(keys.has(a)||keys.has(b));
  let x=axisX+held('d','arrowright')-held('a','arrowleft'),z=axisY+held('s','arrowdown')-held('w','arrowup');
@@ -284,7 +353,7 @@ function walk(dt){
  const wasLift=lift;
  if(lift>0||rise>0){
   lift=Math.max(0,lift+rise*dt-10*dt*dt);rise-=20*dt;
-  if(!lift){rise=0;if(!canWalk(pos.x,pos.z)){pos.x=grounded.x;pos.z=grounded.z}}
+  if(!lift){landedAt=clock;rise=0;if(!canWalk(pos.x,pos.z)){pos.x=grounded.x;pos.z=grounded.z}}
  }
  if(canWalk(pos.x,pos.z)){grounded.x=pos.x;grounded.z=pos.z}
  pos.y=mix(pos.y-wasLift,ground(pos.x,pos.z),1-Math.exp(-dt*16))+lift;
@@ -292,24 +361,12 @@ function walk(dt){
  if(strength>.1&&moveSpeed<.14&&!room&&lift===0){
   for(let s of Object.values(doors)){
    if(!nearby(s))continue;
-   if(roomType(s.kind)?(x>0&&Math.abs(s.z-pos.z)<.78):(z<0&&Math.abs(s.x-pos.x)<.79)){enterRoom(s.kind);return}
+   if(roomType(s.kind)?(x>0&&Math.abs(s.z-pos.z)<.78):(z<0&&Math.abs(s.x-pos.x)<.79)){openDoor(s.kind);return}
   }
  }
  hero.root.position.copy(pos);hero.root.rotation.y=heading;
  footShade.position.set(pos.x,ground(pos.x,pos.z)+.028,pos.z);
- const u=work?Math.min(1,(work.elapsed+=dt)/(work.type==='water'?1.38:.79)):0;
- const pour=work?.type==='water'?Math.min(1,5*u,4-4*u):0;
- hero.animate(dt,clock,moveSpeed,fast,pour,pour?0:lift?Math.min(.49,lift*.41):Math.sin(u*pi));
- hero.body.rotation.z+=Math.min(lift*.095,.087);
- drops.visible=pour>.9;
- if(drops.visible){
-  const source=hero.can.localToWorld(V(0,.056,.51));
-  drops.children.forEach((o,i)=>{
-   const t=(i/12+u*2.5)%1;
-   o.position.set(mix(source.x,work.s.x,t)+.124*Math.sin(i*7),mix(source.y,.192,t*t),mix(source.z,work.s.z,t)+.12*Math.cos(i*9))
-  })
- }
- if(u>=1)work=null;
+ animateFarmer(dt,fast);
  if(moveSpeed>.02&&(!crumbs.length||dist(crumbs.at(-1),pos)>.16))crumbs.push(pos.clone());
  let speed=0;
  if(fetchGame)speed=moveFetch(dt);
@@ -350,11 +407,15 @@ function view(dt){
  // Ease into the garden close-up and the wide view as the path meets the square.
  const follow=1-Math.exp(-dt*(touches.size?25:10));
  const length=zoom*(camera.aspect<.75?1.15:inTown()?1:1.08);
- viewTilt=mix(viewTilt??pitch,pitch,follow);viewLength=mix(viewLength??length,length,follow);
- const targetY=pos.y-lift*.82+mix(2.17,.75,clamp((viewTilt-.34)/.8,0,1));
+ const dip=work?.type==='refill'&&!quietMotion.matches?span(work.elapsed,.05,.79,1.725,2.32):0;
+ const approach=doorMotion&&!quietMotion.matches?easeInto(0,.63,doorMotion.elapsed):0;
+ viewTilt=mix(viewTilt??pitch,mix(pitch,.385,dip),follow);
+ viewLength=mix(viewLength??length,mix(length,(camera.aspect<.75?5.8:4.65),dip*.99+approach*.396),follow);
+ const targetY=pos.y-lift*.82+mix(mix(2.17,.75,clamp((viewTilt-.34)/.8,0,1)),.805,dip)-approach*.633;
  const horizontal=viewLength*Math.cos(viewTilt);
  camera.position.set(pos.x+Math.sin(yaw)*horizontal,targetY+Math.sin(viewTilt)*viewLength,pos.z+Math.cos(yaw)*horizontal);
- camera.lookAt(pos.x,targetY,pos.z);camera.updateMatrixWorld();sky.position.copy(camera.position);townMotion();
+ camera.position.x+=.386*dip;
+ camera.lookAt(pos.x+.386*dip,targetY,pos.z);camera.updateMatrixWorld();sky.position.copy(camera.position);townMotion();
  for(let {o,x,z,w,d,height} of occluders){
   o.visible=true;
   for(let t=.07;t<=1;t+=.04){
@@ -388,7 +449,7 @@ function breeze(t){
  butterfly.rotation.y=t*.52;
  butterfly.children.forEach((wing,i)=>wing.rotation.z=(i?1:-1)*(.51+.71*Math.sin(t*20)))
 }
-for(let [x,y,z] of [...streetLights.map(p=>[p.x,3.315,p.z]),...[1,-1].flatMap(s=>[[homeSite.x+s*1.79,1.71,homeSite.z+2.55],[barnSite.x+s*1.9,1.72,barnSite.z+2.65]])]){
+for(let [x,y,z] of [...streetLights.map(p=>[p.x,3.315,p.z]),...shops.flatMap(shop=>[1,-1].map(s=>[29.73,1.545,doors[shop.id].z+s*1.81])),...[1,-1].flatMap(s=>[[homeSite.x+s*1.79,1.71,homeSite.z+2.55],[barnSite.x+s*1.9,1.72,barnSite.z+2.65]])]){
  const glow=new T.Sprite(new T.SpriteMaterial({map:soft,color:0xffb545,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));
  glow.position.set(x,y,z);glow.scale.set(2.9,2.7,1);scene.add(glow);windows.push(glow)
 }
@@ -466,7 +527,9 @@ function markers(){
  }
 }
 function update(dt){
- clock+=dt;farm.minutes=Math.min(1320,farm.minutes+dt*3);
+ clock+=dt;animateBuildings(dt);sound.update(dt);
+ if(doorMotion){stepThrough(dt);light();view(dt);return}
+ farm.minutes=Math.min(1320,farm.minutes+dt*3);
  if(farm.minutes>=1320){saveFarm();sleepPanel(true);return}
  walk(dt);
  windThings[0].rotation.z=-clock*.32;env.flow.position.z=.23*Math.sin(clock*1.1);

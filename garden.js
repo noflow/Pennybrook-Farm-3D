@@ -232,7 +232,7 @@ function workBed(s){
 }
 function chore(s){
  if(s.kind==='plot')workBed(s);
- if(doors[s.kind])return enterRoom(s.kind);
+ if(doors[s.kind])return openDoor(s.kind);
  if(s.kind==='exit')return leaveRoom();
  if(s.kind==='bed')return sleepPanel();
  if(s.kind==='wardrobe')return dressPanel();
@@ -240,7 +240,7 @@ function chore(s){
  if(s.kind==='market')marketPanel();
  if(s.kind==='water'){
   if(farm.water===capacity()){tell('Your can is full','can');return}
-  farm.water=capacity();perform(s,'water');tell('Can refilled!','can');saveFarm()
+  perform(s,'refill')
  }
  if(s.kind==='fish')return fishPanel();
  if(s.kind==='orchard')return orchardPanel();

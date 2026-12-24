@@ -114,7 +114,7 @@ function stream(){
   tube(staticLayer,timber,x+.95,.25,2.2+s*.85,.106,.11,.6,9);
   tube(staticLayer,cream,x+.95,.506,2.2+s*.85,.12,.12,.06)
  }
- spot('water',x-.68,2.2,2.12,.98);
+ spot('water',x+.735,2.2,.36,.85);
  return ripples
 }
 function bridgeHeight(x,z){

@@ -65,11 +65,7 @@ function house(){
  }
  roof(p,w+.77,d+.76,2.68,4.58);
  box(p,timber,0,1.19,f+.106,1.5,2.46,.22);
- for(let k=-2;k<3;k++)box(p,k%2?doorBlue:0x24928a,k*.249,1.195,f+.244,.236,2.19,.11);
- ring(p,0xfab141,0,1.69,f+.345,.326,.062);
- oval(p,0x305978,0,1.69,f+.332,.634,.634,.04);
- box(p,cream,0,1.69,f+.388,.59,.048,.044);box(p,cream,0,1.69,f+.39,.049,.586,.046);
- oval(p,0xffc443,.41,1.01,f+.385,.143);
+ entryTrim(p,f+.221,1.25,2.288,doorBlue);
  for(let i=0;i<2;i++)box(p,i?0xbc7950:0xd49c66,0,.079+i*.13,f+.602-i*.26,2.17-i*.12,.16,1.02-i*.27);
  box(p,rust,0,2.58,f+.31,2.54,.173,1.22).rotation.x=.159;
  box(p,cream,0,2.47,f+.909,2.58,.17,.155);
@@ -86,7 +82,7 @@ function house(){
  for(let k of [-1,1])for(let j=0;j<4;j++)gem(p,j%2?0x458335:0x709a28,k*(2.86-j*.393),.416,f+.375,.91,.927,.84,1);
  cottageFinish(p,f);
  hideable(bake(p),x,z,w+.56,d+.57,4.8);
- housePaint(p);spot('home',x,z+f+1.02,2.15,1.42);
+ housePaint(p);hangDoors(p,'home',f+.29,doorBlue,0x24928a);spot('home',x,z+f+1.02,2.15,1.42);
  return {x:x-1.95,z:z-.8}
 }
 function barn(){
@@ -108,12 +104,10 @@ function barn(){
  roof(p,w+.54,f*2+.76,2.91,5.35,true);
  box(p,ink,0,1.34,f+.12,2.724,2.72,.106);
  for(let k of [-1,1]){
-  box(p,0xb5231d,k*.653,1.317,f+.215,1.25,2.51,.142);
-  for(let j of [-1,1])box(p,white,k*.658,1.324,f+.34,.115,2.698,.081,.445*j);
-  box(p,cream,k*1.375,1.38,f+.29,.176,2.76,.153);
-  oval(p,ink,k*.16,1.26,f+.41,.145)
+  box(p,cream,k*1.375,1.38,f+.29,.176,2.76,.153)
  }
- box(p,cream,0,1.344,f+.297,.136,2.62,.13);box(p,white,0,2.68,f+.27,2.96,.155,.198);
+ entryTrim(p,f+.18,2.584,2.59,barnRed);
+ box(p,white,0,2.68,f+.27,2.96,.155,.198);
  box(p,cream,0,3.91,f+.024,1.44,1.38,.18);box(p,0x59382e,0,3.91,f+.15,1.18,1.1,.171);
  for(let j=-2;j<=2;j++)box(p,honey,0,3.91+j*.19,f+.267,1.15,.089,.147);
  box(p,cream,0,5.59,-.41,1.04,1.04,1.07);
@@ -123,6 +117,7 @@ function barn(){
  box(p,0xf5bf45,.353,7.01,-.41,.681,.334,.07);
  barnFinish(p,f);
  hideable(bake(p),x,z,w+.51,f*2+.5,6.36);
+ hangDoors(p,'barn',f+.265,barnRed,0xb5231d);
  spot('barn',x,z+f+.69,2.25,1.55);
  const silo=group(scene,x+3.03,0,z-1.81);
  tube(silo,0xc2c9bc,0,2.64,0,1.09,1.09,5.28,16);

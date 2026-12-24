@@ -48,8 +48,14 @@ Tap the clock for weather and the village calendar. Each season lasts seven days
 - **Farm projects**. In the backpack, choose free farmhouse colours, add a barn wing for 135 coins or walk to West Orchard. The wing earns another jug and egg when you complete the respective games. Orchard land costs 85 coins including an apple sapling. Choose two more trees for 18 coins each. Trees grow for four nights and produce two fruits every other day. Tap the orchard sign to harvest.
 - **Village life**. Each neighbour has an annual birthday and a new request each season. Check the calendar to find them and bring the requested item to earn coins and friendship. On the seventh day visit the fountain in town and play the lantern memory game to earn a ribbon and 25 coins.
 
+## Motion and sound
+
+- Tap the watering can and walk to the river with a partly empty can. The farmer dips it at the end of the dock. The meter updates when the scoop is complete. Walking away early cancels the scoop.
+- Tap to start sound. Open the top-right menu and choose **Valley sounds** to switch between On, Quiet and Off. Your choice stays on this device. Recording credits and a retry button are in the same menu.
+- The sounds change near water, in the barn, at dusk and during storms. Shorter door transitions and a steady refill camera follow your device’s reduced motion setting.
+
 ## Running the game
 
 Open the play link in a WebGL-enabled browser. The clock pauses during menus and when the page is hidden. Saves use a separate local storage key, `pennybrook.3d.farm.v1`, in each browser on each device. Clearing site data removes local progress.
 
-This prototype uses static HTML, CSS and JavaScript. Serve the project root with any static web server. No build step or external asset requests are needed. The farm, plants and characters are built in code. Three.js r160 is bundled under its [MIT license](THREE-LICENSE.txt).
+This prototype uses static HTML, CSS and JavaScript. Serve the project root with any static web server. No build step is needed. Environmental recordings load separately from Wikimedia Commons. The game remains playable if they are unavailable. The farm, plants and characters are built in code. Three.js r160 is bundled under its [MIT license](THREE-LICENSE.txt).

@@ -1,5 +1,7 @@
 'use strict';
 const art={
+ speaker:'<path fill="#51bcb5" d="M4 12h6l8-7v22l-8-7H4z"/><path d="M22 11q5 5 0 10m4-14q8 9 0 18"/>',
+ mute:'<path fill="#e69a71" d="M4 12h6l8-7v22l-8-7H4z"/><path d="m22 12 7 8m0-8-7 8"/>',
  jump:'<path fill="#ffce43" d="M16 2 2 17h8v8h12v-8h8Z"/><path stroke-width="3" d="M9 30h14"/>',
  town:'<path fill="#f3c260" d="M4 14h24v15H4Z"/><path fill="#ff7451" d="M5 4h22l4 10q-3 6-7 1-4 5-8 0-4 5-8 0-4 5-7-1Z"/><path stroke="#fff3cb" stroke-width="3" d="m11 6-2 7m12-7 2 7"/><path fill="#259b8b" d="M12 29v-9h8v9Z"/>',
  talk:'<path fill="#fffcdb" d="M6 24C-5 16 3 3 16 3c18 0 21 23 0 23l-10 4Z"/><path stroke-width="3.4" d="M9 15h.2m6.8 0h.2m6.8 0h.2"/>',
@@ -80,6 +82,7 @@ function items(){
 }
 function helpPanel(){
  dialog('Pennybrook Farm 3D','home');
+ option(sound.label()==='Off'?'mute':'speaker','Valley sounds  ·  '+sound.label(),'Change volume or mute',sound.show);
  note('Tap a spot to walk there or use the stick. Drag the view to turn. Pinch to zoom. Tap the boot to run. Use the yellow arrow to jump.');
  note('On a keyboard, move with WASD or the arrows. Hold Shift to run, press Space to jump and E to interact.');
  note('Tap a + to plant. Water once a day, refill at the landing and sleep at the cottage. Dry crops pause. Tap the puppy for a cuddle!');

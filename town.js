@@ -85,11 +85,8 @@ function storeFront(data,i){
   lantern(p,s*.963,2.229,2.23)
  }
  box(p,timber,0,1.328,2.22,1.732,2.662,.23);
- box(p,paint,0,1.231,2.37,1.452,2.475,.11);
- box(p,0x95d8dc,0,1.725,2.438,1.06,1.044,.05);
- for(let s of [-1,1])box(p,light,s*.298,.554,2.438,.502,.824,.043);
- box(p,cream,0,1.728,2.48,1.08,.068,.06);box(p,cream,0,1.728,2.48,.068,1.08,.06);
- oval(p,0xffc740,.539,1.068,2.546,.151);
+ entryTrim(p,2.344,1.45,2.48,paint);
+ shopDetails(p,i,paint,light);
  awning(p,5.507,3.012,2.65,paint);
  box(p,cream,0,top,0,5.93,.24,4.59);
  // Sloped tile roofs with a narrow ridge and overhanging eaves.
@@ -127,7 +124,7 @@ function storeFront(data,i){
   if(i===1)crate(p,1.83*s,.614,2.6,s===1?1:0);
   if(i===2)toolDisplay(p,1.79*s,.638,2.603)
  }
- bake(p);board(house,data.name.toUpperCase(),0,3.653,2.462,3.28,.863,paint);
+ bake(p);hangDoors(house,data.id,2.419,paint,light);board(house,data.name.toUpperCase(),0,3.653,2.462,3.28,.863,paint);
  hideable(house,pt.x,pt.z,4.51,5.9,top+1.32);block(pt.x,pt.z,4.57,5.82);
  const door=townPoint(x,-3.21);
  doors[data.id]=spot(data.id,door.x,door.z,1.57,1.45)
@@ -160,7 +157,11 @@ function animatePeople(dt){
   const t=clock+s.index*1.67;
   const face=dist(pos,s)<3.3?Math.atan2(pos.x-a.root.position.x,pos.z-a.root.position.z):angle+Math.sin(t*.73)*.279;
   a.root.rotation.y=nearAngle(a.root.rotation.y,face,1-Math.exp(-dt*5));
-  a.animate(dt,t,0,false,0,0);a.head.rotation.z=.055*Math.sin(1.75*t)
+  const near=dist(pos,s)<3.9;
+  if(near&&!a.greeted)a.hello=clock;
+  a.greeted=near;
+  const wave=near?Math.sin(pi*clamp((clock-a.hello)/1.58,0,1)):0;
+  a.animate(dt,t,0,false,{wave});a.head.rotation.z=.055*Math.sin(1.75*t)
  }
 }
 function fountain(p){

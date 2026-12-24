@@ -94,10 +94,10 @@ function insideHouse(g){
   box(g,i%2?0xc26944:0xd17751,j*.633,i*.318+.16,-3.622,.618,.306,.714)
  }
  box(g,timber,0,1.136,-3.624,2.284,.19,1.099);box(g,ink,0,.453,-3.52,.765,.951,.131);
- for(let j=-1;j<=1;j++)gem(g,j?0xff9332:0xffda36,j*.134,.322,-3.214,.251,j?.492:.722,.29,1);
+
  ring(g,honey,0,2.27,-3.233,.421,.054);
  tube(g,cream,0,2.27,-3.236,.386,.386,.084,24).rotation.x=pi/2;
- rod(g,ink,[0,2.27,-3.17],[.157,2.452,-3.17],.025);
+
  block(0,-3.58,2.1,1);
  tube(g,0x8f522d,3.427,.453,-.637,.218,.462,.913);
  tube(g,honey,3.427,.924,-.637,1.013,1.007,.134,16);pot(g,3.372,1.021,-.724,.723);
@@ -162,7 +162,7 @@ function buildRoom(id){
  blockers=[];places=[];
  roomShell(g,id,d?.paint||(id==='home'?0x56a297:0xbf4d36));
  let tick=null;
- if(id==='home')insideHouse(g);
+ if(id==='home'){insideHouse(g);tick=hearthDetails(root)}
  else if(id==='barn')tick=insideBarn(g,root);
  else insideShop(g,root,people,d);
  bake(g,false);g.children[0].receiveShadow=false;
@@ -194,6 +194,7 @@ function leaveRoom(){
  const id=room.id,p=doors[id],shop=roomType(id);
  messageBox.classList.remove('show');
  selectRoom(null);
+ closingDoor={id,elapsed:0};swingDoor(id,1);sound.play('door');
  if(shop)warp(p.x-.748,p.z,-pi/2,pi/2);
  else warp(p.x,p.z+.523,0,pi);
  saveFarm()
