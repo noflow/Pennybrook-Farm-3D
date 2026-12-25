@@ -92,31 +92,65 @@ function insideHouse(g){
 
 }
 function insideBarn(g,root){
- windowBox(g,0,2.773,-4.02,2.422,1.838,false);
+ // A full-width aisle leaves all three stalls accessible from either end.
+ const trim=0xffedbf,red=0xb93c28,wood=0x915330;
+ box(g,wood,0,-.21,-1.21,16.14,.33,11.14);
+ for(let j=-17;j<=17;j++){
+  const x=j*.456;
+  box(g,[0xd99758,0xc17b45,0xd38b50][(j+17)%3],x,-.048,-1.19,.447,.095,11.05);
+  for(let k=0;k<3;k++)box(g,wood,x,.003,-5.66+(j%3)*.45+3.98*k,.438,.008,.022)
+ }
+ box(g,red,0,2.53,-6.65,16.12,5.08,.25);
+ for(let i=-17;i<=17;i++)box(g,0xce4930,i*.45,2.49,-6.51,.397,5,.083);
+ for(let y of [.34,2.3,4.98])box(g,wood,0,y,-6.32,16.12,.245,.245);
  for(let s of [-1,1]){
-  for(let i=0;i<4;i++){
-   box(g,timber,s*(1.56+.97*i),.665,-.123,.177,1.316,.191);
-   if(i<3)for(let y of [.47,1.023])box(g,cream,s*(2.045+.97*i),y,-.123,1.059,.197,.139)
+  box(g,wood,s*7.94,1.93,-4.03,.21,3.86,5.38);
+  box(g,red,s*7.94,.626,1.44,.21,1.26,5.83);
+  box(g,trim,s*7.94,1.29,1.44,.28,.147,5.83);
+  box(g,red,s*4.58,.35,4.26,6.95,.72,.186);
+  box(g,trim,s*4.58,.751,4.26,6.97,.127,.234);
+  for(let n=0;n<3;n++){
+   const x=s*(n===2?6.55:5.86+n*1.38);
+   box(g,0xf5ba48,x,n===2?1.27:.425,3.03,1.32,.81,1.49);
+   for(let k of [-1,1])box(g,wood,x+k*.38,n===2?1.27:.425,3.03,.068,.84,1.55)
   }
-  block(s*3.127,-2.019,3.487,3.996);
-  for(let i=0;i<57;i++)box(g,pick([0xffdf6a,0xe5aa33,0xf9bd45]),s*between(1.78,4.739),.032,between(-3.581,.037),.049,.042,.396).rotation.y=rnd()*pi;
-  for(let j=0;j<3;j++){
-   const x=s*(j===2?3.65:3.05+1.2*j);
-   box(g,0xf8bd47,x,j===2?1.223:.416,2.671,1.18,.794,.967);
-   for(let k of [-1,1])box(g,0xab7531,x+k*.31,j===2?1.231:.42,2.67,.071,.832,1.013)
+  block(s*6.55,3.03,2.7,1.5);
+  windowBox(g,s*7.8,2.14,-3.9,2.56,1.78,false).rotation.y=-s*pi*.5
+ }
+ for(let j=-1;j<=1;j++){
+  const x=j*5.2;
+  windowBox(g,x,3.4,-6.24,2.47,1.84,false);
+  block(x,-3.93,5.16,5.06);
+  for(let k=0;k<89;k++){
+   const n=Math.sin(k*541.7+j),m=Math.cos(k*84.3-j);
+   box(g,k%3?0xf1b239:trim,x+2.27*n,.028,-3.94+m*2.1,.06,.035,.39).rotation.y=k
   }
-  block(s*3.65,2.671,2.39,1.022)
+  for(let y of [.43,.94])box(g,trim,x,y,-1.39,5.13,.16,.157);
+  for(let side of [-1,1])box(g,wood,x+side*1.43,.615,-1.37,.154,1.23,.193);
+  const sign=group(g,x,.697,-1.24);
+  box(sign,wood,0,0,0,1.24,.746,.141);
+  box(sign,[0x23847b,0x487eb1,0xe27832][j+1],0,0,.078,1.1,.603,.061);
+  if(j>0)oval(sign,white,0,0,.124,.291,.394,.08);
+  else if(j<0){tube(sign,white,0,0,.126,.122,.137,.268);tube(sign,0x86cded,0,.17,.126,.097,.097,.084)}
+  else for(let k=-1;k<=1;k++)oval(sign,trim,.147*k,.043*Math.cos(k*3),.145,.235,.253,.138);
  }
- const tick=livestock(root,true);
- for(let side of [-1,1]){
-  const post=group(g,side*3.01,.593,-.004);
-  box(post,0x915737,0,0,0,1.19,.586,.097);box(post,side<0?0x248272:0xce562b,0,0,.053,1.089,.488,.05);
-  if(side>0)oval(post,white,0,0,.115,.287,.376,.08);
-  else{tube(post,white,0,-.029,.123,.115,.128,.247);tube(post,white,0,.113,.119,.064,.102,.08);tube(post,0x86cded,0,.171,.117,.077,.077,.054)}
+ for(const x of [-7.8,-2.6,2.6,7.8]){
+  box(g,wood,x,2.55,-6.142,.27,5.18,.272);
+  for(let z of [-1.38,-3.94])box(g,wood,x,.784,z,.212,1.57,.235);
+  for(let y of [.52,1.14])box(g,timber,x,y,-3.85,.175,.156,5.04)
  }
- crate(g,0,0,-1.765,2);block(0,-1.765,1.12,.862);
- spot('feed',0,-.97,1.924,1.172);
- return tick
+ crate(g,-2.6,0,-.71,2);block(-2.6,-.71,1.12,.86);
+ spot('feed',-2.6,.31,1.94,1.14);
+ // Side gate leads back to the grazing lane.
+ for(let x of [6.07,7.5])box(g,wood,x,.88,1.45,.135,1.76,.161);
+ for(let y of [.39,.79,1.19])box(g,trim,6.79,y,1.45,1.46,.139,.165);
+ box(g,0x198077,6.79,1.131,1.57,1.167,.574,.103);
+ for(let k of [-1,1])box(g,trim,6.83,1.131+k*.083,1.64,.38,.089,.047,k*-.51);
+ block(6.79,1.45,1.53,.177);spot('pasture',6.79,.76,1.63,1.73);
+ rug(g,0,3.61,1.85,1.06,red);
+ for(let s of [-1,1])box(g,trim,s*.186,.087,3.59,.47,.047,.118).rotation.y=s*.6;
+ spot('exit',0,3.92,1.042,.46);
+ return livestock(root,true)
 }
 function insideShop(g,root,people,d){
  for(let s of [-1,1]){
@@ -147,7 +181,7 @@ function insideShop(g,root,people,d){
 function buildRoom(id){
  const root=group(scene),g=group(root),people=[],d=roomType(id);
  blockers=[];places=[];
- if(id!=='mine'&&id!=='aquarium')roomShell(g,id,cottageAt(id)?.paint||d?.paint||(id==='home'?0x56a297:0xbf4d36));
+ if(id!=='mine'&&id!=='aquarium'&&id!=='barn')roomShell(g,id,cottageAt(id)?.paint||d?.paint||(id==='home'?0x56a297:0xbf4d36));
  let tick=null;
  let interior;
  if(id==='home'){
@@ -184,6 +218,7 @@ function selectRoom(id){
  if(underground){syncMineSeams();mineClose=0}
  scene.background=underground?new T.Color(mineFloors[mining.level].sky):room?roomBackdrop:null;
  scene.fog.density=room?.006:.022;
+ if(id!=='barn')delete farm.fromAcres;
  farm.room=id||null;selectSurface(farm.room,blockers);syncPeople();
  $('#furnish').hidden=id!=='home';
  active=null;dirty=true;resize()
@@ -203,20 +238,28 @@ function enterRoom(id,level=0){
  }else if(innerWidth<841)tell(roomTitle(id),roomType(id)?.icon||id);
  saveFarm()
 }
-function leaveRoom(){
+function leaveRoom(useDoor=false){
  if(!room)return;
- const id=room.id,p=doors[id],shop=roomType(id);
+ const id=room.id,p=doors[id],shop=roomType(id),backToYard=useDoor&&id==='barn'&&farm.fromAcres;
  messageBox.classList.remove('show');
  selectRoom(null);
  closingDoor={id,elapsed:0};swingDoor(id,1);sound.play('door');
  if(shop)warp(p.x-.748,p.z,-pi/2,pi/2);
  else if(p.face)warp(p.x,p.z+p.face*.635,p.face>0?0:pi,p.face>0?pi:0);
  else warp(p.x,p.z+.523,0,pi);
+ if(backToYard)return machinery.enter('barn');
  saveFarm()
 }
 let mineClose=0;
 function indoorView(dt=.016){
  if(room.id==='aquarium')return aquarium.cameraView();
+ if(room.id==='barn'){
+  const k=clamp(zoom/7.6,.82,1.34)*clamp(1.19/camera.aspect,1,1.52);
+  const x=pos.x*(camera.aspect<1?.87:.49),z=-1.29+pos.z*.44;
+  camera.position.set(x,1.1+8.48*k,z+10.4*k);
+  camera.lookAt(x,1.05,z);camera.updateMatrixWorld();targetRing.visible=!!destination;
+  if(destination)targetRing.position.set(destination.x,.117,destination.z);return
+ }
  const digging=room.id==='mine'&&work?.type==='gather'&&work.tool&&!quietMotion.matches;
  mineClose=room.id==='mine'?mix(mineClose,Number(!!digging),1-Math.exp(-dt*8)):0;
  const f=room.id==='home'||cottageAt(room.id)?clamp(1.04/camera.aspect,1,2.42):camera.aspect<1?(room.id==='mine'||room.id==='workshop'?clamp(.84/camera.aspect,1.35,2.1):1.35):1;

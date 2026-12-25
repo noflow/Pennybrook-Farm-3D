@@ -1,12 +1,16 @@
 'use strict';
 // Practice rounds never modify daily care, high scores, or produce.
-function woollyFriend(parent,inside){
- const x=inside?2.478:3.686,z=inside?-2.189:-1.044;
+function woollyFriend(parent,inside,meadow=false){
+ const x=inside?0:3.686,z=inside?-3.7:-1.044;
  const root=group(parent,x,0,z),fur=group(root),face=group(root,0,1.024,.608);
  const wool=0xfff4dc,foot=0x573930;
+ const legs=[];
  for(const a of [-1,1])for(const b of [-1,1]){
-  tube(fur,foot,a*.253,.281,b*.327,.104,.082,.553,8);
-  oval(fur,ink,a*.253,.087,b*.327,.212,.149,.235)
+  const leg=meadow?group(root,a*.253,.556,b*.327):fur;
+  const x=meadow?0:a*.253,z=meadow?0:b*.327,y=meadow?-.556:0;
+  tube(leg,foot,x,y+.281,z,.104,.082,.553,8);
+  oval(leg,ink,x,y+.087,z,.212,.149,.235);
+  if(meadow)legs.push([bake(leg,false),a*b])
  }
  oval(fur,wool,0,.787,0,1.143,1.101,1.466,14);
  for(let j=0;j<3;j++)for(let k=0;k<8;k++){
@@ -24,8 +28,9 @@ function woollyFriend(parent,inside){
   oval(face,wool,s*.176,.29,.164,.39,.341,.343)
  }
  oval(face,wool,0,.351,.237,.374,.311,.32);bake(face,false);
+ if(meadow)return {root,face,legs};
  const shade=contact(parent,x,z,1.86,1.72);
- const s=spot('sheep',x,inside?.728:1.56,1.54,1.68);s.anchor=root.position;s.livestock=true;
+ const s=spot('sheep',x,inside?-.45:1.56,1.54,1.68);s.anchor=root.position;s.livestock=true;
  return {s,tick(t,sleepy){
   root.rotation.y=-.3+.22*Math.cos(t*.584);root.position.x=x+(inside?.09:.377)*Math.sin(.3*t);
   shade.position.x=root.position.x;face.rotation.x=sleepy?.51:.14+.87*Math.max(0,Math.sin(.976*t));

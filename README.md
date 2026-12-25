@@ -143,6 +143,12 @@ Tap **Backpack → Crop fields** or a **+** on a plot. Claim the free seed pack 
 - Plow empty plots, load the drill with seeds from your bag, and plant up to three plots per row. One seed plants one plot. Only ripe crops get harvested. Rotation and meal bonuses still apply.
 - Your original garden and the first four fields share crops. You can still plant, water and harvest by hand in the garden. Watered crops grow one stage when you sleep. With irrigation and all three attachments, buy **Foxglove Flat** for 240 coins and **Sunset Ridge** for 360. They add 12 irrigated plots each in Broad Acres, for a maximum of 48. Clover Seeds offers packs of 12 once you own a long field.
 
+## The farmstead
+
+- Open **Farm bag → Farmstead** or tap the barn icon in Broad Acres. The new lane connects the crop fields to Sunny Barn, the shed and three fenced yards. The farm clock pauses outside in Broad Acres. Inside the barn it runs as usual.
+- Walk through the pasture gates to see your cow and sheep graze and your hen explore the run. Tap a friend or **Care** to feed, brush or play a chore. At 7 PM the animals sleep inside. The larger barn has three stalls, a shared feed bin and a side gate to the pastures. The original valley barn still leads to these stalls.
+- Choose **Farmstead → Park tractor** for a guided trip back to the shed. Your attachment goes into storage and the tractor backs into bay 2. The plow, seed drill and harvester each have a bay. Tap **Shed** to store or attach a tool, then **Drive out** to head back to the field. Parking and the selected tool are saved. The shed comes with the farm.
+
 ## Expand the farm
 
 - Open **Backpack → Crop fields** or use the Fields sign. Each small map shows six plots. Tap a tile to walk to it and plant, check, water or harvest. Tap a field name to walk to its entrance.

@@ -50,3 +50,17 @@
  #acNotice{top:calc(var(--acT) + 53px)}
  #acStick{width:87px}
 }
+
+.acNav{display:flex;gap:8px;align-items:center;justify-self:end}
+#acres #acYard{background:linear-gradient(#fffef5,#ffdda1)}
+#acres #acMap:disabled{opacity:1}
+@media(max-width:830px){
+ #acYard span{display:none}
+ #acres #acYard{padding:5px}
+ .acNav{gap:4px}
+}
+@media(max-width:590px){
+ #acres #acMap{min-width:133px;max-width:53vw;padding:5px}
+ #acres #acGuide{display:none}
+ #acres #acYard{min-width:44px}
+}

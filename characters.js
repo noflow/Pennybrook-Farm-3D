@@ -226,7 +226,7 @@ function puppy(){
   p.position.y=blend*.032*Math.sin(stride)**2+(joy?Math.abs(Math.sin(10*t))*.29:0)
  }}
 }
-function livestock(parent=scene,inside=false){
+function livestock(parent=scene,inside=false,meadow=false){
  const both=group(parent),cow=group(both),milk=0xfffcdd,spots=0x473437;
  const body=group(cow);
  oval(body,milk,0,1,0,1.16,1.12,1.99,16);oval(body,spots,-.32,1.018,-.159,.722,1.015,.972);
@@ -277,14 +277,15 @@ function livestock(parent=scene,inside=false){
   oval(neck,white,j*.122,.26,.308,.024)
  }
  bake(neck,false);hen.scale.setScalar(1.18);
- const flock=woollyFriend(both,inside);
- const cx=inside?-3.07:.761,cz=inside?-2.206:-1.111,hx=inside?3.926:-2.124,hz=inside?-1.964:-.905;
+ const flock=woollyFriend(both,inside,meadow);
+ if(meadow)return {cow:{root:cow,h,tail,legs},hen:{root:hen,neck,wings},sheep:flock};
+ const cx=inside?-5.12:.761,cz=inside?-3.83:-1.111,hx=inside?5.19:-2.124,hz=inside?-3.21:-.905;
  const cowShadow=contact(both,cx,cz,2.58,2.74),henShadow=contact(both,hx,hz,1.27,1.22);
- const c=spot('cow',cx,inside?.728:1.56,1.74,2.029);
- const b=spot('hen',hx,inside?.728:1.56,1.74,1.18);
+ const c=spot('cow',cx,inside?-.45:1.56,1.74,2.029);
+ const b=spot('hen',hx,inside?-.45:1.56,1.74,1.18);
  c.anchor=cow.position;b.anchor=hen.position;
  c.livestock=b.livestock=true;
- const nest=group(parent,inside?4.272:-2.895,inside?.043:.068,inside?-.749:-.194);
+ const nest=group(parent,inside?6.53:-2.895,inside?.043:.068,inside?-2.38:-.194);
  for(let i=0;i<17;i++){
   let a=i*tau/17;
   const straw=box(nest,i%2?0xf6b63e:0xffdb79,.333*Math.sin(a),.098,.33*Math.cos(a),.26,.153,.141);

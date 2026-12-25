@@ -1,5 +1,5 @@
 'use strict';
-const offers={farmVisit:['home','Visit'],helpFarm:['heart','Help'],fields:['sprout','Fields'],tree:['apple','Tree'],fish:['fish','Fish'],orchard:['apple','Trees'],festival:['star','Fair'],water:['can','Refill'],trail:['compass','Explore'],home:['home','Enter'],barn:['barn','Enter'],
+const offers={pasture:['barn','Farmstead'],farmVisit:['home','Visit'],helpFarm:['heart','Help'],fields:['sprout','Fields'],tree:['apple','Tree'],fish:['fish','Fish'],orchard:['apple','Trees'],festival:['star','Fair'],water:['can','Refill'],trail:['compass','Explore'],home:['home','Enter'],barn:['barn','Enter'],
  seeds:['sprout','Enter'],produce:['basket','Enter'],tools:['can','Enter'],bed:['moon','Sleep'],
  stove:['cookpot','Cook'],chest:['chest','Store'],dining:['supper','Eat'],wardrobe:['hat','Dress'],exit:['exit','Exit'],feed:['heart','Feed']};
 function townOffer(s){
@@ -65,7 +65,7 @@ function travelHud(){
  $('#where').hidden=!heading;
  if(heading)updateText('#where',heading)
 }
-$('#town').onclick=()=>{if(room)leaveRoom();else goTo(inTown()||inWilds()?'farm':'square')};
+$('#town').onclick=()=>{if(room)leaveRoom(true);else goTo(inTown()||inWilds()?'farm':'square')};
 // Jump on contact so the other thumb can keep steering.
 $('#jump').onpointerdown=e=>{if(e.button===0){e.preventDefault();jump()}};
 $('#jump').onclick=e=>{if(e.detail===0)jump()};
@@ -87,6 +87,7 @@ function bagPanel(){
  dialog('Farm bag','bag');
  option('atlas','Valley map','Walk to a place or find a neighbour',openValleyMap);
  option('sprout','Crop fields',(farm.beds.length+farm.machinery.long.length)+' plots  ·  '+(husbandry.gift()?'Free seed pack waiting':husbandry.millStatus()),fieldPanel);
+ option('barn','Farmstead',farm.machinery.parked?'Tractor parked  ·  Barn and pastures':'Sunny Barn, pastures and equipment shed',()=>machinery.visit('barn'));
  note('Seeds  ·  '+stockText());
  note('Harvest  ·  '+(items()||'Your basket is empty.'));
  if(aquarium.ready().length)aquarium.link();

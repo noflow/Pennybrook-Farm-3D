@@ -1,0 +1,296 @@
+'use strict';
+// The grazing lane shares Broad Acres' camera and renderer. The original plots
+// and the saved positions of buildings in the valley never move.
+const farmstead=(()=>{
+ const red=0xc73826,scarlet=0xec5534,trim=0xffefbf,wood=0x985135,pale=0xd89650,slate=0x304b60,
+  jade=0x147668,gold=0xffbe38,iron=0x759199;
+ const bay={plow:7,tractor:14,drill:21,header:28};
+ const stops={barn:[-11,-29],shed:[14,-32],cow:[-25,-29],sheep:[-25,-42],hen:[0,-29.8]};
+ const animalYard={cow:[-25,-34.1,4.59,4.06],sheep:[-25,-46.1,4.66,4.12],hen:[0,-34.9,2.42,3.21]};
+ function ranch(a,model){
+  const g=group(a.scene),roof=group(a.scene),rng=brushSeed(6603);
+  const strip=(p,c,x,y,z,w,h,d,tilt=0)=>{
+   const m=shape(p,geo('cube',()=>new T.BoxGeometry()),c,x,y,z,w,h,d);m.rotation.z=tilt;return m
+  };
+  // Gravel paths and the dirt apron in front of the equipment bays.
+  strip(g,0xe6b675,6,.009,-26,79,.018,3.7);
+  strip(g,0xd4a068,17.81,.015,-35.7,27.53,.031,16.3);
+  strip(g,0xe4b876,-11,.014,-34,5,.03,13.5);
+  for(let k=-1;k<=1;k+=2){
+   strip(g,0xffda93,14+k*.98,.043,-34,.46,.012,14.2);
+   strip(g,0xf1c98f,-11+k*.94,.034,-33,.53,.016,13.3)
+  }
+  for(let i=0;i<250;i++){
+   const x=rng()*71-32,z=-26+rng()*2.9-1.45;
+   gem(g,i%2?0xc6935c:0xf4cf91,x,.024,z,.17+rng()*.19,.047,.13)
+  }
+  // Working barn with hayloft and extra silos for each upgrade.
+  const b=group(g,-11,0,-46);
+  strip(b,red,0,3.3,0,12.45,6.6,11.6);
+  for(let j=-12;j<=12;j++){
+   const h=9.58-Math.abs(j)*.165-Math.max(0,Math.abs(j)-9)*.41;
+   strip(b,j%2?0xce402b:scarlet,j*.494,h/2,5.8,.468,h,.13)
+  }
+  for(let side of [-1,1]){
+   strip(b,trim,side*6.13,3.39,5.93,.24,6.8,.27);
+   strip(b,0x8f3525,side*1.56,2,5.99,3.08,4,.16);
+   for(let j=0;j<6;j++)strip(b,red,side*(.27+j*.51),2,6.095,.46,3.95,.073);
+   for(let y of [.16,3.89])strip(b,trim,side*1.55,y,6.18,3.04,.151,.12);
+   for(let x of [.06,3.02])strip(b,trim,side*x,2,6.16,.15,4.03,.14);
+   for(let d of [-1,1])rod(b,trim,[side*.15,2+d*1.8,6.225],[side*2.93,2-d*1.8,6.225],.081,6);
+   for(let y of [.68,3.37])strip(b,slate,side*2.83,y,6.282,.5,.096,.078);
+   strip(b,trim,side*3.31,2.17,6.01,.225,4.4,.26);
+   strip(b,slate,side*2.41,8.78,0,5.14,.29,12.6,-side*.33);
+   strip(b,slate,side*5.68,7.12,0,3.19,.29,12.6,-side*.95);
+   for(let z=-6;z<=6;z+=.76){
+    strip(b,0x52697a,side*2.41,8.94,z,5.14,.087,.071,-side*.33);
+    strip(b,0x52697a,side*5.68,7.28,z,3.19,.087,.071,-side*.95)
+   }
+   strip(b,trim,side*2.41,8.78,6.33,5.16,.29,.2,-side*.33);
+   strip(b,trim,side*5.68,7.12,6.33,3.19,.29,.2,-side*.95);
+   windowBox(b,side*4.69,3.11,5.98,1.69,1.74,false);
+   for(let x of [3.31,5.94])tube(b,wood,side*x,2.13,6.417,.076,.11,4.26,7);
+   strip(b,slate,side*4.69,4.62,6.31,3.13,.17,1.47).rotation.x=.23;
+   oval(b,gold,side*3.36,3.32,6.61,.3,.439,.3)
+  }
+  strip(b,trim,0,4.27,6.04,6.89,.25,.27);
+  // Gable panels close the small gaps between the planks and the roof.
+  for(let j=0;j<22;j++){
+   const y=6.12+.153*j,w=y<7.99?12.39-(y-6.12)*1.4:9.71-(y-7.99)*5.7;
+   strip(b,red,0,y,5.735,Math.max(.23,w),.169,.08)
+  }
+  strip(b,slate,0,4.54,6.23,7.3,.171,.21);
+  strip(b,trim,0,5.83,5.98,12.7,.23,.27);
+  windowBox(b,0,7.16,6.01,2.25,1.67,false);
+  strip(b,trim,0,9.95,-1.39,1.89,2.34,1.9);
+  for(let j=0;j<5;j++)strip(b,slate,0,10.14+j*.159,-.415,1.44,.099,.076);
+  tube(b,jade,0,11.86,-1.39,.066,1.68,1.63,8);
+  rod(b,slate,[0,12,-1.39],[0,13.93,-1.39],.059);
+  strip(b,gold,.62,13.44,-1.39,1.25,.59,.067);
+  for(let k=0;k<farm.barnTier;k++){
+   const x=-2.94+k*3.23;
+   tube(g,iron,x,3.75,-50,1.545,1.545,7.5,16);
+   tube(g,red,x,8.19,-50,.26,1.66,1.54,16);
+   for(let y of [1.2,4.1,6.9])tube(g,trim,x,y,-50,1.59,1.59,.108,16)
+  }
+  // Open shed. The roof lifts out of the camera's sightline at the bay.
+  for(let x of Object.values(bay)){
+   strip(g,0xd2bb90,x,.046,-43,6.94,.087,7.95);
+   for(let j=-6;j<=6;j++)strip(g,j%2?0x18635c:jade,x+.535*j,2.47,-46.85,.521,4.99,.156);
+   for(let y of [.42,2.52,4.31])strip(g,wood,x,y,-46.69,7,.16,.128);
+   strip(g,slate,x,.112,-42,5.87,.048,3.27);
+   for(let side of [-1,1]){
+    strip(g,gold,x+2.84*side,.14,-42,.126,.026,3.29);
+    strip(g,wood,x+side*3.11,4.03,-39.36,.171,1.59,.211,side*-.73)
+   }
+   strip(g,trim,x,4.4,-39.1,1.78,.706,.106);
+   strip(g,jade,x,4.4,-39.035,1.6,.563,.079);
+   for(let i=0;i<(x-7)/7+1;i++)oval(g,trim,x+(i-(x-7)/14)*.32,4.4,-38.963,.184,.198,.065);
+   strip(g,0xfdd982,x,4.12,-39.42,1.8,.113,.51)
+  }
+  for(let x of [3.5,10.5,17.5,24.5,31.5]){
+   for(let z of [-46.84,-39.39]){
+    strip(g,wood,x,2.46,z,.328,4.91,.356);
+    strip(g,slate,x,.428,z,.396,.856,.43);
+    strip(g,trim,x,.937,z,.379,.188,.395)
+   }
+   strip(g,wood,x,4.72,-43,.31,.34,7.72)
+  }
+  strip(g,wood,17.5,4.517,-39.36,28.4,.697,.386);
+  for(let s of [-1,1]){
+   strip(roof,slate,17.5,5.53,-43.1+s*2.21,29.51,.27,4.69).rotation.x=s*.29;
+   for(let j=0;j<38;j++)strip(roof,0x536b7b,j*.78+3,5.68,-43.1+s*2.21,.099,.086,4.71).rotation.x=s*.29;
+   strip(roof,trim,17.5,4.87,-43.1+s*4.46,29.51,.294,.188)
+  }
+  strip(roof,jade,17.5,6.307,-43.1,29.64,.25,.282);
+  for(let x of [4.58,30.25])for(let z of [-45,-44]){
+   tube(g,0x257c8a,x,.68,z,.447,.447,1.23,12);
+   for(let y of [.26,.96,1.24])tube(g,slate,x,y,z,.475,.475,.069)
+  }
+  const racks={};
+  if(model)for(const [id,tool] of Object.entries(model.implementsById)){
+   const rack=racks[id]=tool.clone();rack.position.set(bay[id],.142,-42);rack.rotation.y=pi;
+   a.scene.add(rack)
+  }
+  // Pasture gates line up so a tap can take the farmer between paddocks.
+  const gates=[];
+  function fence(x,z,X,Z){
+   const steps=Math.ceil(Math.hypot(X-x,Z-z)/2.69);
+   for(let i=0;i<=steps;i++){
+    const u=i/steps,xx=mix(x,X,u),zz=mix(z,Z,u);
+    strip(g,wood,xx,.722,zz,.166,1.44,.166);
+    strip(g,trim,xx,1.421,zz,.206,.156,.204);
+    if(i)for(let y of [.47,1.064])strip(g,0xe6ad67,xx-(X-x)/steps/2,y,zz-(Z-z)/steps/2,Math.abs(X-x)/steps+.096,.144,Math.abs(Z-z)/steps+.096)
+   }
+  }
+  function gate(x,z,w){
+   fence(x-w,z,x-1.63,z);fence(x+1.63,z,x+w,z);
+   const p=group(a.scene,x-1.63,0,z);
+   for(const y of [.51,1.01])strip(p,trim,1.604,y,0,3.21,.12,.125);
+   for(let j=0;j<5;j++)strip(p,j%2?jade:trim,j*.74+.136,.745,0,.142,1.12,.144);
+   bake(p,false);a.batched.push(p);gates.push({p,x,z})
+  }
+  for(let x of [-32,-18])fence(x,-53,x,-27.9);
+  fence(-32,-53,-18,-53);
+  for(let z of [-40,-27.9])gate(-25,z,7);
+  for(let x of [-4,4])fence(x,-40,x,-28);
+  fence(-4,-40,4,-40);gate(0,-28,4);
+  const meadow=[0x94c54e,0x87bb40,0xd8ad5a,0xdcf2ec][seasonIndex()];
+  for(const [id,[x,z,w,d]] of Object.entries(animalYard)){
+   const hen=id==='hen';
+   strip(g,meadow,x,.014,hen?-34:z,hen?7.97:13.94,.024,hen?11.89:12.48);
+   for(let i=0;i<125;i++){
+    const X=x+(rng()-.5)*(hen?7.55:13.57),Z=z+(rng()-.5)*11.55;
+    for(let j=-1;j<=1;j++)strip(g,j?0x6eab41:0x4d963c,X+.065*j,.108,Z,.06,.234,.048,-j*.41);
+    if(i%5===0)gem(g,i%2?trim:gold,X,.245,Z,.157,.127,.145)
+   }
+   const trough=x-w-.86;
+   strip(g,wood,trough,.285,z,1.11,.56,3.09);
+   strip(g,0x64c7cf,trough,.578,z,.926,.058,2.91);
+   for(let s of [-1,1])strip(g,iron,trough+s*.519,.59,z,.14,.17,3.04)
+  }
+  for(let x of [-31,-19])for(let z of [-50,-38,-31]){
+   tube(g,wood,x,1.32,z,.164,.36,2.81);
+   gem(g,seasonIndex()===2?0xe58c32:0x549941,x,3.29,z,3.71,4.05,3.67,1);
+   gem(g,seasonIndex()===3?trim:0x96c84a,x+.21,4.2,z,2.97,2.82,2.91,1)
+  }
+  // Nest house and ladder.
+  strip(g,scarlet,1.52,1.13,-38.76,3,2.19,1.87);
+  strip(g,wood,1.52,.969,-37.8,.862,1.09,.15);
+  for(let s of [-1,1]){
+   strip(g,trim,1.52+s*1.41,1.09,-37.76,.126,2.24,.15);
+   strip(g,slate,1.52+s*.817,2.43,-38.76,1.913,.217,2.55,-s*.39)
+  }
+  for(let i=0;i<6;i++)strip(g,pale,1.52,.52-i*.071,-37.7+i*.186,.811,.167,.199);
+  // Lamps and a low pool of warm light along the lane after dusk.
+  for(let x of [-16.32,-5.68,3.51,10.5,17.5,24.5,31.5]){
+   const z=x<0?-39.17:-38.94;
+   strip(g,slate,x,3.51,z,.418,.131,.382);
+   strip(g,0xffdb78,x,3.202,z,.253,.473,.248);
+   strip(g,slate,x,2.94,z,.325,.082,.312);
+   if(farm.minutes>1060)lightSprite(a.scene,x,3.17,z+.27,2.53,2.76,0xffcc6b).material.opacity=.54
+  }
+  for(let x=-39;x<=44;x+=3.15){
+   oval(g,0x629674,x,0,-70,29,19+rng()*12,21,8);
+   for(let j=0;j<3;j++)tube(g,[0x226355,0x32825c,0x66a654][j],x,2.1+j*1.97,-56,.07,2.76-.55*j,5.7,8)
+  }
+  bake(g,false);bake(roof,false);a.batched.push(g,roof);
+  return {gates,racks,roof,animals:herd(a)}
+ }
+ // Reuse the actual animals and gait rigs, without registering a second set
+ // of touch targets or producing a second daily supply of milk, eggs or wool.
+ let herdGroup,stock;
+ function herd(a){
+  if(!stock){
+   herdGroup=group(null);stock=livestock(herdGroup,false,true);
+   for(const [id,rig] of Object.entries(stock)){
+    const width=id==='hen'?1.38:id==='cow'?2.76:2.08;
+    rig.shade=contact(herdGroup,0,0,width,width,.057);
+    rig.root.scale.multiplyScalar(id==='hen'?1.23:1.09)
+   }
+  }
+  a.scene.add(herdGroup);herdGroup.visible=farm.minutes<1140;
+  const result={};
+  for(const [id,[x,z,w,d]] of Object.entries(animalYard)){
+   const rig=stock[id];
+   rig.root.position.set(x,.035,z+1.85);
+   rig.root.rotation.y=0;
+   result[id]={rig,target:V(x,.035,z+1.85),phase:0,wait:id==='sheep'?2:1,step:0,
+    rng:brushSeed(farm.day*53+(id==='cow'?24:id==='sheep'?60:8))}
+  }
+  return result
+ }
+ function graze(a,dt){
+  if(!herdGroup.visible)return;
+  for(const [id,animal] of Object.entries(a.ranch.animals)){
+   const {rig,target,rng}=animal,{root,shade}=rig,[x,z,w,d]=animalYard[id];
+   const p=root.position,t=a.time+z,hen=id==='hen',cow=id==='cow';
+   const near=dist(p,a.p)<2.2&&!a.driving;
+   let pace=0;
+   if(near)root.rotation.y=nearAngle(root.rotation.y,Math.atan2(a.p.x-p.x,a.p.z-p.z),1-Math.exp(-dt*3));
+   else if((animal.wait-=dt)<=0){
+    const length=dist(p,target);
+    if(length<.08){
+     if(animal.step++)animal.wait=1.8+3.2*rng();
+     target.set(x+w*(rng()*1.88-.94),.035,z+(hen?.65:0)+d*(rng()*1.74-.87));
+    }else{
+     const angle=Math.atan2(target.x-p.x,target.z-p.z);
+     root.rotation.y=nearAngle(root.rotation.y,angle,1-Math.exp(-dt*(hen?6:3.8)));
+     pace=clamp(Math.cos(angle-root.rotation.y),0,1);
+     const step=Math.min(length,pace*dt*(cow?.86:hen?1.21:1.08));
+     p.x+=(target.x-p.x)*step/length;p.z+=(target.z-p.z)*step/length;
+     animal.phase+=step*(hen?11:5.7)
+    }
+   }
+   p.y=.033+pace*Math.abs(Math.sin(animal.phase))*(hen?.112:.041);
+   shade.position.set(p.x,.051,p.z);
+   for(const [leg,s] of rig.legs||[])leg.rotation.x=s*Math.sin(animal.phase)*.369*pace;
+   const nibble=near?0:(1-pace)*(.5+.5*Math.sin(t*2.86));
+   if(cow){
+    rig.tail.rotation.z=.75*Math.sin(t*2.31);
+    rig.h.rotation.x=.11+.86*nibble;rig.h.position.y=1.34-.524*nibble;
+    rig.h.rotation.y=.18*Math.sin(t*1.83)
+   }else if(hen){
+    rig.neck.rotation.x=.051+1.59*nibble;
+    for(const [wing,s] of rig.wings)wing.rotation.z=s*(.212+pace*(.24+Math.sin(t*14)*.22))
+   }else{
+    rig.face.rotation.x=.12+nibble;rig.face.position.y=1.05-.45*nibble;
+    rig.face.rotation.z=.101*Math.sin(t*2)
+   }
+  }
+ }
+ function animate(a,dt){
+  const {gates,roof}=a.ranch;
+  for(let gate of gates){
+   const open=!a.driving&&dist(gate,a.p)<3.55;
+   gate.p.rotation.y=mix(gate.p.rotation.y,open?pi/2:0,1-Math.exp(-dt*9))
+  }
+  roof.visible=a.p.z> -36.3;
+  graze(a,dt)
+ }
+ function sync(a){
+  for(const [id,mesh] of Object.entries(a.ranch.racks))mesh.visible=!!farm.machinery[id]&&id!==farm.machinery.tool
+ }
+ function site(p){
+  if(p.z> -21)return '';
+  if(p.x< -17.9)return p.z< -40?'sheep':'cow';
+  if(p.x>4.04)return 'shed';
+  return p.x> -4.04?'hen':'barn'
+ }
+ function limit(p,x,z,driving,parking){
+  x=clamp(x,-29.9,39);z=clamp(z,-51.6,15);
+  if(z>=-26.85)return [x,z];
+  if(driving){
+   if(x<7.23||x>28.06){
+    if(p.z>=-26.85)return [x,-26.85];
+    x=clamp(x,7.23,28.06)
+   }
+   return [x,Math.max(z,parking?-42:-35.54)]
+  }
+  // On foot the cattle and sheep share a gate. Do not cross the rails
+  // when moving sideways or slip behind the barn or the tool racks.
+  if(p.z>=-27.25){
+   if(x< -17.55&&Math.abs(x+25)>1.41||x> -4.38&&x<4.4&&Math.abs(x)>1.41)z=Math.max(z,-27.25)
+  }else if(p.x< -17.55)x=Math.min(x,-18.42);
+  else if(p.x< -4.38)x=clamp(x,-17.53,-4.45);
+  else if(p.x<4.4)x=clamp(x,-3.52,3.52);
+  else x=Math.max(x,4.43);
+  if(x< -17.55){
+   if(Math.abs(x+25)>1.41)z=p.z< -40?Math.min(z,-40.47):Math.max(z,-39.53)
+  }else z=Math.max(z,x< -4.38?-38.22:x<4.4?-36.8:-38.12);
+  if(p.x>4.4&&x>31.14)z=Math.max(z,-30.3);
+  return [x,z]
+ }
+ function hit(a,ray){
+  if(herdGroup.visible&&a.p.z< -17)for(const [id,{rig}] of Object.entries(a.ranch.animals)){
+   const c=rig.root.position.clone();c.y+=id==='hen'?.67:1.01;
+   if(ray.ray.intersectsSphere(new T.Sphere(c,id==='hen'?.85:1.23)))return id
+  }
+  const wall=ray.ray.intersectPlane(new T.Plane(V(0,0,1),39.9),V());
+  if(wall&&wall.y>=0&&a.p.z< -13){
+   if(wall.x> -17.36&&wall.x< -4.72&&wall.y<9.9)return 'barn';
+   if(wall.x>3.28&&wall.x<31.87&&wall.y<6.6)return 'shed'
+  }
+ }
+ return {ranch,animate,sync,limit,site,hit,stops,bay}
+})();

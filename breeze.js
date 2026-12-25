@@ -71,7 +71,8 @@ function lightSprite(parent,x,y,z,w,h,col){
 }
 function indoorLights(root,id){
  const sunlit=[];
- for(let s of [-1,1])sunlit.push(lightSprite(root,s*4.828,2.43,-2.328,2.87,3.033,0xffd082));
+ if(id==='barn')for(let j=-1;j<=1;j++)sunlit.push(lightSprite(root,j*5.2,3.42,-6.07,2.32,2.49,0xffe299));
+ else for(let s of [-1,1])sunlit.push(lightSprite(root,s*4.828,2.43,-2.328,2.87,3.033,0xffd082));
  const fire=id==='home'?lightSprite(root,0,.51,-3.039,2.81,2.98,0xff9f38):null;
  return (t,minutes)=>{
   const amount=clamp(1-(minutes-978)/243,.18,1);

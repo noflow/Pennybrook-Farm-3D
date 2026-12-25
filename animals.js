@@ -21,7 +21,9 @@ function carePanel(journal=false){
   note(fed?'The animals are fed! Choose a friend to help.':'Breakfast first! Feed all three animals to unlock today’s chores.');
   if(!fed)option('corn','Fill the feeders','Hay and grain from the barn  ·  Free',()=>feedAnimals())
  }
+ if(!machinery.active)option('barn','Explore the farmstead','Larger pastures and the equipment shed',()=>machinery.visit('barn'));
  for(const id of Object.keys(animalTypes)){
+  if(machinery.active&&id==='dog')continue;
   const p=farm.pals[id];
   const status=id==='dog'&&p.stay?'Waiting at home':id==='dog'?(p.played===farm.day?'Played fetch':'Play fetch'):
    p.collected===farm.day?'All done today':!fed?'Needs food':id==='cow'?'Ready to milk':id==='hen'?'Eggs to gather':'Ready for shearing';
@@ -79,6 +81,7 @@ function petPanel(id,status=''){
  }else option('heart',id==='cow'?'Brush '+p.name:'Pet '+p.name,loved||p.bond>=10?'Again for fun':'Daily care  ·  +½ heart',()=>{
   if(p.petted!==farm.day){p.petted=farm.day;p.bond=Math.min(10,p.bond+1);saveFarm()}
   closePanel();
+  if(machinery.active)return machinery.pet(id);
   const s=places.find(v=>v.kind===id);
   if(doggy)petUntil=clock+1.72;
   const target=doggy?dogPos:s?.anchor;
@@ -90,7 +93,7 @@ function petPanel(id,status=''){
  option('hat','Change name',type.kind+'  ·  '+p.name,()=>renamePanel(id));
  if(p.bond<(id==='cow'?10:6))note(prize);
  else note(id==='dog'?'Golden ball unlocked!':'Friendship bonus  ·  +1 '+type.product+' each day!');
- if(room?.id==='barn')option('barn','All animals','',()=>carePanel())
+ if(room?.id==='barn'||machinery.active)option('barn','All animals','',()=>carePanel())
 }
 function renamePanel(id){
  const p=farm.pals[id];

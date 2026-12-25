@@ -43,6 +43,7 @@ function jump(){
 }
 function canWalk(x,z,vault=false){
  if(!room)return valleyWalkable(x,z,vault);
+ if(room.id==='barn')return Math.abs(x)<7.57&&z>=-6.16&&z<=3.972&&(z<=3.76||Math.abs(x)<.836)&&clearOfObjects(blockers,x,z,vault);
  if(Math.abs(x)>4.81||z< -3.61||z>3.972||z>3.763&&Math.abs(x)>.836)return false;
  return clearOfObjects(blockers,x,z,vault)
 }
@@ -251,7 +252,10 @@ function tapWorld(x,y){
  }
  p=rayToGround(x,y);
  if(!p)return;
- if(room){p.x=clamp(p.x,-4.7,4.7);p.z=clamp(p.z,-3.6,3.9);travel(p);return}
+ if(room){
+  const width=room.id==='barn'?7.48:4.7;
+  p.x=clamp(p.x,-width,width);p.z=clamp(p.z,room.id==='barn'?-6.07:-3.6,3.9);travel(p);return
+ }
  if(Math.abs(p.x-riverX(p.z))<1.95&&Math.abs(p.z-bridgeZ)>1.3&&p.z>0&&p.z<4.7){goTo('water');return}
  p.x=clamp(p.x,westLimit+.02,60.65);p.z=clamp(p.z,-38.88,62.24);travel(p)
 }
@@ -412,7 +416,7 @@ function walk(dt){
  }
  if(canWalk(pos.x,pos.z)){grounded.x=pos.x;grounded.z=pos.z}
  pos.y=mix(pos.y-wasLift,ground(pos.x,pos.z),1-Math.exp(-dt*16))+lift;
- if(strength>.1&&lift===0&&moveSpeed<.12&&pos.z>3.79&&room&&Math.abs(pos.x)<.87&&z>0){leaveRoom();return}
+ if(strength>.1&&lift===0&&moveSpeed<.12&&pos.z>3.79&&room&&Math.abs(pos.x)<.87&&z>0){leaveRoom(true);return}
  if(strength>.1&&moveSpeed<.14&&!room&&lift===0){
   for(let s of Object.values(doors)){
    if(!nearby(s))continue;
@@ -643,7 +647,7 @@ let lastFrame=0,dirty=true;
 function frame(now){
  const dt=clamp((now-(lastFrame||now-16))/1000,.001,.09);lastFrame=now;
  if(!document.hidden){
-  if(machinery.active){machinery.tick(dt);requestAnimationFrame(frame);return}
+  if(machinery.active){if(classic.active)classic.tick(dt);else machinery.tick(dt);requestAnimationFrame(frame);return}
   if(race){raceFrame(dt);requestAnimationFrame(frame);return}
   if(interiorEdit){paintInterior();requestAnimationFrame(frame);return}
   if(studio){paintStudio();requestAnimationFrame(frame);return}

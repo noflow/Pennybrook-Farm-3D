@@ -290,7 +290,7 @@ function chore(s){
  }
  if(s.kind==='plot')workBed(s);
  if(doors[s.kind])return openDoor(s.kind,s.homeTask);
- if(s.kind==='exit')return leaveRoom();
+ if(s.kind==='exit')return leaveRoom(true);
  if(s.kind==='bed')return sleepPanel();
  if(s.kind==='stove')return kitchenPanel();
  if(s.kind==='chest')return pantryPanel();
@@ -306,7 +306,8 @@ function chore(s){
  if(s.kind==='fish')return fishPanel();
  if(s.kind==='orchard'){autoYaw=pi/2;pitch=.45;return orchardPanel()}
  if(s.kind==='tree')return visitTree(s.index);
- if(s.kind==='fields')return s.tractorTrip?machinery.enter():fieldPanel();
+ if(s.kind==='pasture')return machinery.visit('barn');
+ if(s.kind==='fields')return s.tractorTrip?machinery.enter(s.tractorTrip):fieldPanel();
  if(s.kind==='mill')return husbandry.millPanel();
  if(s.kind==='festival')return festivalPanel();
  if(s.kind==='feed')return carePanel();
