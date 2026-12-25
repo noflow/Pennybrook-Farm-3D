@@ -180,11 +180,19 @@ function puppy(){
   oval(a,0xffe1a3,0,-.261,.011,.17,.172,.218,8);
   paws.push([bake(a,false),x*z])
  }
+ let stride=0,blend=0,last=0;
  return {root,animate(t,speed,joy){
-  const f=Math.min(1,speed/2.2);tail.rotation.y=Math.sin(t*10)*(joy?1.28:.67);
+  const dt=clamp(t-last,0,.09);last=t;
+  blend=mix(blend,Math.min(1,speed/2.12),1-Math.exp(-dt*13));
+  stride=(stride+dt*speed*4.38)%tau;
+  tail.rotation.y=Math.sin(t*10)*(joy?1.28:.67);
   h.rotation.z=Math.sin(t*3)*.063+(joy?.245:0);h.rotation.x=Math.sin(t*4)*.07;
-  for(let [a,s] of paws)a.rotation.x=Math.sin(12*t)*s*f*.691;
-  p.position.y=f*.079*Math.abs(Math.cos(t*12))+(joy?Math.abs(Math.sin(10*t))*.29:0)
+  for(const [a,s] of paws){
+   const swing=Math.sin(stride)*s*blend;
+   a.rotation.x=swing*.68;
+   a.position.y=.356-.055*swing*swing+.074*blend*Math.max(0,s*Math.cos(stride))
+  }
+  p.position.y=blend*.032*Math.sin(stride)**2+(joy?Math.abs(Math.sin(10*t))*.29:0)
  }}
 }
 function livestock(parent=scene,inside=false){

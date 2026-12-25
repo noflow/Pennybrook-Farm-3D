@@ -1,7 +1,7 @@
 'use strict';
 const rooms={};
 const roomType=id=>shops.find(s=>s.id===id);
-const roomTitle=id=>roomType(id)?.title||({workshop:'Workshop',mine:'Starfall Mine'})[id]||(id==='home'?'Farmhouse':'Sunny Barn');
+const roomTitle=id=>cottageAt(id)?cottageAt(id).name+' cottage':roomType(id)?.title||({workshop:'Workshop',mine:'Starfall Mine'})[id]||(id==='home'?'Farmhouse':'Sunny Barn');
 function rug(g,x,z,w,d,c){
  if(d>2)fancyRug(g,x,z,w,d);
  box(g,c,x,.027,z,w,.052,d);
@@ -44,7 +44,7 @@ function cabinet(g,x,z,id){
  block(x,z+.13,w,.919)
 }
 function roomShell(g,id,color){
- const barn=id==='barn',wall=barn?0xc37946:0xffe1ae;
+ const barn=id==='barn',wall=barn?0xc37946:cottageAt(id)?[0xffd7c5,0xb7e0dc,0xfde4ad,0xffd4ba,0xb6d5e4][cottageAt(id).id]:0xffe1ae;
  box(g,0x77412b,0,-.259,0,10.82,.428,8.87);
  for(let j=0;j<23;j++){
   const x=(j-11)*.46;
@@ -147,7 +147,7 @@ function insideShop(g,root,people,d){
 function buildRoom(id){
  const root=group(scene),g=group(root),people=[],d=roomType(id);
  blockers=[];places=[];
- if(id!=='mine')roomShell(g,id,d?.paint||(id==='home'?0x56a297:0xbf4d36));
+ if(id!=='mine')roomShell(g,id,cottageAt(id)?.paint||d?.paint||(id==='home'?0x56a297:0xbf4d36));
  let tick=null;
  let interior;
  if(id==='home'){
@@ -158,6 +158,7 @@ function buildRoom(id){
  else if(id==='barn')tick=insideBarn(g,root);
  else if(id==='workshop')tick=workroom(g,root);
  else if(id==='mine')tick=mineroom(g,root);
+ else if(cottageAt(id))tick=insideNeighbour(g,root,people,cottageAt(id));
  else insideShop(g,root,people,d);
  bake(g,false);g.children[0].receiveShadow=false;
  if(id==='home')housePaint(g);
@@ -176,7 +177,7 @@ function selectRoom(id){
  for(let s of places)s.pin=null;
  if(room)room.root.visible=true;
  const underground=id==='mine';
- $('#mineLift').hidden=!underground;$('#design').hidden=underground||id==='workshop';
+ $('#mineLift').hidden=!underground;$('#design').hidden=underground||id==='workshop'||!!cottageAt(id);
  $('#kilnHud').hidden=id!=='workshop';
  if(underground){syncMineSeams();mineClose=0}
  scene.background=underground?new T.Color(mineFloors[mining.level].sky):room?roomBackdrop:null;
@@ -193,7 +194,10 @@ function enterRoom(id,level=0){
  selectRoom(id);warp(0,2.348,pi,0);
  if(id==='mine'&&mining.level)tell('Level '+(mining.level+1)+'  ·  '+mineFloors[mining.level].name,'mineLift');
  else if(id==='mine')tell(mining.deepest?'Tap Lift to revisit a level.':nextFloorReady(1)?'Level 2 is open! Take the lift.':'Mine two seams to open level 2.', 'mineLift');
- else if(innerWidth<841)tell(roomTitle(id),roomType(id)?.icon||id);
+ else if(cottageAt(id)){
+  const f=cottageAt(id);
+  tell(roomTitle(id)+'  ·  '+(routine(f.id).home?'Come on in!':'Check the chore table'),f.icon)
+ }else if(innerWidth<841)tell(roomTitle(id),roomType(id)?.icon||id);
  saveFarm()
 }
 function leaveRoom(){
@@ -203,6 +207,7 @@ function leaveRoom(){
  selectRoom(null);
  closingDoor={id,elapsed:0};swingDoor(id,1);sound.play('door');
  if(shop)warp(p.x-.748,p.z,-pi/2,pi/2);
+ else if(p.face)warp(p.x,p.z+p.face*.635,p.face>0?0:pi,p.face>0?pi:0);
  else warp(p.x,p.z+.523,0,pi);
  saveFarm()
 }
@@ -210,9 +215,9 @@ let mineClose=0;
 function indoorView(dt=.016){
  const digging=room.id==='mine'&&work?.type==='gather'&&work.tool&&!quietMotion.matches;
  mineClose=room.id==='mine'?mix(mineClose,Number(!!digging),1-Math.exp(-dt*8)):0;
- const f=room.id==='home'?clamp(1.04/camera.aspect,1,2.42):camera.aspect<1?(room.id==='mine'||room.id==='workshop'?clamp(.84/camera.aspect,1.35,2.1):1.35):1;
+ const f=room.id==='home'||cottageAt(room.id)?clamp(1.04/camera.aspect,1,2.42):camera.aspect<1?(room.id==='mine'||room.id==='workshop'?clamp(.84/camera.aspect,1.35,2.1):1.35):1;
  const h=clamp(zoom/7.6,.8,1.38)*f;
- const x=pos.x*(room.id==='home'?.16:room.id==='mine'||room.id==='workshop'?.12:camera.aspect<1?.8:.29),z=pos.z*.35;
+ const x=pos.x*(room.id==='home'||cottageAt(room.id)?.16:room.id==='mine'||room.id==='workshop'?.12:camera.aspect<1?.8:.29),z=pos.z*.35;
  const focus=mix(x,pos.x*.99,mineClose),depth=mix(z,pos.z-.69,mineClose),scale=mix(h,camera.aspect<.73?.602:.475,mineClose);
  camera.position.set(focus+mineClose*(pos.x>0?-1:1)*8.88*scale,1.18+(7.65-mineClose*5.45)*scale,depth+(9.073-mineClose*8.98)*scale);
  camera.lookAt(focus,mix(1.155,.94,mineClose),depth);camera.updateMatrixWorld();

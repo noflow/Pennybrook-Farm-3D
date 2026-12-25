@@ -169,17 +169,37 @@ function findPath(target,radius){
  if(room)return walkingLeg(pos,target,radius);
  // Route long trips through the actual crossings instead of exhausting
  // the search budget against the riverbank or the closed parts of a fence.
- const zone=p=>p.x<riverX(p.z)?'valley':p.x>17&&p.z< -13.4?'hill':p.x>17&&p.z>6.1?'pond':'square';
- const cross={valley:{x:10.6,z:bridgeZ},hill:{x:26,z:-13.4},pond:{x:26,z:6.1}};
- let start=pos;
- const route=[],from=zone(start),to=zone(target);
- if(from!==to){
-  for(const gate of [cross[from],cross[to]]){
-   if(!gate||dist(start,gate)<.24||dist(target,gate)<.24)continue;
-   const segment=walkingLeg(start,gate,.25);
-   route.push(...segment);start=route.at(-1)||start;
-   if(dist(start,gate)>.33)return route
+ const from=farmZone(pos),to=farmZone(target);
+ if(from===to||dist(pos,target)<7||clearPath(pos,target))return walkingLeg(pos,target,radius);
+ // Eastern farms share a lane behind the two old farms. Come through
+ // the nearest town gate and stay on the lane between neighbouring yards.
+ const east=z=>['seed','berry','forge'].includes(z);
+ const north=from==='hill'||to==='hill'||(from!=='pond'&&to!=='pond'&&(from==='seed'||to==='seed'));
+ const lane=north?-14.75:7.37;
+ function gates(z){
+  const points=[];
+  if(east(z)){
+   if(z==='forge')points.push([51,3.7],[40.65,3.7]);
+   else points.push([51,z==='seed'?-14.75:7.37],[40.65,z==='seed'?-14.75:7.37]);
+   if(!east(from)||!east(to))points.push([40.65,lane],[26,lane])
   }
+  if(!east(from)||!east(to)){
+   if(z==='valley')points.push([10.6,bridgeZ]);
+   if(z==='hill'||z==='pond'||east(z)){
+    const top=z==='hill'||east(z)&&north;
+    const same=east(from)&&['hill','pond'].includes(to)||east(to)&&['hill','pond'].includes(from);
+    if(!same)points.push([26,top?-13.4:6.1])
+   }
+  }
+  return points
+ }
+ const route=[];let start=pos;
+ for(const [x,z] of [...gates(from),...gates(to).reverse()]){
+  const gate={x,z};
+  if(dist(start,gate)<.26)continue;
+  const segment=walkingLeg(start,gate,.24);
+  route.push(...segment);start=route.at(-1)||start;
+  if(dist(start,gate)>.34)break
  }
  return route.concat(walkingLeg(start,target,radius))
 }

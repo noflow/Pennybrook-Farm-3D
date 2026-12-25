@@ -15,12 +15,27 @@ const townStops={
 };
 // Each entry is a departure, the next stop, and what the neighbour does there.
 const dayPlans=[
- [[420,'daisies','Tending the daisies'],[449,'gate','Looking for Clover'],[484,'pots','Planting bulbs'],[505,'blooms','Tending the flower beds'],[602,'pots','Collecting bulbs'],[634,'bench','Painting flower pots'],[679,'gate','Looking for Clover'],[721,'daisies','Lunch with Clover'],[790,'gate','Spotting dragonflies'],[844,'daisies','Counting butterflies'],[880,'pots','Collecting petals'],[938,'gate','Greeting travellers'],[1002,'bench','Braiding daisy chains'],[1059,'water','Filling a flower jar'],[1118,'lilies','Checking the lilies'],[1167,'pots','Bringing home seeds'],[1219,'blooms','Tucking Clover in']],
- [[420,'coins','Floating paper boats'],[433,'bridge','Inspecting the rails'],[480,'lilies','Drawing a river map'],[500,'pond','Feeding the fish'],[610,'lilies','Packing fishing nets'],[657,'coins','Tying fishing knots'],[694,'bridge','Looking for trout'],[755,'water','Skimming pebbles'],[846,'lane','Packing a picnic'],[875,'market','Sketching bird tracks'],[917,'bridge','Watching the river'],[972,'barrels','Collecting nails'],[1023,'lilies','Carving a toy boat'],[1070,'bench','Writing to Grandpa'],[1101,'bridge','Sweeping the path'],[1150,'lilies','Sailing a toy boat'],[1210,'pond','Checking the fish lanterns']],
- [[420,'pots','Sorting seed trays'],[444,'seeds','Selling seeds'],[629,'water','Filling the can'],[667,'daisies','Counting new shoots'],[699,'seeds','Packing seed bags'],[915,'lilies','Checking the soil'],[967,'seeds','Helping gardeners'],[1124,'stall','Counting the trays'],[1186,'pots','Covering seedlings'],[1242,'daisies','Listening to frogs'],[1294,'seeds','Planning the garden']],
- [[420,'market','Setting out baskets'],[465,'produce','Buying produce'],[710,'lane','Packing lunch'],[738,'bench','Sharing a picnic'],[815,'produce','Sorting deliveries'],[1005,'coins','Feeding the birds'],[1043,'produce','Wrapping orders'],[1166,'market','Stacking baskets'],[1206,'barrels','Trading for firewood'],[1267,'water','Wishing on a star']],
- [[420,'tools','Opening the forge'],[593,'barrels','Checking toolbox hinges'],[632,'tools','Making watering cans'],[795,'bridge','Mending the rail'],[855,'tools','Making farm tools'],[1081,'lane','Delivering a kettle'],[1120,'tools','Polishing tools'],[1202,'bench','Carving a wooden star'],[1261,'lilies','Checking the lamps'],[1291,'tools','Banking the fire']]
+ [[420,'cottage0','Making breakfast'],[441,'gate','Looking for Clover'],[484,'pots','Planting bulbs'],[505,'blooms','Tending the flower beds'],[602,'pots','Collecting bulbs'],[634,'bench','Painting flower pots'],[679,'gate','Looking for Clover'],[721,'daisies','Lunch with Clover'],[790,'gate','Spotting dragonflies'],[844,'daisies','Counting butterflies'],[880,'pots','Collecting petals'],[938,'gate','Greeting travellers'],[1002,'bench','Braiding daisy chains'],[1059,'water','Filling a flower jar'],[1118,'lilies','Checking the lilies'],[1167,'pots','Bringing home seeds'],[1201,'blooms','Tucking Clover in'],[1230,'cottage0','Pressing flowers']],
+ [[420,'cottage1','Sketching a boat'],[445,'lilies','Floating paper boats'],[480,'lilies','Drawing a river map'],[500,'pond','Feeding the fish'],[610,'lilies','Packing fishing nets'],[657,'coins','Tying fishing knots'],[694,'bridge','Looking for trout'],[755,'water','Skimming pebbles'],[846,'lane','Packing a picnic'],[875,'market','Sketching bird tracks'],[917,'bridge','Watching the river'],[972,'barrels','Collecting nails'],[1023,'lilies','Carving a toy boat'],[1070,'bench','Writing to Grandpa'],[1101,'bridge','Sweeping the path'],[1150,'lilies','Sailing a toy boat'],[1190,'pond','Checking the fish lanterns'],[1230,'cottage1','Painting a sailboat']],
+ [[420,'cottage2','Sorting seed trays'],[450,'seeds','Selling seeds'],[629,'water','Filling the can'],[667,'daisies','Counting new shoots'],[699,'seeds','Packing seed bags'],[915,'lilies','Checking the soil'],[967,'seeds','Helping gardeners'],[1124,'stall','Counting the trays'],[1140,'seeds','Closing the shop'],[1157,'cottage2','Planning the garden']],
+ [[420,'cottage3','Baking berry muffins'],[441,'produce','Buying produce'],[710,'lane','Packing lunch'],[738,'bench','Sharing a picnic'],[815,'produce','Sorting deliveries'],[1005,'coins','Feeding the birds'],[1043,'produce','Wrapping orders'],[1155,'produce','Stacking baskets'],[1175,'cottage3','Making berry jam']],
+ [[420,'cottage4','Winding the clocks'],[454,'tools','Making farm tools'],[593,'barrels','Checking toolbox hinges'],[632,'tools','Making watering cans'],[795,'bridge','Mending the rail'],[855,'tools','Making farm tools'],[1081,'lane','Delivering a kettle'],[1120,'tools','Polishing tools'],[1160,'cottage4','Carving a wooden star']]
 ];
+for(const f of friendFarms)townStops[f.house]=[f.x,f.z-1.39*f.dir,f.name+' cottage',f.dir===1?0:pi];
+function cottageWalk(f,other){
+ const north=f.id===0||f.id===2,z=north?-14.75:7.37;
+ if(other==='blooms'||other==='pond')return [];
+ const path=[[f.x,f.z+f.dir*2]];
+ if(f.id===4)path.push([51,3.7],[40.65,3.7]);
+ if(f.id>=2){
+  if(f.id!==4)path.push([51,z]);
+  path.push([40.65,z],[26,z])
+ }
+ path.push([26,north?-13.4:6.1]);
+ if(f.id===0&&other==='gate')path.push([25,-11.36],[23.52,-9.25]);
+ if(f.id===3)path.push([28.56,3.84]);
+ return path
+}
 const townTracks=dayPlans.map((plan,id)=>plan.map(([at,key,activity],i)=>{
  const [x,z,label,face]=townStops[key],inside=key===shops[id-2]?.id;
  const from=plan[Math.max(0,i-1)][1],start=townStops[from];
@@ -29,7 +44,11 @@ const townTracks=dayPlans.map((plan,id)=>plan.map(([at,key,activity],i)=>{
  const side=p=>p[0]<26?'w':'e',row=p=>p[1]<-5.8?'n':p[1]>-2?'s':'';
  const a=start,b=townStops[key],west=side(a),east=side(b),r=row(a),s=row(b);
  const excursion=[from,key].find(k=>k==='blooms'||k==='pond');
- if(excursion){
+ const visit=cottageAt(from)||cottageAt(key);
+ if(visit&&from!==key){
+  const outward=from===visit.house,way=cottageWalk(visit,outward?key:from);
+  path.push(...(outward?way:way.reverse()))
+ }else if(excursion){
   const route=excursion==='blooms'?[[26,-13.4],[26,-20.85]]:[[26,6.1],[26,13.75]];
   path.push(...(from===excursion?route.reverse():route))
  }else if(from!==key&&!(r&&s===r)){
@@ -50,7 +69,7 @@ const townTracks=dayPlans.map((plan,id)=>plan.map(([at,key,activity],i)=>{
   const duration=length*3/(1.64+.085*id);
   legs.push({x0,z0,x1,z1,turn:Math.atan2(x1-x0,z1-z0),start:time,end:time+duration});time+=duration
  }
- return {at,arrive:time,key,label,activity,face,x,z,inside,legs}
+ return {at,arrive:time,key,label,activity,face,x,z,inside,home:!!cottageAt(key),legs}
 }));
 function routine(id,minutes=farm.minutes){
  const plan=townTracks[id];
@@ -59,7 +78,7 @@ function routine(id,minutes=farm.minutes){
  const stop=plan[i],leg=stop.legs.find(l=>l.end>minutes);
  if(!leg)return stop;
  const t=clamp((minutes-leg.start)/(leg.end-leg.start),0,1);
- return {...stop,inside:false,walking:true,face:leg.turn,x:mix(leg.x0,leg.x1,t),z:mix(leg.z0,leg.z1,t)}
+ return {...stop,inside:false,home:false,walking:true,face:leg.turn,x:mix(leg.x0,leg.x1,t),z:mix(leg.z0,leg.z1,t)}
 }
 function nowAt(id){
  const r=routine(id);
@@ -96,10 +115,11 @@ function carryItem(hand,id){
 function syncPeople(dt=0){
  for(const npc of activePeople){
   const {a,s,shade,angle}=npc,id=s.index,r=routine(id),keeper=s.kind==='keeper';
-  s.away=keeper?!r.inside:r.inside;
+  const host=s.kind==='host';
+  s.away=host?!r.home:keeper?!r.inside:r.inside||r.home;
   a.root.visible=shade.visible=!s.away;
   if(s.away){a.greeted=false;if(active===s)active=null;continue}
-  if(!keeper){
+  if(!keeper&&!host){
    s.x=r.x;s.z=r.z;
    const y=ground(s.x,s.z);
    a.root.position.set(s.x,y,s.z);shade.position.set(s.x,y+.018,s.z)
@@ -109,7 +129,7 @@ function syncPeople(dt=0){
   a.greeted=near;
   const wave=near?Math.sin(pi*clamp((clock-a.hello)/1.58,0,1)):0;
   const face=near&&(!r.walking||destination===s)?Math.atan2(pos.x-a.root.position.x,pos.z-a.root.position.z):
-   r.walking?r.face:(keeper?angle:r.face)+.22*Math.sin(.73*t);
+   r.walking?r.face:(keeper||host?angle:r.face)+.22*Math.sin(.73*t);
   a.root.rotation.y=dt?nearAngle(a.root.rotation.y,face,1-Math.exp(-dt*8)):face;
   const busy=!near&&!r.walking&&/Tending|Planting|Checking|Mending|Picking|Collecting|Filling|Counting|Sorting|Carving|Polishing/.test(r.activity);
   const reach=keeper?(busy?.41+.39*Math.sin(t*3.3):0):
@@ -119,15 +139,19 @@ function syncPeople(dt=0){
   a.head.rotation.z=.046*Math.sin(1.75*t)
  }
 }
+function neighbourRoom(id){
+ const r=routine(id);
+ return r.home?friendFarms[id].house:r.inside?shops[id-2].id:null
+}
 function visitNeighbour(id){
  if(doorMotion)return;
  closePanel();
- const shop=shops[id-2];
- if(room&&room.id===shop?.id&&routine(id).inside){
+ const where=neighbourRoom(id);
+ if(room&&room.id===where){
   return travel({...room.people[0].s,visitId:id},true)
  }
  if(room)leaveRoom();
- if(routine(id).inside)return travel({...doors[shop.id],homeTask:{friend:id}},true);
+ if(where)return travel({...doors[where],homeTask:{friend:id}},true);
  travel(exterior.people[id].s,true)
 }
 let followCheck=0,trackedPoint=null;
@@ -135,7 +159,7 @@ function followNeighbour(){
  const s=destination;
  if(!s)return;
  const id=s.homeTask?.friend??s.visitId;
- if((id!=null&&!routine(id).inside)||(s.kind==='friend'&&s.away))return visitNeighbour(id??s.index);
+ if((id!=null&&neighbourRoom(id)!==(s.visitId!=null?room?.id:s.kind))||((s.kind==='friend'||s.kind==='host')&&s.away))return visitNeighbour(id??s.index);
  if(s.kind!=='friend')return;
  if(nearby(s)&&dist(s,pos)<=1.36)return arrive();
  if(clock>=followCheck&&(!trackedPoint||dist(s,trackedPoint)>.68))travel(s,true)

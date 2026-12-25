@@ -23,7 +23,7 @@ function carePanel(journal=false){
  }
  for(const id of Object.keys(animalTypes)){
   const p=farm.pals[id];
-  const status=id==='dog'?(p.played===farm.day?'Played fetch':'Play fetch'):
+  const status=id==='dog'&&p.stay?'Waiting at home':id==='dog'?(p.played===farm.day?'Played fetch':'Play fetch'):
    p.collected===farm.day?'All done today':!fed?'Needs food':id==='cow'?'Ready to milk':id==='hen'?'Eggs to gather':'Ready for shearing';
   option(id,p.name+'  ·  '+(p.bond/2)+'/5 ♥',animalTypes[id].kind+'  ·  '+status,()=>{
    if(journal&&id!=='dog'&&room?.id!=='barn'){
@@ -61,13 +61,22 @@ function petPanel(id,status=''){
  note(status||mood);
  if(!doggy)note((farm.barnBest[id]?'Best  ·  '+'★'.repeat(farm.barnBest[id])+'  ·  ':'')+'Earn a bonus item with three stars!');
  if(doggy){
+  option(p.stay?'dog':'home',p.stay?'Follow me':'Stay home',p.stay?'Waiting by the farmhouse · Call over':'Following you · Wait by the farmhouse',()=>{
+   p.stay=!p.stay;cancelFetch();petUntil=0;resetPuppy();saveFarm();dirty=true;
+   petPanel('dog',p.name+(p.stay?' will wait by the farmhouse.':' is coming along!'))
+  });
   option('dog','Puppy games','Trick school, fetch and five more challenges',puppyGames);
-  option('ball','Play fetch',p.played===farm.day||p.bond>=10?'Play again for fun':'Bring the ball back  ·  +½ heart',playFetch)
+  if(!p.stay||dog.root.visible&&dist(dogPos,pos)<2.26)option('ball','Play fetch',p.played===farm.day||p.bond>=10?'Play again for fun':'Bring the ball back  ·  +½ heart',playFetch)
  }else if(!fed)option('corn','Fill the feeders','Feed all three animals before collecting',()=>feedAnimals(id));
  else if(done)note('All done today. Come back after a night’s sleep.');
  else option(type.product,id==='cow'?'Milk '+p.name:id==='hen'?'Gather eggs':'Shear '+p.name,productText(id,dailyYield(id))+(p.bond>=10?'':'  ·  +½ heart'),()=>startChore(id));
  if(!doggy)option(id,'Practice','Play without earning or using goods',()=>startChore(id,true));
- option('heart',id==='cow'?'Brush '+p.name:'Pet '+p.name,loved||p.bond>=10?'Again for fun':'Daily care  ·  +½ heart',()=>{
+ if(doggy&&p.stay&&(!dog.root.visible||dist(dogPos,pos)>=2.26)){
+  option('home','Go see '+p.name,'Walk to the farmhouse steps',()=>{
+   closePanel();if(room)leaveRoom();
+   travel({x:dogPos.x,z:dogPos.z},true)
+  })
+ }else option('heart',id==='cow'?'Brush '+p.name:'Pet '+p.name,loved||p.bond>=10?'Again for fun':'Daily care  ·  +½ heart',()=>{
   if(p.petted!==farm.day){p.petted=farm.day;p.bond=Math.min(10,p.bond+1);saveFarm()}
   closePanel();
   const s=places.find(v=>v.kind===id);
@@ -100,7 +109,7 @@ function renamePanel(id){
 }
 // A short throw uses the same obstacle checks as walking. The puppy turns back if the player moves away.
 let fetchGame=null,fetchBall;
-function cancelFetch(){if(fetchBall)fetchBall.visible=false;fetchGame=null}
+function cancelFetch(){if(fetchBall)fetchBall.visible=false;fetchGame=null;crumbs.length=0;puppySpeed=0}
 function playFetch(){
  if(fetchGame){closePanel();return}
  const start={x:pos.x,z:pos.z};

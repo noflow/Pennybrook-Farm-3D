@@ -1,10 +1,20 @@
 #kilnHud{position:absolute;top:calc(var(--gap) + 2 * var(--btn) + 17px);right:var(--gap);height:42px;padding:0 12px 0 8px;border-radius:22px;background:linear-gradient(#994833,#622b28);color:#fff6de;border:2px solid #ffd382;box-shadow:var(--edge);z-index:2;font-size:.92rem}
 .farmMap{position:relative;isolation:isolate;min-height:208px;border-radius:17px;border:3px solid #bc8852;overflow:hidden;background:#afda86}
 .farmMap>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-.farmMap button{position:absolute;transform:translate(-50%,-50%);height:43px;padding:0 11px 0 7px;border-radius:21px;font-size:.91rem;box-shadow:0 2px 0 #956e42,0 3px 5px #4c462b53}
-.farmMap .ico{width:1.8rem;height:1.8rem;flex:none}
+.farmMap button{position:absolute;transform:translate(-50%,-50%);width:36%;height:51px;display:flex;flex-direction:column;gap:1px;padding:0 2px;border-radius:15px;font-size:.88rem;line-height:1;white-space:nowrap;box-shadow:0 2px 0 #956e42,0 3px 5px #4c462b53}
+.farmMap .ico{width:24px;height:24px;flex:none}
+.farmMap button:nth-of-type(1){width:20%}
+.farmMap button:nth-of-type(2){width:27%}
 .farmMap button[aria-current]{background:#235c56;border-color:#ffeeab;color:#fffbd6}
-@media(max-width:389px){.farmMap button{font-size:.79rem;gap:3px;padding:0 6px}.farmMap .ico{width:1.51rem;height:1.51rem}}
+.jobList,.jobTray{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.jobList span,.jobTray button{display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;min-width:0;min-height:66px;padding:5px 1px;font-size:.85rem;text-align:center;font-weight:800;line-height:1.1;border-radius:14px}
+.jobTray button{background:linear-gradient(#fffdfa,#ffe1a7)}
+.jobList span{background:#f7e2bf;border:2px solid transparent}
+.jobList .needed{border-color:#e99333;background:#fff2ba}
+.jobList .packed{background:#c4edb2;color:#226548}
+.jobList .ico,.jobTray .ico{width:31px;height:31px}
+.jobTray button:disabled{opacity:.42}
+@media(max-width:389px){.farmMap button{font-size:.75rem}.jobList span,.jobTray button{font-size:.74rem}}
 .kilnAmounts{display:flex;gap:7px}
 .kilnAmounts button{flex:1;min-width:0;padding:5px;white-space:normal;font-size:.85rem;border:1px solid #c79560;box-shadow:0 2px #c79560}
 .kilnAmounts .ico{flex:none;width:24px}

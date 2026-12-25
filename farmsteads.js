@@ -1,34 +1,47 @@
 'use strict';
-// Both lanes start at the town gates. Local +Z faces the square, so the two
-// homesteads can share building dimensions and have opposite approaches.
+// The east lane links the two old farm roads without cutting through a shop.
 function farmRoads(){
  const oldSeed=randomSeed;
  for(const f of friendFarms){
-  const {z,dir,gate}=f,paint=f.id?0x65afb7:0xf6b3b3;
-  trail([[26,gate-dir*2],[26,gate],[26,gate-3*dir],[26,z+2*dir],[26,z-2.1*dir]],1.96,.027);
-  trail([[26,z+dir*2],[24.21,z+dir*2],[22.838,z+dir*1.34]],1.29,.031);
-  trail([[26,z+dir*2],[27.79,z+dir*2],[29.162,z+dir*1.34]],1.29,.031);
+  const {x,z,dir,gate,accent}=f;
+  const entry=f.id<2?gate-dir*2:f.id===4?3.7:f.id===2?-14.75:7.37;
+  trail([[x,entry],[x,z+dir*5],[x,z+2*dir],[x,z-2.1*dir]],1.96,.027);
   for(const side of [-1,1]){
-   const x=side<0?17:37.5;
-   fence([x,gate],[x,z-7.94*dir],11,honey,true);
-   fence([26+side*1.87,z+4.94*dir],[26+side*7.24,z+4.94*dir],4,cream,true);
-   fence([26+side*7.24,z+4.94*dir],[26+side*7.24,z+1.211*dir],3,cream,true);
+   trail([[x,z+dir*2],[x+side*1.79,z+dir*2],[x+side*3.162,z+dir*1.34]],1.29,.031);
+   fence([x+side*1.87,z+4.94*dir],[x+side*7.24,z+4.94*dir],4,cream,true);
+   fence([x+side*7.24,z+4.94*dir],[x+side*7.24,z+1.211*dir],3,cream,true);
    for(let j=0;j<23;j++){
-    const px=26+side*between(2.55,7.11),pz=z+dir*between(4.29,5.39);
-    blooms(plants,px,0,pz,between(.123,.32),j%2?paint:0xffed82)
+    const px=x+side*between(2.55,7.11),pz=z+dir*between(4.29,5.39);
+    blooms(plants,px,0,pz,between(.123,.32),j%2?accent:0xffed82)
    }
   }
-  fence([17,z-7.94*dir],[37.5,z-7.94*dir],14,honey,true)
+  if(f.id<2){
+   fence([17,gate],[17,z-7.94*dir],11,honey,true);
+   fence([37.5,gate-3.68*dir],[37.5,z-7.94*dir],9,honey,true);
+   fence([17,z-7.94*dir],[61,z-7.94*dir],28,honey,true)
+  }
  }
+ for(const z of [-14.75,7.37])trail([[26,z],[37.5,z],[40.65,z],[51,z]],1.88,.018);
+ trail([[40.65,-14.75],[40.65,-5.6],[40.65,7.37]],1.92,.021);
+ trail([[40.65,3.7],[45,3.7],[51,3.7]],1.79,.023);
+ fence([61,-30.94],[61,23.84],35,honey,true);
+ block(37.5,-3.65,.14,20.45);
+ for(const z of [-13.51,5.93])fence([43,z],[61,z],12,honey,true);
+ for(let i=0;i<27;i++)tree(41+i%11*2.1,i<11?-33.4: i<22?27:30,between(.99,1.57),i%3!==1,false);
  randomSeed=oldSeed
 }
 function farmCottage(f){
  const {dir,x,z,id}=f,c=group(scene,x,0,z-4.67*dir);
- c.rotation.y=id?pi:0;
- const wall=id?0xf8bd74:0xffdfaa,paint=id?0x207785:0xaf475e,accent=id?0x3aaeb2:0xed8075;
+ c.rotation.y=dir<0?pi:0;
+ const wall=[0xffdfaa,0xf8bd74,0xffeabe,0xffca92,0xd1ac7a][id],{paint,accent}=f;
  const g=group(c);
  box(g,wall,0,1.379,0,5.448,2.716,3.955);
- if(id){
+ if(id>=2){
+  for(let j=-5;j<=5;j++)box(g,id===4?timber:cream,j*.493,1.355,1.987,.06,2.745,.055);
+  for(const side of [-1,1])for(const a of [-1,1])box(g,accent,1.7*side+.65*a,1.45,2.061,.22,1.23,.093);
+  for(let j=-6;j<=6;j++)box(g,j%2?cream:accent,j*.389,2.684,2.171,.389,.18,.423);
+  if(id===4)for(let j=0;j<5;j++)for(let a of [-1,1])box(g,0x716466,a*1.72,.256+j*.25,2,1.94,.234,.12);
+ }else if(id===1){
   for(let j=1;j<=8;j++)box(g,j%2?0x4b9ca7:0x318396,0,j*.295+.214,1.987,5.32,.287,.063);
   // Finn's boathouse has a signal flag and a striped life ring.
   rod(g,timber,[-1.453,3.006,0],[-1.453,5.686,0],.046);
@@ -55,15 +68,18 @@ function farmCottage(f){
  for(let j=0;j<12;j++)box(g,wall,0,2.738+j*.135,0,5.369-j*.46,.153,3.939);
  box(g,paint,0,.224,0,5.581,.391,4.061);
  box(g,timber,0,1.097,2.034,1.437,2.276,.233);
- for(let j=-3;j<=3;j++)box(g,j%2?paint:accent,j*.171,1.1,2.167,.17,2.109,.098);
- oval(g,0xffcf4d,.39,1.045,2.261,.159);
+ entryTrim(g,2.163,1.24,2.16,paint);
+ const frame=group(c);frame.scale.set(.87,.88,1);
+ hangDoors(frame,f.house,2.259,paint,accent);
+ const d=f.door=doors[f.house]=spot(f.house,x,z-1.39*dir,1.38,1.52,id);
+ d.face=dir;d.placeName=f.name+' cottage';d.anchor={x,z:z-2.25*dir};
  box(g,cream,0,2.309,2.257,1.837,.129,.683);
  box(g,timber,0,.096,2.373,1.72,.178,.66);
  for(let a of [-1,1])lantern(g,a*.868,2.032,2.136);
  tube(g,paint,0,3.36,2.018,.519,.519,.136,18).rotation.x=pi/2;
  tube(g,0x84d3e8,0,3.36,2.127,.419,.419,.073,18).rotation.x=pi/2;
  ring(g,cream,0,3.36,2.178,.408,.058);
- if(id){
+ if(id===1){
   ring(g,0xff653e,0,3.36,2.241,.432,.117);
   for(let j=0;j<4;j++)box(g,cream,.432*Math.sin(j*pi/2),3.36+.432*Math.cos(j*pi/2),2.238,.158,.244,.249,-j*pi/2)
  }else for(let a of [0,1])box(g,cream,0,3.36,2.19,.84,.064,.061,pi*a/2);
@@ -170,15 +186,17 @@ function buildFarmsteads(){
  const oldSeed=randomSeed;
  for(const f of friendFarms){
   const {x,z,dir,id}=f;
-  const bedX=id?31.263:22.084,bedZ=id?z-1.784:z+1.671;
+  const bedX=id===1?31.263:id===0?22.084:x-4.28*dir,bedZ=id===1?z-1.784:z+1.671*dir;
   f.post=spot('farmVisit',x+1.401*dir,z+2.554*dir,1.53,1.449,id);
   f.post.anchor={x:x+1.88*dir,z:z+1.561*dir};f.post.placeName=f.name;
   f.help=spot('helpFarm',bedX,bedZ,.773,.868,id);
-  f.help.anchor={x:bedX,z:bedZ-dir*1.097};f.help.placeName=f.job;
-  const root=group(scene,x,0,z);root.rotation.y=id?pi:0;
+  f.help.anchor={x:bedX,z:bedZ-dir*1.097};f.help.placeName=f.name;
+  f.extra=spot('helpFarm',x+4.78*dir,z+(id===1?2.49:1.33)*dir,.91,1.14,id);
+  f.extra.anchor={x:x+4.78*dir,z:z+(id===1?1.44:.17)*dir};f.extra.placeName=f.name;
+  const root=group(scene,x,0,z);root.rotation.y=dir<0?pi:0;
   const p=group(root);
   box(p,timber,1.88,.85,1.561,.129,1.651,.144);
-  board(root,f.name.toUpperCase(),1.88,1.494,1.561,2.458,.714,id?0x276474:0x984866);
+  board(root,f.name.toUpperCase(),1.88,1.494,1.561,2.458,.714,f.paint);
   block(f.post.anchor.x,f.post.anchor.z,.182,.187);
   for(const a of [-1,1]){
    box(p,timber,1.872*a,1.189,4.939,.122,.69,.131);
@@ -190,13 +208,16 @@ function buildFarmsteads(){
    }
   }
   farmCottage(f);
-  if(id)pondFarm(p,f);else flowerFarm(p,f);
+  if(id===1)pondFarm(p,f);else if(!id)flowerFarm(p,f);else eastGarden(p,f);
   bake(p);
-  signpost(27.97,f.gate+dir*.293,id?pi:0,f.name.toUpperCase());
-  for(const [dx,dz] of [[-7.71,-5.963],[7.546,-5.33],[-8.21,6.7],[8.45,7.4]]){
+  jobDetails(f,root);
+  if(id<2)signpost(27.97,f.gate+dir*.293,dir<0?pi:0,f.name.toUpperCase());
+  else signpost(42.46,id===2?-17.11:id===3?9.84:2.16,-pi/2,f.name.toUpperCase());
+  for(const [dx,dz] of [[-7.71,-5.963],[7.546,-5.33],[-8.21,id<2?6.7:5.55],[8.45,id<2?7.4:5.61]]){
    tree(x+dx,z+dz*dir,1.167,dx>0)
   }
  }
+ for(const z of [-16.27,8.83])signpost(29.68,z,-pi/2,'EAST FARMS');
  randomSeed=oldSeed
 }
 function farmLanterns(){
@@ -207,12 +228,18 @@ function farmLanterns(){
 }
 function farmLife(t){
  const [hill,pond]=friendFarms;
+ for(const f of friendFarms){
+  const done=farm.friends[f.id]?.helpDay===farm.day?dailyJob(f).site:'';
+  f.after.visible=done==='extra';
+  if(f.crops)f.crops.visible=f.id===3?done!=='help':done==='help';
+  if(f.blades&&!quietMotion.matches)f.blades.rotation.z=-(done==='extra'?1.2:.47)*t
+ }
  const b=hill.bunny;
  if(dist(pos,hill)<26){
   b.position.y=quietMotion.matches?0:.224*Math.max(0,Math.sin(t*3.168))**4;
   b.rotation.y=-.676+.349*Math.sin(t*.966)
  }
- hill.bloom.visible=farm.friends[0]?.helpDay===farm.day;
+ hill.bloom.visible=farm.friends[0]?.helpDay===farm.day&&dailyJob(hill).site==='help';
  const since=t-(pond.thanks??-10);
  const feeding=clamp(1-since/5,0,1);
  pond.grain.visible=feeding>.39;

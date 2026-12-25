@@ -5,13 +5,13 @@ const timber=0x895036,honey=0xd18a45,cream=0xffedbe,white=0xfff8db,ink=0x412e32,
 const windThings=[],motes=[],clouds=[];
 const waterMat=new T.MeshPhongMaterial({color:0x86d9ef,shininess:55,specular:0x84efff,side:T.DoubleSide});
 function terrain(){
- const pos=[],rgb=[],indices=[],steps=130,cols=156;
+ const pos=[],rgb=[],indices=[],steps=130,cols=187;
  for(let zi=0;zi<=steps;zi++)for(let xi=0;xi<=cols;xi++){
   let x=xi*.7-58.8,z=zi*.7-49.7;
   const idx=zi*(cols+1)+xi;
-  const y=Math.min(1,Math.max(0,Math.max(-x-52,x-39,-z-40,z-33)/9))*(1.4+Math.sin(x*.4)*.8+Math.sin(z*.36));
+  const y=Math.min(1,Math.max(0,Math.max(-x-52,x-62,-z-40,z-33)/9))*(1.4+Math.sin(x*.4)*.8+Math.sin(z*.36));
   pos.push(x,y,z);
-  const c=new T.Color(0x68bf70).lerp(new T.Color(0xaddf64),clamp(.5+.21*Math.sin(x*1.2+z*.75)+.12*Math.sin(z*2.4)+between(-.18,.19),0,1));
+  const c=new T.Color(0x68bf70).lerp(new T.Color(0xaddf64),clamp(.5+.21*Math.sin(x*1.2+z*.75)+.12*Math.sin(z*2.4)+(xi<=156?between(-.18,.19):.17*Math.sin(71*x+33*z)),0,1));
   if(Math.hypot(x-farmX,z)<10)c.lerp(new T.Color(0xc4e76e),.25);
   rgb.push(c.r,c.g,c.b);
   if(xi&&zi)indices.push(idx-cols-2,idx-1,idx,idx-cols-2,idx,idx-cols-1)
@@ -19,7 +19,7 @@ function terrain(){
  shape(scene,geometry(pos,indices,rgb),lawn,0,0,0);
  for(let band=0;band<2;band++)for(let i=0;i<34;i++){
   let a=i*tau/34,r=(band?between(45,56):between(30,40))+Math.max(0,Math.cos(a))*22+Math.max(0,-Math.cos(a))*15,h=band?between(9,21):between(5,12);
-  const m=gem(backHills,band?pick([0x779fc0,0x6f9cb3,0x668eae]):pick([0x78ae6a,0x85bd77,0x67a774]),(r+22)*Math.cos(a)-4,-.85,(r+22)*Math.sin(a),between(18,28),h*1.65,between(18,26),1);
+  const m=gem(backHills,band?pick([0x779fc0,0x6f9cb3,0x668eae]):pick([0x78ae6a,0x85bd77,0x67a774]),(r+22+Math.max(0,Math.cos(a))*17)*Math.cos(a)-4,-.85,(r+22)*Math.sin(a),between(18,28),h*1.65,between(18,26),1);
   m.rotation.y=rnd()*tau
  }
  bake(backHills,false,foliage);

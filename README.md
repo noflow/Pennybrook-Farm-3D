@@ -30,12 +30,19 @@ Open **Backpack → Neighbours** or use the town guide. Tap a portrait to see th
 
 ## Visit friends’ farms
 
-Choose **Backpack → Neighbours → Farms** to open the map. Tap a place to walk there, or follow the roads through the north and south gates in Pennybrook Square. The farm signs let you find the owner and start a daily outdoor job. The cottages are scenery.
+Choose **Backpack → Neighbours → Farms**. Tap a farm on the map to walk there. The roads from the north and south town gates join the eastern lane. Tap a cottage door to enter. Use the doormat or **Exit** to leave.
 
-- **Clover Hill** lies to the north. Meet Pip and use the little watering can to help the flowers bloom. You get two wildflowers and up to half a friendship heart.
-- **Minnow Pond** lies to the south. Meet Finn and throw food to the fish from the dock. You get two wood and up to half a friendship heart.
+| Neighbour | Farm | Jobs in the yard | Jobs at the cottage table |
+| --- | --- | --- | --- |
+| Pip | Clover Hill | Water flowers, feed Clover | Make a bouquet, pack a picnic |
+| Finn | Minnow Pond | Feed fish, stock boats | Rig a sailboat, paint a map |
+| Hazel | Sunseed | Sow carrots, water seedlings | Sort seeds, pot a fern |
+| Rosie | Berrybank | Pick berries, pack the cart | Mix a fruit bowl, bake muffins |
+| Gus | Oak Forge | Stack firewood, oil the sails | Mend a clock, wrap an axe handle |
 
-Both neighbours visit their farms in the morning and come home in the evening. Check **Daily routine** for their current location. They leave supplies for you, so you can help while they’re in town. Each job resets after sleep.
+- Meet the owner first. Tap the farm sign, the cottage table or the green chore button to find today's job. All supplies are provided. At the table, tap the three pictures in the order shown. You can try again if you miss one.
+- Each friend offers one job per day. Each one earns supplies and up to half a friendship heart. The four jobs rotate after sleep. A star on the table means you already helped today.
+- Check **Daily routine** to catch a neighbour at home in the early morning or evening. The chores are available while they're away. Choose **Small talk** in conversation to ask questions and pick your replies. At a staffed shop, select **Chat** at the counter first.
 
 ## Your first week
 
@@ -137,6 +144,7 @@ Tap a pasture animal or choose **Backpack → Visit the barn → Animal care**. 
 - **Egg hunt** — Remember which three nests hold eggs before the straw covers them.
 - **Shearing** — Swipe over all seven wool puffs in three strokes for a perfect round. You can also tap them individually.
 - Three stars earn a bonus item. At Harvest Market milk sells for 17 coins, eggs for 7 and wool for 19. Friendship also boosts your harvest at three hearts for hens and sheep, and five for cows.
+- Tap your puppy or open **Backpack → My animals → your dog**. **Stay home** keeps the dog by your farmhouse steps. **Follow me** calls your dog back from anywhere. This choice carries over after sleep and reloads.
 - Tap your dog for outdoor fetch or choose **Puppy games** for fetch, brushing, treasure hunting, a missing glove, lost chicks and a crystal code. In **Trick school**, remember three to seven moves in sequence. The first completed routine each day earns 10 coins and builds friendship.
 - **Backpack → My animals** shows daily progress. Select an animal to give it a nickname. The **Gentle pace** option slows timing and shows the eggs for longer. Games give farm skill XP and each 100 XP earns 10 coins.
 

@@ -43,7 +43,7 @@ function selectSurface(id,objects,preview=false){
  const indoor=!!id,key=preview?'designer':id==='mine'?'mine'+mining.level:id||'outside';
  if(!areas.has(key)){
   // Red stores soft contact shade. Green stores the pool of light under each lamp.
-  const w=indoor?12:96,h=indoor?10:80,x=indoor?-6:-55,z=indoor?-5:-43;
+  const w=indoor?12:120,h=indoor?10:80,x=indoor?-6:-55,z=indoor?-5:-43;
   const c=document.createElement('canvas');c.width=indoor?512:1024;c.height=indoor?512:1024;
   const g=c.getContext('2d');g.scale(c.width/w,c.height/h);g.translate(-x,-z);
   g.fillStyle='#000';g.fillRect(x,z,w,h);g.globalCompositeOperation='lighter';

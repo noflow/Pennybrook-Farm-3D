@@ -267,7 +267,7 @@ function talk(id,personal=false){
  const first=!farm.friends[id];
  if(first)farm.friends[id]={day:farm.day,hearts:1,chapter:0};
  const f=farm.friends[id],party=greet(id);
- if(room&&!personal&&!first&&!party)return openShop(id);
+ if(roomType(room?.id)&&!personal&&!first&&!party)return openShop(id);
  const fresh=f.chat!==farm.day;
  if(fresh){f.chat=farm.day;if(!first&&f.day!==farm.day)f.hearts=Math.min(5,f.hearts+.5);saveFarm()}
  const intro=party?'You remembered my birthday! Here are two '+seeds[seasonCrop()].name.toLowerCase()+' seeds.':first?villagers[id].line:'';
@@ -278,7 +278,8 @@ function conversation(id,line='',first=false){
  friendshipPanel(id,first?'Meet '+who(id):who(id));
  const lines=story.chats;
  note('“'+(line||(f.hearts>=4&&farm.day%2?lines[3]:lines[(farm.day+id+f.chapter)%3]))+'”');
- if(id>=2&&room){
+ option('talk','Small talk','Pick a question or share a story',()=>startChat(id));
+ if(id>=2&&roomType(room?.id)){
   const d=shops[id-2];option(d.icon,'Visit '+d.title,'Browse the counter',()=>openShop(id))
  }
  if(q)option(storyReady(id)?'storyStar':'star',q[0],storySummary(id)+'  ·  Quest '+(f.chapter+1)+' of 3',()=>questPage(id,true));
@@ -289,8 +290,10 @@ function conversation(id,line='',first=false){
   fav.take(1);f.present=farm.day;f.hearts=Math.min(5,f.hearts+.5);saveFarm();conversation(id,story.giftLine)
  },given||!fav.count());
  weeklyRequest(id);
- if(friendFarms[id])farmLink(friendFarms[id]);
- if(id>=2&&!room){
+ const yard=friendFarms[id];
+ option(yard.icon,'Today’s chore',f.helpDay===farm.day?'All done at '+yard.name:dailyJob(yard).name+'  ·  '+yard.name,()=>farmBoard(id));
+ if(!cottageAt(room?.id))farmLink(yard);
+ if(id>=2&&!roomType(room?.id)){
   const d=shops[id-2];option(d.icon,'Walk to '+d.title,'The counter is always open',()=>goTo(d.id))
  }
  option('sun','Daily routine','Birthday '+birthdayName(id)+'  ·  Chat each day to grow closer',()=>showRoutine(id));

@@ -68,7 +68,7 @@ function hangDoors(parent,id,z,paint,light){
   if(home)housePaint(pivot);
   leaves.push({pivot,side})
  }
- if(!barn&&!home&&id!=='workshop')shopPendant(parent,id,paint)
+ if(roomType(id))shopPendant(parent,id,paint)
 }
 function shopDetails(p,i,paint,light){
  for(const s of [-1,1]){
@@ -141,39 +141,40 @@ function openDoor(id,homeTask){
  if(closingDoor){swingDoor(closingDoor.id,0);closingDoor=null}
  stopMoving();work=null;lift=rise=0;active=null;
  const shop=!!roomType(id),d=doors[id],barn=id==='barn';
+ const dir=d.face||1;
  const origin=pos.clone(),target=V(d.x,0,d.z);
- if(shop)target.x+=.644;else target.z-=barn?.424:.731;
+ if(shop)target.x+=.644;else target.z-=(barn?.424:d.face?1.04:.731)*dir;
  const start=target.clone();
  if(shop){start.x-=1.336;start.z+=.477}
- else{start.z+=barn?1.15:1.227;start.x+=barn?0:.456}
+ else{start.z+=(barn?1.15:1.227)*dir;start.x+=(barn?0:.456)*dir}
  const waiting=start.clone();
- if(shop)waiting.x-=1.08;else waiting.z+=1.06;
- doorMotion={id,homeTask,shop,origin,start,target,waiting,dogStart:dogPos.clone(),turn:heading,elapsed:0,approach:clamp(dist(pos,start)/4,.13,.53)};
- if(!quietMotion.matches){autoYaw=shop?-1.02:.63;pitch=.295}
+ if(shop)waiting.x-=1.08;else waiting.z+=1.06*dir;
+ doorMotion={id,dir,homeTask,shop,origin,start,target,waiting,dogStart:dogPos.clone(),turn:heading,elapsed:0,approach:clamp(dist(pos,start)/4,.13,.53)};
+ if(!quietMotion.matches){autoYaw=shop?-1.02:dir<0?pi+.63:.63;pitch=.295}
  $('#hud').inert=true;$('#markers').hidden=true;
  targetRing.visible=drops.visible=false;reward=null;gesture.hidden=true
 }
 function stepThrough(dt){
- const m=doorMotion,{id,shop,start,origin,target,turn,approach}=m;
+ const m=doorMotion,{id,dir,shop,start,origin,target,turn,approach}=m;
  m.elapsed+=dt*(quietMotion.matches?2.7:1);
  const t=m.elapsed-approach,near=easeInto(0,approach,m.elapsed);
  const k=easeInto(.055,.671,t),step=easeInto(.469,.996,t);
  if(!m.heard&&t>0){m.heard=true;sound.play('door')}
  swingDoor(id,k);
  const before=pos.clone();
- if(dist(m.dogStart,target)<2.1){
+ if(!farm.pals.dog.stay&&dist(m.dogStart,target)<2.1){
   dogPos.copy(m.dogStart).lerp(m.waiting,easeInto(0,.64,m.elapsed));
   dogPos.y=ground(dogPos.x,dogPos.z);pawShade.position.copy(dogPos);pawShade.position.y+=.026;
-  dog.root.rotation.y=nearAngle(dog.root.rotation.y,shop?pi/2:pi,1-Math.exp(-dt*9))
+  dog.root.rotation.y=nearAngle(dog.root.rotation.y,shop?pi/2:dir>0?pi:0,1-Math.exp(-dt*9))
  }
  dog.animate(clock,dist(m.dogStart,target)<2.1&&m.elapsed<.57?2.65:0,false);
  // Lean in for the latch, step clear of the arc, then cross the sill.
  const hand=span(t,-approach,.043,.065,.48);
  pos.copy(origin).lerp(start,near).lerp(target,step);
  if(shop){pos.x+=.64*hand;pos.z-=.3*hand}
- else{pos.z-=(id==='barn'?.46:.54)*hand;pos.x-=.278*hand*(id==='barn'?0:1)}
+ else{pos.z-=(id==='barn'?.46:.54)*hand*dir;pos.x-=.278*hand*dir*(id==='barn'?0:1)}
  pos.y=id==='home'?.143*near+.132*step:shop?.062:0;
- heading=nearAngle(turn,shop?pi/2:pi,near);
+ heading=nearAngle(turn,shop?pi/2:dir>0?pi:0,near);
  hero.root.position.copy(pos);hero.root.rotation.y=heading;
  hero.animate(dt,clock,Math.min(3.3,dist(pos,before)/dt),false,{reach:span(t,-.147,.139,.386,.649)});
  footShade.position.copy(pos);footShade.position.y+=.028;
@@ -183,7 +184,8 @@ function stepThrough(dt){
   $('#hud').inert=false;$('#markers').hidden=false;
   if(m.id==='workshop'&&m.homeTask)toStation(m.homeTask);
   if(m.id==='home'&&m.homeTask)beginHomeTask(m.homeTask);
-  if(m.homeTask?.friend!=null)visitNeighbour(m.homeTask.friend);
+  if(m.homeTask?.job!=null)walkToJob(friendFarms[m.homeTask.job]);
+   if(m.homeTask?.friend!=null)visitNeighbour(m.homeTask.friend);
   canvas.style.opacity='';canvas.animate([{opacity:0},{opacity:1}],{duration:quietMotion.matches?50:203})
  }
 }

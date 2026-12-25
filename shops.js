@@ -3,6 +3,9 @@ const offers={farmVisit:['home','Visit'],helpFarm:['heart','Help'],fields:['spro
  seeds:['sprout','Enter'],produce:['basket','Enter'],tools:['can','Enter'],bed:['moon','Sleep'],
  stove:['cookpot','Cook'],chest:['chest','Store'],dining:['supper','Eat'],wardrobe:['hat','Dress'],exit:['exit','Exit'],feed:['heart','Feed']};
 function townOffer(s){
+ if(s.face)return ['home','Enter'];
+ if(s.kind==='host')return ['talk',farm.friends[s.index]?'Talk':'Meet'];
+ if(s.kind==='jobTable')return ['heart','Chores'];
  if(s.kind==='helpFarm'&&farm.friends[s.index]?.helpDay===farm.day)return ['heart','Visit'];
  const maker=gatherOffer(s);if(maker)return maker;
  if(s.kind==='friend'||s.kind==='keeper'){

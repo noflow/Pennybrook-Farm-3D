@@ -179,11 +179,13 @@ function makeGarden(){
  buildFields()
 }
 function goal(){
- const neighbour=localFarm();
- if(neighbour&&!work&&dist(pos,neighbour)<9){
-  const ready=farm.friends[neighbour.id]&&farm.friends[neighbour.id].helpDay!==farm.day;
-  return ready?[neighbour.icon,neighbour.job,neighbour.help]:['home',neighbour.name,neighbour.post]
+ const neighbour=cottageAt(room?.id)||localFarm();
+ if(neighbour&&!work&&(room||dist(pos,neighbour)<11)){
+  const f=farm.friends[neighbour.id],job=dailyJob(neighbour);
+  if(f&&f.helpDay!==farm.day)return [job.icon,job.name,{kind:'jobGuide',index:neighbour.id}];
+  return room?['heart','Chore table',neighbour.desk]:['home',neighbour.name,neighbour.post]
  }
+ if(cottageAt(room?.id))return ['heart','Chore table',neighbour.desk];
  const target=gatherGoal();if(target)return target;
  if(room){
   let kind=room.id==='home'?'bed':room.id==='barn'?'feed':'keeper';
@@ -243,7 +245,8 @@ function workBed(s){
 }
 function chore(s){
  if(s.kind==='farmVisit')return farmBoard(s.index);
- if(s.kind==='helpFarm')return farmBoard(s.index,true);
+ if(s.kind==='helpFarm'||s.kind==='jobTable')return farmBoard(s.index,s);
+ if(s.kind==='host')return s.away?visitNeighbour(s.index):talk(s.index,true);
  if(s.kind==='mineLift')return minePanel();
  if(s.kind==='site')return sitePlan();
  if(s.kind==='gather')return startGather(s);
