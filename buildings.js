@@ -126,8 +126,8 @@ function barn(){
  hideable(bake(silo),x+3.03,z-1.81,2.22,2.22,6.4);block(x+3.03,z-1.81,2.18,2.18)
 }
 function stand(){
- const p=group(scene,farmX-7,0,3.2);block(farmX-7,3.2,2.9,1.52);contact(scene,farmX-7,3.2,4.7,2.4);
- p.rotation.y=.4;
+ const p=group(scene,-13.94,0,8.16);block(-13.94,8.16,3,1.61);contact(scene,-13.94,8.16,4.7,2.4);
+ p.rotation.y=pi;
  box(p,timber,0,.476,0,3,.947,1.35);
  for(let i=-1;i<=1;i++){
   let h=1.939+.087*Math.abs(i);
@@ -154,7 +154,7 @@ function stand(){
  const coin=tube(p,0xf4aa13,0,.545,.804,.364,.364,.141,16);coin.rotation.x=pi/2;
  ring(p,0xffdb5a,0,.544,.886,.293,.045);
  box(p,cream,0,.541,.91,.075,.32,.04,.03);
- hideable(bake(p),farmX-7,3.2,3.42,2.22,2.99);spot('market',farmX-6.31,4.42,2.08,1.54).model=p
+ hideable(bake(p),-13.94,8.16,3.42,2.22,2.99);spot('market',-13.94,6.62,1.82,1.54).model=p
 }
 function mill(){
  const m=group(scene,farmX+.86,0,-20.3);tube(m,0xfce0a5,0,3,0,1.26,1.92,6,12);

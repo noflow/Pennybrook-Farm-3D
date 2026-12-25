@@ -29,24 +29,33 @@ Meet five neighbours, including three shopkeepers. Talk to the two locals by the
 3. Enter the farmhouse, walk to the bed and sleep, or wait for bedtime at 10 PM. Watered plants grow one stage overnight. Dry plants wait. Carrots, tomatoes and corn need three, four and five watered nights respectively.
 4. Pick crops and take them to market. Follow the main path through the yard, past Sunny Barn and across the bridge.
 
-## Animal Life
+## Expand the farm
 
-Tap an animal in the pasture or use **Backpack → Visit the barn → Animal care**. The cow and hen come inside for the night at 7 PM. A barn visit calls them into their stalls during the day too.
+- Open **Backpack → Crop fields** or use the Fields sign. Each small map shows six plots. Tap a tile to walk to it and plant, check, water or harvest. Tap a field name to walk to its entrance.
+- Start with six plots in Home field. Cottage, Market and West fields add six plots apiece for 45, 95 and 160 coins. All 24 plots work with irrigation. After your first expansion, Clover Seeds also sells packs of six at the usual per-seed price.
+- Open **Backpack → Farm projects → Visit West Orchard** or follow the path between the fields to the arch. The first row costs 85 coins and includes an apple sapling. Add two more rows for 70 and 125 coins, for nine trees in all.
+- Tap an open mound or choose a spot at the gate. Apple, pear, peach, plum, cherry and orange saplings cost 18 coins each. Trees take four nights to mature. Pick two fruits per tree every other day, either by tapping the tree or using the gate.
+- **Farm projects** also has free farmhouse colours and a barn wing for 135 coins. The wing gives one extra item for each completed barn chore.
 
-- Fill the feeders for free once each day. Feed unlocks both chores. It gives no instant payout.
-- Milk the cow by tapping **Squeeze** five times while the pointer is in the green band. Misses make the next try easier.
-- Drag each egg to the basket or tap an egg and then the basket. Leave the nesting hen alone.
-- Finish each game once per day to add its produce to your bag. A jug sells for 14 coins and an egg for 4. Each earns 3 more in town.
-- Brush, pet, play fetch or finish a chore to build friendship. Each activity gives half a heart once per day. Three hearts unlock a fourth egg or a golden fetch ball. Five cow hearts unlock a second jug. Missing a day never costs hearts.
-- Tap **Backpack → My animals** for today's progress. Tap the puppy to play. Choose **Change name** on an animal's page to give it a nickname. Nicknames stay with this browser's save.
+## Animal life
+
+Tap a pasture animal or choose **Backpack → Visit the barn → Animal care**. The animals come inside at 7 PM. A barn visit also calls them into their stalls during the day.
+
+- Fill the feeders for free each morning. Earn produce by finishing the games. Practice rounds are always available and give no items or XP.
+- **Milking** — Hold Squeeze and release in the green zone. Good timing fills the pail twice as fast.
+- **Egg hunt** — Remember which three nests hold eggs before the straw covers them.
+- **Shearing** — Swipe over all seven wool puffs in three strokes for a perfect round. You can also tap them individually.
+- Three stars earn a bonus item. Milk sells for 14 coins, eggs for 4 and wool for 16. Harvest Market pays 3 more per item. Friendship also boosts your harvest at three hearts for hens and sheep, and five for cows.
+- Tap your dog for outdoor fetch or choose **Puppy games** for fetch, brushing, treasure hunting, a missing glove, lost chicks and a crystal code. In **Trick school**, remember three to seven moves in sequence. The first completed routine each day earns 10 coins and builds friendship.
+- **Backpack → My animals** shows daily progress. Select an animal to give it a nickname. The **Gentle pace** option slows timing and shows the eggs for longer. Games give farm skill XP and each 100 XP earns 10 coins.
 
 ## A year in the valley
 
 Tap the clock for weather and the village calendar. Each season lasts seven days. Clover Seeds offers spring radishes, summer strawberries, autumn pumpkins and winter cabbages alongside year-round crops. You keep unused seeds. Rain and storms water crops automatically. Snow still needs watering.
 
-- **Fishing**. Use the watering can menu or backpack to walk to Willow Bend. Cast, tap Hook when the float dips, then hold to lift the net and release to lower it. Keep the fish in the net to fill the bar. Copper Tools has two rod upgrades. The star rod can attract one legend per season before 10 AM, after 6 PM or in rain, storms or snow.
-- **Farm projects**. In the backpack, choose free farmhouse colours, add a barn wing for 135 coins or walk to West Orchard. The wing earns another jug and egg when you complete the respective games. Orchard land costs 85 coins including an apple sapling. Choose two more trees for 18 coins each. Trees grow for four nights and produce two fruits every other day. Tap the orchard sign to harvest.
-- **Village life**. Each neighbour has an annual birthday and a new request each season. Check the calendar to find them and bring the requested item to earn coins and friendship. On the seventh day visit the fountain in town and play the lantern memory game to earn a ribbon and 25 coins.
+- **Fishing** — Choose **Backpack → Willow Bend**. Pick Lily Cove, Deep Water or The Reeds. Cast in green, hook when the float dips, then hold to reel and release before the line goes red. Return to the pier to resume an unfinished catch that day.
+- **Fish journal** — Discover 28 species, including eight legends. Check the spot, season, hour and weather. Cast in green for legends, which can be caught once per year each. Four need the Star rod. Upgrade at Copper Tools to go from four to five and then six catches per day.
+- **Village life** — Each neighbour has an annual birthday and a new request each season. Bring the requested item for coins and friendship. On the seventh day visit the fountain in town and play the lantern memory game to earn a ribbon and 25 coins.
 
 ## Motion and sound
 

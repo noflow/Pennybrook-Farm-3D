@@ -47,72 +47,56 @@ function fishPool(){
  if(farm.rod===2&&(w||farm.minutes>=1080||farm.minutes<600))ids.push(10+s,10+s);
  return ids
 }
+function earnSkill(xp){
+ const before=Math.floor(farm.skillXP/100);
+ farm.skillXP+=xp;
+ const leveled=Math.floor(farm.skillXP/100)>before;
+ if(leveled)farm.coins+=10;
+ return leveled
+}
+function skillNote(){
+ const xp=farm.skillXP;
+ note('Farm skills  ·  Level '+(1+Math.floor(xp/100))+'  ·  '+xp%100+'/100 XP  ·  10 coins per level');
+ option('heart',farm.gentle?'Gentle pace  ✓':'Standard pace',farm.gentle?'Switch to regular timing':'Try slower timing and longer egg reveals',()=>{
+  farm.gentle=!farm.gentle;saveFarm();
+  if($('#title').textContent.includes('Willow Bend'))fishPanel();else carePanel(room?.id!=='barn')
+ })
+}
+function fishCount(){
+ return classic.ids.filter(id=>farm.catches[classic.fish[id].name]).length+' of '+classic.ids.length+' species caught'
+}
 function fishBook(){
  dialog('Fish journal','fish');
- note(Object.keys(farm.catches).length+' of '+fishTypes.length+' species caught. The star rod attracts legends before 10 AM, after 6 PM and in wet or snowy weather.');
- const hints=['Any time',...seasons,'Before 10 AM','After 6 PM','Rain','Snow','Thunderstorms',...seasons.map(n=>n+' legend')];
- fishTypes.forEach(([name],i)=>note((farm.catches[name]?'✓ '+name+' × '+farm.catches[name]:'?  '+hints[i])));
- option('fish','Walk to the fishing pier','Downstream from the water landing',()=>goTo('fish'))
+ note(fishCount()+'  ·  '+dateOf(farm.day)+'  ·  '+formatTime());
+ option('fish','Walk to Willow Bend','Downstream from the water landing',()=>goTo('fish'));
+ note('Legends need a green cast. Each legend can be caught once a year. Copper Tools sells rod upgrades.');
+ const list=document.createElement('div');list.className='fishCards';
+ for(const id of classic.ids){
+  const f=classic.fish[id],n=farm.catches[f.name]||0,best=farm.fishBest[id];
+  const here=f.spot==null?'':classic.spots[f.spot]+' · ';
+  const active=classic.spots.some((_,i)=>classic.available(id,i));
+  const row=document.createElement('article');
+  row.innerHTML='<img alt="" style="'+(n&&f.tint?'filter:'+f.tint:'')+'" src="'+valleyArt[id][2]+'"><div><b>'+(f.legend?'★ ':'')+f.name+'</b><small>'+here+f.where+'</small><small>'+(n?n+' caught'+(best?' · Best '+best+' cm':''):'Undiscovered')+(active?' · Biting now':'')+'</small></div>';
+  if(!n)row.className='unknown';list.append(row)
+ }
+ content.append(list)
 }
 function fishPanel(){
  dialog('Willow Bend','fish');
+ const remaining=catchLimit();
  note(rodNames[farm.rod]+'  ·  '+dateOf(farm.day)+'  ·  '+skies[forecast(farm.day)]+'  ·  '+formatTime());
- option('fish','Cast your line',catchLimit()?catchLimit()+' catches left today':'Leave the fish to rest until morning',castLine,!catchLimit());
- option('basket','Fish journal',Object.keys(farm.catches).length+' of '+fishTypes.length+' caught',fishBook);
- option('can','Visit Copper Tools','Upgrade your rod in town',()=>goTo('tools'))
+ note(remaining?remaining+' catches left. Cast in green, hook at the bite, then reel in short bursts. Release before the line turns red!':'That’s your catch for today. Come back tomorrow!');
+ if(classic.line){
+  option('fish','Resume at '+classic.spots[classic.line.spot],'Pick up where you left off',()=>classic.startLake(classic.line.spot));
+  option('exit','Let this fish go','Choose another spot without using a catch',()=>{farm.line=null;saveFarm();fishPanel()})
+ }else if(remaining)classic.spots.forEach((spot,i)=>{
+  const id=classic.legend(i);
+  const button=option('fish',spot,id?'★ '+classic.fish[id].name+' · Cast in green!':['Look beside the lily pads','Cast beyond the shallows','Try the shady bank'][i],()=>classic.startLake(i));
+  const img=document.createElement('img');img.alt='';img.className='lakeThumb';img.src=valleyArt[id||['koi','trout','bass'][i]][2];
+  if(id&&classic.fish[id].tint)img.style.filter=classic.fish[id].tint;
+  button.firstChild.replaceWith(img)
+ });
+ option('basket','Fish journal',fishCount(),fishBook);
+ option('can','Visit Copper Tools','Upgrade your rod in town',()=>goTo('tools'));
+ skillNote()
 }
-function castLine(){
- if(catchLimit()<=0)return;
- const pool=fishPool(),index=pool[Math.floor(Math.random()*pool.length)],legend=index>=10;
- const [name,price]=fishTypes[index];
- dialog('Willow Bend','fish','chorePage');
- const game=document.createElement('section');game.className='choreGame angling';
- game.innerHTML=`<p role="status">Wait for a bite. Tap Hook when the float dips!</p>
- <div class="lake"><div class="float"></div><div class="swimmer">${icon('fish')}</div><div class="net"></div></div>
- <div class="catchBar"><div></div></div><button class="reel" disabled>Waiting…</button>`;
- content.append(game);
- const button=game.querySelector('button'),line=game.querySelector('p'),float=game.querySelector('.float'),fish=game.querySelector('.swimmer'),net=game.querySelector('.net'),meter=game.querySelector('.catchBar div');
- let time=0,mode=0,dip=1.05+Math.random()*1.4,held=false,lastInput=-5,centre=.5,score=0,last=performance.now();
- const radius=.18+.04*farm.rod-(legend?.077:0);
- function hold(){
-  if(mode===1){
-   mode=2;time=0;line.textContent='Keep the fish in the green zone. Hold to raise it, let go to lower it.';
-   float.hidden=true;fish.style.display=net.style.display='block';net.style.height=radius*200+'%';
-   button.textContent='Hold to reel';button.focus({preventScroll:true})
-  }else if(mode===2){held=true;lastInput=time}
- }
- button.onpointerdown=e=>{if(e.button===0){button.setPointerCapture(e.pointerId);hold()}};
- button.onpointerup=button.onpointercancel=button.onlostpointercapture=button.onblur=()=>{if(held)lastInput=time;held=false};
- button.onkeydown=e=>{if(e.code==='Space'||e.key==='Enter'){e.preventDefault();if(!e.repeat)hold()}};
- button.onkeyup=()=>{if(held)lastInput=time;held=false};
- button.onclick=e=>{if(e.detail===0&&mode===1)hold()};
- function tick(t){
-  if(!game.isConnected||!panel.open)return;
-  const dt=Math.min(.08,(t-last)*.001);last=t;time+=dt;
-  if(mode===0&&time>dip){
-   mode=1;button.disabled=false;button.textContent='Hook!';float.classList.add('biting');line.textContent=legend?'A golden flash! Hook it!':'A bite! Tap Hook!';button.focus({preventScroll:true})
-  }else if(mode===1&&time>dip+3.6){
-   dip=time+1.5;mode=0;button.disabled=true;button.textContent='Waiting…';float.classList.remove('biting');line.textContent='It swam away. Watch for the next bite!'
-  }else if(mode===2){
-   const u=time*(legend?1.514:1.058);
-   const y=.5+.307*Math.sin(u)+.092*Math.sin(2.7*u);
-   centre=clamp(centre+dt*(held?-.56:.396),radius,1-radius);
-   const caught=Math.abs(y-centre)<radius&&time-lastInput<1.5;
-   score=clamp(score+dt*(caught?.276:-.032),0,1);
-   meter.style.width=score*100+'%';fish.style.top=y*100+'%';net.style.top=(centre-radius)*100+'%';
-   net.classList.toggle('caught',caught);
-   const prompt=held?'Release to lower ↓':time-lastInput>1.5?'Press and hold ↑':'Hold to reel ↑';
-   if(button.textContent!==prompt)button.textContent=prompt;
-   if(score===1){
-    if(farm.reelDay!==farm.day){farm.casts=0;farm.reelDay=farm.day}
-    farm.casts++;farm.catches[name]=(farm.catches[name]||0)+1;pack(name);saveFarm();
-    dialog(legend?'Legendary catch!':'You caught one!','fish');note(name+'  ·  '+(price+3)+' coins in town. Saved to your bag and journal.');
-    if(catchLimit())option('fish','Cast again',catchLimit()+' catches left',castLine);
-    option('basket','Keep exploring','',closePanel);return
-   }
-  }
-  requestAnimationFrame(tick)
- }
- requestAnimationFrame(tick)
-}
-

@@ -1,0 +1,61 @@
+#angler{position:fixed;inset:0;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;width:100%;height:100%;max-width:none;max-height:none;background:#075573;overflow:hidden;touch-action:none}
+#angler[open]{display:block}
+#angler #fishSafe{position:absolute;inset:var(--top) var(--right) var(--bottom) var(--left);pointer-events:none}
+#angler svg{width:100%;height:100%;display:block;pointer-events:none}
+#angler button{position:absolute;touch-action:none;transform:none;background:none;border-radius:22px}
+#angler #fishLive{position:absolute;top:0;left:0;overflow:hidden;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap}
+#barnPlay{position:fixed;inset:0;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;touch-action:none;background:#834322}
+#barnPlay[open]{display:block}
+#barnInset{position:absolute;inset:var(--top) var(--right) var(--bottom) var(--left);pointer-events:none}
+#barnBoard{display:block;pointer-events:none;width:100%;height:100%}
+#barnPlay button{position:absolute;touch-action:none;transform:none;border-radius:19px;background:none}
+#barnTargets button{border-radius:50%}
+#barnHint{position:absolute;top:0;left:0;overflow:hidden;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap}
+#barnPlay button:focus-visible{outline:3px solid #fffde8;outline-offset:0;box-shadow:0 0 0 5px #1b3d49}
+#angler,#barnPlay{--top:env(safe-area-inset-top,0px);--right:env(safe-area-inset-right,0px);--bottom:env(safe-area-inset-bottom,0px);--left:env(safe-area-inset-left,0px);overscroll-behavior:none;outline:0}
+#angler button,#barnPlay button{min-width:0;min-height:0;border:0;padding:0;box-shadow:none;scale:1;transition:none}
+#angler button:focus-visible,#barnPlay button:focus-visible{outline:3px solid #fff7d0;box-shadow:0 0 0 5px #17486b}
+.choice img.lakeThumb{width:58px;height:45px;object-fit:contain;border-radius:11px;background:linear-gradient(#9de6f6,#3992b5);padding:3px}
+.toyPreview{height:44px;width:44px;object-fit:contain}
+.fishCards{display:grid;gap:9px;margin:8px 0}
+.fishCards article{border-radius:15px;border:1px solid #e7bd7e;padding:9px;display:flex;gap:10px;background:#fffcf3;align-items:center}
+.fishCards img{width:20%;height:58px;object-fit:contain}
+.fishCards small{display:block;color:#654427;font-weight:600;margin-top:4px}
+.fishCards .unknown img{filter:brightness(.27) saturate(.2);opacity:.56}
+.fieldMap{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 15px}
+.fieldMap button{box-shadow:none;border-color:#c3874a;background:#ffedc8;font-size:13px;padding:3px;gap:2px;flex-direction:column;height:55px;border-radius:12px}
+.fieldMap b{font-size:21px}
+.fieldMap button.ripe{background:#ffcf57}.fieldMap button.dry{background:#c8edff;border-color:#79b4cd}.fieldMap button.growing{background:#d6eca8;border-color:#96bc60}
+.pupField{height:clamp(235px,49dvh,370px);position:relative;overflow:hidden;background:linear-gradient(#83daf2 12%,#e6fbf3 31%,#91c455 31%,#76bc42 50%,#acd75c);border:3px solid #c28848;border-radius:22px}
+.pupField:before,.pupField:after{content:"";position:absolute;background:#fff7c3;top:24%;height:4%;width:100%;left:0;box-shadow:0 5px 0 #b0854a35,0 19px 0 #fdf4c0}
+.pupField:after{height:26%;background:repeating-linear-gradient(to right,transparent 0 40px,#ffe8a4 40px 53px);top:18%;box-shadow:none}
+.gamePup{position:absolute;z-index:1;top:0;height:43%;left:50%;transform:translateX(-50%);transition:left .22s;object-fit:contain}
+.toyGrid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,minmax(0,1fr));position:absolute;inset:40% 4% 2%;gap:5px;z-index:2}
+.toyGrid button{position:relative;min-width:0;height:100%;padding:1px;background:none;border:none;box-shadow:none}
+.toyGrid img,.gemKey img{height:100%;max-width:100%;object-fit:contain;position:relative;filter:drop-shadow(0 3px 0 #66360e40)}
+.toyGrid b{position:absolute;right:5%;top:2%;color:#fff;border-radius:50%;background:#116c60;width:24px;line-height:24px}
+.toyGrid button.miss{background:#fc9e4f80}.toyGrid button:disabled{opacity:0}
+.toyGrid i{position:absolute;color:#ffe023;font-size:34px;font-style:normal;left:28%;top:-19%;height:54%;z-index:1;text-shadow:0 1px 4px #773709}
+.brush .gamePup,.win .gamePup{top:5%;height:88%;width:95%}
+.brush .toyGrid{inset:0;display:block}
+.brush button{background:#88502c;color:#ffc462;font-size:24px;position:absolute;width:14%;height:18%;border-radius:63% 42% 50% 44%;min-height:42px;top:35%;left:27%}
+.brush button:nth-child(2){top:44%;left:61%}.brush button:nth-child(3){top:65%;left:44%}
+.runes .gamePup{height:30%}.runes .toyGrid{inset:62% 5% 4%;grid-template-rows:100%}
+.runes .toyGrid button{background:#55403399;border:2px solid #ffdd91}
+.gemKey{display:none}.runes .gemKey{display:flex;position:absolute;inset:32% 3% 43%;gap:4px;z-index:2;justify-content:center}
+.gemKey span{background:#fff8e1;width:21%;padding:4px;border-radius:12px}.gemKey .done{opacity:.47}.gemKey .need{outline:4px solid #ffa328}
+.pupField.lesson{height:clamp(106px,22dvh,210px)}
+.lesson .gamePup{height:79%;top:17%;transform-origin:60% 86%}
+.trickOrder,.trickPad{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+.trickOrder span{background:#fff9e4;border:1px solid #daaa61;border-radius:10px;min-width:37px;padding:9px 5px;font-size:14px;text-align:center}
+.trickOrder .learned{background:#c7e693}.trickOrder .current{background:#ffe36d}
+.trickPad button{flex:1 1 25%;padding:8px 6px;min-height:44px}
+.trickPad button:last-child{background:#187966;color:white;border-color:#12614e}
+@media (max-height:500px) and (orientation:landscape){
+ .pupPage{width:min(92vw,610px)}
+ .pupPage #content{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:12px}
+ .pupPage .pupField{grid-row:1/6;height:clamp(184px,65dvh,320px)}
+ .pupPage .trickOrder span{font-size:12px;min-width:30px;padding:6px 4px}
+ .pupPage .choice{min-height:42px;padding:5px 10px}
+}
+#angler::backdrop,#barnPlay::backdrop{backdrop-filter:none;background:#163c40}

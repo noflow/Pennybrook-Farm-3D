@@ -77,7 +77,7 @@ function riverPanel(){
 }
 function items(){
  const lines=farm.goods.map((v,i)=>v?v+' × '+seeds[i].name:'');
- for(const id of produce)if(farm.pals[id].count)lines.push(farm.pals[id].count+' × '+(id==='cow'?'Milk':'Egg'));
+ for(const id of produce)if(farm.pals[id].count)lines.push(farm.pals[id].count+' × '+(id==='cow'?'Milk':id==='hen'?'Egg':'Wool'));
  for(const name of packed())lines.push(farm.crate[name]+' × '+name);
  return lines.filter(Boolean).join('  ·  ')
 }

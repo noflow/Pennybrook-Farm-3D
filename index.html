@@ -8,9 +8,10 @@
 <meta name="apple-mobile-web-app-title" content="Pennybrook 3D">
 <title>Pennybrook Farm 3D</title>
 <link rel="icon" href="sprout.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=life3">
-<link rel="stylesheet" href="animals.css?v=life2">
-<link rel="stylesheet" href="year.css?v=life2">
+<link rel="stylesheet" href="style.css?v=acres1">
+<link rel="stylesheet" href="animals.css?v=acres1">
+<link rel="stylesheet" href="year.css?v=acres1">
+<link rel="stylesheet" href="classic.css?v=acres1">
 </head>
 <body>
 <canvas id="view" aria-label="Pennybrook Farm 3D. Walk with the stick or arrow keys, drag to look around, or tap a place to walk there."></canvas>
@@ -30,29 +31,55 @@
 <div id="hint"></div>
 </div>
 <dialog id="panel"><div class="titlebar"><h1 id="title"></h1><button id="close" aria-label="Close">×</button></div><div id="content"></div></dialog>
+<dialog id="angler" aria-label="Mirror Lake fishing">
+ <div id="fishSafe"></div>
+ <svg id="pond" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true" preserveAspectRatio="none">
+  <g id="fishScene"></g><g id="fishPlay"></g>
+ </svg>
+ <button type="button" id="fishPress" aria-label="Cast" aria-describedby="fishLive" autofocus></button>
+ <button type="button" id="fishLeave" aria-label="Return to Mirror Lake"></button>
+ <span id="fishLive" role="status" aria-live="polite" aria-atomic="true"></span>
+</dialog>
+
+<dialog id="barnPlay" aria-label="Barn games">
+ <div id="barnInset"></div>
+ <svg id="barnBoard" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true" preserveAspectRatio="none">
+  <g id="barnStage"></g><g id="barnSprites"></g>
+ </svg>
+ <div id="barnTargets"></div>
+ <button type="button" id="barnExit" aria-label="Back to barn"></button>
+ <button type="button" id="barnAction" aria-describedby="barnHint"></button>
+ <span id="barnHint" role="status" aria-live="polite"></span>
+</dialog>
 <script>window.addEventListener('error',function(){if(!document.getElementById('loading').hidden)document.getElementById('loadStatus').textContent='The valley couldn’t open. Refresh in a browser with WebGL enabled.'})</script>
 <script src="three.min.js"></script>
-<script src="engine.js?v=life2"></script>
-<script src="finish.js?v=life2"></script>
-<script src="land.js?v=life2"></script>
-<script src="buildings.js?v=life2"></script>
-<script src="characters.js?v=life2"></script>
-<script src="seasons.js?v=life2"></script>
-<script src="garden.js?v=life2"></script>
-<script src="town.js?v=life2"></script>
-<script src="inside.js?v=life2"></script>
-<script src="hud.js?v=life3"></script>
-<script src="shops.js?v=life2"></script>
-<script src="details.js?v=life2"></script>
-<script src="breeze.js?v=life2"></script>
-<script src="animals.js?v=life2"></script>
-<script src="chores.js?v=life2"></script>
-<script src="calendar.js?v=life2"></script>
-<script src="fishing.js?v=life2"></script>
-<script src="projects.js?v=life2"></script>
-<script src="village.js?v=life2"></script>
-<script src="motion.js?v=life2"></script>
-<script src="sound.js?v=life3"></script>
-<script src="game.js?v=life2"></script>
+<script src="engine.js?v=acres1"></script>
+<script src="finish.js?v=acres1"></script>
+<script src="land.js?v=acres1"></script>
+<script src="buildings.js?v=acres1"></script>
+<script src="characters.js?v=acres1"></script>
+<script src="seasons.js?v=acres1"></script>
+<script src="garden.js?v=acres1"></script>
+<script src="town.js?v=acres1"></script>
+<script src="inside.js?v=acres1"></script>
+<script src="hud.js?v=acres1"></script>
+<script src="shops.js?v=acres1"></script>
+<script src="details.js?v=acres1"></script>
+<script src="breeze.js?v=acres1"></script>
+<script src="animals.js?v=acres1"></script>
+<script src="chores.js?v=acres1"></script>
+<script src="calendar.js?v=acres1"></script>
+<script src="fishing.js?v=acres1"></script>
+<script src="projects.js?v=acres1"></script>
+<script src="village.js?v=acres1"></script>
+<script src="motion.js?v=acres1"></script>
+<script src="sound.js?v=acres1"></script>
+<script src="lake-art.js?v=acres1"></script>
+<script src="barn-art.js?v=acres1"></script>
+<script src="puppy-art.js?v=acres1"></script>
+<script src="classic.js?v=acres1"></script>
+<script src="puppy.js?v=acres1"></script>
+<script src="fields.js?v=acres1"></script>
+<script src="game.js?v=acres1"></script>
 </body>
 </html>

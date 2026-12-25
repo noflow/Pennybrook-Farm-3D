@@ -12,18 +12,22 @@ const seeds=[
 function freshStart(){
  return {day:1,minutes:420,coins:15,water:3,level:0,feed:0,goods:[0,0,0],harvest:0,
   stock:[5,2,1],friends:{},boots:false,room:null,
-  beds:Array(6).fill(null),look:{skin:0,shirt:0,hair:0,style:0},layout:2,x:farmX,z:5.65,angle:pi,yaw:0}
+  beds:Array(6).fill(null),look:{skin:0,shirt:0,hair:0,style:0},layout:3,x:farmX,z:5.65,angle:pi,yaw:0}
 }
 let canSave=true;
 function readFarm(){
  try{
   const data=JSON.parse(localStorage.getItem(saveKey));
-  if(data?.beds?.length===6&&data.goods?.length>=3&&data.look&&data.day>0){
+  if([6,12,18,24].includes(data?.beds?.length)&&data.goods?.length>=3&&data.look&&data.day>0){
    // Move pre-pasture farm saves once. Keep interiors, town and the river in place.
    if(!data.layout&&!data.room&&data.x<7.3){
     data.x+=farmX;if(data.z< -1.16)data.z-=3
    }
-   return {...freshStart(),...data,layout:2}
+   // Relocate the old orchard visitor to the new entrance. Bed and tree indices stay stable.
+   if(data.layout!==3&&!data.room&&data.x<-9&&data.z>6.55){
+    data.x=-16.84;data.z=1.1;data.angle=-pi/2;data.yaw=pi/2
+   }
+   return {...freshStart(),...data,layout:3}
   }
  }catch(e){canSave=false}
  return freshStart()
@@ -34,6 +38,7 @@ if(rains(farm.day))for(const b of farm.beds)if(b&&b.age<seeds[b.id].days)b.wet=t
 const animalTypes={
  cow:{name:'Buttercup',kind:'Cow',product:'milk',price:14},
  hen:{name:'Poppy',kind:'Hen',product:'egg',price:4},
+ sheep:{name:'Cloud',kind:'Sheep',product:'wool',price:16},
  dog:{name:'Biscuit',kind:'Puppy'}
 };
 function safeName(n){
@@ -44,7 +49,7 @@ for(const [id,type] of Object.entries(animalTypes)){
  p.name=safeName(p.name)||type.name;
  for(const key of ['bond','petted','played','collected','count'])if(!Number.isSafeInteger(p[key])||p[key]<0)p[key]=0
 }
-const produce=['cow','hen'];
+const produce=['cow','hen','sheep'];
 const capacity=()=>farm.level?8:3;
 const ready=b=>b&&b.age>=seeds[b.id].days;
 const dry=b=>b&&!ready(b)&&!b.wet;
@@ -171,11 +176,7 @@ function drawBed(i){
  s.h=!b?.age? .32 : .52+ (b.id===2?.33*b.age:b.age*.159)
 }
 function makeGarden(){
- for(let i=0;i<6;i++){
-  const x=farmX-1.12-(i%3)*1.49,z=2.82-1.55*Math.floor(i/3);
-  let p=spot('plot',x,z,1.86,.36,i);p.art=group(scene,x,0,z);plots.push(p);
-  drawBed(i)
- }
+ buildFields()
 }
 function goal(){
  if(room){
@@ -201,6 +202,7 @@ function morning(){
   if(!ready(b)&&b.wet)b.age++;
   b.wet=wetDay(farm.day+1)&&!ready(b);drawBed(i)
  }
+ farm.line=null;farm.fishTime=0;farm.rounds={};
  farm.day++;farm.minutes=420;advanceOrchard();decorateSquare();
  closePanel();if(room)selectRoom(null);warp(homeSite.x+.07,homeSite.z+3.9,0,pi);saveFarm();
  tell(dateOf(farm.day)+'  ·  '+skies[forecast(farm.day)]+(farm.beds.some(ready)?'  ·  Harvest time!':''),weatherIcon(farm.day))
@@ -243,7 +245,9 @@ function chore(s){
   perform(s,'refill')
  }
  if(s.kind==='fish')return fishPanel();
- if(s.kind==='orchard')return orchardPanel();
+ if(s.kind==='orchard'){autoYaw=pi/2;pitch=.45;return orchardPanel()}
+ if(s.kind==='tree')return visitTree(s.index);
+ if(s.kind==='fields')return fieldPanel();
  if(s.kind==='festival')return festivalPanel();
  if(s.kind==='feed')return carePanel();
  if(s.livestock){

@@ -1,5 +1,7 @@
 'use strict';
 Object.assign(art,{
+ sheep:'<path fill="#fff3d0" d="M7 26Q0 25 3 18 -1 9 7 9Q8 2 14 5Q22 1 23 8Q31 9 29 16Q33 23 25 24Q19 32 15 27Q9 31 7 26Z"/><path fill="#72524f" d="M10 13Q6 10 5 14L9 17Q9 26 16 26T23 17L27 14Q26 10 22 13Q16 10 10 13Z"/><path stroke="#fff8d4" stroke-width="2.5" d="M13 17v1m6-1v1"/>',
+ wool:'<path fill="#fff7dc" d="M7 25Q0 24 4 17Q0 8 10 8Q13 1 20 6Q27 4 27 13Q33 19 27 23Q25 30 18 27Q12 32 7 25Z"/><path stroke="#c79054" d="M9 18q6 6 11 0t-3-6q-7 0-3 4"/>',
  cow:'<path fill="#d3a46a" d="M6 11Q2 7 6 2q1 5 6 5m14 4q4-4 0-9-1 5-6 5"/><path fill="#54403a" d="M9 11Q0 6 1 12q2 6 8 3m14-4q9-5 8 1-2 6-8 3"/><rect x="6" y="6" width="20" height="21" rx="9" fill="#fff9df"/><path fill="#54403a" stroke="none" d="M15 6q-2 10 7 12l4-6q-3-7-11-6"/><path stroke="#382b2c" stroke-width="3" d="M11 15v1m10-1v1"/><rect x="5" y="19" width="22" height="11" rx="6" fill="#ffaba0"/><path d="M12 24v1m8-1v1"/>',
  hen:'<path fill="#ea543b" d="M14 9Q10 1 16 4q5-8 6 1 7-1 2 7"/><path fill="#fffdf0" d="M4 16Q6 7 12 13C15 3 29 5 27 19 27 31 4 34 4 20L1 11Z"/><path fill="#ffb125" d="M25 13l6 3-6 3z"/><circle fill="#412d28" cx="21" cy="13" r="1"/><path fill="#ffd37a" d="M6 18q12-4 11 3-7 6-11-3Z"/>',
  dog:'<path fill="#ffb758" d="M5 17C5 0 27 0 27 17S5 32 5 17Z"/><path fill="#a55829" d="M9 6Q0 5 1 19q5 8 8-13Zm14 0q9-1 8 13-5 8-8-13Z"/><path d="M11 14v2m10-2v2" stroke-width="3"/><ellipse fill="#fff0bc" cx="16" cy="22" rx="7" ry="5"/><path fill="#423129" d="M13 19h6q-3 6-6 0Z"/>',
@@ -9,20 +11,20 @@ Object.assign(art,{
 });
 const careCount=()=>produce.filter(k=>farm.pals[k].collected===farm.day).length;
 const hearts=p=>Math.min(5,Math.floor(p.bond/2));
-const dailyYield=id=>(id==='cow'?1:3)+(farm.barnWing?1:0)+(hearts(farm.pals[id])>=(id==='cow'?5:3)?1:0);
-function productText(id,n){return n+(id==='cow'?' jug'+(n===1?'':'s')+' of milk':' egg'+(n===1?'':'s'))}
+const dailyYield=id=>(id==='hen'?3:1)+(farm.barnWing?1:0)+(hearts(farm.pals[id])>=(id==='cow'?5:3)?1:0);
+function productText(id,n){if(id==='sheep')return n+' fleece'+(n===1?'':'s');return n+(id==='cow'?' jug'+(n===1?'':'s')+' of milk':' egg'+(n===1?'':'s'))}
 function carePanel(journal=false){
  const fed=farm.feed===farm.day;
  dialog(journal?'My animals':'Sunny Barn',journal?'dog':'barn','petPage');
- if(journal)note('Day '+farm.day+'  ·  '+careCount()+' of 2 barn chores done. '+(farm.minutes>=1140?'The cow and hen are in the barn for the night.':'Visit each friend to care for them.'));
+ if(journal)note('Day '+farm.day+'  ·  '+careCount()+' of 3 barn chores done. '+(farm.minutes>=1140?'The animals are in the barn for the night.':'Visit each friend to care for them.'));
  else{
-  note(fed?'The animals are fed! Choose a friend to help.':'Breakfast first! Feed both animals to unlock today’s chores.');
+  note(fed?'The animals are fed! Choose a friend to help.':'Breakfast first! Feed all three animals to unlock today’s chores.');
   if(!fed)option('corn','Fill the feeders','Hay and grain from the barn  ·  Free',()=>feedAnimals())
  }
  for(const id of Object.keys(animalTypes)){
   const p=farm.pals[id];
   const status=id==='dog'?(p.played===farm.day?'Played fetch':'Play fetch'):
-   p.collected===farm.day?'All done today':!fed?'Needs food':id==='cow'?'Ready to milk':'Eggs to gather';
+   p.collected===farm.day?'All done today':!fed?'Needs food':id==='cow'?'Ready to milk':id==='hen'?'Eggs to gather':'Ready for shearing';
   option(id,p.name+'  ·  '+(p.bond/2)+'/5 ♥',animalTypes[id].kind+'  ·  '+status,()=>{
    if(journal&&id!=='dog'&&room?.id!=='barn'){
     if(room)leaveRoom();
@@ -32,11 +34,12 @@ function carePanel(journal=false){
    petPanel(id)
   })
  }
+ skillNote();
  if(journal&&room?.id!=='barn')option('barn','Walk to the barn','Call the animals into their stalls',()=>goTo('barn'))
 }
 function feedAnimals(id){
  if(farm.feed!==farm.day){farm.feed=farm.day;saveFarm()}
- id?petPanel(id,'Breakfast is served! Both feeders are full.'):carePanel()
+ id?petPanel(id,'Breakfast is served! The feeders are full.'):carePanel()
 }
 function bondBar(p){
  const line=document.createElement('div');line.className='hearts';
@@ -53,14 +56,17 @@ function petPanel(id,status=''){
  const done=p.collected===farm.day,loved=p.petted===farm.day;
  dialog(p.name,id,'petPage');
  bondBar(p);
- const prize=id==='cow'?'At 5 hearts, earn an extra jug.':id==='hen'?'At 3 hearts, find an extra egg.':'At 3 hearts, unlock a golden ball.';
- const mood=doggy?'Loves chasing the ball and ear scratches.':id==='cow'?'A gentle grazer who loves a good brushing.':'A curious explorer who loves a feather rub.';
+ const prize=id==='cow'?'At 5 hearts, earn an extra jug.':id==='hen'?'At 3 hearts, find an extra egg.':id==='sheep'?'At 3 hearts, earn an extra fleece.':'At 3 hearts, unlock a golden ball.';
+ const mood=doggy?'Loves chasing the ball and ear scratches.':id==='cow'?'A gentle grazer who loves a good brushing.':id==='sheep'?'A woolly friend who loves ear scratches.':'A curious explorer who loves a feather rub.';
  note(status||mood);
+ if(!doggy)note((farm.barnBest[id]?'Best  ·  '+'★'.repeat(farm.barnBest[id])+'  ·  ':'')+'Earn a bonus item with three stars!');
  if(doggy){
+  option('dog','Puppy games','Trick school, fetch and five more challenges',puppyGames);
   option('ball','Play fetch',p.played===farm.day||p.bond>=10?'Play again for fun':'Bring the ball back  ·  +½ heart',playFetch)
- }else if(!fed)option('corn','Fill the feeders','Feed both animals before collecting',()=>feedAnimals(id));
+ }else if(!fed)option('corn','Fill the feeders','Feed all three animals before collecting',()=>feedAnimals(id));
  else if(done)note('All done today. Come back after a night’s sleep.');
- else option(type.product,id==='cow'?'Milk '+p.name:'Gather eggs',productText(id,dailyYield(id))+(p.bond>=10?'':'  ·  +½ heart'),()=>startChore(id));
+ else option(type.product,id==='cow'?'Milk '+p.name:id==='hen'?'Gather eggs':'Shear '+p.name,productText(id,dailyYield(id))+(p.bond>=10?'':'  ·  +½ heart'),()=>startChore(id));
+ if(!doggy)option(id,'Practice','Play without earning or using goods',()=>startChore(id,true));
  option('heart',id==='cow'?'Brush '+p.name:'Pet '+p.name,loved||p.bond>=10?'Again for fun':'Daily care  ·  +½ heart',()=>{
   if(p.petted!==farm.day){p.petted=farm.day;p.bond=Math.min(10,p.bond+1);saveFarm()}
   closePanel();

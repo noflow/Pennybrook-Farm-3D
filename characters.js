@@ -235,13 +235,14 @@ function livestock(parent=scene,inside=false){
   oval(neck,white,j*.122,.26,.308,.024)
  }
  bake(neck,false);hen.scale.setScalar(1.18);
- const cx=inside?-3.07:.761,cz=inside?-2.206:-1.111,hx=inside?3.136:-2.124,hz=inside?-1.964:-.905;
+ const flock=woollyFriend(both,inside);
+ const cx=inside?-3.07:.761,cz=inside?-2.206:-1.111,hx=inside?3.926:-2.124,hz=inside?-1.964:-.905;
  const cowShadow=contact(both,cx,cz,2.58,2.74),henShadow=contact(both,hx,hz,1.27,1.22);
  const c=spot('cow',cx,inside?.728:1.56,1.74,2.029);
  const b=spot('hen',hx,inside?.728:1.56,1.74,1.18);
  c.anchor=cow.position;b.anchor=hen.position;
  c.livestock=b.livestock=true;
- const nest=group(parent,inside?3.927:-2.895,inside?.043:.068,inside?-.749:-.194);
+ const nest=group(parent,inside?4.272:-2.895,inside?.043:.068,inside?-.749:-.194);
  for(let i=0;i<17;i++){
   let a=i*tau/17;
   const straw=box(nest,i%2?0xf6b63e:0xffdb79,.333*Math.sin(a),.098,.33*Math.cos(a),.26,.153,.141);
@@ -254,7 +255,8 @@ function livestock(parent=scene,inside=false){
  function tick(t){
   const sleepy=farm.minutes>=1140,dining=farm.feed===farm.day;
   both.visible=inside||!sleepy;
-  c.away=b.away=!both.visible;
+  c.away=b.away=flock.s.away=!both.visible;
+  flock.tick(t,sleepy);
   eggs.visible=both.visible&&dining&&farm.pals.hen.collected!==farm.day;
   if(!both.visible)return;
   const small=inside?.41:1,calm=sleepy?.08:1,pace=t*.355;

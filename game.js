@@ -45,7 +45,7 @@ function canWalk(x,z,vault=false){
   if(Math.abs(x)>4.81||z< -3.61||z>3.972)return false;
   if(z>3.763&&Math.abs(x)> .836)return false
  }else{
- if(x< -18.4||x>37.04||z< (x<7.12?-16:-13)||z>13)return false;
+ if(x< -31.61||x>37.04||z< (x<7.12?-16:-13)||z>13)return false;
  if(x>16.61&&z>5.68)return false;
  if(Math.abs(x-17)<.407&&Math.abs(z-townZ)>1.17)return false;
  if(Math.abs(x-riverX(z))<2.07&&Math.abs(z-bridgeZ)>.88&&!(Math.abs(z-2.2)<.72&&x<riverX(2.2)-.73))return false;
@@ -116,6 +116,7 @@ function arrive(){
    autoYaw=-pi/2;pitch=.224;zoom=8.91;heading=pi*.5;
    if(innerWidth<841)tell('Pennybrook Square','town')
   }
+  else if(s?.overview){autoYaw=s.view;pitch=.643;zoom=8.82;heading=pi+s.view}
   else if(s?.x===farmX&&s.z===4.95){autoYaw=0;pitch=.3;zoom=7.6}
   return
  }
@@ -176,6 +177,7 @@ function tapWorld(x,y){
  if(dogHit.visible&&Math.hypot(x-dogHit.x,y-dogHit.y)<clamp(innerHeight/zoom*.47,26,76)){
   petPanel('dog');return
  }
+ if(!room&&pos.x<-13&&tapTree(x,y))return;
  if(!room&&pos.x>14){
   for(const shop of shops){
    const door=doors[shop.id],a=project(29.84,3.65,door.z);
@@ -199,7 +201,7 @@ function tapWorld(x,y){
   if(a.visible&&Math.hypot(a.x-x,a.y-y)<26){travel(s);return}
  }
  for(const s of places){
-  if(s.kind==='plot'||s.livestock||s.kind==='festival'&&!fairDay())continue;
+  if(s.kind==='tree'||s.kind==='plot'||s.livestock||s.kind==='festival'&&!fairDay())continue;
   if(s.kind==='keeper'||s.kind==='friend'){
    const npc=activePeople.find(n=>n.s===s),v=npc.a.root.position;
    let face=project(v.x,1.43,v.z);
@@ -216,7 +218,7 @@ function tapWorld(x,y){
  if(!p)return;
  if(room){p.x=clamp(p.x,-4.7,4.7);p.z=clamp(p.z,-3.6,3.9);travel(p);return}
  if(Math.abs(p.x-riverX(p.z))<1.95&&Math.abs(p.z-bridgeZ)>1.3&&p.z>0&&p.z<4.7){goTo('water');return}
- p.x=clamp(p.x,-18.4,37.02);p.z=clamp(p.z,-16,13);travel(p)
+ p.x=clamp(p.x,-31.61,37.02);p.z=clamp(p.z,-16,13);travel(p)
 }
 function steer(e){
  const r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width*.5,y=e.clientY-r.top-r.height*.5;
@@ -253,7 +255,7 @@ canvas.onpointerup=e=>{
 canvas.onpointercancel=canvas.onlostpointercapture=e=>touches.delete(e.pointerId);
 canvas.onwheel=e=>{zoom=clamp(zoom+e.deltaY*.008,4.6,11);e.preventDefault()};
 addEventListener('keydown',e=>{
- if(doorMotion||panel.open||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(classic.active||doorMotion||panel.open||e.altKey||e.ctrlKey||e.metaKey)return;
  const k=e.key.toLowerCase();
  if([' ','e','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
  keys.add(k);
@@ -292,7 +294,8 @@ function animateFarmer(dt,fast){
    }
   }
   if(u>=(scoop?.339:.243)&&!work.heard){work.heard=true;sound.play('water')}
- }else if(type==='throw')pose.throwing=span(u,0,.266,.293,.918);
+ }else if(type==='harvestFruit'){pose.throwing=span(u,0,.354,.568,.91);pose.pick=pose.throwing}
+ else if(type==='throw')pose.throwing=span(u,0,.266,.293,.918);
  else if(type==='pet'){pose.pat=pose.kneel=span(u,0,.237,.779,1)}
  else if(type){
   pose.kneel=span(u,0,.36,.509,.94);
@@ -385,6 +388,7 @@ function walk(dt){
  if(moveSpeed>.01||!active||!nearby(active)){
   let best=Infinity;active=null;
   for(let s of places){
+   if(s.kind==='tree'&&!treeAvailable(s.index))continue;
    if(s.kind==='festival'&&!fairDay())continue;
    const d=dist(pos,s);if(d>s.r||!nearby(s))continue;
    const score=d-.36*Math.cos(heading-Math.atan2(s.x-pos.x,s.z-pos.z));
@@ -484,7 +488,7 @@ function pinObscured(s){
  const a=s.anchor||s,cam=camera.position;
  const dx=cam.x-a.x||.0001,dz=cam.z-a.z||.0001;
  for(const b of occluders){
-  if(!b.o.visible)continue;
+  if(!b.o.visible||b.o===s.model)continue;
   const tx=(b.x-a.x)/dx,tz=(b.z-a.z)/dz;
   const wx=(b.w-.17)/Math.abs(dx),wz=(b.d-.17)/Math.abs(dz);
   const t=Math.max(.059,tx-wx,tz-wz);
@@ -503,7 +507,8 @@ function markers(){
   const d=dist(pos,s),plot=s.kind==='plot';
   let visible=a.visible&&a.y>innerHeight*.145&&a.y<innerHeight*.79&&d<15&&d>.72;
   if(s.kind==='festival')visible=visible&&fairDay();
-  if(s.kind==='fish'||s.kind==='orchard')visible=visible&&d<9;
+  if(s.kind==='fish'||s.kind==='orchard'||s.kind==='fields')visible=visible&&d<9;
+  if(s.kind==='tree')visible=visible&&treeAvailable(s.index)&&(s===active||d<4.9&&fruitReady(farm.orchard[s.index]));
   if(s.livestock)visible=visible&&!s.away&&(room||d<8.65);
   if(plot)visible=visible&&!!farm.beds[s.index]&&(s===focus||s===active);
   if(visible&&Math.abs(a.x-innerWidth*.5)<innerHeight*.093&&a.y>innerHeight*.457&&a.y<innerHeight*.79)visible=false;
@@ -546,8 +551,9 @@ let lastFrame=0,dirty=true;
 function frame(now){
  const dt=clamp((now-(lastFrame||now-16))/1000,.001,.09);lastFrame=now;
  if(!document.hidden){
-  if(!panel.open)update(dt);
-  if(!panel.open||dirty){renderer.render(scene,camera);dirty=false}
+  if(classic.active)classic.tick(dt);
+  else if(!panel.open)update(dt);
+  if(!classic.active&&(!panel.open||dirty)){renderer.render(scene,camera);dirty=false}
  }
  requestAnimationFrame(frame)
 }

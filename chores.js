@@ -1,116 +1,38 @@
 'use strict';
-// Both activities pause the farm clock. Only a finished round can put produce in the bag.
-function startChore(id){
- const p=farm.pals[id],day=farm.day;
- if(farm.feed!==day||p.collected===day)return petPanel(id);
- const cow=id==='cow',amount=dailyYield(id);
- dialog(cow?'Milking time':'Egg hunt',animalTypes[id].product,'chorePage');
- const game=document.createElement('section');game.className='choreGame';
- content.append(game);
- function finish(){
-  if(!game.isConnected||!panel.open||p.collected===day||farm.day!==day||farm.feed!==day)return;
-  const full=p.bond===10;
-  p.collected=day;p.count+=amount;p.bond=Math.min(10,p.bond+1);saveFarm();
-  dialog('Great work!',animalTypes[id].product,'petPage');
-  bondBar(p);note('You added '+productText(id,amount)+' to your bag. '+p.name+(full?' loves you!':' earned half a heart!'));
-  const other=cow?'hen':'cow';
-  if(room?.id==='barn'&&farm.pals[other].collected!==day)option(other,'Visit '+farm.pals[other].name,other==='hen'?'Gather eggs':'Milk the cow',()=>petPanel(other));
-  option('basket','Keep playing','The farm stand and town market buy milk and eggs.',closePanel)
+// Practice rounds never modify daily care, high scores, or produce.
+function woollyFriend(parent,inside){
+ const x=inside?2.478:3.686,z=inside?-2.189:-1.044;
+ const root=group(parent,x,0,z),fur=group(root),face=group(root,0,1.024,.608);
+ const wool=0xfff4dc,foot=0x573930;
+ for(const a of [-1,1])for(const b of [-1,1]){
+  tube(fur,foot,a*.253,.281,b*.327,.104,.082,.553,8);
+  oval(fur,ink,a*.253,.087,b*.327,.212,.149,.235)
  }
- if(cow)milkRound(game,finish);else eggRound(game,amount,finish)
+ oval(fur,wool,0,.787,0,1.143,1.101,1.466,14);
+ for(let j=0;j<3;j++)for(let k=0;k<8;k++){
+  const a=tau*(k+.33*j)/8;
+  oval(fur,j%2?0xfff0d8:wool,.387*Math.cos(a),.827+.371*Math.sin(a),-.422+.422*j,.465,.46,.433,8)
+ }
+ oval(fur,wool,0,.866,-.794,.304);bake(fur,false);
+ oval(face,0x68463f,0,.016,.033,.741,.764,.649,16);
+ oval(face,0xca8873,0,-.153,.297,.364,.215,.127);
+ for(let s of [-1,1]){
+  oval(face,foot,s*.412,.058,0,.331,.174,.194).rotation.z=s*.357;
+  oval(face,ink,s*.15,.049,.331,.095,.125,.065);
+  oval(face,white,s*.15-.013,.082,.359,.034);
+  oval(face,foot,s*.073,-.156,.352,.046);
+  oval(face,wool,s*.176,.29,.164,.39,.341,.343)
+ }
+ oval(face,wool,0,.351,.237,.374,.311,.32);bake(face,false);
+ const shade=contact(parent,x,z,1.86,1.72);
+ const s=spot('sheep',x,inside?.728:1.56,1.54,1.68);s.anchor=root.position;s.livestock=true;
+ return {s,tick(t,sleepy){
+  root.rotation.y=-.3+.22*Math.cos(t*.584);root.position.x=x+(inside?.09:.377)*Math.sin(.3*t);
+  shade.position.x=root.position.x;face.rotation.x=sleepy?.51:.14+.87*Math.max(0,Math.sin(.976*t));
+  face.rotation.z=.09*Math.sin(t*2);face.position.y=1.055-.397*face.rotation.x
+ }}
 }
-function milkRound(game,finish){
- game.innerHTML=`<p>Aim for the green band. Tap Squeeze as the pointer passes through.</p>
- <div class="milkScene">
-  <div class="barnWindow"></div>
-  <div class="cowFace">${icon('cow')}</div>
-  <div class="rail"></div>
-  <div class="pail"><div class="milkLevel"></div></div>
-  <div class="milkStream"></div>
-  <div class="score"></div>
- </div>
- <div class="milkTrack"><div class="target"></div><div class="needle"></div></div>
- <div class="pumpRow"><strong role="status">Fill the pail</strong><button class="pump">${icon('milk')}Squeeze</button></div>`;
- const needle=game.querySelector('.needle'),target=game.querySelector('.target'),bar=game.querySelector('.milkLevel');
- const stream=game.querySelector('.milkStream'),hint=game.querySelector('strong'),pump=game.querySelector('.pump');
- const score=game.querySelector('.score');
- let elapsed=0,last=performance.now(),x=0,aim=.5,width=.215,hits=0,lock=0;
- function layout(){
-  target.style.left=(aim-width)*100+'%';target.style.width=width*200+'%';
-  score.textContent=hits+' / 5';bar.style.height=hits*19+'%'
- }
- function sweep(t){
-  if(!game.isConnected||!panel.open)return;
-  elapsed+=Math.min(.06,(t-last)/1000);last=t;
-  x=.5-.485*Math.cos(elapsed*(quietMotion.matches?1.25:1.76));
-  needle.style.left=x*100+'%';
-  needle.classList.toggle('onTarget',Math.abs(x-aim)<=width);
-  requestAnimationFrame(sweep)
- }
- layout();requestAnimationFrame(sweep);
- pump.onclick=()=>{
-  if(performance.now()<lock||hits===5)return;
-  lock=performance.now()+320;
-  if(Math.abs(x-aim)>width){
-   hint.textContent=x<aim?'A little right →':'← A little left';
-   width=Math.min(.285,width+.034);layout();return
-  }
-  hits++;aim=[.5,.697,.332,.641,.421,.5][hits];width=.19;
-  hint.textContent=['','Nice!','Well timed!','Keep going!','One more!','Pail full!'][hits];
-  stream.classList.remove('pour');void stream.offsetWidth;stream.classList.add('pour');
-  layout();
-  if(hits===5)finish()
- };
- pump.focus({preventScroll:true})
+function startChore(id,practice=false){
+ if(!practice&&(farm.feed!==farm.day||farm.pals[id].collected===farm.day))return petPanel(id);
+ classic.startBarn(id,practice)
 }
-function eggRound(game,amount,finish){
- game.innerHTML=`<p>Drag each egg to the basket, or tap an egg and then the basket.</p>
- <div class="coop"></div>
- <div class="gatherRow"><span role="status">Find ${amount} eggs</span><button class="trug" aria-label="Put egg in basket"><span></span></button></div>`;
- const floor=game.querySelector('.coop'),basket=game.querySelector('.trug'),hint=game.querySelector('[role=status]');
- let selected=null,collected=0,drag=null;
- const order=[0,1,2,3,4,5],r=brushSeed(farm.day*731);
- for(let i=order.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
- function choose(nest){
-  if(nest.disabled)return;
-  if(selected)selected.classList.remove('picked');
-  selected=nest;nest.classList.add('picked');basket.classList.add('waiting');
-  hint.textContent='Into the basket!'
- }
- function putAway(){
-  if(!selected||selected.disabled||drag||!game.isConnected)return;
-  selected.disabled=true;selected.classList.remove('picked');
-  selected.querySelector('.ico').remove();selected.setAttribute('aria-label','Empty nest');
-  selected=null;basket.classList.remove('waiting');collected++;
-  basket.firstElementChild.insertAdjacentHTML('beforeend',icon('egg'));
-  hint.textContent=collected+' of '+amount+' safe!';
-  if(collected===amount)finish()
- }
- basket.onclick=()=>{if(selected)putAway();else hint.textContent='Pick an egg first'};
- order.forEach((n,i)=>{
-  const egg=n<amount,nest=document.createElement('button');
-  nest.className='nest'+(egg?' hasEgg':'');
-  nest.setAttribute('aria-label',(egg?'Egg':n===5?'Hen':'Straw')+' in nest '+(i+1));
-  nest.innerHTML='<span class="straw"></span>'+(egg?icon('egg'):n===5?icon('hen'):'');
-  floor.append(nest);
-  if(!egg){nest.onclick=()=>{hint.textContent=n===5?'Let her rest!':'Just straw here.'};return}
-  nest.onclick=()=>{if(!drag)choose(nest)};
-  nest.onpointerdown=e=>{
-   if(drag||e.button!==0||nest.disabled)return;
-   choose(nest);nest.setPointerCapture(e.pointerId);
-   drag={id:e.pointerId,x:e.clientX,y:e.clientY,svg:nest.querySelector('.ico'),nest};
-   nest.classList.add('carried')
-  };
-  nest.onpointermove=e=>{
-   if(drag?.id!==e.pointerId||drag.nest!==nest)return;
-   drag.svg.style.transform='translate('+(e.clientX-drag.x)+'px,'+(e.clientY-drag.y)+'px) scale(1.2)'
-  };
-  nest.onpointerup=nest.onpointercancel=nest.onlostpointercapture=e=>{
-   if(drag?.id!==e.pointerId||drag.nest!==nest)return;
-   drag.svg.style.transform='';nest.classList.remove('carried');drag=null;
-   const rect=basket.getBoundingClientRect();
-   if(e.type==='pointerup'&&e.clientX>=rect.left-12&&e.clientX<=rect.right+12&&e.clientY>=rect.top-14&&e.clientY<=rect.bottom+12)putAway()
-  }
- })
-}
-

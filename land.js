@@ -9,7 +9,7 @@ function terrain(){
  for(let zi=0;zi<=steps;zi++)for(let xi=0;xi<=cols;xi++){
   let x=xi*.7-33.6,z=zi*.7-33.6;
   const idx=zi*(cols+1)+xi;
-  const y=Math.min(1,Math.max(0,Math.max(Math.max(-x-21,x-38),Math.abs(z)-17)/9))*(1.4+Math.sin(x*.4)*.8+Math.sin(z*.36));
+  const y=Math.min(1,Math.max(0,Math.max(Math.max(-x-34,x-38),Math.abs(z)-17)/9))*(1.4+Math.sin(x*.4)*.8+Math.sin(z*.36));
   pos.push(x,y,z);
   const c=new T.Color(0x68bf70).lerp(new T.Color(0xaddf64),clamp(.5+.21*Math.sin(x*1.2+z*.75)+.12*Math.sin(z*2.4)+between(-.18,.19),0,1));
   if(Math.hypot(x-farmX,z)<10)c.lerp(new T.Color(0xc4e76e),.25);
@@ -18,7 +18,7 @@ function terrain(){
  }
  shape(scene,geometry(pos,indices,rgb),lawn,0,0,0);
  for(let band=0;band<2;band++)for(let i=0;i<34;i++){
-  let a=i*tau/34,r=(band?between(45,56):between(30,40))+Math.max(0,Math.cos(a))*22,h=band?between(9,21):between(5,12);
+  let a=i*tau/34,r=(band?between(45,56):between(30,40))+Math.max(0,Math.cos(a))*22+Math.max(0,-Math.cos(a))*15,h=band?between(9,21):between(5,12);
   const m=gem(backHills,band?pick([0x779fc0,0x6f9cb3,0x668eae]):pick([0x78ae6a,0x85bd77,0x67a774]),r*Math.cos(a),-.85,r*Math.sin(a),between(18,28),h*1.65,between(18,26),1);
   m.rotation.y=rnd()*tau
  }
@@ -154,7 +154,8 @@ function blooms(p,x,y,z,size,color){
 }
 function meadow(){
  for(let i=0;i<2400;i++){
-  const x=between(-20,19),z=between(-17,18);
+  const x=between(-32,19),z=between(-17,18);
+  if(reservedLane(x,z))continue;
   if(Math.abs(x-riverX(z))<2||Math.abs(x-farmX)<1.06||x>-10.61&&x< -5.52&&z>-.5&&z<4||Math.abs(z-2.2)<1&&x>farmX||x<0&&Math.abs(z+5.32)<1.81||x>0&&Math.abs(z+4.18)<1.4||x<farmX&&x>-12&&Math.abs(z-4.97)<.84)continue;
   const s=between(.07,.23);
   if(i%2)oval(plants,pick([0x84bf56,0xa8d755,0x67aa53,0xafdb62]),x,.007,z,s*2.52,.01,s,6);
@@ -163,11 +164,11 @@ function meadow(){
  }
  for(let i=0;i<70;i++){
   let a=tau*i/70,r=between(21,29);
-  const x=r*Math.cos(a),z=r*Math.sin(a);if(Math.abs(x-riverX(z))>2.5)tree(x>14&&Math.abs(z)<16?x+23:x,z,between(.85,1.82),i%3!==0,false)
+  const x=r*Math.cos(a),z=r*Math.sin(a);if(x< -14&&Math.abs(z)<18)tree(x-17,z,between(.96,1.66),i%3!==0,false);else if(Math.abs(x-riverX(z))>2.5)tree(x>14&&Math.abs(z)<16?x+23:x,z,between(.85,1.82),i%3!==0,false)
  }
- for(const [x,z,s,pine] of [[-15.6,-9,1.65],[-14.7,-3.3,1.18],[-16.7,4.7,1.28,1],[-13.43,12.76,1.03],[-10.01,12.85,1.12,1],[-.56,12.92,1.14],[1.49,10.92,1.16],[5.8,-11.4,1.4,1],[-7.05,-13.43,.91],[-14.8,-13.76,1.52,1],[4.5,-9.04,1.13],[5.8,7.85,1.12,1],[14.5,-8,1.49,1],[15,4.3,1.14],[14.3,8.6,1.22,1],[-17.87,11.67,.95]])tree(x,z,s,pine);
+ for(const [x,z,s,pine] of [[-15.6,-9,1.65],[-19.02,-9.2,1.27,1],[-23.1,-9.65,1.31],[-28.99,-9.16,1.27,1],[-30.42,8.8,1.25],[-22.13,9.27,1.2,1],[-14.15,12.14,1.03],[-10.01,12.85,1.12,1],[-.56,12.92,1.14],[1.49,10.92,1.16],[5.8,-11.4,1.4,1],[-7.05,-13.43,.91],[-14.8,-13.76,1.52,1],[4.5,-9.04,1.13],[5.8,7.85,1.12,1],[14.5,-8,1.49,1],[15,4.3,1.14],[14.3,8.6,1.22,1],[-17.87,11.67,.95]])tree(x,z,s,pine);
  for(let i=0;i<105;i++){
-  const x=between(-20,18),z=pick([-16.8,14.5])+between(-.66,.66);
+  const x=between(-32,18),z=pick([-16.8,14.5])+between(-.66,.66);
   if(Math.abs(x-riverX(z))>2)gem(farLayer,pick([0x639d3a,0x408247,0x92bb38]),x,.34,z,1.84,between(.8,2.36),1.76,1)
  }
  bake(farLayer,false,foliage);bake(plants,false,foliage)
@@ -177,19 +178,24 @@ function landscape(){
  trail([[-5.32,-3.37],[-3.74,-4.94],[-1.42,-5.12],[3.2,-4.42],[7.25,-3.87],[9.2,-3.9]],1.8,.013);
  trail([[-1.38,-5.12],[-1.34,-6.98]],1.61,.016);
  trail([[-5.2,2.45],[-2.49,2.37],[3.44,2.36],[6.1,2.15],[9,2.17]],1.39,.012);
- trail([[-5.4,4.8],[-7.4,5.36],[-9.73,5.16],[-11.65,4.02]],1.36,.014);
+ trail([[-5.23,5.87],[-10.93,5.94],[-13.94,6.32]],1.406,.014);
+ trail([[-5.22,1.06],[-11.46,1.06],[-18,1.06],[-25.09,1.06],[-30.94,1.06]],1.224,.015);
+ trail([[-11.46,-3.14],[-11.46,1.13],[-11.46,5.85]],.915,.018);
+ trail([[-17.435,5.77],[-17.435,1.15],[-17.435,-5.39]],1.054,.019);
+ for(const x of [-23.2,-27.02])trail([[x,-5.92],[x,1.18],[x,5.06]],.884,.017);
+ orchardFences();
  trail([[11.98,-3.9],[14,-3.84],[17.9,-3.9],[21,-3.9]],2.06);
- fence([-18.9,-16.4],[7.5,-16.4],15,honey);fence([-18.9,-16.4],[-18.9,13.4],17,honey);
- fence([-18.9,13.4],[7.8,13.4],15,honey);fence([7.5,-16.4],[7.5,-13.4],2,honey);fence([17,-13.4],[17,-5.43],5,honey);
+ fence([-32.1,-16.4],[7.5,-16.4],23,honey);fence([-32.1,-16.4],[-32.1,13.4],17,honey);
+ fence([-32.1,13.4],[7.8,13.4],23,honey);fence([7.5,-16.4],[7.5,-13.4],2,honey);fence([17,-13.4],[17,-5.43],5,honey);
  fence([17,-2.37],[17,13.4],9,honey);
  fence([17,-13.4],[37.5,-13.4],12,honey);
  fence([17,6.1],[37.5,6.1],12,honey);
  fence([37.5,-13.4],[37.5,6.1],11,honey);
  fence([-14.1,-4.25],[-11.05,-4.25],2,cream,true);
  fence([-9.3,-4.25],[-6.88,-4.25],2,cream,true);
- for(const z of [-2.96,.86])fence([-3.48,z],[2.52,z],4,cream,true);
- for(const x of [-3.48,2.52])fence([x,-2.96],[x,.86],3,cream,true);
- block(-.48,-1.05,6,3.82);blockers.at(-1).paddock=true;
+ for(const z of [-2.96,.86])fence([-3.48,z],[5.16,z],6,cream,true);
+ for(const x of [-3.48,5.16])fence([x,-2.96],[x,.86],3,cream,true);
+ block(.84,-1.05,8.64,3.82);blockers.at(-1).paddock=true;
  for(let i=0;i<36;i++){
   const x=pick([between(-14.2,-11.1),between(-9.33,-6.79),between(-3.45,2.49)]);
   blooms(staticLayer,x,0,x< -5?between(-4.11,-3.68):between(1.01,1.32),between(.16,.32),pick([0xffe247,0xfffbde,0xff6a7c,0xff9880]))
