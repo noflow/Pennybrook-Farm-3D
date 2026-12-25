@@ -1,7 +1,7 @@
 'use strict';
 const rooms={};
 const roomType=id=>shops.find(s=>s.id===id);
-const roomTitle=id=>roomType(id)?.title||(id==='home'?'Farmhouse':'Sunny Barn');
+const roomTitle=id=>roomType(id)?.title||({workshop:'Workshop',mine:'Starfall Mine'})[id]||(id==='home'?'Farmhouse':'Sunny Barn');
 function rug(g,x,z,w,d,c){
  if(d>2)fancyRug(g,x,z,w,d);
  box(g,c,x,.027,z,w,.052,d);
@@ -160,10 +160,12 @@ function insideShop(g,root,people,d){
 function buildRoom(id){
  const root=group(scene),g=group(root),people=[],d=roomType(id);
  blockers=[];places=[];
- roomShell(g,id,d?.paint||(id==='home'?0x56a297:0xbf4d36));
+ if(id!=='mine')roomShell(g,id,d?.paint||(id==='home'?0x56a297:0xbf4d36));
  let tick=null;
  if(id==='home'){insideHouse(g);tick=hearthDetails(root)}
  else if(id==='barn')tick=insideBarn(g,root);
+ else if(id==='workshop')workroom(g,root);
+ else if(id==='mine')mineroom(g,root);
  else insideShop(g,root,people,d);
  bake(g,false);g.children[0].receiveShadow=false;
  if(id==='home')housePaint(g);
@@ -187,7 +189,9 @@ function selectRoom(id){
 }
 function enterRoom(id){
  selectRoom(id);warp(0,2.348,pi,0);
- if(innerWidth<841)tell(roomTitle(id),roomType(id)?.icon||id);saveFarm()
+ if(id==='mine'&&craft.pickaxe===0&&shaft.some(s=>s.mat==='copper'&&!picked(s)))tell('Start with the orange copper seams.','copper');
+ else if(innerWidth<841)tell(roomTitle(id),roomType(id)?.icon||id);
+ saveFarm()
 }
 function leaveRoom(){
  if(!room)return;
@@ -200,7 +204,7 @@ function leaveRoom(){
  saveFarm()
 }
 function indoorView(){
- const f=camera.aspect<1?1.35:1;
+ const f=camera.aspect<1?(room.id==='mine'?clamp(.84/camera.aspect,1.35,2.1):1.35):1;
  const h=clamp(zoom/7.6,.8,1.38)*f;
  const x=pos.x*(camera.aspect<1?.8:.29),z=pos.z*.35;
  camera.position.set(x,1.18+7.65*h,z+9.073*h);

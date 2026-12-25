@@ -88,6 +88,7 @@ function helpPanel(){
  note('On a keyboard, move with WASD or the arrows. Hold Shift to run, press Space to jump and E to interact. G opens Design and M opens the trail guide.');
  note('Tap a + to plant. Water once a day, refill at the landing and sleep at the cottage. Dry crops pause. Tap the puppy for a cuddle!');
  note('Use Crop fields in your bag to add plots. Walk west between fields to grow fruit trees. Sell at Harvest Market across the bridge. Visit Willow Bend for fishing and Sunny Barn for animal games.');
+ option('axe','Gather & craft','Open the bag or press R. Tap a material to find it.',()=>craftBook());
  option('build','Design farm','Move buildings and decorate',openStudio);
  option('compass','Explore the valley','Find three landmarks',trailPanel);
  option('town','Town guide','Shops and neighbours',townPanel);
@@ -129,13 +130,15 @@ function updateText(sel,html){
  const el=$(sel);if(el._text!==html){el.innerHTML=html;el._text=html}
 }
 function refresh(active,t){
- const [id,name]=offer(active),[type,task]=goal();
+ const striking=work?.type==='gather'&&work.tool;
+ if(!striking)strikeMeter.hidden=true;
+ const [id,name]=striking?[work.tool,'Strike']:offer(active),[type,task]=goal();
  travelHud();
  updateText('#time',icon(forecast(farm.day)?weatherIcon(farm.day):farm.minutes<1120?'sun':'moon')+'<span>Day '+farm.day+'<small>'+formatTime()+'</small></span>');
  updateText('#can',icon('can')+(farm.level===2?'Auto':'<span style="--fill:'+Math.round(100*farm.water/capacity())+'%">'+farm.water+'/'+capacity()+'</span>'));
  updateText('#wallet',icon('coin')+(farm.coins>=10000&&innerWidth<551?Math.floor(farm.coins/1000)+'k':farm.coins));
  updateText('#goal',icon(type)+task+icon('next'));
- updateText('#action',icon(active?id:type)+(active?name:'Guide'));
+ updateText('#action',icon(active||striking?id:type)+(active||striking?name:'Guide'));
  updateText('#hint',t<helpUntil?(mobile?'Tap to walk  ·  Drag to look':'WASD to walk  ·  Drag to look'):'');
  $('#action').classList.toggle('near',!!active)
 }

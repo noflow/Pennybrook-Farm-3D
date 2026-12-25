@@ -9,6 +9,8 @@ farm.discoveries??=[];
 const foundCount=()=>landmarks.filter((_,i)=>farm.discoveries.includes(i)).length;
 const inWilds=()=>!room&&(pos.x<-32||pos.z< -24.5||pos.z>19.5);
 function areaName(){
+ if(Math.hypot(pos.x+34,pos.z+31)<5)return 'Starfall Mine';
+ if(pos.x< -31&&pos.z>2&&pos.z<19)return 'Cedar Woods';
  const site=landmarks.find(s=>dist(pos,s)<9);
  if(site)return site.title;
  if(inWilds())return 'Woodland trail';
@@ -22,6 +24,9 @@ function trailPanel(){
   const seen=farm.discoveries.includes(i);
   option(['drop','tent','bee'][i],s.title+(seen?'  ✓':''),seen?'Walk back  ·  '+s.prize+' unlocked':s.hint,()=>goTo('trail'+i))
  }
+ option('wood','Cedar Woods','Chop trees, mine stone and forage',()=>goTo('woods'));
+ option('mine','Starfall Mine','Follow the rail tracks to the mountain',()=>goTo('mine'));
+ option('workshop',craft.built?'Workshop':'Workshop lot','South of the fields',workshopTrip);
  option('home','Return to the fields','Walk back to the farm',()=>goTo('farm'));
  option('build','Design farm','Place your discoveries',openStudio)
 }
@@ -48,6 +53,8 @@ function isMeadowPath(x,z){
 let fallsSpray,bees=[];
 function wildTrails(){
  trail(loop,1.89,.018);
+ trail([[-35,1.06],[-36.3,4.51],[-36,9.7],[-38,15],[-40,16.21]],1.37,.021);
+ trail([[-34,-29],[-34,-31.7]],1.63,.021);
  trail([[-30.85,1.06],[-35,1.06],[-40,-1],[-44,-4.3]],1.46,.012);
  trail([[-17.43,-5.38],[-17.43,-16],[-17.43,-24],[-21,-31.3]],1.34,.019);
  trail([[-17.42,6.14],[-17.42,17],[-18,21],[-19,26]],1.34,.021);
@@ -114,7 +121,7 @@ function wildTrails(){
  for(const [x,z] of [[-31.3,-9],[-31.6,-18],[-32,8.2],[-32,17.8],[6.88,-16.91],[-24.5,20.4],[-9.55,20.5],[-8.62,-25.7],[-26.9,-24.9]])tree(x,z,1.12,true);
  for(let i=0;i<389;i++){
   let x=between(-51.6,7.48),z=between(-39.5,31.88);
-  if(x>-33&&z>-24.8&&z<19.84||Math.abs(z+.6)<3.32&&x<-30||line.some(p=>Math.hypot(x-p.x,z-p.z)<2.85)||landmarks.some(p=>Math.hypot(x-p.x,z-p.z)<6.96))continue;
+  if(clearForGather(x,z)||x>-33&&z>-24.8&&z<19.84||Math.abs(z+.6)<3.32&&x<-30||line.some(p=>Math.hypot(x-p.x,z-p.z)<2.85)||landmarks.some(p=>Math.hypot(x-p.x,z-p.z)<6.96))continue;
   const size=between(.87,1.58);
   if(i%4===0){
    tree(x,z,size,true);
@@ -125,7 +132,7 @@ function wildTrails(){
    for(let k=0;k<7;k++)gem(farLayer,k%2?0x4a924d:0x809f45,x+between(-1.2,1.2),.205,z+between(-.86,.86),size*.68,size*.93,size*.84,0)
   }
  }
- for(const [x,z] of [[-34,-9],[-34,10],[-33,-23],[-24,-36],[-15,-37],[-48,-10],[-48,2],[-19,31],[-5,28],[4,22],[-44,20]])tree(x,z,1.7,true)
+ for(const [x,z] of [[-34,-9],[-31.83,11],[-33,-23],[-24,-36],[-15,-37],[-48,-10],[-48,2],[-19,31],[-5,28],[4,22],[-44,20]])tree(x,z,1.7,true)
 }
 function trailMotion(t){
  // Give walkers their stamp without stealing the camera or interrupting travel.

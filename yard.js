@@ -1,11 +1,11 @@
 'use strict';
 const sections={
  Buildings:['home','barn','mill'],
- Paths:['dirt','stone','brick','plank'],
- Fences:['fence','rail'],
- Decor:['pot','bench','lamp','sunflower','pool','tent','bee']
+ Paths:['dirt','stone','brick','plank','mosaic'],
+ Fences:['fence','rail','rope'],
+ Decor:['pot','bench','lamp','sunflower','pool','tent','bee','chair','picnic','trellis']
 };
-const itemNames={...buildNames,dirt:'Dirt',stone:'Stone',brick:'Brick',plank:'Boards',fence:'Picket',rail:'Timber',bench:'Bench',lamp:'Lantern',pot:'Planter',sunflower:'Sunflower',pool:'Stone pool',tent:'Camp tent',bee:'Beehive',erase:'Eraser',pan:'Pan'};
+const itemNames={...buildNames,chair:'Chair',picnic:'Picnic',trellis:'Rose arch',rope:'Marina',mosaic:'Star tile',dirt:'Dirt',stone:'Stone',brick:'Brick',plank:'Boards',fence:'Picket',rail:'Timber',bench:'Bench',lamp:'Lantern',pot:'Planter',sunflower:'Sunflower',pool:'Stone pool',tent:'Camp tent',bee:'Beehive',erase:'Eraser',pan:'Pan'};
 const awards=['pool','tent','bee'];
 const pathTile=k=>sections.Paths.includes(k);
 const fenceTile=k=>sections.Fences.includes(k);
@@ -36,11 +36,14 @@ function itemBox({x,z,type,rot=0}){
  let w=.43,d=.43;
  if(fenceTile(type)){w=.5;d=.073}
  else if(type==='bench'){w=.714;d=.31}
+ else if(type==='picnic'){w=.962;d=.87}
+ else if(type==='trellis'){w=1.077;d=.186}
  else if(type==='tent'||type==='pool')w=d=.836;
  else if(type==='lamp')w=d=.205;
  return rot%2?rectAt(x,z,d,w):rectAt(x,z,w,d)
 }
 function yardError(yard,thing){
+ if(craftPieces.includes(thing.type)&&!craft.made[thing.type])return 'Make this design at your workshop first.';
  const {type,x,z}=thing,move=!!sites[type],path=pathTile(type);
  const b=move?buildingBox(type,thing):itemBox(thing),limit=plotLimits;
  if(b.x-b.w<limit.left||b.x+b.w>limit.right||b.z-b.d<limit.top||b.z+b.d>limit.bottom)return 'Stay inside the gold border.';
@@ -72,6 +75,10 @@ function yardPiece(item){
  const mesh=new T.Mesh(geometry,solid);mesh.position.set(x,0,z);mesh.rotation.y=rot*pi/2;
  mesh.receiveShadow=true;mesh.castShadow=!pathTile(type);return mesh
 }
+function propObstacles(it){
+ if(it.type!=='trellis')return [itemBox(it)];
+ return [-1,1].map(a=>rectAt(it.x+(it.rot%2?0:a*.95),it.z+(it.rot%2?a*.95:0),.091,.108))
+}
 const placedYard=group(scene);
 let yardLights=[];
 function installYard(){
@@ -84,7 +91,7 @@ function installYard(){
  const flat=group(null),raised=group(null);
  for(const it of farm.yard.items){
   (pathTile(it.type)?flat:raised).add(yardPiece(it));
-  if(solids(it.type))exterior.blockers.push({...itemBox(it),low:it.type!=='lamp'&&it.type!=='tent',custom:true});
+  if(solids(it.type))for(const b of propObstacles(it))exterior.blockers.push({...b,low:!['lamp','tent','trellis'].includes(it.type),custom:true});
   if(it.type==='lamp'){
    const glow=lightSprite(world,it.x,1.95,it.z,2.44,2.71,0xffc750);
    windows.push(glow);yardLights.push(glow)
@@ -106,7 +113,7 @@ function connectedYard(yard){
   if(!id)solid.push(b);
   else solid.push({...b,x:b.x+yard.sites[id].x-sites[id].x,z:b.z+yard.sites[id].z-sites[id].z})
  }
- for(const it of yard.items)if(solids(it.type))solid.push(itemBox(it));
+ for(const it of yard.items)if(solids(it.type))solid.push(...propObstacles(it));
  for(const {x,z,w,d} of solid){
   const l=Math.max(0,Math.ceil((x-minX-w-.36)/unit)),r=Math.min(cols-1,Math.floor((x-minX+w+.36)/unit));
   const a=Math.max(0,Math.ceil((z-minZ-d-.36)/unit)),b=Math.min(rows-1,Math.floor((z-minZ+d+.36)/unit));

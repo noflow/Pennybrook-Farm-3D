@@ -50,7 +50,7 @@ for(const [id,type] of Object.entries(animalTypes)){
  for(const key of ['bond','petted','played','collected','count'])if(!Number.isSafeInteger(p[key])||p[key]<0)p[key]=0
 }
 const produce=['cow','hen','sheep'];
-const capacity=()=>farm.level?8:3;
+const capacity=()=>(farm.level?8:3)+(farm.craft?.made?.flask?2:0);
 const ready=b=>b&&b.age>=seeds[b.id].days;
 const dry=b=>b&&!ready(b)&&!b.wet;
 const value=()=>extraValue()+farm.goods.reduce((n,count,i)=>n+seeds[i].price*count,0)+produce.reduce((v,id)=>v+farm.pals[id].count*animalTypes[id].price,0);
@@ -179,6 +179,7 @@ function makeGarden(){
  buildFields()
 }
 function goal(){
+ const target=gatherGoal();if(target)return target;
  if(room){
   let kind=room.id==='home'?'bed':room.id==='barn'?'feed':'keeper';
   const s=places.find(o=>o.kind===kind);
@@ -203,7 +204,7 @@ function morning(){
   b.wet=wetDay(farm.day+1)&&!ready(b);drawBed(i)
  }
  farm.line=null;farm.fishTime=0;farm.rounds={};
- farm.day++;farm.minutes=420;morningPerks();advanceOrchard();decorateSquare();
+ farm.day++;farm.minutes=420;morningPerks();refreshGather();advanceOrchard();decorateSquare();
  closePanel();if(room)selectRoom(null);warp(homeSite.x+.07,homeSite.z+3.9,0,pi);saveFarm();
  tell(dateOf(farm.day)+'  ·  '+skies[forecast(farm.day)]+(farm.houseTier>1?'  ·  +'+(farm.houseTier===3?3:1)+(farm.houseTier===3?' seeds':' seed'):'')+(farm.beds.some(ready)?'  ·  Harvest time!':''),weatherIcon(farm.day))
 }
@@ -233,6 +234,13 @@ function workBed(s){
  drawBed(i);saveFarm()
 }
 function chore(s){
+ if(s.kind==='site')return sitePlan();
+ if(s.kind==='gather')return startGather(s);
+ if(s.kind==='benchSpot')return craftBook('plans');
+ if(s.kind==='woods'){
+  autoYaw=pi;pitch=.403;
+  tell('Tap a gold-banded tree or a rock to gather.','axe');return
+ }
  if(s.kind==='plot')workBed(s);
  if(doors[s.kind])return openDoor(s.kind);
  if(s.kind==='exit')return leaveRoom();

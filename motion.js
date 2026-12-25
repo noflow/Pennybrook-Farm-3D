@@ -68,7 +68,7 @@ function hangDoors(parent,id,z,paint,light){
   if(home)housePaint(pivot);
   leaves.push({pivot,side})
  }
- if(!barn&&!home)shopPendant(parent,id,paint)
+ if(!barn&&!home&&id!=='workshop')shopPendant(parent,id,paint)
 }
 function shopDetails(p,i,paint,light){
  for(const s of [-1,1]){

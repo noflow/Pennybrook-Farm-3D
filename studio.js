@@ -39,6 +39,7 @@ function toolHint(){
 }
 function selectTool(id){
  if(!studio)return;
+ if(craftPieces.includes(id)&&!craft.made[id]){hintYard('Craft this at your workshop first.',true);return}
  const prize=awards.indexOf(id);
  if(prize>=0&&!farm.discoveries.includes(prize)){hintYard('Visit '+landmarks[prize].title+' to unlock this.',true);return}
  studio.tool=id;studio.turn=0;
@@ -55,6 +56,7 @@ function yardCategory(name){
   const label=itemNames[id],el=document.createElement('button');
   el.dataset.piece=id;el.innerHTML=icon(id)+label;el.onclick=()=>selectTool(id);
   if(awards.includes(id)&&!farm.discoveries.includes(awards.indexOf(id)))el.className='locked';
+  if(craftPieces.includes(id))el.className='recipe '+(craft.made[id]?'ready':'locked');
   swatches.append(el)
  }
  swatches.scrollTop=swatches.scrollLeft=0;selectTool(sections[name][0])

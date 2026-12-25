@@ -1,6 +1,6 @@
 'use strict';
 const env=landscape();buildings();const animateAnimals=livestock();
-makeGarden();town();flowerBeds();fishingPier();farmProjects();fairGround();
+makeGarden();town();flowerBeds();fishingPier();farmProjects();fairGround();makerLand();
 let hero=farmer(farm.look);
 const dog=puppy(),dogPos=dog.root.position,pos=V(),crumbs=[];
 const footShade=contact(scene,0,0,1.62,1.3),pawShade=contact(scene,0,0,1.15,1);
@@ -107,13 +107,15 @@ function arrive(){
 function travel(s,guide=false){
  if(doorMotion||panel.open||!s||work?.type==='refill'&&s.kind==='water')return;
  if(s.kind==='guide')return townPanel();
+ if(work?.type==='gather'&&work.s===s)return bonusStrike();
  stopMoving();work=null;helpUntil=0;destination=s;
- if(s.kind&&nearby(s)){arrive();return}
- route=findPath(s,s.kind?(s.kind==='plot'?1.28:1.02):.24);
+ if(s.kind&&nearby(s)&&(s.kind!=='gather'||dist(pos,s)<.29)){arrive();return}
+ route=findPath(s,s.kind==='gather'?.17:s.kind?(s.kind==='plot'?1.28:1.02):.24);
  if(!route.length){arrive();return}
  if(guide&&!room){followRoute=true;autoYaw=Math.atan2(pos.x-s.x,pos.z-s.z);pitch=s.kind==='plot'?.52:.297}
 }
 function useNearby(){
+ if(work?.type==='gather')return bonusStrike();
  if(active)travel(active);else travel(goal()[2],true)
 }
 function centerView(){
@@ -154,6 +156,7 @@ function tapWorld(x,y){
  if(dogHit.visible&&Math.hypot(x-dogHit.x,y-dogHit.y)<clamp(innerHeight/zoom*.47,26,76)){
   petPanel('dog');return
  }
+ if(tapGather(x,y))return;
  if(!room&&pos.x<-13&&tapTree(x,y))return;
  if(!room&&pos.x>14){
   for(const shop of shops){
@@ -178,7 +181,7 @@ function tapWorld(x,y){
   if(a.visible&&Math.hypot(a.x-x,a.y-y)<26){travel(s);return}
  }
  for(const s of places){
-  if(s.kind==='tree'||s.kind==='plot'||s.livestock||s.kind==='festival'&&!fairDay())continue;
+  if(s.kind==='gather'||s.kind==='tree'||s.kind==='plot'||s.livestock||s.kind==='festival'&&!fairDay())continue;
   if(s.kind==='keeper'||s.kind==='friend'){
    const npc=activePeople.find(n=>n.s===s),v=npc.a.root.position;
    let face=project(v.x,1.43,v.z);
@@ -242,6 +245,7 @@ addEventListener('keydown',e=>{
  if(k==='b')bagPanel();
  if(k==='g')openStudio();
  if(k==='m')trailPanel();
+ if(k==='r')craftBook();
  if(k==='c')centerView();
  if(k==='escape')helpPanel()
 });
@@ -254,11 +258,13 @@ const ripples=group(scene),glint=new T.MeshBasicMaterial({color:0xd3feff,transpa
 for(let i=0;i<3;i++)ring(ripples,glint,0,.066+i*.002,0,.49,.019).rotation.x=pi/2;
 ripples.visible=false;
 function animateFarmer(dt,fast){
- const type=work?.type,duration=({water:1.48,refill:2.32,pet:1.6,throw:.54,plant:1.04,harvest:1.1})[type]||1;
+ settleResource(work?.type==='gather'?work.s.model:null);
+ const type=work?.type,duration=type==='gather'?(work.tool?work.swings*1.05:.91):({water:1.48,refill:2.32,pet:1.6,throw:.54,plant:1.04,harvest:1.1})[type]||1;
  const u=work?clamp((work.elapsed+=dt)/duration,0,1):0;
  const pose={air:easeInto(0,1.15,lift),land:Math.sin(pi*clamp((clock-landedAt)/.26,0,1))};
  const scoop=type==='refill',pour=type==='water';
- if(scoop||pour){
+ if(type==='gather')gatherMotion(work,u,pose);
+ else if(scoop||pour){
   pose.hold=span(u,0,.179,.873,1);
   pose.pour=pour?span(u,.14,.367,.646,.882):0;
   pose.dip=scoop?span(u,.168,.423,.543,.775):0;
@@ -367,6 +373,7 @@ function walk(dt){
  if(moveSpeed>.01||!active||!nearby(active)){
   let best=Infinity;active=null;
   for(let s of places){
+   if(s.kind==='gather'&&picked(s))continue;
    if(s.kind==='tree'&&!treeAvailable(s.index))continue;
    if(s.kind==='festival'&&!fairDay())continue;
    const d=dist(pos,s);if(d>s.r||!nearby(s))continue;
@@ -472,7 +479,7 @@ function pinObscured(s){
  const a=s.anchor||s,cam=camera.position;
  const dx=cam.x-a.x||.0001,dz=cam.z-a.z||.0001;
  for(const b of occluders){
-  if(!b.o.visible||b.o===s.model)continue;
+  if(!b.o.visible||b.o===s.model||b.o===s.root)continue;
   const tx=(b.x-a.x)/dx,tz=(b.z-a.z)/dz;
   const wx=(b.w-.17)/Math.abs(dx),wz=(b.d-.17)/Math.abs(dz);
   const t=Math.max(.059,tx-wx,tz-wz);
@@ -490,6 +497,10 @@ function markers(){
   const a=project((s.anchor||s).x,s.h+.42+.047*Math.sin(clock*2),(s.anchor||s).z);
   const d=dist(pos,s),plot=s.kind==='plot';
   let visible=a.visible&&a.y>innerHeight*.145&&a.y<innerHeight*.79&&d<15&&d>.72;
+  if(s.kind==='gather'){
+   visible=visible&&!picked(s)&&s.root.visible&&d<(room?8:7.95);
+   if(work?.type==='gather')visible=false
+  }
   if(s.kind==='festival')visible=visible&&fairDay();
   if(s.kind==='fish'||s.kind==='orchard'||s.kind==='fields')visible=visible&&d<9;
   if(s.kind==='tree')visible=visible&&treeAvailable(s.index)&&(s===active||d<4.9&&fruitReady(farm.orchard[s.index]));
@@ -499,7 +510,7 @@ function markers(){
   if(work?.s===s)visible=false;
   if(!room&&inTown()&&s.x<17)visible=false;
   if(!room&&pos.x<10&&s.x>17)visible=false;
-  if(s.kind==='trail')visible=visible&&d<11;
+  if(s.kind==='trail'||s.kind==='woods'||s.kind==='site')visible=visible&&d<11;
   if(visible&&!room&&pinObscured(s))visible=false;
   if(visible&&s.model&&!s.model.visible)visible=false;
   if(visible){
@@ -511,7 +522,7 @@ function markers(){
   if(!visible)continue;
   const [id,label]=offer(s);
   const person=s.kind==='friend'||s.kind==='keeper',tag=person&&farm.friends[s.index]?who(s.index):s.livestock&&d<4?farm.pals[s.kind].name:'';
-  if(pin.dataset.symbol!==id+tag){pin.dataset.symbol=id+tag;pin.innerHTML=icon(id)+(tag?'<span>'+tag+'</span>':'');pin.setAttribute('aria-label',person?label+' '+who(s.index):label+' '+(roomType(s.kind)?.title||s.kind))}
+  if(pin.dataset.symbol!==id+tag){pin.dataset.symbol=id+tag;pin.innerHTML=icon(id)+(tag?'<span>'+tag+'</span>':'');pin.setAttribute('aria-label',person?label+' '+who(s.index):label+' '+(s.mat?resources[s.mat][0]:roomType(s.kind)?.title||s.kind))}
   pin.classList.toggle('focus',s===focus);
   pin.style.transform='translate('+Math.round(a.x)+'px,'+Math.round(a.y)+'px) translate(-50%,-50%)'
  }

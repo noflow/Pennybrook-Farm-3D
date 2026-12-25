@@ -152,7 +152,8 @@ function upgradeOptions(){
 // All yard props reuse the same silhouettes in the editor, on the trail, and in play.
 function makeOrnament(root,type,x,z,scale=1,angle=0){
  const p=group(root,x,0,z);p.rotation.y=angle;p.scale.setScalar(scale);
- if(type==='bench'){
+ if(craftPieces.includes(type))madeOrnament(p,type);
+ else if(type==='bench'){
   for(let side of [-1,1]){
    for(let a of [-1,1])box(p,0x2a665d,side*.524,.26,a*.22,.101,.539,.116);
    box(p,0x2a665d,side*.524,.75,-.244,.092,.705,.098)

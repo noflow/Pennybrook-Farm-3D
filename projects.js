@@ -175,6 +175,7 @@ function projectPanel(){
  option('build','Design farm','Move your buildings and decorate the yard',openStudio);
  option('sprout','Crop fields',farm.beds.length+' of 24 plots  ·  Expand the garden',fieldPanel);
  option('apple','Visit West Orchard',farm.land?'Check your trees':'Buy land for 85 coins',()=>goTo('orchard'));
+ option('workshop',craft.built?'Visit the workshop':'Build a workshop',craft.built?'Use your workbench':'Gather 6 wood and 4 stone',craft.built?workshopTrip:sitePlan);
  upgradeOptions();
  option('home','Paint your farmhouse','Doors, shutters and interior  ·  '+palettes[farm.paint][0],paintPanel)
 }

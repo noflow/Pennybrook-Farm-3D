@@ -1,0 +1,199 @@
+'use strict';
+// Each harvest has a stable save ID. A standing trunk or ore bed remains solid
+// through regrowth, so saved farmers never wake up inside a new tree.
+function drawResource(parent,k,index,x,z){
+ const wood=k==='wood',vein=!!veinCoords[k],hard=wood||k==='rock'||vein;
+ const base=group(parent,x,0,z),model=group(base),foot=group(base);
+ const s=spot('gather',x,z+(wood?1.19:hard?1.13:.77),hard?1.16:1.34,wood?1.92:hard?1.1:.68,index);
+ Object.assign(s,{key:k+index,mat:k,model,anchor:{x,z},root:base});
+ (vein?shaft:gathered).push(s);
+ if(hard)block(x,z,wood?.58:1.18,wood?.58:1.08);
+ contact(base,0,0,wood?2.88:1.94,wood?2.41:1.61,.081);
+ if(wood){
+  tube(foot,0x905132,0,.219,0,.282,.368,.438,9);
+  tube(foot,0xffcb7d,0,.444,0,.263,.291,.036,9);
+  tube(foot,0xbe8244,0,.468,0,.142,.147,.012,9);
+  tube(model,0x945535,0,1.454,0,.136,.286,2.098,9);
+  const crown=group(model,0,.58,0);crown.scale.set(.76,1,.76);
+  for(let a of [-1,1]){
+   rod(crown,timber,[0,1.24,0],[.682*a,2.13,0],.132,7,.09);
+   gem(crown,a>0?0x66a747:0x42934b,.55*a,2.55,0,1.98,2.06,1.86,1)
+  }
+  for(let i=0;i<3;i++){
+   const color=[0x327b46,0x469c48,0x86bf43][i];
+   tube(crown,color,0,2.38+i*.816,0,.08,1.419-i*.275,2.19,9);
+   for(let j=0;j<6;j++)tube(crown,color,.76*Math.sin(j*pi/3),2.03+i*.735,.76*Math.cos(j*pi/3),.04,.56-.071*i,1.21,6)
+  }
+  tube(model,0xffb936,0,.984,0,.265,.277,.139,10);
+  box(model,cream,0,.984,.257,.214,.206,.049,pi/4);
+  hideable(base,x,z,2,1.83,5.16)
+ }else if(hard){
+  gem(foot,0x717c8d,0,.015,0,1.58,.484,1.446,1);
+  gem(model,vein?0x51607e:0x8996a4,0,.498,0,1.48,1.34,1.286,1);
+  for(let a of [-1,1])gem(model,0x8294a1,a*.485,.309,.19,.853,.811,.808,1);
+  const color=vein?metals[resources[k][3]+1]:0xe5e3ce;
+  for(let j=-1;j<=1;j++){
+   const cluster=group(model,j*.298,.83-.12*Math.abs(j),.307);
+   cluster.rotation.z=-.44*j;
+   const h=vein?.528:.14;
+   tube(cluster,color,0,.012,0,.143,.17,h,5);
+   tube(cluster,color,0,h*.5+.116,0,.001,.144,.229,5);
+   gem(cluster,white,.023,h*.484,.132,.097,.143,.058)
+  }
+ }else{
+  for(let i=0;i<5;i++)tuft(foot,.432*Math.sin(i*2.51),.016,.412*Math.cos(i*2.51),.39);
+  for(let j=-1;j<=1;j++){
+   const stem=group(model,j*.343,0,.174*Math.cos(j*3));
+   stem.rotation.z=-j*.19;
+   if(k==='flower'){
+    for(let i=0;i<2;i++)daisy(stem,i*.165,.74+.17*Math.cos(j*3+i),i*.175,.298,!i?0xff7792:0xffdb67);
+    rod(stem,0x3c874f,[0,0,0],[0,.81,0],.036)
+   }else if(k==='mushroom'){
+    const h=.46-.19*Math.abs(j);
+    tube(stem,0xffedc1,0,h/2,0,.082,.12,h,7);
+    oval(stem,0xfa7848,0,h,0,.501,.372,.463,9);
+    for(let i=0;i<3;i++)oval(stem,cream,.108*Math.sin(i*2),h+.131,.116*Math.cos(i*2),.085)
+   }else{
+    gem(stem,0x398b50,0,.38,0,.897,.85,.795,1);
+    for(let i=0;i<6;i++)oval(stem,i%2?0x6651c5:0x9858cc,.17*Math.sin(i*2),.569+.196*Math.cos(i*2),.299,.186,.198,.192,7)
+   }
+  }
+ }
+ bake(foot,!vein);bake(model,!vein);
+ model.visible=!picked(s)
+}
+function refreshGather(){
+ for(const s of [...gathered,...shaft]){
+  if(!picked(s))delete craft.taken[s.key];
+  s.model.visible=!picked(s);s.model.rotation.set(0,0,0);s.model.scale.setScalar(1)
+ }
+ renderer.shadowMap.needsUpdate=true
+}
+function fieldTool(parent,k,tier){
+ const t=group(parent),c=metals[tier];
+ tube(t,timber,0,.22,0,.052,.065,.903,9);
+ tube(t,0xfbbd46,0,-.213,0,.07,.072,.081,9);
+ tube(t,0x227975,0,.123,0,.058,.062,.1,9);
+ if(k==='axe'){
+  box(t,c,0,.632,.062,.162,.203,.371);
+  box(t,c,0,.633,.285,.151,.324,.202);
+  box(t,white,0,.637,.378,.114,.358,.063)
+ }else{
+  box(t,c,0,.66,0,.198,.17,.328);
+  for(let a of [-1,1])rod(t,c,[0,.678,a*.109],[0,.514,a*.481],.112,6,.008)
+ }
+ return bake(t,false)
+}
+function gatherPose(p,heroTool,arms,lean){
+ heroTool.visible=!!p.tool;
+ if(!p.tool)return;
+ const {swing,tool,tier,grip}=p;
+ if(heroTool.userData.style!==tool+tier){
+  for(const part of heroTool.children)part.children[0].geometry.dispose();
+  heroTool.clear();heroTool.add(fieldTool(null,tool,tier));
+  heroTool.userData.style=tool+tier
+ }
+ heroTool.scale.setScalar(Math.max(.001,grip));
+ for(let i=0;i<2;i++){
+  const {a,elbow}=arms[i];
+  a.rotation.x=mix(a.rotation.x,-2.33+swing*1.362-lean,grip);
+  a.rotation.z+=grip*(i?-.34:.48);
+  elbow.rotation.x=-.53+.425*swing;
+  if(i)heroTool.rotation.x=-.31+(tool==='axe'?1.66:1.98)*swing-lean-a.rotation.x-elbow.rotation.x
+ }
+}
+function startGather(s){
+ if(picked(s))return;
+ if(needsPick(s.mat))return showResource(s.mat);
+ const tool=resources[s.mat][2],tier=tool?craft[tool]:0;
+ perform(s,'gather');active=s;
+ const swings=tool?Math.max(1,3-tier):1;
+ Object.assign(work,{tool,tier,swings,bonus:0,attempt:-1,beat:0,phase:0});
+ heading=Math.atan2(s.anchor.x-pos.x,s.anchor.z-pos.z);
+ hero.root.rotation.y=heading;
+ if(!room&&!quietMotion.matches){
+  autoYaw=heading-pi-1.35;pitch=.34;zoom=5.55
+ }
+}
+function bonusStrike(){
+ const w=work;
+ if(w?.type!=='gather'||!w.tool||w.attempt===w.beat||w.bonus)return;
+ w.attempt=w.beat;
+ w.bonus=Number(w.phase>=.34&&w.phase<=.72);
+ if(w.bonus)celebrate(w.s.anchor,1.56,'star')
+}
+let movingResource;
+function settleResource(current){
+ if(movingResource&&movingResource!==current){
+  movingResource.rotation.z=0;movingResource.scale.y=1
+ }
+ movingResource=current
+}
+const strikeMeter=$('#strikeMeter');
+function gatherMotion(w,u,pose){
+ const {s,tool,tier,swings}=w;
+ if(tool){
+  const beat=w.beat=Math.min(swings-1,Math.floor(u*swings));
+  const phase=w.phase=u*swings-beat;
+  const swing=span(phase,.288,.59,.728,1);
+  pose.grip=span(u,0,.092,.912,1);
+  Object.assign(pose,{tool,tier,swing,kneel:swing*(tool==='axe'?.31:.63),reach:.42*swing});
+  strikeMeter.hidden=false;
+  const good=phase>=.34&&phase<=.72;
+  strikeMeter.className=w.bonus?'bonus':w.attempt===beat?'tried':good?'hit':'';
+  strikeMeter.style.setProperty('--phase',(phase*100)+'%');
+  strikeMeter.firstChild.textContent=w.bonus?'Great timing!  +1':(beat+1)+' / '+swings+(w.attempt===beat?'   ·   Keep swinging!':good?'   ·   Strike now!':'   ·   Strike in green');
+  if(!quietMotion.matches){
+   const dt=phase-.543;
+   if(dt>0){
+    s.model.rotation.z=.086*Math.sin(21*dt)*Math.exp(-5*dt);
+    s.model.scale.y=1-.093*Math.sin(13*dt)*Math.exp(-6*dt)
+   }else{s.model.rotation.z=0;s.model.scale.y=1}
+  }
+ }else{
+  pose.kneel=span(u,0,.277,.58,.948);pose.pick=span(u,.468,.66,.84,1)
+ }
+ if(u<1||picked(s))return;
+ const k=s.mat,n=tool?(k==='wood'?3:2)+tier+w.bonus:2;
+ craft.bag[k]=owned(k)+n;craft.taken[s.key]=farm.day+(k==='wood'||k==='rock'?2:1);
+ s.model.visible=false;s.model.rotation.z=0;s.model.scale.y=1;
+ active=null;strikeMeter.hidden=true;
+ renderer.shadowMap.needsUpdate=true;
+ const next=!craft.built&&canMake(workshopCost)?'  ·  Workshop ready to build!':'  ·  '+owned(k)+' in bag';
+ tell('+'+n+' '+resources[k][0].toLowerCase()+next,k);
+ celebrate(s.anchor,1.1,k);saveFarm()
+}
+function gatherTarget(list=places){
+ return list.filter(s=>s.kind==='gather'&&!picked(s)&&!needsPick(s.mat)).sort((a,b)=>dist(pos,a)-dist(pos,b))[0]
+}
+function gatherGoal(){
+ if(work?.type==='gather'&&work.tool)return [work.tool,'Strike',work.s];
+ if(room?.id==='workshop')return ['build','Craft at the bench',benchSpot];
+ if(room?.id==='mine'){
+  const s=gatherTarget();
+  return s?[s.mat,'Mine '+resources[s.mat][0].toLowerCase(),s]:['exit','Leave mine',places.find(s=>s.kind==='exit')]
+ }
+ if(inWilds()&&!room){
+  if(!craft.built&&canMake(workshopCost))return ['workshop','Build workshop',buildLot];
+  const s=gatherTarget();
+  if(s&&dist(pos,s)<12)return [s.mat,resources[s.mat][0],s]
+ }
+}
+function gatherOffer(s){
+ if(s.kind==='gather'){
+  if(needsPick(s.mat))return ['pickaxe','Check'];
+  const tool=resources[s.mat][2];
+  return [tool||s.mat,tool?tool==='axe'?'Chop':'Mine':'Pick']
+ }
+ return {site:['build','Build'],woods:['wood','Woods'],workshop:['workshop','Enter'],mine:['mine','Enter'],benchSpot:['build','Craft']}[s.kind]
+}
+function tapGather(x,y){
+ for(const s of places){
+  if(s.kind!=='gather'||picked(s)||!s.root.visible||dist(pos,s)>12||(!room&&pinObscured(s)))continue;
+  const {x:u,z:v}=s.anchor,a=project(u,s.h+.176,v),b=project(u,.04,v);
+  if(a.visible&&Math.abs(x-a.x)<Math.max(22,Math.abs(b.y-a.y)*.45)&&y>=a.y-12&&y<=b.y+9){
+   travel(s,true);return true
+  }
+ }
+ return false
+}

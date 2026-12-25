@@ -105,6 +105,8 @@ function farmer(look){
   bake(can,false)
  }
  const surface=look.npc?null:tube(can,0x75effa,0,.029,0,.15,.15,.005,16);
+ const heroTool=look.npc?null:group(arms[1].elbow,.043,-.244,.049);
+ if(heroTool)heroTool.visible=false;
  grip.visible=false;
  let phase=0,pace=0,run=0;
  return {root,body,head,can,animate(dt,t,speed,running,pose={}){
@@ -144,6 +146,7 @@ function farmer(look){
     }
    }
   }
+  if(heroTool)gatherPose(pose,heroTool,arms,lean);
   grip.visible=hold>.01;
   if(grip.visible){
    grip.scale.setScalar(Math.min(1,hold*1.38));
