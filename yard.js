@@ -1,11 +1,11 @@
 'use strict';
 const sections={
- Buildings:['home','barn','mill'],
+ Buildings:['home','barn','stable','mill'],
  Paths:['dirt','stone','brick','plank','mosaic'],
  Fences:['fence','rail','rope'],
  Decor:['pot','bench','lamp','sunflower','pool','tent','bee','chair','picnic','trellis']
 };
-const itemNames={...buildNames,chair:'Chair',picnic:'Picnic',trellis:'Rose arch',rope:'Marina',mosaic:'Star tile',dirt:'Dirt',stone:'Stone',brick:'Brick',plank:'Boards',fence:'Picket',rail:'Timber',bench:'Bench',lamp:'Lantern',pot:'Planter',sunflower:'Sunflower',pool:'Stone pool',tent:'Camp tent',bee:'Beehive',erase:'Eraser',pan:'Pan'};
+const itemNames={stable:'Stable',...buildNames,chair:'Chair',picnic:'Picnic',trellis:'Rose arch',rope:'Marina',mosaic:'Star tile',dirt:'Dirt',stone:'Stone',brick:'Brick',plank:'Boards',fence:'Picket',rail:'Timber',bench:'Bench',lamp:'Lantern',pot:'Planter',sunflower:'Sunflower',pool:'Stone pool',tent:'Camp tent',bee:'Beehive',erase:'Eraser',pan:'Pan'};
 const awards=['pool','tent','bee'];
 const pathTile=k=>sections.Paths.includes(k);
 const fenceTile=k=>sections.Fences.includes(k);
@@ -33,6 +33,7 @@ function buildingBox(k,at){
 }
 function doorway(at){return rectAt(at.x,at.z+3.82,1.18,.72)}
 function itemBox({x,z,type,rot=0}){
+ if(type==='stable')return rectAt(x,z,2.53,1.9);
  let w=.43,d=.43;
  if(fenceTile(type)){w=.5;d=.073}
  else if(type==='bench'){w=.714;d=.31}
@@ -44,6 +45,7 @@ function itemBox({x,z,type,rot=0}){
  else if(type==='starSpire')w=d=.61;
  return rot%2?rectAt(x,z,d,w):rectAt(x,z,w,d)
 }
+const stableDoor=at=>rectAt(at.x,at.z+2.67,1.05,.68);
 function yardError(yard,thing){
  if(craftPieces.includes(thing.type)&&!craft.made[thing.type])return 'Make this design at your workshop first.';
  const {type,x,z}=thing,move=!!sites[type],path=pathTile(type);
@@ -63,17 +65,29 @@ function yardError(yard,thing){
   if(front.z+front.d>limit.bottom||protectedGround.some(p=>overlap(front,p,.13)))return 'Leave a clear entrance.';
   for(const [id,at] of Object.entries(yard.sites))if(id!==type&&overlap(front,buildingBox(id,at),.22))return 'Leave a clear entrance.'
  }
+ const stall=type==='stable';
+ if(stall){
+  const gate=stableDoor(thing);
+  if(gate.z+gate.d>limit.bottom||protectedGround.some(p=>overlap(gate,p,.1))||
+    Object.entries(yard.sites).some(([id,at])=>overlap(gate,buildingBox(id,at),.3)))return 'Keep the stable entrance clear.'
+ }
  for(const it of yard.items){
-  if(!move&&it.x===x&&it.z===z)continue;
+  if(it.type==='stable'){
+   if(stall)continue;
+   const gate=stableDoor(it);
+   if(overlap(b,itemBox(it),.05)||!path&&overlap(b,gate,.1))return 'Keep the stable and its entrance clear.'
+  }
+  if(stall&&!pathTile(it.type)&&overlap(stableDoor(thing),itemBox(it),.12))return 'Leave a path out of the stable.';
+  if(!move&&!stall&&it.x===x&&it.z===z)continue;
   const other=itemBox(it);
   if(overlap(b,other,-.02)||move&&type!=='mill'&&!pathTile(it.type)&&overlap(doorway(thing),other,.19))return 'Move or erase the piece in the way.'
  }
- if(!move&&yard.items.length>=320&&!yard.items.some(i=>i.x===x&&i.z===z))return 'Yard full. Erase a piece to make room.';
+ if(!move&&!(stall&&stableSite(yard))&&yard.items.length>=320&&!yard.items.some(i=>i.x===x&&i.z===z))return 'Yard full. Erase a piece to make room.';
  return ''
 }
 function yardPiece(item){
  const {type,rot=0,x,z}=item;
- const geometry=geo('yard-'+type,()=>{const g=group(null);makeOrnament(g,type,0,0);return bake(g,false).children[0].geometry});
+ const geometry=geo('yard-'+type,()=>{const g=group(null);if(type==='stable')stableModel(g);else makeOrnament(g,type,0,0);return bake(g,false).children[0].geometry});
  const mesh=new T.Mesh(geometry,solid);mesh.position.set(x,0,z);mesh.rotation.y=rot*pi/2;
  mesh.receiveShadow=true;mesh.castShadow=!pathTile(type);return mesh
 }
@@ -92,8 +106,8 @@ function installYard(){
  placedYard.clear();
  const flat=group(null),raised=group(null);
  for(const it of farm.yard.items){
-  (pathTile(it.type)?flat:raised).add(yardPiece(it));
-  if(solids(it.type))for(const b of propObstacles(it))exterior.blockers.push({...b,low:!['lamp','tent','trellis','sunLamp','starSpire'].includes(it.type),custom:true});
+  if(it.type!=='stable')(pathTile(it.type)?flat:raised).add(yardPiece(it));
+  if(solids(it.type))for(const b of propObstacles(it))exterior.blockers.push({...b,low:!['stable','lamp','tent','trellis','sunLamp','starSpire'].includes(it.type),custom:true});
   if(it.type==='lamp'||forgeGlows[it.type]){
    const [h,c]=forgeGlows[it.type]||[1.95,0xffc750];
    const glow=lightSprite(world,it.x,h,it.z,2.44,2.71,c);
@@ -101,11 +115,11 @@ function installYard(){
   }
  }
  for(const g of [flat,raised])if(g.children.length)placedYard.add(bake(g,g===raised).children[0]);
- indexObstacles();chooseTreeStances();placeHives()
+ indexObstacles();chooseTreeStances();placeHives();syncStable()
 }
 // Validate a draft without mutating the saved layout. Flood-fill accessible ground
 // around the yard and test both entrances and the farmer's current position.
-function connectedYard(yard){
+function yardAccess(yard){
  const minX=-33,minZ=-26,cols=124,rows=141,unit=1/3;
  const map=new Uint8Array(cols*rows),q=new Int32Array(cols*rows);
  const cell=(x,z)=>Math.round((x-minX)/unit)+cols*Math.round((z-minZ)/unit);
@@ -126,9 +140,18 @@ function connectedYard(yard){
  function visit(i){if(map[i]===0){map[i]=2;q[n++]=i}}
  visit(cell(farmX,5.65));
  for(let i=0;i<n;i++){const a=q[i];if(a%cols)visit(a-1);if(a%cols!==cols-1)visit(a+1);visit(a-cols);visit(a+cols)}
+ return (x,z)=>map[cell(x,z)]
+}
+function connectedYard(yard,onIssue=()=>{}){
+ const access=yardAccess(yard);
  for(const id of ['home','barn']){
-  const {x,z}=yard.sites[id];if(map[cell(x,z+3.87)]!==2)return false
+  const {x,z}=yard.sites[id];if(access(x,z+3.87)!==2)return false
  }
- if(!room&&pos.x>=-31&&pos.x<6&&pos.z>=-24&&pos.z<=19&&map[cell(pos.x,pos.z)]===0)return false;
+ const stall=stableSite(yard);
+ if(stall&&access(stall.x,stall.z+2.67)!==2)return false;
+ if(!room&&pos.x>=-31&&pos.x<6&&pos.z>=-24&&pos.z<=19&&access(pos.x,pos.z)===0)return false;
+ for(const it of yard.items)if(it.type==='bee'&&!hiveApproach(it,access)){
+  onIssue('A hive is blocked. Leave an open square beside each hive.');return false
+ }
  return true
 }

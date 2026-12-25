@@ -193,7 +193,7 @@ function goal(){
    if(critter)return ['pawPrint','Spot '+wildName(critter.id).toLowerCase(),{kind:'sighting',animal:critter}]
   }
   const hive=nearestHive();
-  if(hive&&dist(hive,pos)<2.1&&farm.apiary.home!==farm.day)return ['honeyJar','Collect honey',hive];
+  if(hive&&dist(hive,pos)<2.1&&hiveReady(hive.anchor))return ['honeyJar','Collect honey',hive];
   const v=farm.visit;
   if(v.id!=null&&!v.job&&visitingNow(v.id)&&dist(pos,exterior.people[v.id].s)<8)return ['heart',who(v.id)+' is visiting',exterior.people[v.id].s]
  }
@@ -256,6 +256,8 @@ function workBed(s){
  drawBed(i);saveFarm()
 }
 function chore(s){
+ if(s.kind==='stable')return stablePanel();
+ dismount();
  if(s.kind==='farmVisit')return farmBoard(s.index);
  if(s.kind==='helpFarm'||s.kind==='jobTable')return farmBoard(s.index,s);
  if(s.kind==='host')return s.away?visitNeighbour(s.index):talk(s.index,true);

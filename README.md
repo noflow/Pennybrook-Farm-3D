@@ -40,7 +40,14 @@ Open **Backpack → Neighbours** or use the town guide. Tap a portrait to see th
 | --- | --- |
 | Clover Seeds | Buy carrot, tomato and corn seeds for 1, 3 and 5 coins respectively. Hazel gives you a carrot seed if you run out of both seeds and money. |
 | Harvest Market | Visit Rosie to sell individual items or a whole basket. She buys vegetables, fruit, eggs, milk, wool and fish. |
-| Copper Tools | Buy boots to run faster and jump higher. Upgrade your watering can to eight pours, then add automatic irrigation. |
+| Copper Tools | Choose a horse for 90 coins. Buy boots to run faster and jump higher. Upgrade your watering can to eight pours, then add automatic irrigation. |
+
+## Horses and stables
+
+- Open **Backpack → Stable & horses** to find wood and stone. In **Design → Buildings → Stable**, tap a blue square, then save. The first build uses 8 wood and 4 stone. Moving your stable is free.
+- At **Copper Tools** in town, pick Maple, Pepper or Sunny. You can preview each horse before spending 90 coins. Your stable has room for one.
+- Tap **Ride** or press **H** outdoors. Steer, tap the ground or choose a destination on the map. Tap the boot to gallop and use Jump to clear low fences. **Hop off** sends your horse back to the stable. You also dismount for chores and when entering buildings.
+- Your horse and stable stay with your saved farm. Call your horse again after loading the game.
 
 ## Visit friends’ farms
 
@@ -99,7 +106,8 @@ Buy each upgrade in order from **Backpack → Farm projects**. Existing barn win
 Walk the loop around the farm or pick a destination in **Backpack → Explore the valley**. Find Fern Falls to the north for a stone pool, Pine Hollow beyond the orchard for a tent and Honey Meadow to the south for a beehive. Each discovery unlocks a new piece in **Design → Decor**. Tap **Farm** on the trail to walk back.
 
 - **Fern Falls** has a daily lily pad puzzle. Tap a white-ringed pad to hop, gather three fireflies, then take the frog to the pink crystals for 2 quartz and 8 XP. Use **Show my next hop** at any time. You can also fill your watering can at the spring.
-- **Honey Meadow** has one harvest per day. Tap the hives and choose five golden drops to fill a jar. Leave the pale cells and bees alone. A farm hive in **Design → Decor** gives one extra jar per day. Two or more give two jars in a single harvest. The first jar unlocks **Honey carrots** at your stove. Sell honey at Harvest Market for 18 coins a jar.
+- **Honey Meadow** has one wild harvest each day. Visit the meadow to unlock **Design → Decor → Beehive**. Leave space beside each hive. Every farm hive produces its own jar overnight. Use **Backpack → Beehives** or the map to reach a full hive.
+- Tap or swipe across six golden drops while the bees move. Leave pale cells alone. Start pouring, then tap **Stop** when the honey reaches the green band. A missed pour keeps your drops and makes the next try easier. Your first jar unlocks **Honey carrots** at your stove. Sell honey at Harvest Market for 18 coins per jar.
 - **Pine Hollow** has a daily trail at the tent. Match three tracks with the animals that left them. Add six different stamps to your field journal over several visits. Each day's completed trail gives two wild berries and two mushrooms.
 - **Wildlife journal** records the first day you spot each species. Walk close and tap an animal to earn 5 XP the first time. Look for rabbits, deer, ducks, foxes, owls and bears in and around Pine Hollow. Watch for frogs by the water, robins in the meadow, squirrels among the flowers and raccoons by the pier. Matching a track and seeing its owner are separate discoveries.
 

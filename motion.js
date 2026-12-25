@@ -138,6 +138,7 @@ function swingDoor(id,k){
 }
 function openDoor(id,homeTask){
  if(doorMotion||room||panel.open)return;
+ dismount();
  if(closingDoor){swingDoor(closingDoor.id,0);closingDoor=null}
  stopMoving();work=null;lift=rise=0;active=null;
  const shop=!!roomType(id),d=doors[id],barn=id==='barn';

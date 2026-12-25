@@ -141,6 +141,7 @@ function farmer(look){
   for(let i=0;i<2;i++){
    const {l,foot,s}=legs[i],{a,elbow}=arms[i];
    const trail=Math.max(0,s*Math.cos(phase))*stride;
+   l.rotation.z=foot.rotation.z=0;
    l.rotation.x=s*swing*(.56+.26*run)-.18*trail-.83*squat-.16*dip-lean-air*(.67+.38*s);
    foot.rotation.x=trail*(.74+.43*run)+1.63*squat+.36*dip+air*(1-.26*s);
    a.rotation.set(-s*swing*(.52+.18*run)-.1+air*.24-lean*.48,0,s*(.074+.06*stride+.89*air));
@@ -159,6 +160,15 @@ function farmer(look){
      a.rotation.z=mix(a.rotation.z,.145+.13*pour,hold);
      elbow.rotation.x=mix(elbow.rotation.x,-.31+.16*dip-.22*pour,hold)
     }
+   }
+  }
+  if(pose.riding){
+   body.position.set(0,pose.saddleY,-.084);body.rotation.set(pose.saddleLean,0,0);
+   head.rotation.x=-pose.saddleLean*.65;head.rotation.y*=.26;
+   for(let i=0;i<2;i++){
+    const {l,foot,s}=legs[i],{a,elbow}=arms[i];
+    l.rotation.set(-.79,0,s*1.13);foot.rotation.set(.94,0,-s*.91);
+    a.rotation.set(-.84,0,s*.06);elbow.rotation.set(-.49,0,-s*.28)
    }
   }
   if(heroTool)gatherPose(pose,heroTool,arms,body);

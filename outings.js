@@ -8,9 +8,17 @@ function outingHint(i){
  if(i===2)return farm.apiary.meadow===farm.day?'Honey collected  ·  More tomorrow':'Collect wildflower honey';
  return landmarks[i].hint
 }
-const homeHives=()=>farm.yard.items.filter(it=>it.type==='bee').length;
-const hiveYield=key=>key==='home'?Math.min(2,homeHives()):1;
+const hiveReady=it=>it==='meadow'?farm.apiary.meadow!==farm.day:it.readyDay<=farm.day;
 let hiveSpots=[];
+// Try the front first, then the sides and corners. Use the same flood-fill
+// for preview validation and live routes, including for hives in older saves.
+function hiveApproach(it,access){
+ for(const offset of [0,1,-1,2,.5,-.5,1.5,-1.5]){
+  const angle=((it.rot||0)+offset)*pi/2;
+  const x=it.x+Math.round(Math.sin(angle)),z=it.z+Math.round(Math.cos(angle));
+  if(access(x,z)===2)return {x,z}
+ }
+}
 function placeHives(){
  for(const s of hiveSpots){
   s.pin?.remove();
@@ -19,16 +27,16 @@ function placeHives(){
   const i=exterior.places.indexOf(s);if(i>=0)exterior.places.splice(i,1)
  }
  hiveSpots=[];
+ if(!farm.yard.items.some(i=>i.type==='bee'))return;
+ const access=yardAccess(farm.yard);
  for(const it of farm.yard.items){
   if(it.type!=='bee')continue;
-  // A hive itself is solid. Try the entrance, sides, then diagonals.
-  for(const offset of [0,1,-1,2,.5,-.5,1.5,-1.5]){
-   const angle=((it.rot||0)+offset)*pi/2,d=Number.isInteger(offset)?.86:1.1;
-   const x=it.x+d*Math.sin(angle),z=it.z+d*Math.cos(angle);
-   if(obstaclesNear(x,z).some(b=>Math.abs(x-b.x)<b.w+.3&&Math.abs(z-b.z)<b.d+.3))continue;
-   const s={kind:'hive',x,z,anchor:it,r:1.5,h:1.67,placeName:'Farm beehive'};
-   hiveSpots.push(s);exterior.places.push(s);break
-  }
+  // Existing hives inherit their last shared harvest once. New hives ripen overnight.
+  it.readyDay??=farm.day+Number(farm.apiary.home===farm.day);
+  const at=hiveApproach(it,access);
+  if(!at)continue;
+  const s={kind:'hive',...at,anchor:it,r:1.32,h:1.67,placeName:'Farm beehive'};
+  hiveSpots.push(s);exterior.places.push(s)
  }
 }
 function nearestHive(){
@@ -51,6 +59,7 @@ function tapOuting(x,y){
  if(hit(camp,camp.anchor,2.8,.54))return true;
  for(const i of [-1,0,1])if(hit(meadow,{x:-19+i*2.15,z:28.65},2.33,.33))return true;
  for(const s of hiveSpots)if(hit(s,s.anchor,1.6,.32))return true;
+ if(stableStop&&hit(stableStop,stableStop.anchor,3.84,.69))return true;
  return false
 }
 function outingOptions(i){
@@ -63,19 +72,7 @@ function outingOptions(i){
  option('pawPrint','Look for wildlife','Tap an animal in the woods to record a sighting',wildJournal);
  option('tent','Field journal',farm.tracks.seen.length+' of '+trackBook.length+' animals found',trackJournal)
 }
-function hivePanel(s){
- heading=Math.atan2(s.anchor.x-pos.x,s.anchor.z-pos.z);
- dialog('Farm beehives','bee','kit outing');
- const n=homeHives();
- note(n===1?'Your hive makes one jar each day. Add a second hive for another jar.':'Your '+n+' hives share a daily harvest of two jars. Collect both from any hive.');
- honeyLink('home');
- option('compass','Honey Meadow',outingHint(2),()=>goTo('trail2'))
-}
-function honeyLink(key){
- const done=farm.apiary[key]===farm.day,n=hiveYield(key);
- option('honeyJar',done?'Honey collected':'Collect honey',done?'More after you sleep':n+(n===1?' jar':' jars')+'  ·  Fill the jar from the comb',()=>startHoney(key),done);
- if(farm.apiary.jars)note('Collected '+farm.apiary.jars+' jars so far  ·  '+foodCount('Honey')+' in your bag')
-}
+
 function shuffledDeck(list){
  const a=list.slice();
  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
@@ -83,48 +80,7 @@ function shuffledDeck(list){
 }
 art.hiveWorker='<g fill="#e1fbff"><ellipse cx="10" cy="9" rx="5" ry="7" transform="rotate(-27 10 9)"/><ellipse cx="20" cy="8" rx="5" ry="7" transform="rotate(27 20 8)"/></g><path fill="#f9b928" d="M2 19q6-12 19-7 12 7 1 14-15 5-20-7Z"/><path d="M11 13q-4 7 .5 13M17 13q-4 7 0 13" stroke-width="4"/><circle fill="#815039" cx="24" cy="18" r="6"/><circle fill="white" stroke="none" cx="26" cy="17" r="1.3"/>';
 art.drip='<path fill="#ffab17" d="M16 2C12 10 5 15 6 21a10 10 0 0 0 20 0c1-6-6-11-10-19Z"/><path d="M11 21q0 3 3 4" stroke="white" stroke-width="3"/>';
-function startHoney(key){
- const n=hiveYield(key);
- if(!n||farm.apiary[key]===farm.day)return;
- dialog('Honey harvest','honeyJar','kit outing');
- const board=document.createElement('div'),progress=document.createElement('div'),hint=document.createElement('p');
- progress.className='fieldProgress amberProgress';
- progress.innerHTML=icon('honeyJar')+'<b>0 / 5</b><div><i></i></div>';
- board.className='waxFrame';hint.className='fieldHint';hint.setAttribute('aria-live','polite');
- hint.textContent='Tap five golden drops. Leave the pale cells and bees alone.';
- content.append(progress,board,hint);
- const deck=shuffledDeck([...Array(7).fill('gold'),...Array(4).fill('worker'),...Array(7).fill('young')]);
- let count=0;
- for(const size of [5,4,5,4]){
-  const row=document.createElement('div');row.className='waxRow';board.append(row);
-  for(let i=0;i<size;i++){
-   const type=deck.pop(),b=document.createElement('button');
-   b.className='waxCell '+type;b.setAttribute('aria-label',type==='young'?'Unripe honey':type==='worker'?'Busy bee':'Golden drop');
-   b.innerHTML='<span>'+(type==='young'?'':icon(type==='worker'?'hiveWorker':'drip'))+'</span>';
-   row.append(b);
-   b.onclick=()=>{
-    if(!panel.open||!b.isConnected||b.disabled||farm.apiary[key]===farm.day)return;
-    if(type!=='gold'){
-     hint.textContent=type==='worker'?'A bee is busy here. Try a golden drop.':'This honey needs more time. Look for a drop!';
-     b.classList.remove('wobble');void b.offsetWidth;b.classList.add('wobble');return
-    }
-    b.disabled=true;b.classList.add('emptied');b.setAttribute('aria-label','Collected');b.firstChild.textContent='✓';
-    count++;progress.querySelector('b').textContent=count+' / 5';progress.querySelector('i').style.width=count*20+'%';
-    hint.textContent=count===4?'One more golden drop!':'Sweet! '+(5-count)+' more drops to fill the jar.';
-    if(count<5)return;
-    const first=!farm.apiary.jars;
-    farm.apiary[key]=farm.day;farm.apiary.jars+=n;pack('Honey',n);saveFarm();
-    dialog('Sweet success!','honeyJar','kit outing');
-    fieldBanner('honeyJar',n===1?'One jar of honey':'Two jars of honey',key==='home'?'Farm beehives':'Honey Meadow',true);
-    note('Honey is in your bag. Sell each jar for 18 coins at Harvest Market or save it for the kitchen.');
-    if(first)note('New recipe! Roast one carrot with a jar of honey at your stove.');
-    option('bag','Keep exploring','More honey after you sleep',closePanel);
-    if(key==='meadow')option('build','Place a farm hive','Find Beehive in Decor',openStudio);
-    option('basket','Walk to Harvest Market','Sell your harvest in town',()=>goTo('produce'))
-   }
-  }
- }
-}
+
 function fieldBanner(key,title,subtitle,amber=false){
  const banner=document.createElement('div');banner.className='fieldBanner'+(amber?' honeyLight':'');
  banner.innerHTML='<span>'+icon(key)+'</span><div><small>'+subtitle+'</small><strong>'+title+'</strong></div>';content.append(banner)

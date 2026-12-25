@@ -130,6 +130,7 @@ function morningPerks(){
  if(farm.barnTier===3)farm.feed=farm.day
 }
 function upgradeOptions(){
+ stableLink();
  for(const key of ['home','barn']){
   const prop=key==='home'?'houseTier':'barnTier',tier=farm[prop],upgrade=improvements[key][tier-1];
   const title=buildNames[key]+'  ·  Lv '+tier;

@@ -30,7 +30,8 @@ function hintYard(text,bad=false){
 }
 function toolHint(){
  const {tool,turn}=studio;
- if(tool==='bee')return 'Tap grass to place a hive. Collect up to two jars a day from your farm.';
+ if(tool==='stable')return stableSite()?'Tap a blue square to move your stable.':'Tap a blue square. Save to build for 8 wood and 4 stone.';
+ if(tool==='bee')return 'Each hive makes one jar overnight. Leave room beside it.';
  if(tool==='pan')return 'Drag the map to look around. Tap + to zoom.';
  if(tool==='erase')return 'Tap or drag to remove your own pieces.';
  if(sites[tool])return 'Drag the '+itemNames[tool].toLowerCase()+' or tap a blue square.';
@@ -41,13 +42,14 @@ function toolHint(){
 function selectTool(id){
  if(!studio)return;
  if(craftPieces.includes(id)&&!craft.made[id]){hintYard('Craft this at your workshop first.',true);return}
+ if(id==='stable'&&!stableSite()&&!canMake(stableCost)){selectTool('pan');hintYard('Stable needs '+owned('wood')+'/8 wood and '+owned('rock')+'/4 stone. Gather more first.',true);return}
  const prize=awards.indexOf(id);
  if(prize>=0&&!farm.discoveries.includes(prize)){hintYard('Visit '+landmarks[prize].title+' to unlock this.',true);return}
  studio.tool=id;studio.turn=0;
  for(const button of designer.querySelectorAll('[data-piece]'))button.setAttribute('aria-pressed',button.dataset.piece===id);
  $('#shiftYard').setAttribute('aria-pressed',id==='pan');$('#eraseYard').setAttribute('aria-pressed',id==='erase');
  $('#turnYard').textContent=sites[id]?'Reset':'Turn';
- $('#turnYard').disabled=['pan','erase','stone','dirt'].includes(id);
+ $('#turnYard').disabled=['pan','erase','stone','dirt','stable'].includes(id);
  hintYard(toolHint());outlineSite();fitSquares();studio.redraw=true
 }
 function yardCategory(name){
@@ -84,7 +86,7 @@ function pointerSpot(e){
 function fitSquares(){
  const s=studio;
  if(s.spots){s.spots.removeFromParent();s.spots.geometry.dispose();s.spots.material.dispose();s.spots=null}
- if(!sites[s.tool])return;
+ if(!sites[s.tool]&&s.tool!=='stable')return;
  const coords=[];
  for(let x=-30;x<=5;x++)for(let z=-23;z<=18;z++){
   if(yardError(s.layout,{type:s.tool,x,z}))continue;
@@ -124,7 +126,7 @@ function openStudio(){
   cam:new T.OrthographicCamera(-20,20,20,-20,.01,121),draft:group(scene),guides:group(scene),
   hidden:[],weather:scene.fog.density,oldBackground:scene.background};
  const hide=o=>{if(o?.visible){s.hidden.push(o);o.visible=false}};
- for(const o of [room?.root,placedYard,wildLayer,hero.root,dog.root,footShade,pawShade,targetRing,drops,ripples,sky,pollen,env.stars,butterfly,...clouds,...smoke,...windows,...world.children.filter(o=>o.isPoints||o.isLineSegments)])hide(o);
+ for(const o of [room?.root,placedYard,stallRoot,horseRig?.root,horseRig?.shade,hiveBees,wildLayer,hero.root,dog.root,footShade,pawShade,targetRing,drops,ripples,sky,pollen,env.stars,butterfly,...clouds,...smoke,...windows,...world.children.filter(o=>o.isPoints||o.isLineSegments)])hide(o);
  world.visible=true;scene.background=new T.Color(0x95ce74);scene.fog.density=0;
  clearSceneryFade();chips.clear();shadeAround(-12,0);
  selectSurface(null,exterior.blockers,true);showUpgrades();
@@ -155,8 +157,11 @@ function openStudio(){
 }
 function finishStudio(save){
  const s=studio;if(!s)return;
- if(save&&!connectedYard(s.layout)){hintYard('Leave a way out for the farmer and both doors. Try Undo.',true);return}
+ let issue='Keep every doorway and your way out clear. Try Undo.';
+ if(save&&!connectedYard(s.layout,msg=>issue=msg)){hintYard(issue,true);return}
  if(save){
+  const building=!stableSite()&&stableSite(s.layout);
+  if(building&&!paySupplies(stableCost)){hintYard('You need 8 wood and 4 stone.',true);return}
   farm.yard=s.layout;installYard();gardenShade();
   if(!room&&!canWalk(pos.x,pos.z))warp(farmX,5.65,pi,0);
   saveFarm()
@@ -199,9 +204,11 @@ function stampYard(x,z){
  const i=items.findIndex(it=>it.x===x&&it.z===z);
  if(type==='erase'){
   if(i===-1)return;
+  if(items[i].type==='stable'){hintYard('Choose Stable in Buildings to move it.',true);return}
   items.splice(i,1);s.stroke.changed=true;hintYard('Piece removed.');return
  }
  const piece={x,z,type,rot:s.turn};
+ if(type==='bee')piece.readyDay=farm.day+1;
  const error=yardError(yard,piece);
  if(error){
   if(s.stroke.dragBuilding&&s.stroke.changed){
@@ -209,7 +216,12 @@ function stampYard(x,z){
   }
   hintYard(error,true);return
  }
- if(sites[type]){
+ if(type==='stable'){
+  const old=stableSite(yard);
+  if(old)items.splice(items.indexOf(old),1);
+  items.push(piece);
+  hintYard(stableSite()?'Stable moved. Save to keep it here.':'Save to build for 8 wood and 4 stone.')
+ }else if(sites[type]){
   yard.sites[type]={x,z};
   hintYard(itemNames[type]+' moved. Save to keep your changes.')
  }else{
@@ -234,14 +246,14 @@ function yardMove(e,up){
  const s=studio,a=s?.stroke;if(!a||a.id!==e.pointerId)return;
  const x=e.clientX-a.px,y=e.clientY-a.py,p=pointerSpot(e);
  if(Math.hypot(x,y)>5)a.drag=true;
- if(s.tool==='pan'||a.drag&&!a.dragBuilding&&(sites[s.tool]||sections.Decor.includes(s.tool))){
+ if(s.tool==='pan'||a.drag&&!a.dragBuilding&&(sites[s.tool]||s.tool==='stable'||sections.Decor.includes(s.tool))){
   s.x=clamp(a.startX-x/s.rate,-30,5);s.z=clamp(a.startZ-y/(s.rate*.929),-23,18);s.redraw=true;return
  }
  if(!a.drag&&!up)return;
  if(a.dragBuilding&&!a.drag){hintYard(toolHint());return}
  const at={x:Math.round(p.x),z:Math.round(p.z)};
  if(a.last&&at.x===a.last.x&&at.z===a.last.z)return;
- if(sites[s.tool]){
+ if(sites[s.tool]||s.tool==='stable'){
   stampYard(at.x,at.z)
  }else{
   const from=a.last||{x:Math.round(a.start.x),z:Math.round(a.start.z)};

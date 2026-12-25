@@ -89,7 +89,8 @@ function helpPanel(){
  option(sound.label()==='Off'?'mute':'speaker','Valley sounds  ·  '+sound.label(),'Change volume or mute',sound.show);
  note('Tap a spot to walk there or use the stick. Drag the view to turn. Pinch to zoom. Tap the boot to run. Use the yellow arrow to jump.');
  note('Tap the little round map to see the whole valley. Your arrow points the way you face. Pink dots show neighbours and gold stars mark places to explore. Follow the blue trail to your stop.');
- note('On a keyboard, move with WASD or the arrows. Hold Shift to run, press Space to jump and E to interact. G opens Design and M opens the valley map.');
+ note('Build a stable in Design, then buy a horse at Copper Tools. Tap the horse to ride and the boot to gallop. Find Honey Meadow to unlock farm hives.');
+ note('On a keyboard, move with WASD or the arrows. Hold Shift to run, press Space to jump and E to interact. G opens Design and M opens the valley map. Press H to ride or hop off.');
  note('Tap a + to plant. Water once a day, refill at the landing and sleep at the cottage. Dry crops pause. Tap the puppy for a cuddle!');
  note('Use Crop fields in your bag to add plots. Walk west between fields to grow fruit trees. Sell at Harvest Market across the bridge. Visit Willow Bend for fishing and Sunny Barn for animal games.');
  option('axe','Gather & craft','Open the bag or press R. Tap a material to find it.',()=>craftBook());
@@ -103,6 +104,7 @@ function helpPanel(){
  note(canSave?'Your 3D farm saves automatically in this browser.':'Saving is unavailable in this browser session.')
 }
 function dressPanel(){
+ dismount();hero.animate(0,clock,0,false);
  dialog('My farmer','hat','wardrobe');
  const thumb=document.createElement('canvas');thumb.width=144;thumb.height=164;thumb.className='portrait';content.append(thumb);
  const rows=document.createElement('div');content.append(rows);

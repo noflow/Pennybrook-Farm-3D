@@ -38,7 +38,7 @@ function previewLook(thumb,badge=false){
 let lift=0,rise=0,grounded=null,followRoute=false;
 function jump(){
  if(doorMotion||panel.open||lift>0||rise>0)return;
- rise=farm.boots?8.95:7.82;work=null;helpUntil=0
+ rise=riding?8.5:farm.boots?8.95:7.82;work=null;helpUntil=0
 }
 function canWalk(x,z,vault=false){
  if(!room)return valleyWalkable(x,z,vault);
@@ -74,6 +74,7 @@ function stopMoving(){
 }
 let viewTilt,viewLength,toolFocus=0;
 function warp(x,z,turn,view){
+ dismount();rideButton();
  chips.clear();settleResource(null);
  ripples.visible=drops.visible=false;landedAt=-2;viewTilt=viewLength=null;toolFocus=0;reward=null;gesture.hidden=true;cancelFetch();
  stopMoving();work=null;lift=rise=0;grounded={x,z};active=null;heading=turn;yaw=view;pitch=.30;zoom=7.6;
@@ -131,7 +132,7 @@ function travel(s,guide=false){
   trackedPoint={x:s.x,z:s.z};followCheck=clock+.32
  }
  if(s.kind&&nearby(s)&&(s.kind!=='gather'||dist(pos,s)<.29)){arrive();return}
- route=findPath(s,s.kind==='gather'?.17:s.kind?(s.kind==='plot'?1.28:s.kind==='friend'?1.15:1.02):.24);
+ route=findPath(s,s.kind==='gather'?.17:s.kind==='hive'?.41:s.kind?(s.kind==='plot'?1.28:s.kind==='friend'?1.15:1.02):.24);
  if(!route.length){arrive();return}
  if(guide&&!room){followRoute=true;autoYaw=Math.atan2(pos.x-s.x,pos.z-s.z);pitch=s.kind==='plot'?.52:.297}
 }
@@ -163,6 +164,7 @@ function showGesture(){
  gesture.style.transform='translate('+Math.round(a.x)+'px,'+Math.round(a.y)+'px) scale('+size+') rotate('+Math.sin(u*9)*7+'deg)'
 }
 function perform(s,type){
+ dismount();
  if(type==='harvest')celebrate(s,.69,seeds[farm.beds[s.index].id].icon);
  if(type==='feed')celebrate(s,1.14,'heart');
  work={s,type,elapsed:0,origin:pos.clone(),startFill:farm.water/capacity()};aim(s);
@@ -176,7 +178,7 @@ function tapWorld(x,y){
  if(doorMotion)return;
  const dogHit=project(dogPos.x,dogPos.y+.55,dogPos.z);
  if(dog.root.visible&&dogHit.visible&&Math.hypot(x-dogHit.x,y-dogHit.y)<clamp(innerHeight/zoom*.47,26,76)){
-  petPanel('dog');return
+  dismount();petPanel('dog');return
  }
  if(room&&cottageAt(room.id)){
   const f=cottageAt(room.id),a=rayToGround(x,y,.96);
@@ -230,7 +232,7 @@ function tapWorld(x,y){
   if(s.kind==='friend'||s.kind==='host'&&s.away)continue;
   if(room?.id==='home'&&s.anchor)continue;
   if(s.kind==='gather'||s.kind==='tree'||s.kind==='plot'||s.livestock||s.kind==='festival'&&!fairDay())continue;
-  if(s.kind==='hive'||s.kind==='trail')continue;
+  if(s.kind==='hive'||s.kind==='stable'||s.kind==='trail')continue;
   if(s.kind==='keeper'){
    const npc=activePeople.find(n=>n.s===s),v=npc.a.root.position;
    let face=project(v.x,1.43,v.z);
@@ -292,6 +294,7 @@ addEventListener('keydown',e=>{
  if(k==='b')bagPanel();
  if(k==='g')openStudio();
  if(k==='m')openValleyMap();
+ if(k==='h')toggleRide();
  if(k==='r')craftBook();
  if(k==='c')centerView();
  if(k==='escape')helpPanel()
@@ -333,6 +336,7 @@ function animateFarmer(dt,fast){
   pose.kneel=span(u,0,.36,.509,.94);
   pose.pick=type==='harvest'?span(u,.396,.696,.792,1):span(u,0,.22,.225,.451)
  }
+ horseMotion(dt,pose,fast);
  hero.animate(dt,clock,moveSpeed,fast,pose);
  drops.visible=pour&&u>.295&&u<.834||scoop&&u>.375&&u<.849;
  ripples.visible=scoop&&u>.328&&u<.91;
@@ -369,14 +373,17 @@ function animateFarmer(dt,fast){
 function walk(dt){
  const held=(a,b)=>Number(keys.has(a)||keys.has(b));
  let x=axisX+held('d','arrowright')-held('a','arrowleft'),z=axisY+held('s','arrowdown')-held('w','arrowup');
- const fast=running||keys.has('shift'),stride=dt*(fast?(farm.boots?7.38:5.85):3.18);
+ const fast=running||keys.has('shift'),stride=dt*(riding?(fast?10.7:6.65):fast?(farm.boots?7.38:5.85):3.18);
  const strength=Math.hypot(x,z),old=pos.clone();
  if(strength>.1){
   route=[];autoYaw=null;destination=null;work=null;helpUntil=0;
   let a=Math.atan2(x,z)+yaw;heading=nearAngle(heading,a,1-Math.exp(-dt*19));
   x=Math.sin(a)*stride*Math.min(1,strength);z=Math.cos(a)*stride*Math.min(1,strength);
-  if(canWalk(pos.x+x,pos.z,lift>1.04))pos.x+=x;
-  if(canWalk(pos.x,pos.z+z,lift>1.04))pos.z+=z
+  const steps=Math.max(1,Math.ceil(stride/.2));
+  for(let i=0;i<steps;i++){
+   if(canWalk(pos.x+x/steps,pos.z,lift>1.04))pos.x+=x/steps;
+   if(canWalk(pos.x,pos.z+z/steps,lift>1.04))pos.z+=z/steps
+  }
  }else if(route.length){
   const target=route[0],d=dist(pos,target),a=Math.atan2(target.x-pos.x,target.z-pos.z);
   if(followRoute&&d>1.2)autoYaw=a-pi;
@@ -432,13 +439,13 @@ function view(dt){
  // Ease into the garden close-up and the wide view as the path meets the square.
  const follow=1-Math.exp(-dt*(touches.size?25:10));
  const swinging=work?.type==='gather'&&work.tool&&!quietMotion.matches;
- const length=swinging?(camera.aspect<.75?5.75:5.08):zoom*(camera.aspect<.75?1.15:inTown()?1:1.08);
+ const length=riding?Math.max(6.4,zoom)*(camera.aspect<.75?1.32:1.18):swinging?(camera.aspect<.75?5.75:5.08):zoom*(camera.aspect<.75?1.15:inTown()?1:1.08);
  const dip=work?.type==='refill'&&!quietMotion.matches?span(work.elapsed,.05,.79,1.725,2.32):0;
  const approach=doorMotion&&!quietMotion.matches?easeInto(0,.63,doorMotion.elapsed):0;
  viewTilt=mix(viewTilt??pitch,mix(swinging?.195:pitch,.385,dip),follow);
  viewLength=mix(viewLength??length,mix(length,(camera.aspect<.75?5.8:4.65),dip*.99+approach*.396),follow);
  toolFocus=mix(toolFocus,swinging?1:0,follow);
- const targetY=pos.y-lift*.82+mix(mix(2.17,.75,clamp((viewTilt-.34)/.8,0,1)),.805,dip)-approach*.633-.815*toolFocus;
+ const targetY=pos.y-lift*.82+(riding?.69:0)+mix(mix(2.17,.75,clamp((viewTilt-.34)/.8,0,1)),.805,dip)-approach*.633-.815*toolFocus;
  const horizontal=viewLength*Math.cos(viewTilt);
  camera.position.set(pos.x+Math.sin(yaw)*horizontal,targetY+Math.sin(viewTilt)*viewLength,pos.z+Math.cos(yaw)*horizontal);
  const offset=(work?.s?.falls?-.385:.386)*dip;
@@ -557,6 +564,7 @@ function markers(){
    if(work?.type==='gather')visible=false
   }
   if(s.kind==='hive')visible=visible&&s===hive&&d<6;
+  if(s.kind==='stable')visible=visible&&d<10;
   if(s.kind==='mineLift')visible=false;
   if(s.kind==='furnace')visible=visible&&d>1.62;
   if(s.kind==='farmVisit'||s.kind==='helpFarm')visible=visible&&d<10&&work?.help!==s.index;
@@ -605,7 +613,7 @@ function update(dt){
  for(let c of clouds)c.position.x+=dt*.12*Math.cos(clock*.042);
  if(room)room.tick?.(clock);
  else{
-  roamWildlife(dt);westernMotion(clock);animateAnimals(clock);breeze(clock);trailMotion(clock);farmLife(clock);
+  roamWildlife(dt);westernMotion(clock);animateAnimals(clock);breeze(clock);trailMotion(clock);apiaryMotion(clock);farmLife(clock);
   sprays.forEach((o,i)=>o.position.y=.776+.238*Math.abs(Math.sin(clock*5.45+i)))
  }
  light();view(dt);markers();showGesture();refresh(active,clock);
@@ -632,6 +640,7 @@ if(doors[farm.room])selectRoom(farm.room);else selectSurface(null,blockers);
 const valid=canWalk(farm.x,farm.z);
 warp(valid?farm.x:room?0:farmX,valid?farm.z:room?2.348:5.65,farm.angle,room?0:farm.yaw);
 if(!room)roamWildlife(0);
+rideButton();
 syncPeople();updateQuestBadge();resize();
 addEventListener('resize',()=>{resize();if(studio)studio.redraw=true;else if(interiorEdit)interiorEdit.redraw=true;else view(.001);dirty=true});
 view(.016);light();

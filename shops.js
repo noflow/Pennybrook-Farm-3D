@@ -3,7 +3,8 @@ const offers={farmVisit:['home','Visit'],helpFarm:['heart','Help'],fields:['spro
  seeds:['sprout','Enter'],produce:['basket','Enter'],tools:['can','Enter'],bed:['moon','Sleep'],
  stove:['cookpot','Cook'],chest:['chest','Store'],dining:['supper','Eat'],wardrobe:['hat','Dress'],exit:['exit','Exit'],feed:['heart','Feed']};
 function townOffer(s){
- if(s.kind==='hive')return ['honeyJar','Honey'];
+ if(s.kind==='stable')return ['stable','Stable'];
+ if(s.kind==='hive')return hiveReady(s.anchor)?['honeyJar','Honey']:['bee','Check'];
  if(s.kind==='trail')return outingOffer(s.index);
  if(s.face)return ['home','Enter'];
  if(s.kind==='host')return ['talk',farm.friends[s.index]?'Talk':'Meet'];
@@ -61,7 +62,7 @@ $('#jump').onclick=e=>{if(e.detail===0)jump()};
 function townPanel(){
  dialog('Town guide','town');
  note('Pick a place to walk there. You’ve met '+Object.keys(farm.friends).length+' of 5 neighbours.');
- for(const d of shops)option(d.icon,d.title,(farm.friends[d.keeper]?who(d.keeper)+'  ·  ':'')+({seeds:'Buy seeds',produce:'Sell produce, wool and fish',tools:'Upgrade gear and buy boots'})[d.id],()=>goTo(d.id));
+ for(const d of shops)option(d.icon,d.title,(farm.friends[d.keeper]?who(d.keeper)+'  ·  ':'')+({seeds:'Buy seeds',produce:'Sell produce, wool and fish',tools:'Horses, boots and watering cans'})[d.id],()=>goTo(d.id));
  friendsLink();friendFarmLink();
  option('star','Village calendar','Festivals, birthdays and requests',villagePanel);
  option('home','Walk home','Follow the path across the bridge',()=>goTo('farm'))
@@ -78,6 +79,7 @@ function bagPanel(){
  note('Harvest  ·  '+(items()||'Your basket is empty.'));
  friendsLink();
  option('axe','Gather & craft',craft.built?'Materials, tools and recipes':'Build a workshop  ·  '+owned('wood')+'/6 wood  ·  '+owned('rock')+'/4 stone',()=>craftBook());
+ stableLink();apiaryLink();
  option('home','My farmhouse','Kitchen, meals and furniture'+(farm.fullHarvests?'  ·  '+farm.fullHarvests+' bonus harvests':''),cottageMenu);
  option('build','Design farm','Move buildings, lay paths and decorate',openStudio);
  option('compass','Explore the valley',foundCount()+' of '+landmarks.length+' landmarks  ·  Wildlife and farms',trailPanel);
@@ -149,6 +151,7 @@ function marketPanel(status=''){
 function toolsPanel(status=''){
  dialog('Copper Tools','can');
  note(counterName(4)+'  ·  '+farm.coins+' coins'+(status?'  ·  '+status:''));
+ option('horse',myHorse()?'Your horse':'Horses  ·  '+horsePrice+' coins',myHorse()?farm.horse+'  ·  Your stable':'Meet Maple, Pepper and Sunny',horseShop);
  const cost=farm.level?150:60;
  if(farm.level<2)option('can',(farm.level?'Irrigation':'Large watering can')+'  ·  '+cost+' coins',farm.level?'Water all plots automatically, every day.':'Holds '+(craft.made.flask?10:8)+' pours per refill.',()=>{
   if(farm.coins<cost||farm.level===2)return;

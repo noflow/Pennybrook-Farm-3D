@@ -43,8 +43,8 @@ function followTrail(dt){
  }
  let len=0,from=dogPos;
  for(const q of crumbs){len+=dist(q,from);from=q}
- const gap=len-(stay?0:1.26);
- const desired=clamp(gap*6.3,0,8.85);
+ const gap=len-(stay?0:riding?2.14:1.26);
+ const desired=clamp(gap*6.3,0,riding?12.7:8.85);
  puppySpeed=mix(puppySpeed,desired,1-Math.exp(-dt*12));
  let budget=Math.min(Math.max(0,gap),dt*puppySpeed);
  const startX=dogPos.x,startZ=dogPos.z;
