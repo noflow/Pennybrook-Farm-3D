@@ -81,8 +81,7 @@ function makerLand(){
  for(const s of forest){prepareTimber(s);gathered.push(s)}
  const woods=spot('woods',-36.3,4.51,1.52,1.206);
  signpost(woods.x-1.269,woods.z-.75,.59,'CEDAR WOODS');
- signpost(-5.976,18.948,pi,'WORKSHOP');
- signpost(-29.302,-29.076,.33,'MINE');
+
  refreshGather()
 }
 function workroom(g,root){

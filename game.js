@@ -177,9 +177,10 @@ function tapWorld(x,y){
   if(Math.abs(x-a.x)<Math.max(21,Math.abs(b.y-a.y)*.4)&&y>a.y-8&&y<b.y+4)
    return travel(places.find(s=>s.kind==='mineLift'),true)
  }
+ if(!room&&tapOuting(x,y))return;
  if(tapGather(x,y))return;
  if(!room&&pos.x<-13&&tapTree(x,y))return;
- if(!room&&pos.x>14){
+ if(!room){
   // Tap a walker in front of the shops before checking the door behind them.
   let best=null,score=Infinity;
   for(const {s} of activePeople){
@@ -191,8 +192,8 @@ function tapWorld(x,y){
    if(d<score){best=s;score=d}
   }
   if(best)return travel(best,true);
-  if(tapFriendFarm(x,y))return;
-  for(const shop of shops){
+  if(pos.x>14&&tapFriendFarm(x,y))return;
+  if(pos.x>14)for(const shop of shops){
    const door=doors[shop.id],a=project(29.84,3.65,door.z);
    const left=project(29.84,3.65,door.z-1.69);
    if(a.visible&&Math.abs(y-a.y)<Math.max(18,Math.abs(left.x-a.x)*.34)&&Math.abs(x-a.x)<Math.max(25,Math.abs(left.x-a.x))){
@@ -217,6 +218,7 @@ function tapWorld(x,y){
   if(s.kind==='friend'||s.kind==='host'&&s.away)continue;
   if(room?.id==='home'&&s.anchor)continue;
   if(s.kind==='gather'||s.kind==='tree'||s.kind==='plot'||s.livestock||s.kind==='festival'&&!fairDay())continue;
+  if(s.kind==='hive'||s.kind==='trail'&&s.index)continue;
   if(s.kind==='keeper'){
    const npc=activePeople.find(n=>n.s===s),v=npc.a.root.position;
    let face=project(v.x,1.43,v.z);
@@ -511,7 +513,7 @@ function pinObscured(s){
  return false
 }
 function markers(){
- const focus=goal()[2],used=[];
+ const focus=goal()[2],used=[],hive=room?null:nearestHive();
  for(let s of places){
   if(!s.pin){
    const pin=document.createElement('button');
@@ -525,6 +527,7 @@ function markers(){
    visible=visible&&!picked(s)&&s.root.visible&&d<(room?8:7.95);
    if(work?.type==='gather')visible=false
   }
+  if(s.kind==='hive')visible=visible&&s===hive&&d<6;
   if(s.kind==='mineLift')visible=false;
   if(s.kind==='furnace')visible=visible&&d>1.62;
   if(s.kind==='farmVisit'||s.kind==='helpFarm')visible=visible&&d<10&&work?.help!==s.index;
@@ -558,13 +561,14 @@ function markers(){
   pin.classList.toggle('focus',s===focus);
   pin.style.transform='translate('+Math.round(a.x)+'px,'+Math.round(a.y)+'px) translate(-50%,-50%)'
  }
+ showTownChat();
 }
 function update(dt){
  clock+=dt;animateBuildings(dt);sound.update(dt);
  if(doorMotion){stepThrough(dt);light();view(dt);return}
  farm.minutes=Math.min(1320,farm.minutes+dt*3);
  if(farm.minutes>=1320){saveFarm();sleepPanel(true);return}
- finishSmelt();syncPeople(dt);followNeighbour();
+ finishSmelt();tickVisit();syncPeople(dt);followNeighbour();
  walk(dt);
  windThings[0].rotation.z=-clock*.32;env.flow.position.z=.23*Math.sin(clock*1.1);
  for(let c of clouds)c.position.x+=dt*.12*Math.cos(clock*.042);

@@ -12,6 +12,12 @@ A third-person farm for touch screens and desktop browsers. Start with six garde
 - Tap a marker or approach a door and choose **Enter**. Move around inside and use **Exit** or the doormat to leave.
 - On a computer use WASD or arrows, Shift to run, Space to jump, E to interact, B for the bag and C for the camera. Drag and use the mouse wheel to look around. G opens the designer. M opens the trail guide.
 
+## Visits and helping hands
+
+- Once you have met someone, a neighbour walks across the bridge once a day. Look near the fields around 12:40 pm. Your visitor heads home at 3 pm, after finishing any job you requested. Open **Backpack → Neighbours** to find them or choose **Invite for tomorrow** on a friend's profile.
+- Tap your visitor and choose **Ask for help** for one job per day. At two hearts they can water crops with their own can or bring supplies. Three hearts unlocks feeding animals, four unlocks picking ripe crops, and five lets them work on up to six beds. You still play the animal games yourself.
+- Look for a conversation at the south bench in the morning, the north garden before lunch or the market lane after 5 pm. Talk to either neighbour and choose **Listen in**.
+
 ## Town guide
 
 Open **Backpack → Neighbours** or use the town guide. Tap a portrait to see the neighbour’s routine. **Go say hello** or **Find** walks you to them, even if they head back to work on the way. Tap a walker or their speech bubble to talk. The three shops have self-service counters while their owners are outside.
@@ -83,6 +89,9 @@ Buy each upgrade in order from **Backpack → Farm projects**. Existing barn win
 ### Woodland trail
 
 Walk the loop around the farm or pick a destination in **Backpack → Explore the valley**. Find Fern Falls to the north for a stone pool, Pine Hollow beyond the orchard for a tent and Honey Meadow to the south for a beehive. Each discovery unlocks a new piece in **Design → Decor**. Tap **Farm** on the trail to walk back.
+
+- **Honey Meadow** has one harvest per day. Tap the hives and choose five golden drops to fill a jar. Leave the pale cells and bees alone. A farm hive in **Design → Decor** gives one extra jar per day. Two or more give two jars in a single harvest. The first jar unlocks **Honey carrots** at your stove. Sell honey at Harvest Market for 18 coins a jar.
+- **Pine Hollow** has a daily trail at the tent. Match three tracks with the animals that left them. Add six different stamps to your field journal over several visits. Each day's completed trail gives two wild berries and two mushrooms.
 
 ## Gathering and crafting
 

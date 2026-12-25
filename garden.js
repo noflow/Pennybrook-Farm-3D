@@ -186,6 +186,13 @@ function goal(){
   return room?['heart','Chore table',neighbour.desk]:['home',neighbour.name,neighbour.post]
  }
  if(cottageAt(room?.id))return ['heart','Chore table',neighbour.desk];
+ if(!room){
+  for(let i of [1,2])if(dist(landmarks[i],pos)<5.5)return [...outingOffer(i),landmarks[i].place];
+  const hive=nearestHive();
+  if(hive&&dist(hive,pos)<2.1&&farm.apiary.home!==farm.day)return ['honeyJar','Collect honey',hive];
+  const v=farm.visit;
+  if(v.id!=null&&!v.job&&visitingNow(v.id)&&dist(pos,exterior.people[v.id].s)<8)return ['heart',who(v.id)+' is visiting',exterior.people[v.id].s]
+ }
  const target=gatherGoal();if(target)return target;
  if(room){
   let kind=room.id==='home'?'bed':room.id==='barn'?'feed':'keeper';
@@ -205,13 +212,14 @@ function goal(){
  return farm.stock.some(Boolean)?['sprout','Plant a seed',plots[0]]:['sprout','Visit seed shop',doors.seeds];
 }
 function morning(){
+ tickVisit(true);
  for(let i=0;i<plots.length;i++){
   let b=farm.beds[i];if(!b)continue;
   if(!ready(b)&&b.wet)b.age++;
   b.wet=wetDay(farm.day+1)&&!ready(b);drawBed(i)
  }
  farm.line=null;farm.fishTime=0;farm.rounds={};
- farm.day++;farm.minutes=420;morningPerks();refreshGather();advanceOrchard();decorateSquare();
+ farm.day++;farm.minutes=420;planToday();morningPerks();refreshGather();advanceOrchard();decorateSquare();
  closePanel();if(room)selectRoom(null);warp(homeSite.x+.07,homeSite.z+3.9,0,pi);syncPeople();
  const bars=finishSmelt(true);saveFarm();
  tell(dateOf(farm.day)+'  ·  '+skies[forecast(farm.day)]+(bars?'  ·  +'+bars:'')+(farm.houseTier>1?'  ·  +'+(farm.houseTier===3?3:1)+(farm.houseTier===3?' seeds':' seed'):'')+(farm.beds.some(ready)?'  ·  Harvest time!':''),weatherIcon(farm.day))
@@ -265,6 +273,7 @@ function chore(s){
  if(s.kind==='dining')return mealsPanel();
  if(s.kind==='wardrobe')return dressPanel();
  if(s.kind==='friend'||s.kind==='keeper')return s.away&&s.kind==='keeper'?openShop(s.index):talk(s.index,s.visitId!=null);
+ if(s.kind==='hive')return hivePanel(s);
  if(s.kind==='trail')return visitLandmark(s.index);
  if(s.kind==='water'){
   if(farm.water===capacity()){tell('Your can is full','can');return}

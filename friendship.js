@@ -166,6 +166,7 @@ function friendBook(page='people'){
  if(page==='farms')return farmDirectory();
  const total=Object.values(farm.friends).reduce((n,f)=>n+(f.chapter||0),0);
  note(page==='people'?formatTime()+'  ·  Tap a neighbour to see their day or find them.':total+' of 15 finished  ·  Visit a neighbour to start or finish a quest.');
+ if(page==='people')visitingCard();
  const ids=[0,1,2,3,4];
  if(page==='quests'){
   const weight=id=>storyReady(id)?3:farm.friends[id]?.quest?2:storyOf(id)?1:0;
@@ -198,7 +199,8 @@ function friendProfile(id){
  if(f){
   note('Met day '+f.day+'  ·  Birthday '+birthdayName(id)+'  ·  Loves '+story.favourite.toLowerCase());
   if(q)option('star',q[0],storySummary(id)+'  ·  Quest '+(f.chapter+1)+' of 3',()=>questPage(id,false));
-  else rewardButton(id)
+  else rewardButton(id);
+  inviteLink(id)
  }
  if(friendFarms[id])farmLink(friendFarms[id]);
  option('sun','Daily routine','See today’s stops and activities',()=>showRoutine(id));
@@ -266,6 +268,7 @@ function questPage(id,visiting){
 function talk(id,personal=false){
  const first=!farm.friends[id];
  if(first)farm.friends[id]={day:farm.day,hearts:1,chapter:0};
+ if(first&&farm.visit.id==null&&farm.minutes<690)planToday();
  const f=farm.friends[id],party=greet(id);
  if(roomType(room?.id)&&!personal&&!first&&!party)return openShop(id);
  const fresh=f.chat!==farm.day;
@@ -278,6 +281,7 @@ function conversation(id,line='',first=false){
  friendshipPanel(id,first?'Meet '+who(id):who(id));
  const lines=story.chats;
  note('“'+(line||(f.hearts>=4&&farm.day%2?lines[3]:lines[(farm.day+id+f.chapter)%3]))+'”');
+ visitorActions(id);
  option('talk','Small talk','Pick a question or share a story',()=>startChat(id));
  if(id>=2&&roomType(room?.id)){
   const d=shops[id-2];option(d.icon,'Visit '+d.title,'Browse the counter',()=>openShop(id))

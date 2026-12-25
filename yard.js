@@ -16,7 +16,7 @@ const rectAt=(x,z,w,d)=>({x,z,w,d});
 const protectedGround=[
  rectAt(-11.57,1.21,5.74,4.45),rectAt(-25.17,-.366,6.36,6.53),
  rectAt(.84,-1.05,4.63,2.36),rectAt(-9.37,6.92,1.06,.55),
- rectAt(-15.96,-9,1.16,1.16),rectAt(-18.66,-10,.42,.42),rectAt(-6.49,10.3,.47,.47)
+ rectAt(-15.96,-9,1.16,1.16)
 ];
 // Keep through lanes usable even before the last field or orchard row is bought.
 const lanes=[
@@ -101,7 +101,7 @@ function installYard(){
   }
  }
  for(const g of [flat,raised])if(g.children.length)placedYard.add(bake(g,g===raised).children[0]);
- indexObstacles();chooseTreeStances()
+ indexObstacles();chooseTreeStances();placeHives()
 }
 // Validate a draft without mutating the saved layout. Flood-fill accessible ground
 // around the yard and test both entrances and the farmer's current position.

@@ -211,13 +211,12 @@ function buildFarmsteads(){
   if(id===1)pondFarm(p,f);else if(!id)flowerFarm(p,f);else eastGarden(p,f);
   bake(p);
   jobDetails(f,root);
-  if(id<2)signpost(27.97,f.gate+dir*.293,dir<0?pi:0,f.name.toUpperCase());
-  else signpost(42.46,id===2?-17.11:id===3?9.84:2.16,-pi/2,f.name.toUpperCase());
+
   for(const [dx,dz] of [[-7.71,-5.963],[7.546,-5.33],[-8.21,id<2?6.7:5.55],[8.45,id<2?7.4:5.61]]){
    tree(x+dx,z+dz*dir,1.167,dx>0)
   }
  }
- for(const z of [-16.27,8.83])signpost(29.68,z,-pi/2,'EAST FARMS');
+ signpost(29.68,-16.27,-pi/2,'EAST FARMS');
  randomSeed=oldSeed
 }
 function farmLanterns(){

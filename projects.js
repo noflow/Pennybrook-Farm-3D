@@ -51,9 +51,7 @@ function farmProjects(){
   apple(gate,i%2?0xeb4b39:0xffbf34,i*.285,3.115,.319)
  }
  bake(gate);
- for(let s of [-1,1]){
-  const sign=board(gate,'WEST ORCHARD',0,2.775,s*.275,2.823,.652,0x206f5e);if(s<0)sign.rotation.y=pi
- }
+ board(gate,'WEST ORCHARD',0,2.775,0,2.823,.652,0x206f5e,'WEST ORCHARD',.56);
  hideable(gate,-19.24,1.06,.48,3.624,3.464);
  orchardSign=spot('orchard',-18.45,1.06,1.678,1.624);
  for(let i=0;i<9;i++){

@@ -61,9 +61,7 @@ function buildFields(){
  for(const k of [-1,1])box(fixed,timber,-9.37+k*.426,.465,6.976,.105,.93,.124);
  bake(fixed);
  const sign=group(scene,-9.37,0,6.976);
- for(const k of [-1,1]){
-  const plaque=board(sign,'FIELDS',0,.922,k*.084,1.453,.485,0x238275);if(k===-1)plaque.rotation.y=pi
- }
+ board(sign,'FIELDS',0,.922,0,1.453,.485,0x238275,'FIELDS',.19);
  block(-9.37,6.976,1.49,.188);spot('fields',-9.37,6.32,1.23,1.39).model=sign;
  addPlots()
 }

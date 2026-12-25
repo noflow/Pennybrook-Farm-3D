@@ -30,6 +30,7 @@ function hintYard(text,bad=false){
 }
 function toolHint(){
  const {tool,turn}=studio;
+ if(tool==='bee')return 'Tap grass to place a hive. Collect up to two jars a day from your farm.';
  if(tool==='pan')return 'Drag the map to look around. Tap + to zoom.';
  if(tool==='erase')return 'Tap or drag to remove your own pieces.';
  if(sites[tool])return 'Drag the '+itemNames[tool].toLowerCase()+' or tap a blue square.';

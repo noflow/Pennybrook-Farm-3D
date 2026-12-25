@@ -22,7 +22,7 @@ function trailPanel(){
  note(foundCount()+' of 3 stamps  ·  Walk to each place to unlock a new farm decoration.');
  for(const [i,s] of landmarks.entries()){
   const seen=farm.discoveries.includes(i);
-  option(['drop','tent','bee'][i],s.title+(seen?'  ✓':''),seen?'Walk back  ·  '+s.prize+' unlocked':s.hint,()=>goTo('trail'+i))
+  option(['drop','tent','bee'][i],s.title+(seen?'  ✓':''),i?outingHint(i)+(seen?'':'  ·  Unlock '+s.prize):seen?'Walk back  ·  '+s.prize+' unlocked':s.hint,()=>goTo('trail'+i))
  }
  friendFarmLink();
  option('wood','Cedar Woods','Chop trees, mine stone and forage',()=>goTo('woods'));
@@ -37,8 +37,10 @@ function visitLandmark(i,passing=false){
  if(first){
   farm.discoveries.push(i);saveFarm();
   celebrate(s,2.52,'star');tell(s.title+'  ·  '+s.prize+' unlocked!','star')
- }else{
-  dialog(s.title,['drop','tent','bee'][i]);note(s.story);
+ }
+ if(!passing){
+  dialog(s.title,['drop','tent','bee'][i],'kit outing');note(s.story);
+  if(i)outingOptions(i);
   option('build','Design farm','Place your '+s.prize.toLowerCase(),openStudio);
   option('compass','More trails','Explore the valley',trailPanel);
   option('home','Return to the fields','',()=>goTo('farm'))
@@ -61,15 +63,17 @@ function wildTrails(){
  trail([[-17.42,6.14],[-17.42,17],[-18,21],[-19,26]],1.34,.021);
  trail([[-10.35,-5.8],[-16.9,-6],[-17.43,-7.1]],1.11,.012);
  for(const [i,s] of landmarks.entries()){
-  s.place=spot('trail',s.x,s.z,1.45,1.57,i);
+  s.place=spot('trail',s.x,s.z,i?2.85:1.45,1.57,i);
+  if(i){s.place.anchor=i===1?{x:-46.36,z:-4.3}:{x:-19,z:28.65};s.place.h=2.41;s.place.placeName=s.title}
   const label=group(scene,s.x,0,s.z);label.rotation.y=s.view;
   const post=group(label,2.55,0,-.47);
   box(post,timber,0,.82,0,.146,1.64,.146);
-  for(const side of [-1,1])board(post,s.title.toUpperCase(),0,1.48,.108*side,2.56,.67,0x217365).rotation.y=side<0?pi:0;
+  board(post,s.title.toUpperCase(),0,1.48,0,2.56,.67,0x217365,s.title.toUpperCase(),.19);
   lantern(post,0,.77,.26);
   block(s.x+2.55*Math.cos(s.view)-.47*Math.sin(s.view),s.z-2.55*Math.sin(s.view)-.47*Math.cos(s.view),.16,.16);
  }
- for(const [x,z,a,n] of [[-18.66,-10,.46,'FERN FALLS'],[-33.3,2.49,1.32,'PINE HOLLOW'],[-6.49,10.3,pi,'HONEY MEADOW']])signpost(x,z,a,n);
+ // Preserve the forest layout in saved games after retiring three flowered posts.
+ for(let i=0;i<18;i++)rnd();
  // A raised rock shelf, two cascades and a foamy pool.
  const falls=group(scene,-21,0,-36.62);
  for(let j=-4;j<=4;j++){

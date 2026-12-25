@@ -3,6 +3,8 @@ const offers={farmVisit:['home','Visit'],helpFarm:['heart','Help'],fields:['spro
  seeds:['sprout','Enter'],produce:['basket','Enter'],tools:['can','Enter'],bed:['moon','Sleep'],
  stove:['cookpot','Cook'],chest:['chest','Store'],dining:['supper','Eat'],wardrobe:['hat','Dress'],exit:['exit','Exit'],feed:['heart','Feed']};
 function townOffer(s){
+ if(s.kind==='hive')return ['honeyJar','Honey'];
+ if(s.kind==='trail'&&s.index)return outingOffer(s.index);
  if(s.face)return ['home','Enter'];
  if(s.kind==='host')return ['talk',farm.friends[s.index]?'Talk':'Meet'];
  if(s.kind==='jobTable')return ['heart','Chores'];

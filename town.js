@@ -18,10 +18,7 @@ const exterior={places,blockers,people:[]};
 const doors={},sprays=[],streetLights=[],hands=[];
 let room=null,world,activePeople=exterior.people;
 const inTown=()=>!room&&pos.x>17;
-function board(parent,text,x,y,z,w,h,paint){
- const g=group(parent,x,y,z);
- box(g,timber,0,0,0,w+.09,h+.1,.115);
- box(g,cream,0,0,.051,w,h,.072);
+function boardPaint(text,paint){
  const c=document.createElement('canvas');c.width=512;c.height=128;
  const ctx=c.getContext('2d');ctx.fillStyle='#'+paint.toString(16).padStart(6,'0');ctx.fillRect(0,0,512,128);
  const shade=ctx.createLinearGradient(0,0,0,128);
@@ -34,7 +31,17 @@ function board(parent,text,x,y,z,w,h,paint){
   ctx.save();ctx.translate(x,64);ctx.rotate(pi/4);ctx.fillStyle='#ffd970';ctx.fillRect(-7,-7,14,14);ctx.restore()
  }
  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
- shape(g,geo('plane',()=>new T.PlaneGeometry()),new T.MeshBasicMaterial({map:tex}),0,0,.091,w-.094,h-.094,1);
+ return new T.MeshBasicMaterial({map:tex})
+}
+// A single timber sign with lettering on the visible sides.
+function board(parent,text,x,y,z,w,h,paint,back='',depth=.115){
+ const g=group(parent,x,y,z),front=boardPaint(text,paint);
+ box(g,timber,0,0,0,w+.09,h+.1,depth);
+ for(const side of back?[1,-1]:[1]){
+  const m=side===1||back===text?front:boardPaint(back,paint);
+  box(g,cream,0,0,side*(depth/2-.0065),w,h,.072);
+  shape(g,geo('plane',()=>new T.PlaneGeometry()),m,0,0,side*(depth/2+.0335),w-.094,h-.094,1).rotation.y=side<0?pi:0
+ }
  return g
 }
 function crate(g,x,y,z,id){
@@ -134,14 +141,14 @@ function signpost(x,z,angle,label){
  const post=group(p);box(post,timber,0,.96,0,.194,1.94,.187);
  oval(post,honey,0,1.972,0,.265);
  for(let j=0;j<3;j++)blooms(post,between(-.449,.475),0,.28,.213,j?0xffce34:0xfff5f1);
- bake(post);board(p,label,0,1.447,.102,1.92,.608,0x196e63);
+ bake(post);
  const reverse=label==='TOWN →'?'← TOWN':label==='← FARM'?'FARM →':label;
- board(p,reverse,0,1.447,-.102,1.92,.608,0x196e63).rotation.y=pi;
+ board(p,label,0,1.447,0,1.92,.608,0x196e63,reverse,.22);
  hideable(p,x,z,.94,.94,2.14).sign=true;
  block(x,z,.18,.18)
 }
 function neighbour(parent,list,id,x,z,angle,kind='friend'){
- const look=villagers[id],a=farmer({...look,npc:true});
+ const look=villagers[id],a=farmer({...look,npc:true,visitor:kind==='friend'});
  parent.add(a.root);a.root.position.set(x,0,z);a.root.rotation.y=angle;
  const s=spot(kind,x,z,1.94,2.15,id);
  if(kind==='keeper')block(x,z,.34,.34);

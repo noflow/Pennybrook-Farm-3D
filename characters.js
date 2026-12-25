@@ -90,7 +90,7 @@ function farmer(look){
   legs.push({l,foot,s});arms.push({a,elbow,s})
  }
  const grip=group(arms[1].elbow,.043,-.244,.049),can=group(grip,0,-.15,.035);
- if(!look.npc){
+ if(!look.npc||look.visitor){
   const teal=0x2daaba;
   tube(can,teal,0,-.138,0,.177,.19,.307);
   tube(can,0x176077,0,.021,0,.161,.16,.011,20);
@@ -104,7 +104,7 @@ function farmer(look){
   }
   bake(can,false)
  }
- const surface=look.npc?null:tube(can,0x75effa,0,.029,0,.15,.15,.005,16);
+ const surface=look.npc&&!look.visitor?null:tube(can,0x75effa,0,.029,0,.15,.15,.005,16);
  const heroTool=look.npc?null:group(root);
  if(heroTool)heroTool.visible=false;
  grip.visible=false;

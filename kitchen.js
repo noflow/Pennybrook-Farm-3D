@@ -4,7 +4,9 @@ Object.assign(art,{
  supper:'<path stroke-width="3" d="M3 25h26"/><path fill="#ffc655" d="M4 22q1-14 12-14t12 14Z"/><path stroke="#fff6c9" stroke-width="3" d="M9 17q1-4 5-5"/><circle cx="16" cy="6" r="2.5" fill="#db7950"/>'
 });
 // One inventory adapter for crop stacks, animal products, fruit and forage.
-const foodBins={};
+art.honeyJar='<path fill="#f3991c" d="M8 8h16l-1 3q5 3 5 8v6q0 4-5 4H9q-5 0-5-4v-6q0-5 5-8Z"/><path fill="#ffdf7b" d="M8 9q-4 0-2-6h20q2 6-2 6Z"/><path fill="#fff1bc" d="M4 17h24v8H4z"/><path fill="#ffbb24" d="m11 21 3-4h4l3 4-3 4h-4Z"/><path stroke="#fffbc4" d="m10 12-2 2"/>';
+extras.Honey={icon:'honeyJar',price:15};
+const foodBins={Honey:{icon:'honeyJar',key:'Honey'}};
 seeds.forEach((s,i)=>{foodBins[s.name]={icon:s.icon,bin:farm.goods,key:i}});
 for(const id of ['cow','hen']){
  const icon=animalTypes[id].product;
@@ -25,6 +27,7 @@ const dishes=[
  ['Berry jam',{Berries:2,Strawberry:1},47,'#bc5289','Simmer','berryWild'],
  ['Orchard salad',{Pear:1,Peach:1,Plum:1},56,'#f3b151','Toss','apple'],
  ['Cherry punch',{Cherry:1,Orange:1},42,'#db5063','Mix','apple'],
+ ['Honey carrots',{Carrot:1,Honey:1},45,'#e89327','Roast','carrot'],
  ['Sunbeam soup',{Corn:1,Carrot:1},71,'#ffbe39','Stir','corn',2],
  ['Orchard pancakes',{Apple:1,Egg:1,Milk:1},58,'#f19b3f','Fold','apple',3]
 ].map(([name,cost,price,color,verb,icon,teacher],i)=>{
@@ -44,7 +47,7 @@ farm.cooked??={};farm.fullHarvests??=0;
 const foodCount=k=>{const f=foodBins[k];return (f.bin||farm.crate)[f.key]||0};
 const pantryCount=k=>farm.pantry[k]||0;
 const kitchenCount=k=>foodCount(k)+(pantryOpen()?pantryCount(k):0);
-const recipeKnown=d=>d.teacher==null||farm.friends[d.teacher]?.chapter===3;
+const recipeKnown=d=>d.cost.Honey?!!farm.apiary?.jars:d.teacher==null||farm.friends[d.teacher]?.chapter===3;
 const readyDish=d=>recipeKnown(d)&&Object.entries(d.cost).every(([k,n])=>kitchenCount(k)>=n);
 const cookCount=()=>dishes.filter(readyDish).length;
 const mealCount=()=>dishes.reduce((n,d)=>n+(farm.crate[d.name]||0),0);
@@ -89,6 +92,7 @@ function dishPage(d){
   if(!pantryOpen()&&pantryCount(missing))option('chest','Place your pantry chest','Use your stored ingredients',()=>homeTrip('chestDesign'));
   if(field)option(field.icon,'Visit crop fields','Grow and harvest '+missing.toLowerCase()+' first',fieldPanel);
   else if(missing==='Egg'||missing==='Milk')option('barn','Visit the barn','Collect '+missing.toLowerCase()+' from your animals',()=>goTo('barn'));
+  else if(missing==='Honey')option('honeyJar','Honey Meadow','Collect honey from the hives',()=>goTo('trail2'));
   else if(foodBins[missing].bin===craft.bag)option(foodBins[missing].icon,'Find '+missing.toLowerCase(),'Gather in the woods',()=>showResource(foodBins[missing].key));
   else option('apple','Visit the orchard','Grow and harvest fruit',()=>goTo('orchard'))
  }

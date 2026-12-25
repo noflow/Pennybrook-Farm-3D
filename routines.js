@@ -36,7 +36,9 @@ function cottageWalk(f,other){
  if(f.id===3)path.push([28.56,3.84]);
  return path
 }
-const townTracks=dayPlans.map((plan,id)=>plan.map(([at,key,activity],i)=>{
+let townTracks;
+function compilePlans(plans){
+ townTracks=plans.map((plan,id)=>plan.map(([at,key,activity],i)=>{
  const [x,z,label,face]=townStops[key],inside=key===shops[id-2]?.id;
  const from=plan[Math.max(0,i-1)][1],start=townStops[from];
  const path=[start];
@@ -45,7 +47,10 @@ const townTracks=dayPlans.map((plan,id)=>plan.map(([at,key,activity],i)=>{
  const a=start,b=townStops[key],west=side(a),east=side(b),r=row(a),s=row(b);
  const excursion=[from,key].find(k=>k==='blooms'||k==='pond');
  const visit=cottageAt(from)||cottageAt(key);
- if(visit&&from!==key){
+ if(from==='myFarm'||key==='myFarm'){
+  const lane=[[20.1,-3.9],[10,-3.9],[6,-3.9],[4,-4.24],[-5.24,-4.28]];
+  path.push(...(from==='myFarm'?lane.reverse():lane))
+ }else if(visit&&from!==key){
   const outward=from===visit.house,way=cottageWalk(visit,outward?key:from);
   path.push(...(outward?way:way.reverse()))
  }else if(excursion){
@@ -66,22 +71,24 @@ const townTracks=dayPlans.map((plan,id)=>plan.map(([at,key,activity],i)=>{
  for(let j=1;j<path.length;j++){
   const [x0,z0]=path[j-1],[x1,z1]=path[j],length=Math.hypot(x1-x0,z1-z0);
   if(length<.001)continue;
-  const duration=length*3/(1.64+.085*id);
+  const duration=length*3/(from==='myFarm'||key==='myFarm'||at===690&&key==='gate'?2.12:1.64+.085*id);
   legs.push({x0,z0,x1,z1,turn:Math.atan2(x1-x0,z1-z0),start:time,end:time+duration});time+=duration
  }
  return {at,arrive:time,key,label,activity,face,x,z,inside,home:!!cottageAt(key),legs}
 }));
+}
 function routine(id,minutes=farm.minutes){
  const plan=townTracks[id];
  let i=plan.length-1;
  while(i>0&&minutes<plan[i].at)i--;
  const stop=plan[i],leg=stop.legs.find(l=>l.end>minutes);
- if(!leg)return stop;
+ if(!leg)return stop.key==='myFarm'?helperPose(stop,minutes):stop;
  const t=clamp((minutes-leg.start)/(leg.end-leg.start),0,1);
- return {...stop,inside:false,home:false,walking:true,face:leg.turn,x:mix(leg.x0,leg.x1,t),z:mix(leg.z0,leg.z1,t)}
+ return {...stop,inside:false,home:false,walking:true,speed:3*Math.hypot(leg.x1-leg.x0,leg.z1-leg.z0)/(leg.end-leg.start),face:leg.turn,x:mix(leg.x0,leg.x1,t),z:mix(leg.z0,leg.z1,t)}
 }
 function nowAt(id){
  const r=routine(id);
+ if(r.job)return r.label+' · '+r.activity;
  return r.walking?'Walking to '+r.label:r.label+' · '+r.activity
 }
 // A personal item on the free hand keeps the other arm available to wave.
@@ -127,14 +134,17 @@ function syncPeople(dt=0){
   const t=clock+id*1.67,near=dist(pos,s)<3.3;
   if(near&&!a.greeted)a.hello=clock;
   a.greeted=near;
-  const wave=near?Math.sin(pi*clamp((clock-a.hello)/1.58,0,1)):0;
-  const face=near&&(!r.walking||destination===s)?Math.atan2(pos.x-a.root.position.x,pos.z-a.root.position.z):
+  const pair=townChat(id),speaking=pair&&pair.speaker===id;
+  const wave=r.job?0:pair?(speaking?.53+.28*Math.sin(clock*4):0):near?Math.sin(pi*clamp((clock-a.hello)/1.58,0,1)):0;
+  const face=pair||r.job?r.face:near&&(!r.walking||destination===s)?Math.atan2(pos.x-a.root.position.x,pos.z-a.root.position.z):
    r.walking?r.face:(keeper||host?angle:r.face)+.22*Math.sin(.73*t);
   a.root.rotation.y=dt?nearAngle(a.root.rotation.y,face,1-Math.exp(-dt*8)):face;
   const busy=!near&&!r.walking&&/Tending|Planting|Checking|Mending|Picking|Collecting|Filling|Counting|Sorting|Carving|Polishing/.test(r.activity);
   const reach=keeper?(busy?.41+.39*Math.sin(t*3.3):0):
    (id===3?.21:.43)+(busy?.18*Math.sin(t*2.9):0);
-  a.animate(dt,t,r.walking?1.64+.085*id:0,false,{wave,reach,kneel:busy&&!keeper?reach*.58:0});
+  a.animate(dt,t,r.walking?(r.speed||1.64+.085*id):0,false,{wave,reach,kneel:busy&&!keeper?reach*.58:0,...r.pose});
+  if(npc.prop)npc.prop.visible=!r.job;
+  if(pair&&!speaking)a.head.rotation.x+=.08*Math.sin(t*4);
   if(npc.prop)npc.prop.rotation.x=-a.body.rotation.x-a.leftHand.parent.rotation.x-a.leftHand.rotation.x+.04*Math.sin(t*3.2);
   a.head.rotation.z=.046*Math.sin(1.75*t)
  }
