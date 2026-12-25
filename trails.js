@@ -25,7 +25,7 @@ function trailPanel(){
   option(['drop','tent','bee'][i],s.title+(seen?'  ✓':''),seen?'Walk back  ·  '+s.prize+' unlocked':s.hint,()=>goTo('trail'+i))
  }
  option('wood','Cedar Woods','Chop trees, mine stone and forage',()=>goTo('woods'));
- option('mine','Starfall Mine','Follow the rail tracks to the mountain',()=>goTo('mine'));
+ option('mine','Starfall Mine','6 levels  ·  Follow the rails north of West Orchard',()=>goTo('mine'));
  option('workshop',craft.built?'Workshop':'Workshop lot','South of the fields',workshopTrip);
  option('home','Return to the fields','Walk back to the farm',()=>goTo('farm'));
  option('build','Design farm','Place your discoveries',openStudio)

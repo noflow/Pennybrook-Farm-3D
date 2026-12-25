@@ -20,7 +20,7 @@ const countGoods=()=>farm.goods.reduce((a,b)=>a+b,0)+produce.reduce((n,id)=>n+fa
 function goTo(kind){
  if(typeof kind==='number')return visitNeighbour(kind);
  closePanel();
- if(room?.id==='mine'&&kind==='mine')return craftBook();
+ if(room?.id==='mine'&&kind==='mine')return minePanel();
  if(room?.id==='workshop'&&kind==='workshop')return travel(benchSpot,true);
  if(room?.id===kind)return travel(places.find(s=>s.kind===(roomType(kind)?'keeper':kind==='home'?'bed':'feed')),true);
  if(room)leaveRoom();
@@ -34,7 +34,13 @@ function travelHud(){
  const name=room?'Exit':inTown()||inWilds()?'Farm':'Town';
  updateText('#town',icon(room?'exit':name==='Farm'?'home':'town')+name);
  $('#town').setAttribute('aria-label',name);
- const heading=room?roomTitle(room.id):inTown()?'Pennybrook Square':areaName();
+ const underground=room?.id==='mine';
+ if(underground){
+  const n=mining.level;
+  updateText('#mineLift',icon('mineLift')+'Lift · '+(n+1)+icon('next'));
+  $('#mineLift').classList.toggle('unlocked',nextFloorReady(n+1))
+ }
+ const heading=underground?mineFloors[mining.level].name:room?roomTitle(room.id):inTown()?'Pennybrook Square':areaName();
  $('#where').hidden=!heading;
  if(heading)updateText('#where',heading)
 }
@@ -66,7 +72,7 @@ function bagPanel(){
  option('compass','Explore the valley',foundCount()+' of 3 landmarks discovered',trailPanel);
  option('home','Farm projects','Upgrade your house and barn or expand your land',projectPanel);
  option('town','Town guide','Shops and neighbours  ·  '+Object.keys(farm.friends).length+' of 5 met',townPanel);
- option('basket','Harvest Market','Walk to town  ·  Sell for '+(value()+countGoods()*3)+' coins',()=>goTo('produce'));
+ option('basket','Harvest Market','Walk to town  ·  '+(treasures.some(k=>owned(k))?'Sell harvest and minerals':'Sell for '+(value()+countGoods()*3)+' coins'),()=>goTo('produce'));
  option('sprout','Walk to the garden',farm.harvest+' crops harvested',()=>goTo('garden'));
  option('sprout','Crop fields',farm.beds.length+' plots  ·  Check crops or buy land',fieldPanel);
  option('barn','Visit the barn',farm.feed===farm.day?'Milk, eggs and wool':'Feed the animals',()=>goTo('barn'));
@@ -110,6 +116,8 @@ function marketPanel(status=''){
   farm.coins+=amount;saveFarm();marketPanel('Earned '+amount+' coins')
  }
  option('coin',total?'Sell all  ·  '+total+' coins':'Your basket is empty',total?items():'Bring crops, fruit, milk, eggs, wool or fish.',()=>sell(-1),!total);
+ const stones=treasures.reduce((n,k)=>n+owned(k),0);
+ option('diamond','Mineral counter',stones?stones+' to sell  ·  Kept separate from your harvest':'Buyers for gemstones, silver and platinum',()=>mineralCounter());
  for(const id of produce){
   const p=farm.pals[id],type=animalTypes[id],price=type.price+bonus;
   if(p.count)option(type.product,id==='cow'?'Sell 1 jug of milk':id==='hen'?'Sell 1 egg':'Sell 1 fleece',price+' coins  ·  '+p.count+' in bag',()=>{

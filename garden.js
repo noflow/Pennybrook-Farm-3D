@@ -236,6 +236,7 @@ function workBed(s){
  drawBed(i);saveFarm()
 }
 function chore(s){
+ if(s.kind==='mineLift')return minePanel();
  if(s.kind==='site')return sitePlan();
  if(s.kind==='gather')return startGather(s);
  if(s.kind==='benchSpot')return craftBook('plans');

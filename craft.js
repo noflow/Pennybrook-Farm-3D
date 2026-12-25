@@ -56,19 +56,17 @@ const wildSpots={
  berryWild:[[-32.6,3.9],[-34,13.2],[-36.8,6.3],[-39.2,-7.8]],
  mushroom:[[-42,-1.1],[-41.8,-8.2],[-40.6,-11.6],[-46.7,3.8]]
 };
-const veinCoords={copper:[[-3.84,1.59],[3.78,1.5]],iron:[[-3.7,-1.53],[3.62,-1.66]],gold:[[-1.26,-2.86],[1.18,-2.83]]};
 function clearForGather(x,z){
  if(craftingArea(x,z))return true;
  return Object.values(wildSpots).some(row=>row.some(([a,b])=>Math.abs(a-x)<1.92&&Math.abs(b+.58-z)<2.28))
 }
 function nextResource(k){
- const list=(veinCoords[k]?shaft:gathered).filter(s=>s.mat===k&&!picked(s));
+ const list=(minerals[k]?shaft:gathered).filter(s=>s.mat===k&&!picked(s));
  return list.sort((a,b)=>dist(pos,a)-dist(pos,b))[0]
 }
 function findMaterial(k){
- if(needsPick(k))return recipePage('pickaxe');
- if(veinCoords[k]&&room?.id!=='mine')return goTo('mine');
- if(!veinCoords[k]&&room)leaveRoom();
+ if(minerals[k])return findMineral(k);
+ if(room)leaveRoom();
  const s=nextResource(k);
  if(!s)return showResource(k);
  closePanel();travel(s,true)
@@ -87,7 +85,7 @@ function tabRow(choices,selected,fn){
 }
 function supplyGrid(cost=null){
  const grid=document.createElement('div');grid.className=cost?'supplies cost':'supplies';
- for(const k of Object.keys(cost||resources)){
+ for(const k of Object.keys(cost||resources).filter(k=>cost||!minerals[k]?.price)){
   const card=document.createElement('button'),n=owned(k),want=cost?.[k];
   const ok=want&&n>=want;
   card.className=ok?'enough':'';
@@ -97,19 +95,15 @@ function supplyGrid(cost=null){
  content.append(grid)
 }
 function showResource(k,back){
- const [title,where,tool,tier]=resources[k],vein=!!veinCoords[k];
+ if(minerals[k])return mineralPage(k,back);
+ const [title,where,tool]=resources[k];
  dialog(title,k,'kit');
  note(where+'  ·  '+owned(k)+' in your bag');
- const keys=k==='wood'?gathered.filter(s=>s.timber).map(s=>s.key):(veinCoords[k]||wildSpots[k]).map((_,i)=>k+i);
+ const keys=k==='wood'?gathered.filter(s=>s.timber).map(s=>s.key):wildSpots[k].map((_,i)=>k+i);
  const left=keys.filter(id=>!(craft.taken[id]>farm.day)).length;
  const returns=Math.min(...keys.map(id=>craft.taken[id]||0));
- if(needsPick(k)){
-  note('You need the '+ranks[tier].toLowerCase()+' pickaxe for this seam.');
-  option('pickaxe','Upgrade pickaxe','See what you need',()=>recipePage('pickaxe'))
- }else if(left){
-  const enter=vein&&room?.id!=='mine';
-  option(tool||k,enter?'Enter Starfall Mine':'Find '+title.toLowerCase(),left+' left  ·  '+(enter?'Tap an ore marker inside':tool?kitName(tool)+' equipped':'Walk over and pick it'),()=>findMaterial(k))
- }else note('Gathered them all! More on day '+returns+'.');
+ if(left)option(tool||k,'Find '+title.toLowerCase(),left+' left  ·  '+(tool?kitName(tool)+' equipped':'Walk over and pick it'),()=>findMaterial(k));
+ else note('Gathered them all! More on day '+returns+'.');
  if(k==='wood')note('Tap a tree to chop it. It grows back in four nights. Tap a stump or young tree to check its progress.');
  if(tool)note('Your farmer swings automatically. Tap Strike in the green zone for a bonus.');
  else note('These grow back overnight. Use them for garden designs and forest hampers.');
@@ -122,9 +116,10 @@ function craftBook(page='bag'){
  if(page==='bag'){
   if(!craft.built)option('workshop','Build a workshop',owned('wood')+' / 6 wood  ·  '+owned('rock')+' / 4 stone',sitePlan);
   else option('workshop',room?.id==='workshop'?'Use the workbench':'Visit the workshop','Make new gear and garden designs',workshopTrip);
+  option('mineLift',room?.id==='mine'?'Mine lift':'Starfall Mine','6 levels  ·  '+(mining.deepest+1)+' reached  ·  '+kitName('pickaxe'),minePanel);
+  option('diamond','Mineral collection',knownMinerals()+' of '+mineKeys.length+' found  ·  Ores and gems',mineralBook);
   note('Tap a material to find it. Supplies stay safe when you sell your harvest.');
   supplyGrid();
-  option('mine','Starfall Mine','Copper, iron and gold  ·  North of the orchard',()=>goTo('mine'));
   option('wood','Cedar Woods','Head west past the orchard for trees and rocks',()=>goTo('woods'))
   }else if(page==='plans'||page==='furniture'){
   const indoor=page==='furniture';
@@ -173,7 +168,7 @@ function recipePage(k){
  const gear=k==='axe'||k==='pickaxe',level=craft[k],category=gear?'tools':indoorRecipes[k]?'furniture':'plans';
  if(gear&&level>=3)return craftBook('tools');
  const metal=['copper','iron','gold'][level];
- const [title,cost,desc]=gear?[ranks[level+1]+(k==='axe'?' axe':' pickaxe'),{[metal]:3,wood:level+2,rock:level+1},k==='axe'?'Gather more wood from each tree.':level<2?'Break '+(level?'gold':'iron')+' seams and collect more from each rock.':'Gather the most ore with a single swing.']:craftRecipes[k];
+ const [title,cost,desc]=gear?[ranks[level+1]+(k==='axe'?' axe':' pickaxe'),{[metal]:3,wood:level+2,rock:level+1},k==='axe'?'Gather more wood from each tree.':level<2?'Break '+(level?'gold':'iron')+' seams and collect more from each rock.':'Reach Frostfall and Starfall Heart. Break platinum and diamonds.']:craftRecipes[k];
  dialog(title,k,'kit');note(desc);
  if(!gear&&k!=='hamper'&&craft.made[k]){
   if(k==='flask')note('Equipped  ·  Your can holds '+capacity()+' pours.');
@@ -203,7 +198,8 @@ function recipePage(k){
    if(craftPieces.includes(k))option(k,'Place in Design','Your new design is reusable',()=>designNew(k));
    if(k==='hamper')option('basket','Harvest Market','Sell your hamper to Rosie',()=>goTo('produce'));
    if(gear){
-    const next=k==='axe'?'wood':craft.pickaxe===1?'iron':'gold';
+    const next=k==='axe'?'wood':craft.pickaxe===1?'iron':craft.pickaxe===2?'gold':'platinum';
+    if(k==='pickaxe')option('mineLift','Starfall Mine','See your new levels and minerals',minePanel);
     option(next,'Find '+resources[next][0].toLowerCase(),'Try your new tool',()=>findMaterial(next))
    }
    option('build','Back to workbench','More recipes',()=>craftBook(category))

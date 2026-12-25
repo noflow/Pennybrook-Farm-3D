@@ -8,14 +8,15 @@
 <meta name="apple-mobile-web-app-title" content="Pennybrook 3D">
 <title>Pennybrook Farm 3D</title>
 <link rel="icon" href="sprout.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=timber1">
-<link rel="stylesheet" href="animals.css?v=timber1">
-<link rel="stylesheet" href="year.css?v=timber1">
-<link rel="stylesheet" href="classic.css?v=timber1">
-<link rel="stylesheet" href="studio.css?v=timber1">
-<link rel="stylesheet" href="craft.css?v=timber1">
-<link rel="stylesheet" href="friends.css?v=timber1">
-<link rel="stylesheet" href="cottage.css?v=timber1">
+<link rel="stylesheet" href="style.css?v=depths1">
+<link rel="stylesheet" href="animals.css?v=depths1">
+<link rel="stylesheet" href="year.css?v=depths1">
+<link rel="stylesheet" href="classic.css?v=depths1">
+<link rel="stylesheet" href="studio.css?v=depths1">
+<link rel="stylesheet" href="craft.css?v=depths1">
+<link rel="stylesheet" href="friends.css?v=depths1">
+<link rel="stylesheet" href="cottage.css?v=depths1">
+<link rel="stylesheet" href="mine.css?v=depths1">
 </head>
 <body>
 <canvas id="view" aria-label="Pennybrook Farm 3D. Walk with the stick or arrow keys, drag to look around, or tap a place to walk there."></canvas>
@@ -23,6 +24,7 @@
 <div id="hud" hidden>
 <header><div class="left"><button id="avatar" aria-label="Customize farmer"><canvas id="face" width="108" height="108" aria-hidden="true"></canvas></button><button id="time" aria-label="Farm clock"></button><button id="can" aria-label="Watering can"></button></div>
 <div class="right"><button id="wallet" aria-label="Farm bag"></button><button id="bag" aria-label="Backpack" data-icon="bag"></button><button id="menu" aria-label="Help and settings" data-icon="menu"></button></div></header>
+<button id="mineLift" hidden></button>
 <button id="goal"></button><button id="design" aria-label="Design farm"></button>
 <button id="town" aria-label="Town"></button>
 <button id="jump" aria-label="Jump" data-icon="jump"></button>
@@ -58,47 +60,49 @@
 </dialog>
 <script>window.addEventListener('error',function(){if(!document.getElementById('loading').hidden)document.getElementById('loadStatus').textContent='The valley couldn’t open. Refresh in a browser with WebGL enabled.'})</script>
 <script src="three.min.js"></script>
-<script src="engine.js?v=timber1"></script>
-<script src="finish.js?v=timber1"></script>
-<script src="land.js?v=timber1"></script>
-<script src="buildings.js?v=timber1"></script>
-<script src="characters.js?v=timber1"></script>
-<script src="seasons.js?v=timber1"></script>
-<script src="garden.js?v=timber1"></script>
-<script src="town.js?v=timber1"></script>
-<script src="inside.js?v=timber1"></script>
-<script src="hud.js?v=timber1"></script>
-<script src="shops.js?v=timber1"></script>
-<script src="details.js?v=timber1"></script>
-<script src="breeze.js?v=timber1"></script>
-<script src="animals.js?v=timber1"></script>
-<script src="chores.js?v=timber1"></script>
-<script src="calendar.js?v=timber1"></script>
-<script src="fishing.js?v=timber1"></script>
-<script src="projects.js?v=timber1"></script>
-<script src="village.js?v=timber1"></script>
-<script src="motion.js?v=timber1"></script>
-<script src="sound.js?v=timber1"></script>
-<script src="lake-art.js?v=timber1"></script>
-<script src="barn-art.js?v=timber1"></script>
-<script src="puppy-art.js?v=timber1"></script>
-<script src="classic.js?v=timber1"></script>
-<script src="puppy.js?v=timber1"></script>
-<script src="fields.js?v=timber1"></script>
-<script src="trails.js?v=timber1"></script>
-<script src="homestead.js?v=timber1"></script>
-<script src="craft.js?v=timber1"></script>
-<script src="gather.js?v=timber1"></script>
-<script src="workshop.js?v=timber1"></script>
-<script src="yard.js?v=timber1"></script>
-<script src="studio.js?v=timber1"></script>
-<script src="cottage.js?v=timber1"></script>
-<script src="kitchen.js?v=timber1"></script>
-<script src="furnish.js?v=timber1"></script>
-<script src="routines.js?v=timber1"></script>
-<script src="friendship.js?v=timber1"></script>
-<script src="forestry.js?v=timber1"></script>
-<script src="impacts.js?v=timber1"></script>
-<script src="game.js?v=timber1"></script>
+<script src="engine.js?v=depths1"></script>
+<script src="finish.js?v=depths1"></script>
+<script src="land.js?v=depths1"></script>
+<script src="buildings.js?v=depths1"></script>
+<script src="characters.js?v=depths1"></script>
+<script src="seasons.js?v=depths1"></script>
+<script src="garden.js?v=depths1"></script>
+<script src="town.js?v=depths1"></script>
+<script src="inside.js?v=depths1"></script>
+<script src="hud.js?v=depths1"></script>
+<script src="shops.js?v=depths1"></script>
+<script src="details.js?v=depths1"></script>
+<script src="breeze.js?v=depths1"></script>
+<script src="animals.js?v=depths1"></script>
+<script src="chores.js?v=depths1"></script>
+<script src="calendar.js?v=depths1"></script>
+<script src="fishing.js?v=depths1"></script>
+<script src="projects.js?v=depths1"></script>
+<script src="village.js?v=depths1"></script>
+<script src="motion.js?v=depths1"></script>
+<script src="sound.js?v=depths1"></script>
+<script src="lake-art.js?v=depths1"></script>
+<script src="barn-art.js?v=depths1"></script>
+<script src="puppy-art.js?v=depths1"></script>
+<script src="classic.js?v=depths1"></script>
+<script src="puppy.js?v=depths1"></script>
+<script src="fields.js?v=depths1"></script>
+<script src="trails.js?v=depths1"></script>
+<script src="homestead.js?v=depths1"></script>
+<script src="craft.js?v=depths1"></script>
+<script src="gather.js?v=depths1"></script>
+<script src="workshop.js?v=depths1"></script>
+<script src="yard.js?v=depths1"></script>
+<script src="studio.js?v=depths1"></script>
+<script src="cottage.js?v=depths1"></script>
+<script src="kitchen.js?v=depths1"></script>
+<script src="furnish.js?v=depths1"></script>
+<script src="routines.js?v=depths1"></script>
+<script src="friendship.js?v=depths1"></script>
+<script src="forestry.js?v=depths1"></script>
+<script src="impacts.js?v=depths1"></script>
+<script src="mine.js?v=depths1"></script>
+<script src="caverns.js?v=depths1"></script>
+<script src="game.js?v=depths1"></script>
 </body>
 </html>

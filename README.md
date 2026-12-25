@@ -76,9 +76,27 @@ Open **Backpack → Gather & craft → Build a workshop** or press **R** for the
 - Tap any mature tree in the playable valley to chop it. Watch for wood chips on each hit. Tap a stump or young tree to see how much longer it needs. A cut tree grows from a stump to a shoot, a sapling, a young tree and finally a mature tree over four nights.
 - In West Orchard, tap a mature tree to pick fruit or choose **Chop for wood** and confirm. Any ripe fruit goes into your bag. The same variety grows back in four nights.
 - Tap a material in your backpack to find more. Look for rock and ore fragments when the pickaxe lands. Rocks return after two nights. Berries, mushrooms, wildflowers and mine seams return the next morning.
-- Visit **Starfall Mine** north of the orchard. Start with the orange copper seams. Make a copper pickaxe to mine iron and an iron pickaxe to mine gold. Upgrade both tools to get more materials in fewer swings.
 - Make a water flask for two extra pours per refill. Craft a cedar chair, a marina fence, a rose arch, a picnic table or a star tile once to use it repeatedly in **Design**.
 - Turn two berries, two mushrooms and one wildflower into a forest hamper. Rosie pays **28 coins** per hamper at Harvest Market. **Sell all** keeps your raw materials and tools.
+
+## Starfall Mine
+
+Walk north of West Orchard or open **Backpack → Gather & craft → Starfall Mine**. Tap a seam to walk over and mine it. Start with the two orange copper seams and save the ore for a better pickaxe at the workshop.
+
+Mine **two seams** on a level and meet the next level’s pickaxe requirement to go deeper. Tap **Lift** or the cage at the back to ride. Your progress carries over between visits and across days. You can revisit unlocked levels for free or use **Exit** to get back to the mountain trail from any depth.
+
+| Level | Minimum pickaxe | New finds |
+| --- | --- | --- |
+| 1 · Copper Cross | Basic | Copper, quartz and iron (iron requires a copper pickaxe) |
+| 2 · Moss Hollow | Basic | Silver |
+| 3 · Violet Grotto | Copper | Amethyst |
+| 4 · Ember Vault | Iron | Gold, ruby and emerald |
+| 5 · Frostfall | Gold | Platinum and sapphire |
+| 6 · Starfall Heart | Gold | Diamond and starstone |
+
+All six seams on each level refill every morning. One of them rotates through a different set of finds. Look for a pink **starstone** on level 6 every third day starting on day 2. Your **Mineral collection** shows where to find all 12 minerals and when the next starstone is due.
+
+Sell gems, silver and platinum one at a time at **Harvest Market → Mineral counter**. Selling keeps your discoveries in the collection. Copper, iron and gold stay in your crafting supplies.
 
 ## Inside the farmhouse
 

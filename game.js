@@ -163,6 +163,11 @@ function tapWorld(x,y){
   petPanel('dog');return
  }
  if(room?.id==='home'&&tapFitting(x,y))return;
+ if(room?.id==='mine'&&!work){
+  const a=project(0,3.53,-3.2),b=project(0,.05,-3.2);
+  if(Math.abs(x-a.x)<Math.max(21,Math.abs(b.y-a.y)*.4)&&y>a.y-8&&y<b.y+4)
+   return travel(places.find(s=>s.kind==='mineLift'),true)
+ }
  if(tapGather(x,y))return;
  if(!room&&pos.x<-13&&tapTree(x,y))return;
  if(!room&&pos.x>14){
@@ -432,6 +437,7 @@ function view(dt){
  targetRing.visible=!!destination;
  if(destination)targetRing.position.set(destination.x,.066+ground(destination.x,destination.z),destination.z)
 }
+const mineLight=new T.Color();
 const moonlight=new T.Color(0x9abfff),sunset=new T.Color(0xffaf83),nightBlue=new T.Color(0x243065),dusk=new T.Color(0xdc8490),night=new T.Color(0x080f3d);
 const windows=[];
 const smoke=Array.from({length:5},()=>{
@@ -466,6 +472,12 @@ for(const side of [-1,1]){
 }
 function light(){
  surface.time.value=clock;surface.dusk.value=0;
+ if(room?.id==='mine'){
+  const f=mineFloors[mining.level];
+  ambient.color.setHex(0xfff5ff).lerp(mineLight.setHex(f.tint),.23);
+  ambient.groundColor.setHex(0xffddbd);ambient.intensity=1.82;
+  sun.color.setHex(0xfff4df);sun.intensity=1.96;return
+ }
  if(room){
   const night=clamp((farm.minutes-1000)/200,0,1);
   sun.color.setHex(0xffefd6).lerp(sunset,night);sun.intensity=1.76-.23*night;
@@ -517,6 +529,7 @@ function markers(){
    visible=visible&&!picked(s)&&s.root.visible&&d<(room?8:7.95);
    if(work?.type==='gather')visible=false
   }
+  if(s.kind==='mineLift')visible=false;
   if(s.kind==='friend')visible=visible&&!s.away&&d<8.9;
   if(s.kind==='festival')visible=visible&&fairDay();
   if(s.kind==='fish'||s.kind==='orchard'||s.kind==='fields')visible=visible&&d<9;

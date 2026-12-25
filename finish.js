@@ -40,7 +40,7 @@ const paintMap=tileSurface(),surface={
 };
 const areas=new Map();
 function selectSurface(id,objects,preview=false){
- const indoor=!!id,key=preview?'designer':id||'outside';
+ const indoor=!!id,key=preview?'designer':id==='mine'?'mine'+mining.level:id||'outside';
  if(!areas.has(key)){
   // Red stores soft contact shade. Green stores the pool of light under each lamp.
   const w=indoor?12:96,h=indoor?10:80,x=indoor?-6:-55,z=indoor?-5:-43;

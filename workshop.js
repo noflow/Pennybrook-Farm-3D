@@ -121,33 +121,6 @@ function workroom(g,root){
  block(0,-1.83,4.044,1.34);
  benchSpot=spot('benchSpot',0,-.473,1.955,1.32)
 }
-function mineroom(g,root){
- box(g,0x54475a,0,-.178,0,10.928,.411,8.986);
- for(let j=0;j<7;j++)box(g,0x98694e,0,.047,3.465-j*.63,1.675,.07,.276);
- for(const a of [-1,1]){
-  box(g,0x909ba5,.527*a,.091,1.58,.098,.072,4.509);
-  for(let j=0;j<6;j++){
-   const h=4.644-j*.744;
-   gem(g,j%2?0x41425e:0x665e79,a*5.311,h*.377,-3.716+j*1.49,1.721,h*1.671,2.78,1)
-  }
-  for(const z of [-3.61,.11]){
-   const x=a*(z<0?2.756:4.801);
-   box(g,timber,x,1.74,z,.363,3.464,.366);
-   box(g,0x4c4d60,x,.338,z,.428,.72,.441);
-   lantern(g,x,2.392,z+.253);
-   const light=lightSprite(root,x,2.396,z+.511,2.45,2.615,0xff9227);light.material.opacity=.68
-  }
-  for(let i=0;i<12;i++)gem(g,i%2?0x847696:0x7d7380,a*(2.2+1.68*Math.cos(i*1.38)),.046,3.327*Math.sin(i*1.97),.289,.105,.275,1)
- }
- for(let i=-4;i<=4;i++){
-  gem(g,i%2?0x504860:0x48405d,i*1.238,1.429,-4.895,2.656,5.83+1.4*Math.cos(i),2.258,1);
-  for(let j=0;j<3;j++)tube(g,j===0?0x50bfc0:0x7271d5,i*1.159+.29*j,.453,-3.997,.005,.274,2.74+.98*Math.sin(i*2.1+j),6).rotation.z=.34*(1-j)
- }
- box(g,honey,0,3.5,-3.596,6.986,.295,.365);
- board(root,'STARFALL MINE',0,3.083,-3.512,3.146,.721,0x26607c);
- for(const [k,coords] of Object.entries(veinCoords))coords.forEach(([x,z],i)=>drawResource(root,k,i,x,z));
- spot('exit',0,3.92,1.042,.46)
-}
 function madeOrnament(p,type){
  const sea=0x26796b;
  if(type==='rope'){

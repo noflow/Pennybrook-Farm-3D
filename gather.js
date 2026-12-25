@@ -1,12 +1,13 @@
 'use strict';
 // Each harvest has a stable save ID. A standing trunk or ore bed remains solid
 // through regrowth, so saved farmers never wake up inside a new tree.
-function drawResource(parent,k,index,x,z){
- const wood=k==='wood',vein=!!veinCoords[k],hard=wood||k==='rock'||vein;
+function drawResource(parent,k,index,x,z,level){
+ const wood=k==='wood',vein=level!=null,hard=wood||k==='rock'||vein;
  const base=group(parent,x,0,z),model=group(base),foot=group(base);
  const s=spot('gather',x,z+(wood?1.19:hard?1.438:.77),hard?1.16:1.34,wood?1.92:hard?1.1:.68,index);
  Object.assign(s,{key:k+index,mat:k,model,anchor:{x,z},root:base});
- (vein?shaft:gathered).push(s);
+ if(vein){s.level=level;s.key=veinKey(level,index)}
+ else gathered.push(s);
  if(hard)block(x,z,wood?.58:1.18,wood?.58:1.08);
  if(!wood)contact(base,0,0,1.94,1.61,.081);
  if(wood){
@@ -24,15 +25,19 @@ function drawResource(parent,k,index,x,z){
   tube(model,0xffb936,0,.984,0,.265,.277,.139,10);
   box(model,cream,0,.984,.257,.214,.206,.049,pi/4);
   s.cover=hideable(base,x,z,2,1.83,5.16);s.pine=true
+ }else if(vein){
+  gem(foot,0x605774,0,.015,0,1.58,.484,1.446,1);
+  for(let j=0;j<5;j++)gem(foot,0x837387,Math.sin(j*1.34)*.48,.177,Math.cos(j*1.34)*.418,.318,.224,.317);
+  shape(model,seamGeometry(k),solid,0,0,0)
  }else if(hard){
   gem(foot,0x717c8d,0,.015,0,1.58,.484,1.446,1);
-  gem(model,vein?0x51607e:0x8996a4,0,.498,0,1.48,1.34,1.286,1);
+  gem(model,0x8996a4,0,.498,0,1.48,1.34,1.286,1);
   for(let a of [-1,1])gem(model,0x8294a1,a*.485,.309,.19,.853,.811,.808,1);
-  const color=vein?metals[resources[k][3]+1]:0xe5e3ce;
+  const color=0xe5e3ce;
   for(let j=-1;j<=1;j++){
    const cluster=group(model,j*.298,.83-.12*Math.abs(j),.307);
    cluster.rotation.z=-.44*j;
-   const h=vein?.528:.14;
+   const h=.14;
    tube(cluster,color,0,.012,0,.143,.17,h,5);
    tube(cluster,color,0,h*.5+.116,0,.001,.144,.229,5);
    gem(cluster,white,.023,h*.484,.132,.097,.143,.058)
@@ -56,9 +61,10 @@ function drawResource(parent,k,index,x,z){
    }
   }
  }
- bake(foot,!vein);bake(model,!vein,wood?foliage:solid);
+ bake(foot,!vein);if(!vein)bake(model,true,wood?foliage:solid);
  if(wood)prepareTimber(s);
- model.visible=!picked(s)
+ model.visible=!picked(s);
+ return s
 }
 function refreshGather(){
  for(const s of [...gathered,...shaft]){
@@ -91,6 +97,7 @@ function fieldTool(parent,k,tier){
  return bake(t,false)
 }
 function startGather(s){
+ if(s.level!=null&&(room?.id!=='mine'||s.level!==mining.level))return;
  if(picked(s))return s.timber?inspectTimber(s):undefined;
  if(needsPick(s.mat))return showResource(s.mat);
  const tool=resources[s.mat][2],tier=tool?craft[tool]:0;
@@ -133,7 +140,7 @@ function gatherMotion(w,u,pose){
   pose.kneel=span(u,0,.277,.58,.948);pose.pick=span(u,.468,.66,.84,1)
  }
  if(u<1||picked(s))return;
- const k=s.mat,n=tool?(k==='wood'?3:2)+tier+w.bonus:2;
+ const k=s.mat,n=minerals[k]?.price?1+w.bonus:tool?(k==='wood'?3:2)+tier+w.bonus:2;
  settleResource(null);
  craft.bag[k]=owned(k)+n;
  let extra='';
@@ -144,7 +151,7 @@ function gatherMotion(w,u,pose){
  }
  active=null;strikeMeter.hidden=true;
  renderer.shadowMap.needsUpdate=true;
- const next=!craft.built&&canMake(workshopCost)?'  ·  Workshop ready to build!':'  ·  '+owned(k)+' in bag';
+ const next=s.level!=null?mineProgress(s):!craft.built&&canMake(workshopCost)?'  ·  Workshop ready to build!':'  ·  '+owned(k)+' in bag';
  tell('+'+n+' '+resources[k][0].toLowerCase()+extra+next,k);
  celebrate(s.anchor,1.1,k);saveFarm()
 }
@@ -155,8 +162,9 @@ function gatherGoal(){
  if(work?.type==='gather'&&work.tool)return [work.tool,'Strike',work.s];
  if(room?.id==='workshop')return ['build','Craft at the bench',benchSpot];
  if(room?.id==='mine'){
-  const s=gatherTarget();
-  return s?[s.mat,'Mine '+resources[s.mat][0].toLowerCase(),s]:['exit','Leave mine',places.find(s=>s.kind==='exit')]
+  const s=gatherTarget(),liftSpot=places.find(s=>s.kind==='mineLift');
+  if(nextFloorReady(mining.level+1))return ['mineLift','Go deeper',liftSpot];
+  return s?[s.mat,'Mine '+resources[s.mat][0].toLowerCase(),s]:['mineLift','Mine lift',liftSpot]
  }
  if(inWilds()&&!room){
   if(!craft.built&&canMake(workshopCost))return ['workshop','Build workshop',buildLot];
@@ -165,8 +173,10 @@ function gatherGoal(){
  }
 }
 function gatherOffer(s){
+ if(s.kind==='mineLift')return ['mineLift','Lift'];
  if(s.kind==='gather'){
-  if(needsPick(s.mat))return ['pickaxe','Check'];
+  if(needsPick(s.mat))return ['mineLock','Check'];
+  if(s.level!=null)return [s.mat,'Mine'];
   const tool=resources[s.mat][2];
   return [tool||s.mat,tool?tool==='axe'?'Chop':'Mine':'Pick']
  }

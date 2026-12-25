@@ -157,16 +157,17 @@ function buildRoom(id){
  }
  else if(id==='barn')tick=insideBarn(g,root);
  else if(id==='workshop')workroom(g,root);
- else if(id==='mine')mineroom(g,root);
+ else if(id==='mine')tick=mineroom(g,root);
  else insideShop(g,root,people,d);
  bake(g,false);g.children[0].receiveShadow=false;
  if(id==='home')housePaint(g);
  root.visible=false;
- return {id,root,people,places,blockers,tick,interior,lights:indoorLights(root,id)}
+ return {id,root,people,places,blockers,tick,interior,lights:id==='mine'?null:indoorLights(root,id)}
 }
 function selectRoom(id){
  if(room)room.root.visible=false;
- room=id?(rooms[id]??=buildRoom(id)):null;
+ const key=id==='mine'?'mine'+mining.level:id;
+ room=id?(rooms[key]??=buildRoom(id)):null;
  world.visible=!room;
  if(!room)renderer.shadowMap.needsUpdate=true;
  const area=room||exterior;
@@ -174,15 +175,23 @@ function selectRoom(id){
  $('#markers').replaceChildren();
  for(let s of places)s.pin=null;
  if(room)room.root.visible=true;
- scene.background=room?roomBackdrop:null;
+ const underground=id==='mine';
+ $('#mineLift').hidden=!underground;$('#design').hidden=underground;
+ if(underground){syncMineSeams();mineClose=0}
+ scene.background=underground?new T.Color(mineFloors[mining.level].sky):room?roomBackdrop:null;
  scene.fog.density=room?.006:.022;
  farm.room=id||null;selectSurface(farm.room,blockers);syncPeople();
  $('#furnish').hidden=id!=='home';
  active=null;dirty=true;resize()
 }
-function enterRoom(id){
+function enterRoom(id,level=0){
+ if(id==='mine'){
+  mining.level=floorOpen(level)?level:0;
+  mining.deepest=Math.max(mining.deepest,mining.level)
+ }
  selectRoom(id);warp(0,2.348,pi,0);
- if(id==='mine'&&craft.pickaxe===0&&shaft.some(s=>s.mat==='copper'&&!picked(s)))tell('Start with the orange copper seams.','copper');
+ if(id==='mine'&&mining.level)tell('Level '+(mining.level+1)+'  ·  '+mineFloors[mining.level].name,'mineLift');
+ else if(id==='mine')tell(mining.deepest?'Tap Lift to revisit a level.':nextFloorReady(1)?'Level 2 is open! Take the lift.':'Mine two seams to open level 2.', 'mineLift');
  else if(innerWidth<841)tell(roomTitle(id),roomType(id)?.icon||id);
  saveFarm()
 }
@@ -202,7 +211,7 @@ function indoorView(dt=.016){
  mineClose=room.id==='mine'?mix(mineClose,Number(!!digging),1-Math.exp(-dt*8)):0;
  const f=room.id==='home'?clamp(1.04/camera.aspect,1,2.42):camera.aspect<1?(room.id==='mine'?clamp(.84/camera.aspect,1.35,2.1):1.35):1;
  const h=clamp(zoom/7.6,.8,1.38)*f;
- const x=pos.x*(room.id==='home'?.16:camera.aspect<1?.8:.29),z=pos.z*.35;
+ const x=pos.x*(room.id==='home'?.16:room.id==='mine'?.12:camera.aspect<1?.8:.29),z=pos.z*.35;
  const focus=mix(x,pos.x*.99,mineClose),depth=mix(z,pos.z-.69,mineClose),scale=mix(h,camera.aspect<.73?.602:.475,mineClose);
  camera.position.set(focus+mineClose*(pos.x>0?-1:1)*8.88*scale,1.18+(7.65-mineClose*5.45)*scale,depth+(9.073-mineClose*8.98)*scale);
  camera.lookAt(focus,mix(1.155,.94,mineClose),depth);camera.updateMatrixWorld();

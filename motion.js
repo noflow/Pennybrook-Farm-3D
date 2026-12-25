@@ -179,7 +179,7 @@ function stepThrough(dt){
  footShade.position.copy(pos);footShade.position.y+=.028;
  if(t>.804)canvas.style.opacity=String(1-easeInto(.804,1,t));
  if(t>=1){
-  swingDoor(id,0);doorMotion=null;enterRoom(id);
+  swingDoor(id,0);doorMotion=null;enterRoom(id,m.homeTask?.mineLevel);
   $('#hud').inert=false;$('#markers').hidden=false;
   if(m.id==='home'&&m.homeTask)beginHomeTask(m.homeTask);
   if(m.homeTask?.friend!=null)visitNeighbour(m.homeTask.friend);

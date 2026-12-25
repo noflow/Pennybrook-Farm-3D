@@ -12,8 +12,8 @@ const chips=(()=>{
  }
  function spray(s,final){
   if(quietMotion.matches)return;
-  const wood=s.mat==='wood',ore=veinCoords[s.mat],angle=heading;
-  const tintOre=ore?metals[resources[s.mat][3]+1]:0xbdc7c8;
+  const wood=s.mat==='wood',ore=minerals[s.mat],angle=heading;
+  const tintOre=ore?.color??0xbdc7c8;
   const forward=Math.sin(angle),across=Math.cos(angle);
   const n=final?23:14;
   const radius=wood?.209*(s.size||1):.439;
