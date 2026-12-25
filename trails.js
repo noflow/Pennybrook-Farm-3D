@@ -24,6 +24,7 @@ function trailPanel(){
   const seen=farm.discoveries.includes(i);
   option(['drop','tent','bee'][i],s.title+(seen?'  ✓':''),seen?'Walk back  ·  '+s.prize+' unlocked':s.hint,()=>goTo('trail'+i))
  }
+ friendFarmLink();
  option('wood','Cedar Woods','Chop trees, mine stone and forage',()=>goTo('woods'));
  option('mine','Starfall Mine','6 levels  ·  Follow the rails north of West Orchard',()=>goTo('mine'));
  option('workshop',craft.built?'Workshop':'Workshop lot','South of the fields',workshopTrip);
@@ -165,11 +166,29 @@ function indexObstacles(){
 const obstaclesNear=(x,z)=>obstacleGrid.get(regionKey(x,z))||noObstacles;
 // A* on the walking grid. An unreachable tap stops at the nearest accessible spot.
 function findPath(target,radius){
+ if(room)return walkingLeg(pos,target,radius);
+ // Route long trips through the actual crossings instead of exhausting
+ // the search budget against the riverbank or the closed parts of a fence.
+ const zone=p=>p.x<riverX(p.z)?'valley':p.x>17&&p.z< -13.4?'hill':p.x>17&&p.z>6.1?'pond':'square';
+ const cross={valley:{x:10.6,z:bridgeZ},hill:{x:26,z:-13.4},pond:{x:26,z:6.1}};
+ let start=pos;
+ const route=[],from=zone(start),to=zone(target);
+ if(from!==to){
+  for(const gate of [cross[from],cross[to]]){
+   if(!gate||dist(start,gate)<.24||dist(target,gate)<.24)continue;
+   const segment=walkingLeg(start,gate,.25);
+   route.push(...segment);start=route.at(-1)||start;
+   if(dist(start,gate)>.33)return route
+  }
+ }
+ return route.concat(walkingLeg(start,target,radius))
+}
+function walkingLeg(origin,target,radius){
  if(target.r)radius=Math.min(radius,target.r*.85);
- if(clearPath(pos,target)&&canWalk(target.x,target.z)){
-  const d=dist(pos,target),t=d?Math.max(.01,1-Math.min(radius*.8,d*.75)/d):1;
+ if(clearPath(origin,target)&&canWalk(target.x,target.z)){
+  const d=dist(origin,target),t=d?Math.max(.01,1-Math.min(radius*.8,d*.75)/d):1;
   if(d<=radius)return [];
-  return [{x:mix(pos.x,target.x,t),z:mix(pos.z,target.z,t)}]
+  return [{x:mix(origin.x,target.x,t),z:mix(origin.z,target.z,t)}]
  }
  const step=.33,open=[],scores=new Map(),closed=new Set();
  function push(p){
@@ -186,7 +205,7 @@ function findPath(target,radius){
   }
   open[i]=tail;return top
  }
- let best={x:pos.x,z:pos.z,i:0,j:0,k:0,g:0,f:0},nearest=dist(pos,target);
+ let best={x:origin.x,z:origin.z,i:0,j:0,k:0,g:0,f:0},nearest=dist(origin,target);
  push(best);
  while(open.length){
   const a=pop();if(closed.has(a.k))continue;
@@ -200,14 +219,14 @@ function findPath(target,radius){
    if(closed.has(k))continue;
    const g=a.g+(di*dj?1.414214:1)*step;
    if((scores.get(k)??Infinity)<=g)continue;
-   const x=pos.x+i*step,z=pos.z+j*step;
+   const x=origin.x+i*step,z=origin.z+j*step;
    if(!canWalk(x,z)||!canWalk((a.x+x)/2,(a.z+z)/2))continue;
    scores.set(k,g);push({x,z,i,j,k,g,f:g+1.08*Math.hypot(target.x-x,target.z-z),parent:a})
   }
  }
  const path=[],smoothed=[];
  while(best.parent){path.push(best);best=best.parent}
- let a=pos;
+ let a=origin;
  while(path.length){
   let j=0;while(j<path.length-1&&!clearPath(a,path[j]))j++;
   a=path[j];smoothed.push(a);path.length=j

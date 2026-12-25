@@ -162,7 +162,8 @@ function friendsLink(){
 }
 function friendBook(page='people'){
  dialog('Neighbours','heart','kit friends');
- tabRow({people:'Friends',quests:'Quests'},page,friendBook);
+ tabRow({people:'Friends',quests:'Quests',farms:'Farms'},page,friendBook);
+ if(page==='farms')return farmDirectory();
  const total=Object.values(farm.friends).reduce((n,f)=>n+(f.chapter||0),0);
  note(page==='people'?formatTime()+'  ·  Tap a neighbour to see their day or find them.':total+' of 15 finished  ·  Visit a neighbour to start or finish a quest.');
  const ids=[0,1,2,3,4];
@@ -199,6 +200,7 @@ function friendProfile(id){
   if(q)option('star',q[0],storySummary(id)+'  ·  Quest '+(f.chapter+1)+' of 3',()=>questPage(id,false));
   else rewardButton(id)
  }
+ if(friendFarms[id])farmLink(friendFarms[id]);
  option('sun','Daily routine','See today’s stops and activities',()=>showRoutine(id));
  option('heart','All neighbours','',()=>friendBook())
 }
@@ -287,6 +289,7 @@ function conversation(id,line='',first=false){
   fav.take(1);f.present=farm.day;f.hearts=Math.min(5,f.hearts+.5);saveFarm();conversation(id,story.giftLine)
  },given||!fav.count());
  weeklyRequest(id);
+ if(friendFarms[id])farmLink(friendFarms[id]);
  if(id>=2&&!room){
   const d=shops[id-2];option(d.icon,'Walk to '+d.title,'The counter is always open',()=>goTo(d.id))
  }

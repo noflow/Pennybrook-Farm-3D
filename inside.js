@@ -156,7 +156,7 @@ function buildRoom(id){
   tick=t=>{clockTick(t);steam(t)}
  }
  else if(id==='barn')tick=insideBarn(g,root);
- else if(id==='workshop')workroom(g,root);
+ else if(id==='workshop')tick=workroom(g,root);
  else if(id==='mine')tick=mineroom(g,root);
  else insideShop(g,root,people,d);
  bake(g,false);g.children[0].receiveShadow=false;
@@ -176,7 +176,8 @@ function selectRoom(id){
  for(let s of places)s.pin=null;
  if(room)room.root.visible=true;
  const underground=id==='mine';
- $('#mineLift').hidden=!underground;$('#design').hidden=underground;
+ $('#mineLift').hidden=!underground;$('#design').hidden=underground||id==='workshop';
+ $('#kilnHud').hidden=id!=='workshop';
  if(underground){syncMineSeams();mineClose=0}
  scene.background=underground?new T.Color(mineFloors[mining.level].sky):room?roomBackdrop:null;
  scene.fog.density=room?.006:.022;
@@ -209,9 +210,9 @@ let mineClose=0;
 function indoorView(dt=.016){
  const digging=room.id==='mine'&&work?.type==='gather'&&work.tool&&!quietMotion.matches;
  mineClose=room.id==='mine'?mix(mineClose,Number(!!digging),1-Math.exp(-dt*8)):0;
- const f=room.id==='home'?clamp(1.04/camera.aspect,1,2.42):camera.aspect<1?(room.id==='mine'?clamp(.84/camera.aspect,1.35,2.1):1.35):1;
+ const f=room.id==='home'?clamp(1.04/camera.aspect,1,2.42):camera.aspect<1?(room.id==='mine'||room.id==='workshop'?clamp(.84/camera.aspect,1.35,2.1):1.35):1;
  const h=clamp(zoom/7.6,.8,1.38)*f;
- const x=pos.x*(room.id==='home'?.16:room.id==='mine'?.12:camera.aspect<1?.8:.29),z=pos.z*.35;
+ const x=pos.x*(room.id==='home'?.16:room.id==='mine'||room.id==='workshop'?.12:camera.aspect<1?.8:.29),z=pos.z*.35;
  const focus=mix(x,pos.x*.99,mineClose),depth=mix(z,pos.z-.69,mineClose),scale=mix(h,camera.aspect<.73?.602:.475,mineClose);
  camera.position.set(focus+mineClose*(pos.x>0?-1:1)*8.88*scale,1.18+(7.65-mineClose*5.45)*scale,depth+(9.073-mineClose*8.98)*scale);
  camera.lookAt(focus,mix(1.155,.94,mineClose),depth);camera.updateMatrixWorld();

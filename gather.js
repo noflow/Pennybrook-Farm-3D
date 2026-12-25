@@ -94,6 +94,15 @@ function fieldTool(parent,k,tier){
   tube(t,honey,0,.546,0,.084,.064,.079,8)
  }
  for(let j=0;j<4;j++)tube(t,j%2?0x20695d:0x43a28e,0,-.135+j*.056,0,.071,.072,.044,9);
+ if(tier>=4){
+  const accent=tier===4?0x1581be:0x9c47bf;
+  for(let j=0;j<3;j++)tube(t,j===1?accent:0xffdc67,0,.385+j*.053,0,.082,.085,.047,8);
+  for(const side of [-1,1]){
+   gem(t,0xffe68c,side*.106,.667,.024,.082,.214,.215);
+   gem(t,accent,side*.139,.667,.024,.07,.139,.147)
+  }
+  gem(t,c,0,-.308,0,.191,.159,.192)
+ }
  return bake(t,false)
 }
 function startGather(s){
@@ -108,11 +117,15 @@ function startGather(s){
  hero.root.rotation.y=heading;
  if(!room&&tool&&!quietMotion.matches)autoYaw=heading-pi-1.501
 }
+function greenZone(w){
+ const extra=w.tier>=5?.119:w.tier>=4?.063:0;
+ return w.phase>=.34-extra&&w.phase<=.72+extra
+}
 function bonusStrike(){
  const w=work;
  if(w?.type!=='gather'||!w.tool||w.attempt===w.beat||w.bonus)return;
  w.attempt=w.beat;
- w.bonus=Number(w.phase>=.34&&w.phase<=.72);
+ w.bonus=Number(greenZone(w));
  if(w.bonus)celebrate(w.s.anchor,1.56,'star')
 }
 let movingResource;
@@ -132,7 +145,8 @@ function gatherMotion(w,u,pose){
   const phase=w.phase=u*swings-beat;
   strikePose(w,beat,phase,u,pose);
   strikeMeter.hidden=false;
-  const good=phase>=.34&&phase<=.72;
+  const good=greenZone(w);
+  strikeMeter.dataset.tier=tier;
   strikeMeter.className=w.bonus?'bonus':w.attempt===beat?'tried':good?'hit':'';
   strikeMeter.style.setProperty('--phase',(phase*100)+'%');
   strikeMeter.firstChild.textContent=w.bonus?'Great timing!  +1':(beat+1)+' / '+swings+(w.attempt===beat?'   ·   Keep swinging!':good?'   ·   Strike now!':'   ·   Strike in green');
@@ -140,7 +154,7 @@ function gatherMotion(w,u,pose){
   pose.kneel=span(u,0,.277,.58,.948);pose.pick=span(u,.468,.66,.84,1)
  }
  if(u<1||picked(s))return;
- const k=s.mat,n=minerals[k]?.price?1+w.bonus:tool?(k==='wood'?3:2)+tier+w.bonus:2;
+ const k=s.mat,n=minerals[k]?.price?1+w.bonus+Number(tier>=4&&(!minerals[k].gem||tier>=5)):tool?(k==='wood'?3:2)+tier+w.bonus:2;
  settleResource(null);
  craft.bag[k]=owned(k)+n;
  let extra='';
@@ -173,6 +187,7 @@ function gatherGoal(){
  }
 }
 function gatherOffer(s){
+ if(s.kind==='furnace')return ['furnace','Smelt'];
  if(s.kind==='mineLift')return ['mineLift','Lift'];
  if(s.kind==='gather'){
   if(needsPick(s.mat))return ['mineLock','Check'];

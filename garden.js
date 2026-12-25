@@ -179,6 +179,11 @@ function makeGarden(){
  buildFields()
 }
 function goal(){
+ const neighbour=localFarm();
+ if(neighbour&&!work&&dist(pos,neighbour)<9){
+  const ready=farm.friends[neighbour.id]&&farm.friends[neighbour.id].helpDay!==farm.day;
+  return ready?[neighbour.icon,neighbour.job,neighbour.help]:['home',neighbour.name,neighbour.post]
+ }
  const target=gatherGoal();if(target)return target;
  if(room){
   let kind=room.id==='home'?'bed':room.id==='barn'?'feed':'keeper';
@@ -205,8 +210,9 @@ function morning(){
  }
  farm.line=null;farm.fishTime=0;farm.rounds={};
  farm.day++;farm.minutes=420;morningPerks();refreshGather();advanceOrchard();decorateSquare();
- closePanel();if(room)selectRoom(null);warp(homeSite.x+.07,homeSite.z+3.9,0,pi);syncPeople();saveFarm();
- tell(dateOf(farm.day)+'  ·  '+skies[forecast(farm.day)]+(farm.houseTier>1?'  ·  +'+(farm.houseTier===3?3:1)+(farm.houseTier===3?' seeds':' seed'):'')+(farm.beds.some(ready)?'  ·  Harvest time!':''),weatherIcon(farm.day))
+ closePanel();if(room)selectRoom(null);warp(homeSite.x+.07,homeSite.z+3.9,0,pi);syncPeople();
+ const bars=finishSmelt(true);saveFarm();
+ tell(dateOf(farm.day)+'  ·  '+skies[forecast(farm.day)]+(bars?'  ·  +'+bars:'')+(farm.houseTier>1?'  ·  +'+(farm.houseTier===3?3:1)+(farm.houseTier===3?' seeds':' seed'):'')+(farm.beds.some(ready)?'  ·  Harvest time!':''),weatherIcon(farm.day))
 }
 function plant(i,id){
  const seed=seeds[id];
@@ -236,10 +242,13 @@ function workBed(s){
  drawBed(i);saveFarm()
 }
 function chore(s){
+ if(s.kind==='farmVisit')return farmBoard(s.index);
+ if(s.kind==='helpFarm')return farmBoard(s.index,true);
  if(s.kind==='mineLift')return minePanel();
  if(s.kind==='site')return sitePlan();
  if(s.kind==='gather')return startGather(s);
- if(s.kind==='benchSpot')return craftBook('plans');
+ if(s.kind==='furnace')return furnacePage(s.ore,s.recipe);
+ if(s.kind==='benchSpot')return s.recipe?recipePage(s.recipe):craftBook('plans');
  if(s.kind==='woods'){
   autoYaw=pi;pitch=.403;
   tell('Tap a mature tree or a rock to gather.','axe');return

@@ -1,8 +1,9 @@
 'use strict';
-const offers={fields:['sprout','Fields'],tree:['apple','Tree'],fish:['fish','Fish'],orchard:['apple','Trees'],festival:['star','Fair'],water:['can','Refill'],trail:['compass','Explore'],home:['home','Enter'],barn:['barn','Enter'],
+const offers={farmVisit:['home','Visit'],helpFarm:['heart','Help'],fields:['sprout','Fields'],tree:['apple','Tree'],fish:['fish','Fish'],orchard:['apple','Trees'],festival:['star','Fair'],water:['can','Refill'],trail:['compass','Explore'],home:['home','Enter'],barn:['barn','Enter'],
  seeds:['sprout','Enter'],produce:['basket','Enter'],tools:['can','Enter'],bed:['moon','Sleep'],
  stove:['cookpot','Cook'],chest:['chest','Store'],dining:['supper','Eat'],wardrobe:['hat','Dress'],exit:['exit','Exit'],feed:['heart','Feed']};
 function townOffer(s){
+ if(s.kind==='helpFarm'&&farm.friends[s.index]?.helpDay===farm.day)return ['heart','Visit'];
  const maker=gatherOffer(s);if(maker)return maker;
  if(s.kind==='friend'||s.kind==='keeper'){
   if(!s.away&&!farm.friends[s.index])return ['talk','Meet'];
@@ -34,13 +35,17 @@ function travelHud(){
  const name=room?'Exit':inTown()||inWilds()?'Farm':'Town';
  updateText('#town',icon(room?'exit':name==='Farm'?'home':'town')+name);
  $('#town').setAttribute('aria-label',name);
+ if(room?.id==='workshop'){
+  const j=craft.firing;
+  updateText('#kilnHud',icon('furnace')+(j?Math.max(0,Math.ceil(j.until-smithTime()))+' min':'Furnace'))
+ }
  const underground=room?.id==='mine';
  if(underground){
   const n=mining.level;
   updateText('#mineLift',icon('mineLift')+'Lift · '+(n+1)+icon('next'));
   $('#mineLift').classList.toggle('unlocked',nextFloorReady(n+1))
  }
- const heading=underground?mineFloors[mining.level].name:room?roomTitle(room.id):inTown()?'Pennybrook Square':areaName();
+ const heading=underground?mineFloors[mining.level].name:room?roomTitle(room.id):localFarm()?.name||(inTown()?'Pennybrook Square':areaName());
  $('#where').hidden=!heading;
  if(heading)updateText('#where',heading)
 }
@@ -52,7 +57,7 @@ function townPanel(){
  dialog('Town guide','town');
  note('Pick a place to walk there. You’ve met '+Object.keys(farm.friends).length+' of 5 neighbours.');
  for(const d of shops)option(d.icon,d.title,(farm.friends[d.keeper]?who(d.keeper)+'  ·  ':'')+({seeds:'Buy seeds',produce:'Sell produce, wool and fish',tools:'Upgrade gear and buy boots'})[d.id],()=>goTo(d.id));
- friendsLink();
+ friendsLink();friendFarmLink();
  option('star','Village calendar','Festivals, birthdays and requests',villagePanel);
  option('home','Walk home','Follow the path across the bridge',()=>goTo('farm'))
 }
@@ -69,7 +74,7 @@ function bagPanel(){
  option('axe','Gather & craft',craft.built?'Materials, tools and recipes':'Build a workshop  ·  '+owned('wood')+'/6 wood  ·  '+owned('rock')+'/4 stone',()=>craftBook());
  option('home','My farmhouse','Kitchen, meals and furniture'+(farm.fullHarvests?'  ·  '+farm.fullHarvests+' bonus harvests':''),cottageMenu);
  option('build','Design farm','Move buildings, lay paths and decorate',openStudio);
- option('compass','Explore the valley',foundCount()+' of 3 landmarks discovered',trailPanel);
+ option('compass','Explore the valley',foundCount()+' of 3 landmarks  ·  Friends’ farms',trailPanel);
  option('home','Farm projects','Upgrade your house and barn or expand your land',projectPanel);
  option('town','Town guide','Shops and neighbours  ·  '+Object.keys(farm.friends).length+' of 5 met',townPanel);
  option('basket','Harvest Market','Walk to town  ·  '+(treasures.some(k=>owned(k))?'Sell harvest and minerals':'Sell for '+(value()+countGoods()*3)+' coins'),()=>goTo('produce'));

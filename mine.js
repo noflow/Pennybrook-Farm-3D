@@ -138,6 +138,7 @@ function mineralPage(k,back=false){
   const wait=[1,2,3].find(d=>(farm.day+d+5)%3===1);
   note('The pink starstone will sparkle on level 6 on day '+(farm.day+wait)+'.')
  }else note('All available seams are empty. Sleep to refresh them.');
+ if(smelting[k])option('furnace','Smelt '+m.name.toLowerCase(),'Make '+m.name.toLowerCase()+' bars in your workshop',()=>furnacePage(k));
  if(m.price&&owned(k))option('coin','Mineral counter',room?.id==='produce'?'Sell one at a time':'Walk to Harvest Market',()=>room?.id==='produce'?mineralCounter():goTo('produce'));
  option('mineLift',room?.id==='mine'?'Mine lift':'Starfall Mine','See levels and today’s finds',minePanel);
  option('bag','Materials','Your tools and supplies',()=>craftBook());
@@ -190,7 +191,7 @@ function mineralCounter(status=''){
  dialog('Mineral counter','diamond','kit');
  note(farm.coins+' coins'+(status?'  ·  '+status:'  ·  Sell one at a time. Your collection keeps every discovery.'));
  const stock=treasures.filter(k=>owned(k));
- if(!stock.length)note('Bring gems, silver or platinum from Starfall Mine. Keep copper, iron and gold for crafting.');
+ if(!stock.length)note('Bring gems, silver or platinum from Starfall Mine. Smelt the other ores into bars at the workshop.');
  for(const k of stock){
   const {name,price}=minerals[k];
   option(k,'Sell 1 '+name.toLowerCase(),price+' coins  ·  '+owned(k)+' in bag',()=>{

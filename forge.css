@@ -1,0 +1,33 @@
+#kilnHud{position:absolute;top:calc(var(--gap) + 2 * var(--btn) + 17px);right:var(--gap);height:42px;padding:0 12px 0 8px;border-radius:22px;background:linear-gradient(#994833,#622b28);color:#fff6de;border:2px solid #ffd382;box-shadow:var(--edge);z-index:2;font-size:.92rem}
+.farmMap{position:relative;isolation:isolate;min-height:208px;border-radius:17px;border:3px solid #bc8852;overflow:hidden;background:#afda86}
+.farmMap>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.farmMap button{position:absolute;transform:translate(-50%,-50%);height:43px;padding:0 11px 0 7px;border-radius:21px;font-size:.91rem;box-shadow:0 2px 0 #956e42,0 3px 5px #4c462b53}
+.farmMap .ico{width:1.8rem;height:1.8rem;flex:none}
+.farmMap button[aria-current]{background:#235c56;border-color:#ffeeab;color:#fffbd6}
+@media(max-width:389px){.farmMap button{font-size:.79rem;gap:3px;padding:0 6px}.farmMap .ico{width:1.51rem;height:1.51rem}}
+.kilnAmounts{display:flex;gap:7px}
+.kilnAmounts button{flex:1;min-width:0;padding:5px;white-space:normal;font-size:.85rem;border:1px solid #c79560;box-shadow:0 2px #c79560}
+.kilnAmounts .ico{flex:none;width:24px}
+@media(max-width:460px){.kilnAmounts button{flex-direction:column;gap:2px;font-size:.75rem;height:auto}}
+.kiln .titlebar{background:linear-gradient(145deg,#97402a,#54253a)}
+.kilnBanner{display:flex;align-items:center;gap:11px;background:linear-gradient(120deg,#342c47,#672f35);color:#fff3d1;border:2px solid #8d4b31;border-radius:17px;padding:12px}
+.kilnBanner .ico{height:46px;width:46px;flex:none;filter:drop-shadow(0 1px 5px #ff912e7c)}
+.kilnBanner small{color:#ffe1b9;font-size:.86rem;line-height:1.3}
+.oreTray{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.oreTray button{min-width:0;height:auto;padding:8px 1px;display:flex;flex-direction:column;gap:5px;white-space:normal;box-shadow:0 2px #c99254;background:#fffbea;border:1px solid #dbb479;border-radius:12px;font-size:.82rem}
+.oreTray .ico{width:32px;height:32px}
+.oreTray b{font-size:.94rem}
+.oreTray button[aria-pressed=true]{background:linear-gradient(#337b77,#185b53);color:#fff9df;border-color:#0d4539;box-shadow:0 2px #13483a,inset 0 0 0 1px #86d6b2}
+.pourPlan{display:flex;align-items:center;justify-content:center;gap:12px;background:#f1ddbc;padding:8px;border-radius:12px}
+.pourPlan span{display:flex;align-items:center;gap:6px}
+.pourPlan .ico{width:30px;height:30px}
+.pourPlan>.ico{width:15px}
+.kiln .fireNow{background:linear-gradient(#ffe89b,#ffc364);border-color:#c6813b}
+.kiln .fireNow small{color:#6e3c20}
+#strikeMeter[data-tier="4"] b{background:linear-gradient(90deg,#cd7049 27.7%,#9edc4d 27.7% 78.3%,#cd7049 78.3%)}
+#strikeMeter[data-tier="5"] b{background:linear-gradient(90deg,#cd7049 22.1%,#9edc4d 22.1% 83.9%,#cd7049 83.9%)}
+#strikeMeter.bonus[data-tier] b{background:#fcd85b}
+.kiln progress{width:100%;accent-color:#be4824;height:16px}
+.kiln p{text-align:center}
+@media(max-width:400px){.oreTray button{font-size:.75rem}.oreTray{gap:3px}.pourPlan{gap:6px;font-size:.94rem}.kiln #content{padding:12px 10px 16px}}
+@media(max-width:349px){.oreTray button{font-size:.68rem}.oreTray .ico{width:27px;height:27px}.pourPlan span{flex-direction:column;gap:1px}}

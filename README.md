@@ -28,6 +28,15 @@ Open **Backpack → Neighbours** or use the town guide. Tap a portrait to see th
 | Harvest Market | Visit Rosie to sell individual items or a whole basket. She buys vegetables, fruit, eggs, milk, wool and fish. |
 | Copper Tools | Buy boots to run faster and jump higher. Upgrade your watering can to eight pours, then add automatic irrigation. |
 
+## Visit friends’ farms
+
+Choose **Backpack → Neighbours → Farms** to open the map. Tap a place to walk there, or follow the roads through the north and south gates in Pennybrook Square. The farm signs let you find the owner and start a daily outdoor job. The cottages are scenery.
+
+- **Clover Hill** lies to the north. Meet Pip and use the little watering can to help the flowers bloom. You get two wildflowers and up to half a friendship heart.
+- **Minnow Pond** lies to the south. Meet Finn and throw food to the fish from the dock. You get two wood and up to half a friendship heart.
+
+Both neighbours visit their farms in the morning and come home in the evening. Check **Daily routine** for their current location. They leave supplies for you, so you can help while they’re in town. Each job resets after sleep.
+
 ## Your first week
 
 1. Tap a plus sign to pick from the seeds in your bag. Existing farms also get a starter pack of five carrot, two tomato and one corn seed.
@@ -79,9 +88,19 @@ Open **Backpack → Gather & craft → Build a workshop** or press **R** for the
 - Make a water flask for two extra pours per refill. Craft a cedar chair, a marina fence, a rose arch, a picnic table or a star tile once to use it repeatedly in **Design**.
 - Turn two berries, two mushrooms and one wildflower into a forest hamper. Rosie pays **28 coins** per hamper at Harvest Market. **Sell all** keeps your raw materials and tools.
 
+## Workshop furnace
+
+Every workshop has a furnace on the left. Tap it, or go to **Backpack → Gather & craft → Workshop furnace** and choose a metal. Use **Go to the furnace** if you’re away.
+
+- Two matching ores make one bar of copper, iron, silver, gold or platinum. Each batch holds up to five bars and takes 12 farm minutes per bar.
+- Close the menu to let the clock run. You can leave the workshop. Finished bars go into your bag automatically, including overnight. A saved batch resumes when you reload.
+- Tap **Workbench → Tools** to upgrade your axe or pickaxe. Copper and iron tools need one matching bar each and gold tools need two. Existing upgrades carry over. Platinum uses silver and platinum bars plus an emerald for the axe or a sapphire for the pickaxe. Starlight takes a platinum bar, a gold bar, a diamond and a starstone.
+- The platinum pickaxe adds one silver or platinum per matching seam. Starlight also gives an extra gem per gem seam. The two new axes gather seven and eight wood per tree. Both tiers widen the green Strike zone.
+- Open **Projects** for the quartz lantern, amethyst bloom, sapphire fountain and Starfall beacon. Make each design once, then place as many as you like in **Design → Decor**. Their lights come on at dusk.
+
 ## Starfall Mine
 
-Walk north of West Orchard or open **Backpack → Gather & craft → Starfall Mine**. Tap a seam to walk over and mine it. Start with the two orange copper seams and save the ore for a better pickaxe at the workshop.
+Walk north of West Orchard or open **Backpack → Gather & craft → Starfall Mine**. Tap a seam to walk over and mine it. Start with the two orange copper seams and smelt the ore into bars for a better pickaxe at the workshop.
 
 Mine **two seams** on a level and meet the next level’s pickaxe requirement to go deeper. Tap **Lift** or the cage at the back to ride. Your progress carries over between visits and across days. You can revisit unlocked levels for free or use **Exit** to get back to the mountain trail from any depth.
 

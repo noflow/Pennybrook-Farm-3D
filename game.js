@@ -1,6 +1,6 @@
 'use strict';
 const env=landscape();buildings();const animateAnimals=livestock();
-makeGarden();town();flowerBeds();fishingPier();farmProjects();fairGround();makerLand();
+makeGarden();town();flowerBeds();fishingPier();farmProjects();fairGround();buildFarmsteads();makerLand();
 let hero=farmer(farm.look);
 const dog=puppy(),dogPos=dog.root.position,pos=V(),crumbs=[];
 const footShade=contact(scene,0,0,1.62,1.3),pawShade=contact(scene,0,0,1.15,1);
@@ -46,8 +46,9 @@ function canWalk(x,z,vault=false){
   if(z>3.763&&Math.abs(x)> .836)return false
  }else{
  if(x< -50.9||x>37.04||z< -38.9||z>31.9)return false;
- if(x>riverX(z)&& (z< -13||z>13))return false;
- if(x>16.61&&z>5.68)return false;
+ if(x>=17){
+  if(z< -30.86||z>24.1||!insideFarmGates(x,z))return false
+ }else if(x>riverX(z)&&(z< -13||z>13))return false;
  if(Math.abs(x-17)<.407&&Math.abs(z-townZ)>1.17)return false;
  if(Math.abs(x-riverX(z))<2.07&&Math.abs(z-bridgeZ)>.88&&!(Math.abs(z-2.2)<.72&&x<riverX(2.2)-.73))return false;
   }
@@ -56,6 +57,7 @@ function canWalk(x,z,vault=false){
 }
 function ground(x,z){
  if(room)return .069;
+ if(Math.abs(x-31.263)<.765&&z>13.61&&z<15.42)return .315;
  if(x>=20.85&&Math.abs(z-townZ)<9.01)return .062;
  for(let p of plots)if(Math.abs(p.x-x)<.69&&Math.abs(p.z-z)<.7)return .171;
  return bridgeHeight(x,z)
@@ -89,6 +91,7 @@ function arrive(){
  destination=null;route=[];
  followRoute=false;
  if(!s?.kind){
+  if(s?.visitFarm&&dist(pos,s)<.71){farmArrival(s.visitFarm);return}
   if(s===townCentre){
    autoYaw=-pi/2;pitch=.224;zoom=8.91;heading=pi*.5;
    if(innerWidth<841)tell('Pennybrook Square','town')
@@ -126,6 +129,7 @@ function useNearby(){
 }
 function centerView(){
  if(room){zoom=7.6;return}
+ if(localFarm()){viewFarm(localFarm());return}
  if(inWilds()){pitch=.39;zoom=8;autoYaw=Math.atan2(pos.x-farmX,pos.z-4);return}
  if(inTown()){pitch=.224;zoom=8.91;autoYaw=-pi/2;return}
  pitch=.36;zoom=7.6;autoYaw=Math.atan2(pos.x-farmX+2.4,pos.z-2)
@@ -163,6 +167,7 @@ function tapWorld(x,y){
   petPanel('dog');return
  }
  if(room?.id==='home'&&tapFitting(x,y))return;
+ if(room?.id==='workshop'&&tapFurnace(x,y))return;
  if(room?.id==='mine'&&!work){
   const a=project(0,3.53,-3.2),b=project(0,.05,-3.2);
   if(Math.abs(x-a.x)<Math.max(21,Math.abs(b.y-a.y)*.4)&&y>a.y-8&&y<b.y+4)
@@ -182,6 +187,7 @@ function tapWorld(x,y){
    if(d<score){best=s;score=d}
   }
   if(best)return travel(best,true);
+   if(tapFriendFarm(x,y))return;
   for(const shop of shops){
    const door=doors[shop.id],a=project(29.84,3.65,door.z);
    const left=project(29.84,3.65,door.z-1.69);
@@ -292,7 +298,7 @@ function animateFarmer(dt,fast){
   pose.pour=pour?span(u,.14,.367,.646,.882):0;
   pose.dip=scoop?span(u,.168,.423,.543,.775):0;
   pose.kneel=scoop?span(u,.118,.419,.553,.865):.25*pose.pour;
-  pose.fill=scoop?mix(work.startFill,1,easeInto(.393,.615,u)):mix(work.startFill,farm.water/capacity(),easeInto(.3,.737,u));
+  pose.fill=work.help!=null?1-.4*pose.pour:scoop?mix(work.startFill,1,easeInto(.393,.615,u)):mix(work.startFill,farm.water/capacity(),easeInto(.3,.737,u));
   if(scoop){
    pos.x=mix(work.origin.x,work.s.x,easeInto(0,.19,u));pos.z=mix(work.origin.z,work.s.z,easeInto(0,.19,u));
    hero.root.position.copy(pos);
@@ -339,7 +345,7 @@ function animateFarmer(dt,fast){
    }
   })
  }
- if(u>=1)work=null
+ if(u>=1){if(work?.help!=null)finishFarmHelp(work.help);work=null}
 }
 function walk(dt){
  const held=(a,b)=>Number(keys.has(a)||keys.has(b));
@@ -465,7 +471,7 @@ for(let [x,y,z] of [...streetLights.map(p=>[p.x,3.315,p.z]),...shops.flatMap(sho
  const glow=new T.Sprite(new T.SpriteMaterial({map:soft,color:0xffb545,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));
  glow.position.set(x,y,z);glow.scale.set(2.9,2.7,1);scene.add(glow);windows.push(glow)
 }
-streetGlow();
+streetGlow();farmLanterns();
 for(const side of [-1,1]){
  glowAtSite('home',side*1.79,1.71,2.55,2.9,2.7);
  glowAtSite('barn',side*1.9,1.72,2.65,2.9,2.7)
@@ -530,6 +536,9 @@ function markers(){
    if(work?.type==='gather')visible=false
   }
   if(s.kind==='mineLift')visible=false;
+  if(s.kind==='furnace')visible=visible&&d>1.62;
+  if(s.kind==='farmVisit'||s.kind==='helpFarm')visible=visible&&d<10&&work?.help!==s.index;
+  if(s.kind==='farmVisit')visible=visible&&d<6.8&&d>3.17;
   if(s.kind==='friend')visible=visible&&!s.away&&d<8.9;
   if(s.kind==='festival')visible=visible&&fairDay();
   if(s.kind==='fish'||s.kind==='orchard'||s.kind==='fields')visible=visible&&d<9;
@@ -552,7 +561,7 @@ function markers(){
   if(!visible)continue;
   const [id,label]=offer(s);
   const person=!s.away&&(s.kind==='friend'||s.kind==='keeper'),tag=person&&farm.friends[s.index]?who(s.index):s.livestock&&d<4?farm.pals[s.kind].name:'';
-  if(pin.dataset.symbol!==id+tag){pin.dataset.symbol=id+tag;pin.innerHTML=icon(id)+(tag?'<span>'+tag+'</span>':'');pin.setAttribute('aria-label',person?label+' '+who(s.index):label+' '+(s.mat?resources[s.mat][0]:roomType(s.kind)?.title||s.kind))}
+  if(pin.dataset.symbol!==id+tag){pin.dataset.symbol=id+tag;pin.innerHTML=icon(id)+(tag?'<span>'+tag+'</span>':'');pin.setAttribute('aria-label',person?label+' '+who(s.index):label+' '+(s.mat?resources[s.mat][0]:s.placeName||roomType(s.kind)?.title||s.kind))}
   pin.classList.toggle('focus',s===focus);
   pin.style.transform='translate('+Math.round(a.x)+'px,'+Math.round(a.y)+'px) translate(-50%,-50%)'
  }
@@ -562,13 +571,13 @@ function update(dt){
  if(doorMotion){stepThrough(dt);light();view(dt);return}
  farm.minutes=Math.min(1320,farm.minutes+dt*3);
  if(farm.minutes>=1320){saveFarm();sleepPanel(true);return}
- syncPeople(dt);followNeighbour();
+ finishSmelt();syncPeople(dt);followNeighbour();
  walk(dt);
  windThings[0].rotation.z=-clock*.32;env.flow.position.z=.23*Math.sin(clock*1.1);
  for(let c of clouds)c.position.x+=dt*.12*Math.cos(clock*.042);
  if(room)room.tick?.(clock);
  else{
-  animateAnimals(clock);breeze(clock);trailMotion(clock);
+  animateAnimals(clock);breeze(clock);trailMotion(clock);farmLife(clock);
   sprays.forEach((o,i)=>o.position.y=.776+.238*Math.abs(Math.sin(clock*5.45+i)))
  }
  light();view(dt);markers();showGesture();refresh(active,clock);

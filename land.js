@@ -178,10 +178,13 @@ function meadow(){
   }
   for(let i=0;i<54;i++){
    let x=between(13,39),z=i%2?between(-28,-17):between(11,24);
-   if(x>17||z< -15||z>15)tree(x,z,between(.96,1.72),i%3!==0,false)
+   // Keep the scenery behind the new farms. Preserve the random sequence
+   // so trees in existing woodland saves stay in their original positions.
+   if(x>17||z< -15||z>15)tree(x,z<0?-35.3+(z+22)*.46:28.6+(z-18)*.39,between(.96,1.72),i%3!==0,false)
   }
   for(const [x,z,s,pine] of [[-15.96,-9,1.24],[-31.9,8.8,1.31,1],[6.7,-12.8,1.32,1],[6.9,8.09,1.27,1],[14.5,-8,1.49,1],[15,4.3,1.14],[14.3,8.6,1.22,1]])tree(x,z,s,pine);
   wildTrails();
+  farmRoads();
  bake(farLayer,false,foliage);bake(plants,false,foliage)
 }
 function landscape(){
@@ -197,9 +200,11 @@ function landscape(){
  orchardFences();
  trail([[11.98,-3.9],[14,-3.84],[17.9,-3.9],[21,-3.9]],2.06);
  fence([17,-13.4],[17,-5.43],5,honey);
- fence([17,-2.37],[17,13.4],9,honey);
- fence([17,-13.4],[37.5,-13.4],12,honey);
- fence([17,6.1],[37.5,6.1],12,honey);
+ fence([17,-2.37],[17,6.1],5,honey);
+ for(const z of [-13.4,6.1]){
+  fence([17,z],[24.45,z],5,honey);
+  fence([27.55,z],[37.5,z],6,honey)
+ }
  fence([37.5,-13.4],[37.5,6.1],11,honey);
 
  for(const z of [-2.96,.86])fence([-3.48,z],[5.16,z],6,cream,true);

@@ -2,6 +2,7 @@
 // Town paths use the same clock as crops and bedtime. Rejoining a save
 // partway through a walk gives the same position, even from inside a shop.
 const townStops={
+ blooms:[24.76,-23.58,'Clover Hill',-1.52],pond:[27.24,16.48,'Minnow Pond',1.64],
  bridge:[20.1,-3.95,'Bridge path',-1.56],gate:[22.7,-4.94,'Square gate',-1.9],
  daisies:[23.17,-10.36,'North garden',-1.62],bench:[23.05,1.72,'South bench',-1.57],
  lilies:[24.46,3.78,'South garden',.22],pots:[25.04,-11.34,'Seed planters',3.14],
@@ -14,8 +15,8 @@ const townStops={
 };
 // Each entry is a departure, the next stop, and what the neighbour does there.
 const dayPlans=[
- [[420,'daisies','Tending the daisies'],[449,'gate','Looking for Clover'],[484,'pots','Planting bulbs'],[520,'water','Filling a flower jar'],[552,'bench','Drawing butterflies'],[598,'lilies','Checking the lilies'],[634,'bench','Painting flower pots'],[679,'gate','Looking for Clover'],[721,'daisies','Lunch with Clover'],[790,'gate','Spotting dragonflies'],[844,'daisies','Counting butterflies'],[880,'pots','Collecting petals'],[938,'gate','Greeting travellers'],[1002,'bench','Braiding daisy chains'],[1059,'water','Filling a flower jar'],[1118,'lilies','Checking the lilies'],[1167,'steps','Watching the sunset'],[1219,'stall','Tucking Clover in'],[1280,'pots','Counting stars']],
- [[420,'coins','Floating paper boats'],[433,'bridge','Inspecting the rails'],[480,'bench','Drawing a river map'],[522,'barrels','Choosing rope'],[561,'water','Testing a paper boat'],[607,'gate','Checking the path'],[657,'coins','Tying fishing knots'],[694,'bridge','Looking for trout'],[755,'water','Skimming pebbles'],[846,'lane','Packing a picnic'],[875,'market','Sketching bird tracks'],[917,'bridge','Watching the river'],[972,'barrels','Collecting nails'],[1023,'lilies','Carving a toy boat'],[1070,'bench','Writing to Grandpa'],[1101,'bridge','Sweeping the path'],[1150,'coins','Sailing a toy boat'],[1239,'bridge','Watching fireflies'],[1292,'bench','Drawing the moon']],
+ [[420,'daisies','Tending the daisies'],[449,'gate','Looking for Clover'],[484,'pots','Planting bulbs'],[505,'blooms','Tending the flower beds'],[602,'pots','Collecting bulbs'],[634,'bench','Painting flower pots'],[679,'gate','Looking for Clover'],[721,'daisies','Lunch with Clover'],[790,'gate','Spotting dragonflies'],[844,'daisies','Counting butterflies'],[880,'pots','Collecting petals'],[938,'gate','Greeting travellers'],[1002,'bench','Braiding daisy chains'],[1059,'water','Filling a flower jar'],[1118,'lilies','Checking the lilies'],[1167,'pots','Bringing home seeds'],[1219,'blooms','Tucking Clover in']],
+ [[420,'coins','Floating paper boats'],[433,'bridge','Inspecting the rails'],[480,'lilies','Drawing a river map'],[500,'pond','Feeding the fish'],[610,'lilies','Packing fishing nets'],[657,'coins','Tying fishing knots'],[694,'bridge','Looking for trout'],[755,'water','Skimming pebbles'],[846,'lane','Packing a picnic'],[875,'market','Sketching bird tracks'],[917,'bridge','Watching the river'],[972,'barrels','Collecting nails'],[1023,'lilies','Carving a toy boat'],[1070,'bench','Writing to Grandpa'],[1101,'bridge','Sweeping the path'],[1150,'lilies','Sailing a toy boat'],[1210,'pond','Checking the fish lanterns']],
  [[420,'pots','Sorting seed trays'],[444,'seeds','Selling seeds'],[629,'water','Filling the can'],[667,'daisies','Counting new shoots'],[699,'seeds','Packing seed bags'],[915,'lilies','Checking the soil'],[967,'seeds','Helping gardeners'],[1124,'stall','Counting the trays'],[1186,'pots','Covering seedlings'],[1242,'daisies','Listening to frogs'],[1294,'seeds','Planning the garden']],
  [[420,'market','Setting out baskets'],[465,'produce','Buying produce'],[710,'lane','Packing lunch'],[738,'bench','Sharing a picnic'],[815,'produce','Sorting deliveries'],[1005,'coins','Feeding the birds'],[1043,'produce','Wrapping orders'],[1166,'market','Stacking baskets'],[1206,'barrels','Trading for firewood'],[1267,'water','Wishing on a star']],
  [[420,'tools','Opening the forge'],[593,'barrels','Checking toolbox hinges'],[632,'tools','Making watering cans'],[795,'bridge','Mending the rail'],[855,'tools','Making farm tools'],[1081,'lane','Delivering a kettle'],[1120,'tools','Polishing tools'],[1202,'bench','Carving a wooden star'],[1261,'lilies','Checking the lamps'],[1291,'tools','Banking the fire']]
@@ -27,7 +28,11 @@ const townTracks=dayPlans.map((plan,id)=>plan.map(([at,key,activity],i)=>{
  // Use the two promenades and cross only to the north or south of the fountain.
  const side=p=>p[0]<26?'w':'e',row=p=>p[1]<-5.8?'n':p[1]>-2?'s':'';
  const a=start,b=townStops[key],west=side(a),east=side(b),r=row(a),s=row(b);
- if(from!==key&&!(r&&s===r)){
+ const excursion=[from,key].find(k=>k==='blooms'||k==='pond');
+ if(excursion){
+  const route=excursion==='blooms'?[[26,-13.4],[26,-20.85]]:[[26,6.1],[26,13.75]];
+  path.push(...(from===excursion?route.reverse():route))
+ }else if(from!==key&&!(r&&s===r)){
   if(west!==east){
    const cross=r||s||(a[1]+b[1]<-7.8?'n':'s');
    path.push(townStops[cross+west],townStops[cross+east]);

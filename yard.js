@@ -39,7 +39,9 @@ function itemBox({x,z,type,rot=0}){
  else if(type==='picnic'){w=.962;d=.87}
  else if(type==='trellis'){w=1.077;d=.186}
  else if(type==='tent'||type==='pool')w=d=.836;
- else if(type==='lamp')w=d=.205;
+ else if(type==='lamp'||type==='sunLamp')w=d=.205;
+ else if(type==='geodePool')w=d=.95;
+ else if(type==='starSpire')w=d=.61;
  return rot%2?rectAt(x,z,d,w):rectAt(x,z,w,d)
 }
 function yardError(yard,thing){
@@ -91,9 +93,10 @@ function installYard(){
  const flat=group(null),raised=group(null);
  for(const it of farm.yard.items){
   (pathTile(it.type)?flat:raised).add(yardPiece(it));
-  if(solids(it.type))for(const b of propObstacles(it))exterior.blockers.push({...b,low:!['lamp','tent','trellis'].includes(it.type),custom:true});
-  if(it.type==='lamp'){
-   const glow=lightSprite(world,it.x,1.95,it.z,2.44,2.71,0xffc750);
+  if(solids(it.type))for(const b of propObstacles(it))exterior.blockers.push({...b,low:!['lamp','tent','trellis','sunLamp','starSpire'].includes(it.type),custom:true});
+  if(it.type==='lamp'||forgePatterns[it.type]){
+   const [h,c]=forgeGlows[it.type]||[1.95,0xffc750];
+   const glow=lightSprite(world,it.x,h,it.z,2.44,2.71,c);
    windows.push(glow);yardLights.push(glow)
   }
  }

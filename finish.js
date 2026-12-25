@@ -77,7 +77,7 @@ function selectSurface(id,objects,preview=false){
    if(id==='home')ovalShade(0,-2.99,2.8,2.27,1,'#0f0')
   }else{
    for(let s of plots)edge(s.x,s.z,.675,.68,.315,.34);
-   if(!preview)for(const item of farm.yard.items)if(item.type==='lamp')ovalShade(item.x,item.z,2.82,2.83,.88,'#0f0');
+   if(!preview)for(const item of farm.yard.items)if(item.type==='lamp'||forgePatterns[item.type])ovalShade(item.x,item.z,2.82,2.83,.88,'#0f0');
    if(!preview)for(let [u,v] of [[homeSite.x,homeSite.z+3.22],[barnSite.x,barnSite.z+3.19],...streetLights.map(p=>[p.x,p.z]),...shops.map(d=>[doors[d.id].x,doors[d.id].z])]){
     ovalShade(u,v,3.55,3.56,.96,'#0f0')
    }

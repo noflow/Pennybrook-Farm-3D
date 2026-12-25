@@ -88,19 +88,19 @@ function makerLand(){
 function workroom(g,root){
  const sea=0x267969;
  rug(g,0,.15,3.055,2.418,0xd26a43);
- for(const s of [-1,1]){
-  const r=group(g,3.934*s,0,-3.36);
-  for(const a of [-1,1])box(r,timber,a*.886,1.41,0,.171,2.85,.742);
-  for(let j=0;j<4;j++){
-   const y=j*.796+.341;
-   box(r,honey,0,y,0,1.798,.113,.793);
-   if(j%2===0)for(let a of [-1,1]){
-    box(r,sea,.417*a,y+.272,0,.718,.434,.586);
-    box(r,cream,.417*a,y+.285,.301,.277,.164,.064)
-   }
-   else for(let i=0;i<5;i++)gem(r,metals[(i+j)%4],(i-2)*.295,y+.219,.12,.416,.314,.422,1)
+ const r=group(g,3.934,0,-3.36);
+ for(const a of [-1,1])box(r,timber,a*.886,1.41,0,.171,2.85,.742);
+ for(let j=0;j<4;j++){
+  const y=j*.796+.341;
+  box(r,honey,0,y,0,1.798,.113,.793);
+  if(j%2===0)for(let a of [-1,1]){
+   box(r,sea,.417*a,y+.272,0,.718,.434,.586);
+   box(r,cream,.417*a,y+.285,.301,.277,.164,.064)
   }
-  block(s*3.934,-3.36,1.919,.79);
+  else for(let i=0;i<5;i++)gem(r,metals[(i+j)%4],(i-2)*.295,y+.219,.12,.416,.314,.422,1)
+ }
+ block(3.934,-3.36,1.919,.79)
+ for(const s of [-1,1]){
   box(g,timber,s*1.714,.623,-1.811,.241,1.218,.967);
   box(g,sea,s*1.718,.191,-1.808,.304,.291,1.046);
   lantern(g,s*2.434,2.324,-3.748);
@@ -119,9 +119,11 @@ function workroom(g,root){
  for(let i=-2;i<=2;i++)rod(g,i%2?0x23936c:0xffce2d,[-1.409,1.597,-1.876],[-1.409+.099*i,2.053+.117*Math.cos(i),-1.921],.044);
  board(root,'WORKBENCH',0,3.233,-3.894,2.832,.772,0x15796c);
  block(0,-1.83,4.044,1.34);
- benchSpot=spot('benchSpot',0,-.473,1.955,1.32)
+ benchSpot=spot('benchSpot',0,-.473,1.6,1.32);
+ return buildFurnace(g,root)
 }
 function madeOrnament(p,type){
+ if(forgePatterns[type])return forgedOrnament(p,type);
  const sea=0x26796b;
  if(type==='rope'){
   for(const a of [-1,1]){
