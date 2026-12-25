@@ -84,10 +84,17 @@ function cottageFinish(p,f){
  }
  for(let k of [-1,1]){
   for(let j=0;j<6;j++)box(g,j%2?0xc8824e:0xdf9558,k*(.886+j*.279),2.664,.144,.106,.26,.324);
-  for(let j=0;j<16;j++){
-   const y=1.012+j*.143,x=k*(2.835-.214*Math.sin(j*.458));
-   gem(g,j%3?0x328150:0x57993d,x,y,.178,.363,.426,.251,1);
-   if(j%2===0)daisy(g,x,y,.316,.091,j%3?0xff887b:0xfff4cd)
+  // Keep the climbing roses in front of the corner posts and below the eaves.
+  const vine=group(g,k*2.888,0,.206);
+  for(const side of [-1,1])box(vine,0xbf7643,.115*side,1.58,0,.038,1.88,.048);
+  for(let j=0;j<6;j++)box(vine,honey,0,.79+.317*j,.022,.311,.046,.04);
+  const stem=t=>[k*.083*Math.sin(t*.79),.774+t*.13,.086];
+  for(let j=0;j<13;j++){
+   const a=stem(j),b=stem(j+1),side=j%2?1:-1;
+   rod(vine,0x32704a,a,b,.027,6);
+   const leaf=gem(vine,[0x367e48,0x62a347,0x33855b][j%3],a[0]+.062*side,a[1]+.044,.128,.137,.26,.081,1);
+   leaf.rotation.z=-.74*side;
+   if(j%3===0)daisy(vine,a[0],a[1]+.057,.193,.096,j%2?0xff927d:0xffedb0)
   }
   for(let j=-2;j<=2;j++)daisy(g,k*1.897+j*.172,1.117,.492,.108,j%2?0xf25045:0xffd848);
   for(let j=0;j<9;j++){

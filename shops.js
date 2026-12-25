@@ -9,7 +9,7 @@ function townOffer(s){
   if(s.kind==='keeper')return [roomType(room.id).icon,room.id==='produce'?'Sell':'Shop'];
   return [storyReady(s.index)?'storyStar':'talk','Talk']
  }
- if(s.kind==='tree')return !farm.orchard[s.index]?['sprout','Plant']:fruitReady(farm.orchard[s.index])?['apple','Pick']:['apple','Check'];
+ if(s.kind==='tree')return !farm.orchard[s.index]?['sprout','Plant']:farm.orchard[s.index].age>=4?['apple','Tree']:['apple','Check'];
  if(s.kind==='feed')return ['heart','Care'];
  if(s.livestock)return s.away?['barn','Barn']:[s.kind,'Visit'];
  return offers[s.kind]||['compass','Guide']

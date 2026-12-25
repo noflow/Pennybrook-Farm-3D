@@ -196,12 +196,16 @@ function leaveRoom(){
  else warp(p.x,p.z+.523,0,pi);
  saveFarm()
 }
-function indoorView(){
+let mineClose=0;
+function indoorView(dt=.016){
+ const digging=room.id==='mine'&&work?.type==='gather'&&work.tool&&!quietMotion.matches;
+ mineClose=room.id==='mine'?mix(mineClose,Number(!!digging),1-Math.exp(-dt*8)):0;
  const f=room.id==='home'?clamp(1.04/camera.aspect,1,2.42):camera.aspect<1?(room.id==='mine'?clamp(.84/camera.aspect,1.35,2.1):1.35):1;
  const h=clamp(zoom/7.6,.8,1.38)*f;
  const x=pos.x*(room.id==='home'?.16:camera.aspect<1?.8:.29),z=pos.z*.35;
- camera.position.set(x,1.18+7.65*h,z+9.073*h);
- camera.lookAt(x,1.155,z);camera.updateMatrixWorld();
+ const focus=mix(x,pos.x*.99,mineClose),depth=mix(z,pos.z-.69,mineClose),scale=mix(h,camera.aspect<.73?.602:.475,mineClose);
+ camera.position.set(focus+mineClose*(pos.x>0?-1:1)*8.88*scale,1.18+(7.65-mineClose*5.45)*scale,depth+(9.073-mineClose*8.98)*scale);
+ camera.lookAt(focus,mix(1.155,.94,mineClose),depth);camera.updateMatrixWorld();
  targetRing.visible=!!destination;
  if(destination)targetRing.position.set(destination.x,.117,destination.z)
 }

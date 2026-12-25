@@ -4,16 +4,13 @@
 function drawResource(parent,k,index,x,z){
  const wood=k==='wood',vein=!!veinCoords[k],hard=wood||k==='rock'||vein;
  const base=group(parent,x,0,z),model=group(base),foot=group(base);
- const s=spot('gather',x,z+(wood?1.19:hard?1.13:.77),hard?1.16:1.34,wood?1.92:hard?1.1:.68,index);
+ const s=spot('gather',x,z+(wood?1.19:hard?1.438:.77),hard?1.16:1.34,wood?1.92:hard?1.1:.68,index);
  Object.assign(s,{key:k+index,mat:k,model,anchor:{x,z},root:base});
  (vein?shaft:gathered).push(s);
  if(hard)block(x,z,wood?.58:1.18,wood?.58:1.08);
- contact(base,0,0,wood?2.88:1.94,wood?2.41:1.61,.081);
+ if(!wood)contact(base,0,0,1.94,1.61,.081);
  if(wood){
-  tube(foot,0x905132,0,.219,0,.282,.368,.438,9);
-  tube(foot,0xffcb7d,0,.444,0,.263,.291,.036,9);
-  tube(foot,0xbe8244,0,.468,0,.142,.147,.012,9);
-  tube(model,0x945535,0,1.454,0,.136,.286,2.098,9);
+  tube(model,0x945535,0,1.241,0,.136,.297,2.482,9);
   const crown=group(model,0,.58,0);crown.scale.set(.76,1,.76);
   for(let a of [-1,1]){
    rod(crown,timber,[0,1.24,0],[.682*a,2.13,0],.132,7,.09);
@@ -26,7 +23,7 @@ function drawResource(parent,k,index,x,z){
   }
   tube(model,0xffb936,0,.984,0,.265,.277,.139,10);
   box(model,cream,0,.984,.257,.214,.206,.049,pi/4);
-  hideable(base,x,z,2,1.83,5.16)
+  s.cover=hideable(base,x,z,2,1.83,5.16);s.pine=true
  }else if(hard){
   gem(foot,0x717c8d,0,.015,0,1.58,.484,1.446,1);
   gem(model,vein?0x51607e:0x8996a4,0,.498,0,1.48,1.34,1.286,1);
@@ -59,11 +56,13 @@ function drawResource(parent,k,index,x,z){
    }
   }
  }
- bake(foot,!vein);bake(model,!vein);
+ bake(foot,!vein);bake(model,!vein,wood?foliage:solid);
+ if(wood)prepareTimber(s);
  model.visible=!picked(s)
 }
 function refreshGather(){
  for(const s of [...gathered,...shaft]){
+  if(s.timber){refreshTimber(s);continue}
   if(!picked(s))delete craft.taken[s.key];
   s.model.visible=!picked(s);s.model.rotation.set(0,0,0);s.model.scale.setScalar(1)
  }
@@ -75,45 +74,32 @@ function fieldTool(parent,k,tier){
  tube(t,0xfbbd46,0,-.213,0,.07,.072,.081,9);
  tube(t,0x227975,0,.123,0,.058,.062,.1,9);
  if(k==='axe'){
-  box(t,c,0,.632,.062,.162,.203,.371);
-  box(t,c,0,.633,.285,.151,.324,.202);
-  box(t,white,0,.637,.378,.114,.358,.063)
+  box(t,c,0,.632,.062,.159,.221,.382);
+  box(t,c,0,.633,.266,.14,.312,.209);
+  box(t,white,0,.637,.381,.104,.362,.054);
+  box(t,0xe7ac57,0,.631,.008,.182,.088,.135);
+  for(const a of [-1,1])oval(t,ink,a*.096,.648,.057,.024,.052,.052)
  }else{
-  box(t,c,0,.66,0,.198,.17,.328);
-  for(let a of [-1,1])rod(t,c,[0,.678,a*.109],[0,.514,a*.481],.112,6,.008)
+  box(t,c,0,.66,0,.21,.196,.325);
+  for(const a of [-1,1]){
+   rod(t,c,[0,.663,.102*a],[0,.621,a*.347],.099,7,.069);
+   rod(t,white,[0,.621,.347*a],[0,.485,.526*a],.071,7,.012)
+  }
+  tube(t,honey,0,.546,0,.084,.064,.079,8)
  }
+ for(let j=0;j<4;j++)tube(t,j%2?0x20695d:0x43a28e,0,-.135+j*.056,0,.071,.072,.044,9);
  return bake(t,false)
 }
-function gatherPose(p,heroTool,arms,lean){
- heroTool.visible=!!p.tool;
- if(!p.tool)return;
- const {swing,tool,tier,grip}=p;
- if(heroTool.userData.style!==tool+tier){
-  for(const part of heroTool.children)part.children[0].geometry.dispose();
-  heroTool.clear();heroTool.add(fieldTool(null,tool,tier));
-  heroTool.userData.style=tool+tier
- }
- heroTool.scale.setScalar(Math.max(.001,grip));
- for(let i=0;i<2;i++){
-  const {a,elbow}=arms[i];
-  a.rotation.x=mix(a.rotation.x,-2.33+swing*1.362-lean,grip);
-  a.rotation.z+=grip*(i?-.34:.48);
-  elbow.rotation.x=-.53+.425*swing;
-  if(i)heroTool.rotation.x=-.31+(tool==='axe'?1.66:1.98)*swing-lean-a.rotation.x-elbow.rotation.x
- }
-}
 function startGather(s){
- if(picked(s))return;
+ if(picked(s))return s.timber?inspectTimber(s):undefined;
  if(needsPick(s.mat))return showResource(s.mat);
  const tool=resources[s.mat][2],tier=tool?craft[tool]:0;
  perform(s,'gather');active=s;
  const swings=tool?Math.max(1,3-tier):1;
- Object.assign(work,{tool,tier,swings,bonus:0,attempt:-1,beat:0,phase:0});
+ Object.assign(work,{tool,tier,swings,restSize:s.model.scale.x,restTurn:s.model.rotation.y,bonus:0,attempt:-1,beat:0,phase:0});
  heading=Math.atan2(s.anchor.x-pos.x,s.anchor.z-pos.z);
  hero.root.rotation.y=heading;
- if(!room&&!quietMotion.matches){
-  autoYaw=heading-pi-1.35;pitch=.34;zoom=5.55
- }
+ if(!room&&tool&&!quietMotion.matches)autoYaw=heading-pi-1.501
 }
 function bonusStrike(){
  const w=work;
@@ -125,7 +111,9 @@ function bonusStrike(){
 let movingResource;
 function settleResource(current){
  if(movingResource&&movingResource!==current){
-  movingResource.rotation.z=0;movingResource.scale.y=1
+  const {s,restTurn,restSize}=movingResource;
+  s.model.rotation.set(0,restTurn,0);
+  s.model.scale.setScalar(restSize)
  }
  movingResource=current
 }
@@ -135,32 +123,29 @@ function gatherMotion(w,u,pose){
  if(tool){
   const beat=w.beat=Math.min(swings-1,Math.floor(u*swings));
   const phase=w.phase=u*swings-beat;
-  const swing=span(phase,.288,.59,.728,1);
-  pose.grip=span(u,0,.092,.912,1);
-  Object.assign(pose,{tool,tier,swing,kneel:swing*(tool==='axe'?.31:.63),reach:.42*swing});
+  strikePose(w,beat,phase,u,pose);
   strikeMeter.hidden=false;
   const good=phase>=.34&&phase<=.72;
   strikeMeter.className=w.bonus?'bonus':w.attempt===beat?'tried':good?'hit':'';
   strikeMeter.style.setProperty('--phase',(phase*100)+'%');
   strikeMeter.firstChild.textContent=w.bonus?'Great timing!  +1':(beat+1)+' / '+swings+(w.attempt===beat?'   ·   Keep swinging!':good?'   ·   Strike now!':'   ·   Strike in green');
-  if(!quietMotion.matches){
-   const dt=phase-.543;
-   if(dt>0){
-    s.model.rotation.z=.086*Math.sin(21*dt)*Math.exp(-5*dt);
-    s.model.scale.y=1-.093*Math.sin(13*dt)*Math.exp(-6*dt)
-   }else{s.model.rotation.z=0;s.model.scale.y=1}
-  }
  }else{
   pose.kneel=span(u,0,.277,.58,.948);pose.pick=span(u,.468,.66,.84,1)
  }
  if(u<1||picked(s))return;
  const k=s.mat,n=tool?(k==='wood'?3:2)+tier+w.bonus:2;
- craft.bag[k]=owned(k)+n;craft.taken[s.key]=farm.day+(k==='wood'||k==='rock'?2:1);
- s.model.visible=false;s.model.rotation.z=0;s.model.scale.y=1;
+ settleResource(null);
+ craft.bag[k]=owned(k)+n;
+ let extra='';
+ if(s.orchardIndex!=null)extra=cutOrchard(s.orchardIndex);
+ else{
+  craft.taken[s.key]=farm.day+(s.timber?timberNights:k==='rock'?2:1);
+  if(s.timber)refreshTimber(s);else s.model.visible=false
+ }
  active=null;strikeMeter.hidden=true;
  renderer.shadowMap.needsUpdate=true;
  const next=!craft.built&&canMake(workshopCost)?'  ·  Workshop ready to build!':'  ·  '+owned(k)+' in bag';
- tell('+'+n+' '+resources[k][0].toLowerCase()+next,k);
+ tell('+'+n+' '+resources[k][0].toLowerCase()+extra+next,k);
  celebrate(s.anchor,1.1,k);saveFarm()
 }
 function gatherTarget(list=places){
@@ -188,12 +173,27 @@ function gatherOffer(s){
  return {site:['build','Build'],woods:['wood','Woods'],workshop:['workshop','Enter'],mine:['mine','Enter'],benchSpot:['build','Craft']}[s.kind]
 }
 function tapGather(x,y){
+ let target=null,closest=Infinity;
+ const ray=new T.Raycaster();
+ ray.setFromCamera({x:x/innerWidth*2-1,y:1-y/innerHeight*2},camera);
  for(const s of places){
-  if(s.kind!=='gather'||picked(s)||!s.root.visible||dist(pos,s)>12||(!room&&pinObscured(s)))continue;
-  const {x:u,z:v}=s.anchor,a=project(u,s.h+.176,v),b=project(u,.04,v);
-  if(a.visible&&Math.abs(x-a.x)<Math.max(22,Math.abs(b.y-a.y)*.45)&&y>=a.y-12&&y<=b.y+9){
-   travel(s,true);return true
+  if(s.kind!=='gather'||(picked(s)&&!s.timber)||!s.root.visible||dist(pos,s)>12||s.cover?.fade>.36||(!room&&pinObscured(s)))continue;
+  const {x:u,z:v}=s.anchor;
+  if(s.timber){
+   // Use the actual crown or trunk, not the empty space in its bounding box.
+   const part=s.model.visible?s.model:s.sprout.visible?s.sprout:s.stump;
+   const hit=ray.intersectObject(part.children[0],false)[0];
+   if(hit&&hit.distance<closest){target=s;closest=hit.distance}
+   if(hit)continue
+  }
+  const a=project(u,s.h+.176,v),b=project(u,.04,v);
+  const d=Math.hypot(camera.position.x-u,camera.position.z-v,camera.position.y-s.h*.5);
+  const width=s.timber?19:Math.max(22,Math.abs(b.y-a.y)*.45);
+  if(d<closest&&a.visible&&Math.abs(x-a.x)<width&&y>=a.y-12&&y<=b.y+9){
+   target=s;closest=d
   }
  }
- return false
+ if(!target)return false;
+ if(target.timber&&picked(target))inspectTimber(target);else travel(target,true);
+ return true
 }

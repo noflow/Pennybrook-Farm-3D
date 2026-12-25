@@ -98,7 +98,7 @@ function installYard(){
   }
  }
  for(const g of [flat,raised])if(g.children.length)placedYard.add(bake(g,g===raised).children[0]);
- indexObstacles()
+ indexObstacles();chooseTreeStances()
 }
 // Validate a draft without mutating the saved layout. Flood-fill accessible ground
 // around the yard and test both entrances and the farmer's current position.

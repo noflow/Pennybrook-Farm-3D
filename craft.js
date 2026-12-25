@@ -25,7 +25,7 @@ for(const [k,c] of Object.entries({copper:'#f68d50',iron:'#b5d6e5',gold:'#ffcb36
 const craft= farm.craft??={};
 craft.bag??={};craft.taken??={};craft.axe??=0;craft.pickaxe??=0;craft.made??={};
 const resources={
- wood:['Wood','Cedar Woods','axe'],rock:['Stone','Cedar Woods','pickaxe'],
+ wood:['Wood','Across the valley','axe'],rock:['Stone','Cedar Woods','pickaxe'],
  flower:['Wildflowers','Honey Meadow'],berryWild:['Berries','Cedar Woods'],mushroom:['Mushrooms','Pine Hollow'],
  copper:['Copper','Starfall Mine','pickaxe',0],iron:['Iron','Starfall Mine','pickaxe',1],gold:['Gold','Starfall Mine','pickaxe',2]
 };
@@ -100,7 +100,7 @@ function showResource(k,back){
  const [title,where,tool,tier]=resources[k],vein=!!veinCoords[k];
  dialog(title,k,'kit');
  note(where+'  ·  '+owned(k)+' in your bag');
- const keys=(veinCoords[k]||wildSpots[k]).map((_,i)=>k+i);
+ const keys=k==='wood'?gathered.filter(s=>s.timber).map(s=>s.key):(veinCoords[k]||wildSpots[k]).map((_,i)=>k+i);
  const left=keys.filter(id=>!(craft.taken[id]>farm.day)).length;
  const returns=Math.min(...keys.map(id=>craft.taken[id]||0));
  if(needsPick(k)){
@@ -110,6 +110,7 @@ function showResource(k,back){
   const enter=vein&&room?.id!=='mine';
   option(tool||k,enter?'Enter Starfall Mine':'Find '+title.toLowerCase(),left+' left  ·  '+(enter?'Tap an ore marker inside':tool?kitName(tool)+' equipped':'Walk over and pick it'),()=>findMaterial(k))
  }else note('Gathered them all! More on day '+returns+'.');
+ if(k==='wood')note('Tap a tree to chop it. It grows back in four nights. Tap a stump or young tree to check its progress.');
  if(tool)note('Your farmer swings automatically. Tap Strike in the green zone for a bonus.');
  else note('These grow back overnight. Use them for garden designs and forest hampers.');
  option('bag','Materials','See your supplies',()=>craftBook());
@@ -172,7 +173,7 @@ function recipePage(k){
  const gear=k==='axe'||k==='pickaxe',level=craft[k],category=gear?'tools':indoorRecipes[k]?'furniture':'plans';
  if(gear&&level>=3)return craftBook('tools');
  const metal=['copper','iron','gold'][level];
- const [title,cost,desc]=gear?[ranks[level+1]+(k==='axe'?' axe':' pickaxe'),{[metal]:3,wood:level+2,rock:level+1},k==='axe'?'Gather more wood from each cedar.':level<2?'Break '+(level?'gold':'iron')+' seams and collect more from each rock.':'Gather the most ore with a single swing.']:craftRecipes[k];
+ const [title,cost,desc]=gear?[ranks[level+1]+(k==='axe'?' axe':' pickaxe'),{[metal]:3,wood:level+2,rock:level+1},k==='axe'?'Gather more wood from each tree.':level<2?'Break '+(level?'gold':'iron')+' seams and collect more from each rock.':'Gather the most ore with a single swing.']:craftRecipes[k];
  dialog(title,k,'kit');note(desc);
  if(!gear&&k!=='hamper'&&craft.made[k]){
   if(k==='flask')note('Equipped  ·  Your can holds '+capacity()+' pours.');

@@ -141,7 +141,16 @@ function tree(x,z,s,pine=false,details=true){
    apple(p,pick([0xff4733,0xef3022,0xff6d2c]),Math.cos(a)*1.736,between(2.23,3.12),Math.sin(a)*1.736)
   }
  }
- if(details){dressTree(p,pine);block(x,z,.43*s,.43*s);contact(scene,x,z,s*3.3,s*3);hideable(bake(p,true,foliage),x,z,2.83*s,2.98*s,4.4*s)}
+ if(details){
+  dressTree(p,pine);
+  if(pine){
+   // Lift the skirt above the chopping line without stretching the trunk.
+   for(const branch of p.children.slice(1))if(branch.position.y>.45){
+    branch.position.y=1.06+.85*(branch.position.y-.55);branch.scale.y*=.85
+   }
+  }
+  registerTimber(bake(p,true,foliage),x,z,s,!!pine)
+ }
 }
 function blooms(p,x,y,z,size,color){
  const a=rnd()*tau,h=size*1.4;

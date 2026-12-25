@@ -87,7 +87,7 @@ function farmer(look){
   const elbow=group(a,s*.047,-.228,0);
   rod(elbow,skin,[0,0,0],[s*.039,-.2,.023],.086);
   oval(elbow,skin,s*.043,-.239,.045,.196,.217,.216);bake(elbow,false);
-  legs.push({l,foot,s});arms.push({a,elbow})
+  legs.push({l,foot,s});arms.push({a,elbow,s})
  }
  const grip=group(arms[1].elbow,.043,-.244,.049),can=group(grip,0,-.15,.035);
  if(!look.npc){
@@ -105,7 +105,7 @@ function farmer(look){
   bake(can,false)
  }
  const surface=look.npc?null:tube(can,0x75effa,0,.029,0,.15,.15,.005,16);
- const heroTool=look.npc?null:group(arms[1].elbow,.043,-.244,.049);
+ const heroTool=look.npc?null:group(root);
  if(heroTool)heroTool.visible=false;
  grip.visible=false;
  let phase=0,pace=0,run=0;
@@ -146,7 +146,7 @@ function farmer(look){
     }
    }
   }
-  if(heroTool)gatherPose(pose,heroTool,arms,lean);
+  if(heroTool)gatherPose(pose,heroTool,arms,body);
   grip.visible=hold>.01;
   if(grip.visible){
    grip.scale.setScalar(Math.min(1,hold*1.38));

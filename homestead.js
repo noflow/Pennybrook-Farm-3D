@@ -49,12 +49,12 @@ function prepareUpgrades(){
  }
  tier('home',2,p=>{
   for(let s of [-1,1]){
-   const g=group(p,s*2.057,0,2.953);
+   const g=group(p,s*2.057,0,3.212);
    box(g,0xbf6335,0,.43,0,1.41,.54,.54);
    for(let j=-3;j<=3;j++)box(g,honey,j*.197,.46,.289,.175,.546,.067);
    for(let y of [.252,.666])box(g,timber,0,y,.326,1.51,.065,.068);
    for(let j=-2;j<=2;j++){tuft(g,j*.243,.71,0,.52);daisy(g,j*.245,1.07+.07*Math.cos(j*3),.151,.17,j%2?0xff6183:0xffd12f)}
-   box(p,cream,2.795*s,1.336,2.876,.13,2.62,.127);
+   box(p,cream,2.954*s,1.336,3.292,.127,2.58,.13);
    box(p,timber,s*2.09,2.61,2.87,1.79,.136,.786);
    for(let j=0;j<9;j++)box(p,j%2?cream:0x198577,s*(1.271+j*.196),2.67,2.936,.196,.159,.945).rotation.x=.23
   }

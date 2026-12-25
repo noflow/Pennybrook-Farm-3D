@@ -107,14 +107,13 @@ const fruitReady=a=>!!a&&a.age>=4&&!a.rest;
 function visitTree(i){
  if(!treeAvailable(i))return orchardPanel();
  if(!farm.orchard[i])return chooseTree(i);
- if(fruitReady(farm.orchard[i]))return pickFruit(i,true);
- orchardPanel()
+ orchardChoices(i)
 }
 function tapTree(x,y){
  const ray=new T.Raycaster();ray.setFromCamera({x:x/innerWidth*2-1,y:1-y/innerHeight*2},camera);
  let target=null,closest=Infinity;
  for(const {s,g,tree} of grove){
-  if(!treeAvailable(s.index)||!g.visible||dist(s,pos)>12)continue;
+  if(!treeAvailable(s.index)||!g.visible||s.cover?.fade>.36||dist(s,pos)>12)continue;
   const hit=ray.intersectObjects(tree.visible?[tree.children[0],g.children[1].children[0]]:[g.children[1].children[0]],false)[0];
   if(hit&&hit.distance<closest){target=s;closest=hit.distance}
   // Tiny saplings and unused mounds still need a finger-sized touch target.

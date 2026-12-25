@@ -64,7 +64,7 @@ function wildTrails(){
   const label=group(scene,s.x,0,s.z);label.rotation.y=s.view;
   const post=group(label,2.55,0,-.47);
   box(post,timber,0,.82,0,.146,1.64,.146);
-  board(post,s.title.toUpperCase(),0,1.48,.11,2.56,.67,0x217365);
+  for(const side of [-1,1])board(post,s.title.toUpperCase(),0,1.48,.108*side,2.56,.67,0x217365).rotation.y=side<0?pi:0;
   lantern(post,0,.77,.26);
   block(s.x+2.55*Math.cos(s.view)-.47*Math.sin(s.view),s.z-2.55*Math.sin(s.view)-.47*Math.cos(s.view),.16,.16);
  }
@@ -118,7 +118,7 @@ function wildTrails(){
  }
  // Keep a clear strip along the winding track and clear sight lines at each discovery.
  const line=new T.CatmullRomCurve3(loop.map(([x,z])=>V(x,0,z))).getSpacedPoints(172);
- for(const [x,z] of [[-31.3,-9],[-31.6,-18],[-32,8.2],[-32,17.8],[6.88,-16.91],[-24.5,20.4],[-9.55,20.5],[-8.62,-25.7],[-26.9,-24.9]])tree(x,z,1.12,true);
+ for(const [x,z] of [[-31.3,-9],[-31.6,-18],[-32,8.2],[-32,17.8],[6.88,-16.91],[-24.5,20.4],[-7.27,22.74],[-8.62,-25.7],[-26.9,-24.9]])tree(x,z,1.12,true);
  for(let i=0;i<389;i++){
   let x=between(-51.6,7.48),z=between(-39.5,31.88);
   if(clearForGather(x,z)||x>-33&&z>-24.8&&z<19.84||Math.abs(z+.6)<3.32&&x<-30||line.some(p=>Math.hypot(x-p.x,z-p.z)<2.85)||landmarks.some(p=>Math.hypot(x-p.x,z-p.z)<6.96))continue;
@@ -132,7 +132,7 @@ function wildTrails(){
    for(let k=0;k<7;k++)gem(farLayer,k%2?0x4a924d:0x809f45,x+between(-1.2,1.2),.205,z+between(-.86,.86),size*.68,size*.93,size*.84,0)
   }
  }
- for(const [x,z] of [[-34,-9],[-31.83,11],[-33,-23],[-24,-36],[-15,-37],[-48,-10],[-48,2],[-19,31],[-5,28],[4,22],[-44,20]])tree(x,z,1.7,true)
+ for(const [x,z] of [[-34,-9],[-31.83,11],[-33,-23],[-26.96,-35.73],[-15,-37],[-48,-10],[-48,2],[-19,31],[-5,28],[4,22],[-44,20]])tree(x,z,1.7,true)
 }
 function trailMotion(t){
  // Give walkers their stamp without stealing the camera or interrupting travel.

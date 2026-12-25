@@ -71,7 +71,8 @@ function farmProjects(){
   bake(soil,false);
   const s=spot('tree',x+.824,z,.998,1.64,i);
   s.anchor=V(x,0,z);s.model=g;
-  grove.push({g,tree,fruit,x,z,s})
+  const stump=stumpModel(g);stump.visible=false;
+  grove.push({g,tree,fruit,x,z,s,stump})
  }
  refreshOrchard()
 }
@@ -81,7 +82,7 @@ function growFruit(fruit,a){
  if(!fruit.visible)return;
  const id=fruitReady(a)?a.id:-1;
  if(fruit.userData.kind===id)return;
- fruit.userData.kind=id;fruit.clear();
+ fruit.userData.kind=id;
  const cluster=geo('fruitCluster'+id,()=>{
   const bunch=group(null),shade=id===-1?0xffeff1:orchardKinds[id][1];
   for(let j=0;j<12;j++){
@@ -108,10 +109,11 @@ function growFruit(fruit,a){
   }
   return bake(bunch,false).children[0].geometry
  });
- shape(fruit,cluster,solid,0,0,0)
+ if(fruit.children.length)fruit.children[0].geometry=cluster;
+ else shape(fruit,cluster,solid,0,0,0)
 }
 function refreshOrchard(){
- grove.forEach(({g,tree,fruit,x,z,s},i)=>{
+ grove.forEach(({g,tree,fruit,x,z,s,stump},i)=>{
   const a=farm.orchard[i];
   g.children[1].visible=treeAvailable(i);
   s.h=a?.age>=3?2.62:.68;
@@ -120,20 +122,25 @@ function refreshOrchard(){
    g.userData.mark=bake(mark,false)
   }
   if(g.userData.mark)g.userData.mark.visible=!a;
-  tree.visible=!!a;if(!a)return;
+  stump.visible=!!a?.cut&&a.age<2;
+  stump.scale.setScalar(a?.age===1?.66:.88);
+  tree.visible=!!a&&(!a.cut||a.age>0);if(!a)return;
   if(!g.userData.planted){
    g.userData.planted=true;
    exterior.blockers.push({x,z,w:.207,d:.207});
-   hideable(g,x,z,2.35,2.35,3.53)
+   s.cover=hideable(g,x,z,2.35,2.35,3.53)
   }
   tree.scale.setScalar([.316,.5,.73,.93,1][Math.min(a.age,4)]);
+  s.cover.height=tree.visible?3.53*tree.scale.x:.36;
+  s.cover.w=s.cover.d=1.175*tree.scale.x;
   growFruit(fruit,a)
  });
  renderer.shadowMap.needsUpdate=true
 }
 function advanceOrchard(){
  for(const a of farm.orchard)if(a){
-  if(a.rest)a.rest--;else if(a.age<4)a.age++
+  if(a.rest)a.rest--;else if(a.age<4)a.age++;
+  if(a.age===4)delete a.cut
  }
  refreshOrchard()
 }
@@ -159,7 +166,8 @@ function orchardPanel(msg=''){
  farm.orchard.forEach((a,i)=>{
   if(!a){option('sprout','Plant a tree  ·  Plot '+(i+1),'Choose a sapling for 18 coins',()=>chooseTree(i));return}
   const name=orchardKinds[a.id][0],wait=a.rest||4-a.age;
-  option('apple',name+' tree  ·  Plot '+(i+1),wait?wait+' more '+(wait===1?'night':'nights'):'Pick two fruits',()=>pickFruit(i),!!wait)
+  option('apple',name+' tree  ·  Plot '+(i+1),wait?wait+' more '+(wait===1?'night':'nights'):'Pick two fruits',()=>pickFruit(i),!!wait);
+  if(a.age>=4)option('axe','Visit '+name.toLowerCase()+' tree','Pick fruit or chop for wood',()=>{closePanel();if(room)leaveRoom();travel(grove[i].s,true)})
  })
 }
 function chooseTree(i){

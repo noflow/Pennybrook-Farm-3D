@@ -15,7 +15,7 @@ const townX=26,townZ=-3.9;
 const townPoint=(x,z)=>({x:townX-z,z:townZ+x});
 const townCentre=townPoint(0,5.65);
 const exterior={places,blockers,people:[]};
-const doors={},sprays=[],streetLights=[],roadSigns=[],hands=[];
+const doors={},sprays=[],streetLights=[],hands=[];
 let room=null,world,activePeople=exterior.people;
 const inTown=()=>!room&&pos.x>17;
 function board(parent,text,x,y,z,w,h,paint){
@@ -131,11 +131,13 @@ function storeFront(data,i){
 }
 function signpost(x,z,angle,label){
  const p=group(scene,x,0,z);p.rotation.y=angle;
- roadSigns.push({p,x,z,angle});
  const post=group(p);box(post,timber,0,.96,0,.194,1.94,.187);
  oval(post,honey,0,1.972,0,.265);
  for(let j=0;j<3;j++)blooms(post,between(-.449,.475),0,.28,.213,j?0xffce34:0xfff5f1);
- bake(post);board(p,label,0,1.447,.18,1.92,.608,0x196e63);
+ bake(post);board(p,label,0,1.447,.102,1.92,.608,0x196e63);
+ const reverse=label==='TOWN →'?'← TOWN':label==='← FARM'?'FARM →':label;
+ board(p,reverse,0,1.447,-.102,1.92,.608,0x196e63).rotation.y=pi;
+ hideable(p,x,z,.94,.94,2.14).sign=true;
  block(x,z,.18,.18)
 }
 function neighbour(parent,list,id,x,z,angle,kind='friend'){
@@ -149,8 +151,7 @@ function neighbour(parent,list,id,x,z,angle,kind='friend'){
 }
 function townMotion(){
  hands[0].rotation.z=-farm.minutes*tau/720;
- hands[1].rotation.z=-farm.minutes*tau/60;
- for(const {p,x,z,angle} of roadSigns)p.visible=(camera.position.x-x)*Math.sin(angle)+(camera.position.z-z)*Math.cos(angle)>-.54
+ hands[1].rotation.z=-farm.minutes*tau/60
 }
 
 function fountain(p){

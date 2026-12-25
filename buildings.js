@@ -13,7 +13,10 @@ function roof(p,w,d,y,peak,barn=false){
    for(let i=0;i<n;i++){
     const u=-side*(i*len/n-len/2+len/n/2);
     box(strip,barn?pick([0x415975,0x435570,0x546d89]):pick([0xdd4f2e,0xc53d25,0xd9472c,0xe25b30]),u,.127,0,len/n+.026,.122,d+.07,-side*.125);
-    if(!barn)for(let k=-5;k<=5;k++)box(strip,0xaf3423,u,.186,k*.52+(i%2)*.26,len/n,.011,.022,-side*.125)
+    if(!barn)for(let k=-5;k<=5;k++){
+     const seam=k*.52+(i%2)*.26;
+     if(Math.abs(seam)<d/2-.055)box(strip,0xaf3423,u,.186,seam,len/n,.011,.022,-side*.125)
+    }
    }
    for(let z of [-d/2-.036,d/2+.036])box(strip,cream,0,.036,z,len+.147,.25,.19);
    // Match the gable to the roof profile.
@@ -79,7 +82,7 @@ function house(){
  box(p,0xbe6241,-1.95,4.013,-.8,.684,2.43,.72);
  for(let i=0;i<4;i++)box(p,0xffc08a,-1.95,4.18+i*.27,-.8,.722,.048,.741);
  box(p,rust,-1.95,5.22,-.8,.906,.286,.89);
- for(let k of [-1,1])for(let j=0;j<4;j++)gem(p,j%2?0x458335:0x709a28,k*(2.86-j*.393),.416,f+.375,.91,.927,.84,1);
+ for(let k of [-1,1])for(let j=0;j<4;j++)gem(p,j%2?0x458335:0x709a28,k*(2.86-j*.393),.373,f+.378,.797,.722,.692,1);
  cottageFinish(p,f);
  hideable(bake(p),x,z,w+.56,d+.57,4.8);
  housePaint(p);hangDoors(p,'home',f+.29,doorBlue,0x24928a);spot('home',x,z+f+1.02,2.15,1.42);

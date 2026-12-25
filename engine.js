@@ -110,7 +110,10 @@ const occluders=[],bridgeZ=-3.9;
 let blockers=[],places=[];
 const riverX=z=>10.55+.68*Math.sin(z*.39);
 function block(x,z,w,d){blockers.push({x,z,w:w*.5,d:d*.5})}
-function hideable(o,x,z,w,d,height){occluders.push({o,x,z,w:w*.5,d:d*.5,height})}
+function hideable(o,x,z,w,d,height){
+ const entry={o,x,z,w:w*.5,d:d*.5,height};
+ occluders.push(entry);return entry
+}
 function spot(kind,x,z,r=1.95,h=.85,index=-1){const s={kind,x,z,r,h,index};places.push(s);return s}
 function rayToGround(x,y,plane=0){
  const ray=new T.Raycaster();

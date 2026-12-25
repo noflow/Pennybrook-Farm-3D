@@ -70,10 +70,12 @@ Walk the loop around the farm or pick a destination in **Backpack → Explore th
 
 ## Gathering and crafting
 
-Open **Backpack → Gather & craft → Build a workshop** or press **R** for the recipe book. Your basic axe and pickaxe equip automatically. Tap **Find wood** or **Find stone** to walk to a spot and gather. Two gold-banded cedars and two rocks give you at least **6 wood and 4 stone**. Return to the workshop plan to walk to the building lot south of your fields. Tap **Build now**, enter the workshop and use the workbench.
+Open **Backpack → Gather & craft → Build a workshop** or press **R** for the recipe book. Your basic axe and pickaxe equip automatically. Tap **Find wood** or **Find stone** to walk to a spot and gather. Two mature trees and two rocks give you at least **6 wood and 4 stone**. Return to the workshop plan to walk to the building lot south of your fields. Tap **Build now**, enter the workshop and use the workbench.
 
 - Tap **Strike** or press **E** in the green zone for one bonus item per gathering spot. The regular materials are yours when the swings finish. Moving away early cancels the action.
-- Tap a material in your backpack to find more. Trees and rocks return after two nights. Berries, mushrooms, wildflowers and mine seams return the next morning.
+- Tap any mature tree in the playable valley to chop it. Watch for wood chips on each hit. Tap a stump or young tree to see how much longer it needs. A cut tree grows from a stump to a shoot, a sapling, a young tree and finally a mature tree over four nights.
+- In West Orchard, tap a mature tree to pick fruit or choose **Chop for wood** and confirm. Any ripe fruit goes into your bag. The same variety grows back in four nights.
+- Tap a material in your backpack to find more. Look for rock and ore fragments when the pickaxe lands. Rocks return after two nights. Berries, mushrooms, wildflowers and mine seams return the next morning.
 - Visit **Starfall Mine** north of the orchard. Start with the orange copper seams. Make a copper pickaxe to mine iron and an iron pickaxe to mine gold. Upgrade both tools to get more materials in fewer swings.
 - Make a water flask for two extra pours per refill. Craft a cedar chair, a marina fence, a rose arch, a picnic table or a star tile once to use it repeatedly in **Design**.
 - Turn two berries, two mushrooms and one wildflower into a forest hamper. Rosie pays **28 coins** per hamper at Harvest Market. **Sell all** keeps your raw materials and tools.

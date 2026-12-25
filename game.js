@@ -64,9 +64,10 @@ function stopMoving(){
  axisX=axisY=0;joyId=-1;$('#thumb').style.transform='';keys.clear();touches.clear();
  destination=null;route=[];autoYaw=null;moveSpeed=0;followRoute=false
 }
-let viewTilt,viewLength;
+let viewTilt,viewLength,toolFocus=0;
 function warp(x,z,turn,view){
- ripples.visible=drops.visible=false;landedAt=-2;viewTilt=viewLength=null;reward=null;gesture.hidden=true;cancelFetch();
+ chips.clear();settleResource(null);
+ ripples.visible=drops.visible=false;landedAt=-2;viewTilt=viewLength=null;toolFocus=0;reward=null;gesture.hidden=true;cancelFetch();
  stopMoving();work=null;lift=rise=0;grounded={x,z};active=null;heading=turn;yaw=view;pitch=.30;zoom=7.6;
  pos.set(x,ground(x,z),z);hero.root.position.copy(pos);hero.root.rotation.y=turn;
  const side=[[1.32,.28],[-1.32,.28],[0,1.31],[0,-1.31],[0,0]].find(([dx,dz])=>canWalk(x+dx,z+dz))||[0,0];
@@ -108,7 +109,7 @@ function arrive(){
 function travel(s,guide=false){
  if(doorMotion||panel.open||!s||work?.type==='refill'&&s.kind==='water')return;
  if(s.kind==='guide')return townPanel();
- if(work?.type==='gather'&&work.s===s)return bonusStrike();
+ if(work?.type==='gather'&&(work.s===s||s.kind==='tree'&&work.s.orchardIndex===s.index))return bonusStrike();
  stopMoving();work=null;helpUntil=0;destination=s;
  if(s.kind==='friend'){
   if(s.away)return visitNeighbour(s.index);
@@ -275,7 +276,7 @@ const ripples=group(scene),glint=new T.MeshBasicMaterial({color:0xd3feff,transpa
 for(let i=0;i<3;i++)ring(ripples,glint,0,.066+i*.002,0,.49,.019).rotation.x=pi/2;
 ripples.visible=false;
 function animateFarmer(dt,fast){
- settleResource(work?.type==='gather'?work.s.model:null);
+ chips.tick(dt);settleResource(work?.type==='gather'?work:null);
  const type=work?.type,duration=type==='gather'?(work.tool?work.swings*1.05:.91):({water:1.48,refill:2.32,pet:1.6,throw:.54,plant:1.04,harvest:1.1})[type]||1;
  const u=work?clamp((work.elapsed+=dt)/duration,0,1):0;
  const pose={air:easeInto(0,1.15,lift),land:Math.sin(pi*clamp((clock-landedAt)/.26,0,1))};
@@ -407,30 +408,26 @@ function resize(){
  camera.fov=room?(a<1?56:50):(a<1?62:a>1.95?52:55);camera.aspect=a;camera.updateProjectionMatrix()
 }
 function view(dt){
- if(room){indoorView();return}
+ if(room){indoorView(dt);return}
  if(autoYaw!==null){
   yaw=nearAngle(yaw,autoYaw,1-Math.exp(-dt*5.9));
   if(Math.abs(Math.sin((yaw-autoYaw)/2))<.002)autoYaw=null
  }
  // Ease into the garden close-up and the wide view as the path meets the square.
  const follow=1-Math.exp(-dt*(touches.size?25:10));
- const length=zoom*(camera.aspect<.75?1.15:inTown()?1:1.08);
+ const swinging=work?.type==='gather'&&work.tool&&!quietMotion.matches;
+ const length=swinging?(camera.aspect<.75?5.75:5.08):zoom*(camera.aspect<.75?1.15:inTown()?1:1.08);
  const dip=work?.type==='refill'&&!quietMotion.matches?span(work.elapsed,.05,.79,1.725,2.32):0;
  const approach=doorMotion&&!quietMotion.matches?easeInto(0,.63,doorMotion.elapsed):0;
- viewTilt=mix(viewTilt??pitch,mix(pitch,.385,dip),follow);
+ viewTilt=mix(viewTilt??pitch,mix(swinging?.195:pitch,.385,dip),follow);
  viewLength=mix(viewLength??length,mix(length,(camera.aspect<.75?5.8:4.65),dip*.99+approach*.396),follow);
- const targetY=pos.y-lift*.82+mix(mix(2.17,.75,clamp((viewTilt-.34)/.8,0,1)),.805,dip)-approach*.633;
+ toolFocus=mix(toolFocus,swinging?1:0,follow);
+ const targetY=pos.y-lift*.82+mix(mix(2.17,.75,clamp((viewTilt-.34)/.8,0,1)),.805,dip)-approach*.633-.815*toolFocus;
  const horizontal=viewLength*Math.cos(viewTilt);
  camera.position.set(pos.x+Math.sin(yaw)*horizontal,targetY+Math.sin(viewTilt)*viewLength,pos.z+Math.cos(yaw)*horizontal);
  camera.position.x+=.386*dip;
- camera.lookAt(pos.x+.386*dip,targetY,pos.z);camera.updateMatrixWorld();sky.position.copy(camera.position);townMotion();
- for(let {o,x,z,w,d,height} of occluders){
-  o.visible=true;
-  for(let t=.07;t<=1;t+=.04){
-   if(mix(1.25,camera.position.y,t)>height)break;
-   if(Math.abs(mix(pos.x,camera.position.x,t)-x)<w&&Math.abs(mix(pos.z,camera.position.z,t)-z)<d){o.visible=false;break}
-  }
- }
+ camera.lookAt(pos.x+.386*dip+.54*toolFocus*Math.sin(heading),targetY,pos.z+.54*toolFocus*Math.cos(heading));camera.updateMatrixWorld();sky.position.copy(camera.position);townMotion();
+ fadeScenery(dt);
  showUpgrades();
  targetRing.visible=!!destination;
  if(destination)targetRing.position.set(destination.x,.066+ground(destination.x,destination.z),destination.z)
@@ -497,7 +494,7 @@ function pinObscured(s){
  const a=s.anchor||s,cam=camera.position;
  const dx=cam.x-a.x||.0001,dz=cam.z-a.z||.0001;
  for(const b of occluders){
-  if(!b.o.visible||b.o===s.model||b.o===s.root)continue;
+  if(!b.o.visible||b.fade>.38||b.o===s.model||b.o===s.root)continue;
   const tx=(b.x-a.x)/dx,tz=(b.z-a.z)/dz;
   const wx=(b.w-.17)/Math.abs(dx),wz=(b.d-.17)/Math.abs(dz);
   const t=Math.max(.059,tx-wx,tz-wz);
@@ -516,6 +513,7 @@ function markers(){
   const d=dist(pos,s),plot=s.kind==='plot';
   let visible=a.visible&&a.y>innerHeight*.145&&a.y<innerHeight*.79&&d<15&&d>.72;
   if(s.kind==='gather'){
+   if(s.timber)visible=visible&&(d<4.15||s===focus||s===active);
    visible=visible&&!picked(s)&&s.root.visible&&d<(room?8:7.95);
    if(work?.type==='gather')visible=false
   }
@@ -526,7 +524,7 @@ function markers(){
   if(s.livestock)visible=visible&&!s.away&&(room||d<8.65);
   if(plot)visible=visible&&!!farm.beds[s.index]&&(s===focus||s===active);
   if(visible&&Math.abs(a.x-innerWidth*.5)<innerHeight*.093&&a.y>innerHeight*.457&&a.y<innerHeight*.79)visible=false;
-  if(work?.s===s)visible=false;
+  if(work?.s===s||s.kind==='tree'&&work?.s?.orchardIndex===s.index)visible=false;
   if(!room&&inTown()&&s.x<17)visible=false;
   if(!room&&pos.x<10&&s.x>17)visible=false;
   if(s.kind==='trail'||s.kind==='woods'||s.kind==='site')visible=visible&&d<11;
@@ -578,7 +576,7 @@ function frame(now){
 // Keep outdoor geometry together and swap only the room currently in use.
 world=group(scene);
 const persistent=new Set([world,sun,sun.target,ambient,hero.root,dog.root,footShade,pawShade,drops,targetRing]);
-for(const o of [...scene.children])if(!persistent.has(o))world.add(o);
+for(const o of [...scene.children])if(!persistent.has(o)&&!o.userData.debris)world.add(o);
 installYard();
 if(doors[farm.room])selectRoom(farm.room);else selectSurface(null,blockers);
 const valid=canWalk(farm.x,farm.z);
@@ -586,7 +584,7 @@ warp(valid?farm.x:room?0:farmX,valid?farm.z:room?2.348:5.65,farm.angle,room?0:fa
 syncPeople();updateQuestBadge();resize();
 addEventListener('resize',()=>{resize();if(studio)studio.redraw=true;else if(interiorEdit)interiorEdit.redraw=true;else view(.001);dirty=true});
 view(.016);light();
-for(const o of occluders)o.o.visible=true;
+
 if(room)renderer.shadowMap.needsUpdate=false;
 renderer.render(scene,camera);
 previewLook($('#face'),true);

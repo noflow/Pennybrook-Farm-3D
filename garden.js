@@ -241,7 +241,7 @@ function chore(s){
  if(s.kind==='benchSpot')return craftBook('plans');
  if(s.kind==='woods'){
   autoYaw=pi;pitch=.403;
-  tell('Tap a gold-banded tree or a rock to gather.','axe');return
+  tell('Tap a mature tree or a rock to gather.','axe');return
  }
  if(s.kind==='plot')workBed(s);
  if(doors[s.kind])return openDoor(s.kind,s.homeTask);
