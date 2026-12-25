@@ -40,7 +40,7 @@ Open **Backpack → Neighbours** or use the town guide. Tap a portrait to see th
 | --- | --- |
 | Clover Seeds | Buy carrot, tomato, corn and wheat seeds year-round, plus two seasonal varieties. Hazel gives you a carrot seed if you run out of both seeds and money. |
 | Harvest Market | Visit Rosie to sell individual items or a whole basket. She buys vegetables, fruit, eggs, milk, wool, fish, shells and pearls. |
-| Copper Tools | Choose a horse for 90 coins or a fishing boat for 150. Buy boots to run faster and jump higher. Upgrade your watering can to eight pours, then add automatic irrigation. |
+| Copper Tools | Buy the Rowan tractor and three separate attachments. Choose a horse for 90 coins or a fishing boat for 150. Buy boots to run faster and jump higher. Upgrade your watering can to eight pours, then add automatic irrigation. |
 
 ## Horses and stables
 
@@ -134,6 +134,14 @@ Tap **Backpack → Crop fields** or a **+** on a plot. Claim the free seed pack 
 - **Rotate crops.** Harvest three different plant families in a row on the same plot. Try carrot, peas, then wheat. The seed picker marks bonus options with **+1**. A green flag marks the planted crop. The third harvest gives one extra item and starts a fresh cycle. Repeating a family still gives the usual crop. Neighbours can pick the bonus too. Picking it yourself after a meal can yield three items.
 - **Process a harvest.** Select **Windmill** in Crop fields or Map → Places. Bring harvested wheat or sunflowers in your bag. Grind wheat into flour or press sunflowers into oil. Choose up to three of one crop per batch. Sleep, then return to collect your order. It stays at the mill until you pick it up, even if you move the building. Collect six items in total to unlock batches of up to six.
 - **Bake or sell.** Rosie pays 32 coins per flour and 48 per sunflower oil. Try a country loaf with flour, honey rolls with flour and honey, or crispy potatoes with potato and sunflower oil. Store ingredients in your pantry to keep them out of **Sell all**.
+
+## Tractors and Broad Acres
+
+- Visit **Copper Tools → Tractors & attachments** in town. The Rowan tractor costs 180 coins. The plow costs 25, seed drill 45 and harvester 75. Each purchase stays with your farm.
+- Tap **Farm bag → Crop fields → Enter Broad Acres** or visit the **Fields** sign. Anyone can walk around. Tap the green field name to travel to a field or buy land. The farm clock pauses here. **Farm** takes you back to the sign.
+- Drive with the stick, tap the ground, or use WASD or the arrow keys. Tap **Walk** to hop down and **Drive** to return to the seat. Choose a tool and tap the green action button for a guided pass. **Stop** keeps the rows you have already worked. The keyboard shortcuts are 1–3 for tools, E or Space for a pass, M for fields, H to get on or off, and Escape to stop or leave.
+- Plow empty plots, load the drill with seeds from your bag, and plant up to three plots per row. One seed plants one plot. Only ripe crops get harvested. Rotation and meal bonuses still apply.
+- Your original garden and the first four fields share crops. You can still plant, water and harvest by hand in the garden. Watered crops grow one stage when you sleep. With irrigation and all three attachments, buy **Foxglove Flat** for 240 coins and **Sunset Ridge** for 360. They add 12 irrigated plots each in Broad Acres, for a maximum of 48. Clover Seeds offers packs of 12 once you own a long field.
 
 ## Expand the farm
 

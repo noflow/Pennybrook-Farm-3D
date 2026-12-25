@@ -28,8 +28,8 @@ const husbandry=(()=>{
   const recent=history(i);
   return recent.length===2&&recent.every(prev=>family[prev]!==family[id])
  }
- function collect(i,manual){
-  const b=farm.beds[i];
+ function collect(i,manual,beds=farm.beds,slot=i){
+  const b=beds[slot];
   if(!ready(b))return {amount:0};
   const {id}=b,extra=bonus(i,id),meal=manual&&farm.fullHarvests>0;
   const amount=1+Number(meal)+Number(extra);
@@ -37,7 +37,7 @@ const husbandry=(()=>{
   const last=history(i).at(-1);
   data.plots[i]=extra?[]:last!=null&&family[last]!==family[id]?[last,id]:[id];
   data.picked[id]=(data.picked[id]||0)+1;
-  farm.harvest++;farm.goods[id]+=amount;farm.beds[i]=null;
+  farm.harvest++;farm.goods[id]+=amount;beds[slot]=null;
   return {amount,meal,extra}
  }
  function rotationFlag(root){

@@ -73,7 +73,7 @@ function townPanel(){
  dialog('Town guide','town');
  note('Pick a place to walk there. You’ve met '+Object.keys(farm.friends).length+' of 5 neighbours.');
  aquarium.link();
- for(const d of shops)option(d.icon,d.title,(farm.friends[d.keeper]?who(d.keeper)+'  ·  ':'')+({seeds:'Buy seeds',produce:'Sell produce, wool and fish',tools:'Boats, horses and farm tools'})[d.id],()=>goTo(d.id));
+ for(const d of shops)option(d.icon,d.title,(farm.friends[d.keeper]?who(d.keeper)+'  ·  ':'')+({seeds:'Buy seeds',produce:'Sell produce, wool and fish',tools:'Tractors, boats, horses and tools'})[d.id],()=>goTo(d.id));
  boatLink();
  option('raceFlag','Pennybrook Derby','Race your horse in town',()=>goTo('derby'));
  friendsLink();friendFarmLink();
@@ -86,7 +86,7 @@ function seedPanel(i){
 function bagPanel(){
  dialog('Farm bag','bag');
  option('atlas','Valley map','Walk to a place or find a neighbour',openValleyMap);
- option('sprout','Crop fields',farm.beds.length+' plots  ·  '+(husbandry.gift()?'Free seed pack waiting':husbandry.millStatus()),fieldPanel);
+ option('sprout','Crop fields',(farm.beds.length+farm.machinery.long.length)+' plots  ·  '+(husbandry.gift()?'Free seed pack waiting':husbandry.millStatus()),fieldPanel);
  note('Seeds  ·  '+stockText());
  note('Harvest  ·  '+(items()||'Your basket is empty.'));
  if(aquarium.ready().length)aquarium.link();
@@ -112,14 +112,17 @@ function openShop(id){
  if(id===3)return marketPanel();
  if(id===4)return toolsPanel()
 }
-function supplyPanel(status='',bulk=false){
+function supplyPanel(status='',bulk=1){
  dialog('Clover Seeds','sprout');
  note(counterName(2)+'  ·  '+farm.coins+' coins'+(status?'  ·  '+status:''));
- if(plots.length>6)option('sprout',bulk?'Buying six at a time':'Buying one at a time',bulk?'Tap for single seeds':'Tap for packs of six',()=>supplyPanel('',!bulk));
+ if(plots.length>6||farm.machinery.tractor){
+  const next=bulk===1?6:bulk===6&&farm.machinery.long.length?12:1;
+  option('sprout','Buying '+({1:'one',6:'six',12:'twelve'})[bulk]+' at a time',next===1?'Tap for single seeds':'Tap for packs of '+next,()=>supplyPanel('',next))
+ }
  seeds.forEach((s,i)=>{
   if(!seedForSale(i))return;
-  const free=i===0&&farm.coins===0&&!farm.stock.some(Boolean),qty=bulk&&!free?6:1,cost=free?0:s.cost*qty;
-  option(s.icon,s.name+(qty>1?' × 6':'')+'  ·  '+(free?'Gift':cost+' coin'+(cost===1?'':'s')),farm.stock[i]+' in bag  ·  '+s.days+' watered nights'+(i===7||i===9?'  ·  Mill crop':''),()=>{
+  const free=i===0&&farm.coins===0&&!farm.stock.some(Boolean),qty=free?1:bulk,cost=free?0:s.cost*qty;
+  option(s.icon,s.name+(qty>1?' × '+qty:'')+'  ·  '+(free?'Gift':cost+' coin'+(cost===1?'':'s')),farm.stock[i]+' in bag  ·  '+s.days+' watered nights'+(i===7||i===9?'  ·  Mill crop':''),()=>{
    if(farm.coins<cost)return;
    farm.coins-=cost;farm.stock[i]+=qty;saveFarm();supplyPanel('+'+qty+' '+s.name.toLowerCase()+(qty===1?' seed':' seeds'),bulk)
   },farm.coins<cost)
@@ -166,6 +169,7 @@ function marketPanel(status=''){
 function toolsPanel(status=''){
  dialog('Copper Tools','can');
  note(counterName(4)+'  ·  '+farm.coins+' coins'+(status?'  ·  '+status:''));
+ machinery.shopLink();
  boatLink();
  option('horse',myHorse()?'Your horse':'Horses  ·  '+horsePrice+' coins',myHorse()?horseName()+'  ·  Your stable':'Meet Maple, Pepper and Sunny',horseShop);
  const cost=farm.level?150:60;

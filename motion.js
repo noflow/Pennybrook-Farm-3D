@@ -183,7 +183,8 @@ function stepThrough(dt){
  if(t>=1){
   swingDoor(id,0);doorMotion=null;enterRoom(id,m.homeTask?.mineLevel);
   $('#hud').inert=false;$('#markers').hidden=false;
-  if(m.id==='workshop'&&m.homeTask)toStation(m.homeTask);
+  if(m.id==='tools'&&m.homeTask?.tractor)machinery.showroom();
+   if(m.id==='workshop'&&m.homeTask)toStation(m.homeTask);
   if(m.id==='home'&&m.homeTask)beginHomeTask(m.homeTask);
   if(m.homeTask?.job!=null)walkToJob(friendFarms[m.homeTask.job]);
    if(m.homeTask?.friend!=null)visitNeighbour(m.homeTask.friend);

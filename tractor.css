@@ -1,0 +1,52 @@
+.acresPreview{display:block;width:100%;height:auto;border-radius:17px;border:2px solid #94c7ac;background:#c7e8db}
+.choice.acresLink{background:linear-gradient(#e7ffdb,#b9ebcd);border-color:#6da784;color:#115544;box-shadow:0 2px #438d74}
+.choice.acresLink small{color:#256650}
+#acres{position:fixed;inset:0;z-index:2;touch-action:none;overflow:hidden;--acB:max(13px,env(safe-area-inset-bottom));--acT:max(10px,env(safe-area-inset-top));--acL:max(12px,env(safe-area-inset-left));--acR:max(12px,env(safe-area-inset-right));--acH:61px;--acGap:12px}
+#acres button{min-width:44px;min-height:44px;height:auto;font-size:15px;border-radius:16px;line-height:1.1;gap:5px;padding:7px 12px}
+#acres .ico{width:27px;height:27px}
+.acTop{position:absolute;inset:var(--acT) var(--acR) auto var(--acL);display:grid;grid-template-columns:1fr auto 1fr;align-items:start;pointer-events:none}
+#acBack{justify-self:start}
+#acres #acMap{display:grid;text-align:center;gap:4px;background:linear-gradient(#176f61,#125950);color:white;border-color:#fff2b6;min-width:218px;white-space:normal;max-width:min(57vw,380px);padding:8px 15px;box-shadow:0 3px 0 #16453b,0 6px 10px #28392044}
+#acMap span{font-size:17px;letter-spacing:.01em}
+#acMap small{font-size:13px;color:#fff4b7}
+#acres #acGuide{justify-self:end;border-radius:50%;font-size:22px}
+#acNotice{pointer-events:none;position:absolute;top:calc(var(--acT) + 73px);max-width:calc(100vw - 25px);left:50%;transform:translateX(-50%);color:#fffce5;text-shadow:0 1px #284233;background:#143936de;padding:9px 16px;border-radius:16px;font-size:14px;font-weight:700;text-align:center;width:max-content}
+#acStick{position:absolute;display:grid;place-items:center;left:calc(var(--acL) + 8px);bottom:calc(var(--acB) + 9px);width:128px;aspect-ratio:1;border:3px solid #fffad9b8;border-radius:50%;box-shadow:0 3px 12px #35241738,inset 0 0 22px #19403144;background:#294d4061;touch-action:none}
+#acStick i{display:block;width:51%;aspect-ratio:1;pointer-events:none;border:2px solid #fff6cb;background:radial-gradient(circle at 40% 31%,#fffde5,#ffe09d 67%,#e9af5a);box-shadow:0 3px 0 #925629ab,0 6px 16px #1f3f36aa;border-radius:50%}
+#acSide{position:absolute;bottom:calc(var(--acB) + var(--acH) + var(--acGap));right:var(--acR);display:flex;align-items:end;flex-direction:column;gap:9px}
+#acBar{position:absolute;bottom:var(--acB);right:var(--acR);display:flex;justify-content:end;align-items:stretch;gap:var(--acGap);height:var(--acH)}
+#acTools{display:flex;gap:6px}
+#acres #acTools button{flex-direction:column;padding:4px 9px;font-size:13px;gap:2px;min-width:79px}
+#acres #acTools .unowned{background:#e0ddd1;color:#70655c}
+#acres #acTools .unowned span:before{content:'+ '}
+#acres #acTools [aria-pressed=true]{background:linear-gradient(#ffea96,#ffbb48);color:#592f18;border-color:#fff6d0;box-shadow:0 0 0 2px #ac6937,0 4px 0 #834326,0 6px 12px #28241140}
+#acres #acRun{min-width:137px;background:linear-gradient(#22a580,#097459);color:white;font-size:17px;border-color:#f9ffd2;box-shadow:0 3px 0 #16503c,0 5px 12px #141c2f50}
+#acres #acRun.idle{background:linear-gradient(#57766b,#315351);font-size:14px}
+#acres #acRun.stop{background:linear-gradient(#e77237,#bf3829);box-shadow:0 3px 0 #783532}
+@media(max-width:735px),(max-height:490px){
+ #acres{--acH:55px;--acGap:8px}
+ #acres button{font-size:13px;padding:6px 9px;min-width:42px;min-height:42px;border-radius:14px}
+ #acres .ico{width:24px;height:24px}
+ #acres #acTools button{font-size:12px;min-width:60px;padding:4px 6px}
+ #acres #acMap{min-width:150px;max-width:54vw;padding:6px 9px}
+ #acMap span{font-size:15px}
+ #acMap small{font-size:11px}
+ #acStick{width:94px;bottom:var(--acB);left:var(--acL)}
+ #acres #acRun{font-size:15px;min-width:102px;padding:6px 10px}
+ #acNotice{font-size:12px;top:calc(var(--acT) + 65px);max-width:80vw;padding:7px 10px}
+}
+@media(max-width:590px){
+ #acStick{bottom:calc(var(--acB) + var(--acH) + 16px);width:105px}
+ #acBar{left:var(--acL)}
+ #acTools{flex:auto;gap:4px}
+ #acres #acTools button{flex:1;min-width:0;padding:4px 3px;font-size:11px;white-space:normal}
+ #acres #acRun{min-width:87px;padding:5px 8px;font-size:14px}
+ #acres #acBack{font-size:0;gap:0}
+ #acres #acMap{max-width:60vw}
+ #acNotice{top:calc(var(--acT) + 80px);max-width:85vw}
+}
+@media(max-height:440px){
+ #acres{--acT:max(6px,env(safe-area-inset-top));--acB:max(8px,env(safe-area-inset-bottom))}
+ #acNotice{top:calc(var(--acT) + 53px)}
+ #acStick{width:87px}
+}

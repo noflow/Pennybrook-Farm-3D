@@ -1,0 +1,684 @@
+'use strict';
+// Broad Acres uses the farm inventory and clock. Only the extra long fields have
+// separate storage. Plot numbers stay stable even if the garden expands later.
+const machinery=(()=>{
+ const kit=farm.machinery??={plowed:{},long:[],seed:0};
+ const gear={
+  tractor:['Rowan tractor',180,'Steer around Broad Acres. Attachments sold separately.'],
+  plow:['Plow',25,'Cut furrows in empty soil for the seed drill.'],
+  drill:['Seed drill',45,'Plant one seed per plowed plot. Choose seeds from your bag.'],
+  header:['Harvester',75,'Pick all ripe crops. Younger plants keep growing.']
+ };
+ const tools=['plow','drill','header'];
+ const owned=id=>!!kit[id];
+ const sections=[...fields.map(f=>({name:f.name})),{name:'Foxglove Flat',price:240},{name:'Sunset Ridge',price:360}];
+ const gardenSize=24;
+ sections.forEach((f,n)=>{
+  f.x=[0,-11,11,-22,22,33][n];
+  f.first=n<4?n*6:gardenSize+(n-4)*12;
+  f.count=n<4?6:12;
+  f.north=4-f.count*1.6;
+  f.ids=Array.from({length:f.count},(_,k)=>f.first+k)
+ });
+ const open=f=>f.first<gardenSize?f.first<farm.beds.length:f.first-gardenSize<kit.long.length;
+ const beds=i=>i<gardenSize?farm.beds:kit.long;
+ const slot=i=>i<gardenSize?i:i-gardenSize;
+ const plantAt=i=>beds(i)[slot(i)];
+ const tilled=i=>!!kit.plowed[i]&&!plantAt(i);
+ const center=i=>1.6-4.8*Math.floor((i<gardenSize?i%6:(i-gardenSize)%12)/3);
+ function sow(i,id){
+  if(plantAt(i)||!(farm.stock[id]>0))return;
+  farm.stock[id]--;delete kit.plowed[i];
+  beds(i)[slot(i)]={id,age:0,wet:wetDay(farm.day)}
+ }
+ function morning(){
+  for(const b of kit.long)if(b){
+   if(b.wet&&!ready(b))b.age++;
+   b.wet=wetDay(farm.day+1)&&!ready(b)
+  }
+ }
+ Object.assign(art,{
+  tractor:'<g fill="#d84a32"><path d="M4 5h13v3H4zM6 8v8h11l-2-8z" fill="#b3eceb"/><path d="M14 14h13l2 7-3 3H5v-9H15L13 8H4V5h13v3h-1l2 6Z"/><path d="M23 14V8h-2" stroke-width="2.6"/></g><path d="M20 17h6" stroke="#ffdf66"/><g fill="#384653"><circle cx="9" cy="22" r="7.8"/><circle cx="24.5" cy="25" r="5.2"/></g><g fill="#ffc95b"><circle cx="9" cy="22" r="4"/><circle cx="24.5" cy="25" r="2.5"/></g>',
+  plow:'<path d="M3 8h26v5H3z" fill="#df5933"/><path d="M8 13v7m8-7v7m8-7v7" stroke-width="3"/><path fill="#93b6c6" d="M9 17 2 26h8l2-9zm8 0-7 9h8l2-9zm8 0-7 9h8l2-9z"/>',
+  drill:'<path d="M3 6h26l-5 13H8Z" fill="#30a192"/><path d="M2 5h28v4H2Z" fill="#ffc842"/><path d="M10 19v4m6-4v4m6-4v4"/><g fill="#ffc842" stroke-width="1.5"><circle cx="10" cy="27" r="2"/><circle cx="16" cy="27" r="2"/><circle cx="22" cy="27" r="2"/></g>',
+  header:'<path fill="#fcb62f" d="M2 9h28v14l-3 5-3-5-4 5-4-5-4 5-4-5-3 5-3-5Z"/><path fill="#df4d30" d="M2 8h28v10H2z"/><path d="M6 12h20m-10-7v16M8 6v14M24 6v14" stroke="#683f32"/>'
+ });
+ let area;
+ function visit(){
+  closePanel();if(voyage)endVoyage();if(room)leaveRoom();
+  travel({...places.find(s=>s.kind==='fields'),tractorTrip:true},true)
+ }
+ function dealer(){
+  if(area)leave();
+  closePanel();if(voyage)endVoyage();
+  if(room?.id==='tools')return showroom();
+  if(room)leaveRoom();
+  travel({...places.find(s=>s.kind==='tools'),homeTask:{tractor:true}},true)
+ }
+ function shopLink(){
+  option('tractor','Tractors & attachments',kit.tractor?'Rowan tractor owned  ·  '+tools.filter(owned).length+' of 3 attachments':'Rowan tractor  ·  180 coins',dealer)
+ }
+ function fieldLink(){
+  const n=kit.long.filter(ready).length;
+  option('tractor','Enter Broad Acres',kit.tractor?(farm.beds.length+kit.long.length)+' plots  ·  '+(n?n+' ripe on the new land':'Drive your tractor'):'Explore the big fields on foot',visit).classList.add('acresLink');
+  if(!kit.tractor)option('town','Shop for a tractor','Walk to Copper Tools in town',dealer)
+ }
+ function showroom(message=''){
+  if(room?.id!=='tools')return dealer();
+  dialog('Copper Tools','tractor','farmBook');
+  const total=tools.filter(owned).length;
+  note(farm.coins+' coins  ·  '+(message||(kit.tractor?total+' of 3 attachments owned':'Buy a tractor first, then choose your tools.')));
+  preview(kit.tool||'plow');
+  for(const [id,[name,cost,detail]] of Object.entries(gear)){
+   const locked=id!=='tractor'&&!kit.tractor;
+   option(id,name+'  ·  '+(owned(id)?'Owned':cost+' coins'),detail,()=>{
+    dialog(name,id,'farmBook');preview(id);
+    note(detail);
+    if(id==='drill'&&!kit.plow)note('You will also need the plow to prepare the soil.');
+    option('coin','Buy for '+cost+' coins',farm.coins-cost+' coins left after purchase',()=>{
+     if(room?.id!=='tools'||owned(id)||farm.coins<cost||id!=='tractor'&&!kit.tractor)return;
+     farm.coins-=cost;kit[id]=true;if(id!=='tractor')kit.tool=id;
+     saveFarm();showroom(name+' delivered to Broad Acres!')
+    });
+    option('exit','Back to machinery','',()=>showroom())
+   },owned(id)||locked||farm.coins<cost)
+  }
+  option('sprout','Go to Broad Acres','Walk to the Fields sign on your farm',visit).classList.add('acresLink');
+  option('can','Other equipment','Watering upgrades, horses and more',()=>toolsPanel())
+ }
+ // The tractor faces local +Z. Its running gear and hitch stay independent
+ // so the same model can be posed in the shop and driven in the fields.
+ const red=0xe64427,berry=0x9b2a23,cream=0xffedbb,ink=0x283747,black=0x202936,
+  gold=0xffb72e,brass=0xffdb76,steel=0x9ab2ba,pine=0x15776d;
+ let model;
+ function buildTractor(){
+  if(model)return model;
+  const root=group(null),body=group(root),wheels=[],implementsById={};
+  const metal=(x,y,z,w,h,d,c=red)=>box(body,c,x,y,z,w,h,d);
+  metal(0,.68,.1,1.24,.45,3,ink);
+  metal(0,1.12,.92,1.23,.83,1.67);
+  metal(0,1.564,.95,1.21,.146,1.63,0xff6141);
+  metal(0,1.126,1.773,1.018,.64,.085,black);
+  for(let i=-3;i<=3;i++)metal(i*.112,1.15,1.825,.041,.51,.04,steel);
+  metal(0,.673,1.85,1.54,.24,.32,ink);
+  metal(0,.75,-.52,1.58,.19,1.36,berry);
+  metal(0,1.071,-.52,.69,.17,.6,black);
+  metal(0,1.288,-.865,.684,.56,.158,0x674038);
+  metal(0,1.283,-.96,.58,.23,.069,ink);
+  metal(0,.841,-1.313,1.56,.309,.17);
+  metal(0,1.008,-1.413,.544,.216,.035,cream);
+  for(let s of [-1,1]){
+   metal(.59*s,1.324,.96,.099,.085,1.61,brass);
+   metal(.49*s,1.397,1.806,.214,.19,.155,cream);
+   metal(.96*s,1.544,-.767,.65,.137,1.41);
+   metal(.71*s,1.27,-.72,.147,.58,1.25);
+   metal(.965*s,1.52,-1.495,.32,.153,.096,gold);
+   metal(s*.947,.476,.072,.534,.088,.46,ink);
+   metal(s*.668,2.008,-1.077,.081,1.803,.106,ink);
+   metal(s*.69,2.838,-1.164,.305,.143,.109,cream);
+   for(const [r,z] of [[.672,-.789],[.467,1.159]]){
+    const x=s*(r>.5?1.012:.889),y=r+.045;
+    const hub=group(root,x,y,z);
+    const drum=(c,dx,rad,w)=>rod(hub,c,[s*(dx-w/2),0,0],[s*(dx+w/2),0,0],rad,20);
+    drum(black,0,r,.443);drum(ink,.18,r*.88,.15);drum(gold,.249,r*.641,.076);
+    drum(0xd48824,.291,r*.457,.046);drum(brass,.316,r*.312,.089);drum(ink,.381,r*.13,.057);
+    for(let i=0;i<16;i++){
+     let a=tau*i/16;
+     const tread=group(hub);tread.rotation.x=a;
+     for(let side of [-1,1])box(tread,0x344051,side*.115,r,0,.26,.076,r*.21).rotation.y=side*.38;
+     if(i%4===0)box(tread,cream,s*.33,r*.401,0,.063,.06,.06)
+    }
+    bake(hub,false);wheels.push({hub,r})
+   }
+  }
+  metal(0,2.904,-1.077,1.546,.125,.149,ink);
+  metal(0,2.995,-1.077,1.739,.098,.341,red);
+  tube(body,ink,-.45,2.048,1.041,.071,.086,.86);
+  tube(body,black,-.45,2.46,1.041,.124,.095,.095);
+  tube(body,ink,.638,3.087,-1.078,.13,.152,.099);
+  tube(body,gold,.638,3.212,-1.078,.094,.126,.164);
+  rod(body,black,[0,1.07,.205],[0,1.582,-.045],.048);
+  ring(body,ink,0,1.575,-.01,.232,.037).rotation.x=.89;
+  bake(body,false);
+  contact(root,0,.1,4.5,5.9,.17);
+  for(let id of tools){
+   const mount=group(root,0,0,-2.22),p=group(mount);
+   implementsById[id]=mount;
+   for(let s of [-1,1])rod(p,ink,[s*.27,.618,1],[s*.94,.574,0],.08);
+   box(p,ink,0,.56,0,5.83,.187,.26);
+   if(id==='plow'){
+    box(p,red,0,.726,0,5.9,.218,.4);
+    for(let i=-5;i<=5;i++){
+     const x=i*.519;box(p,ink,x,.433,0,.084,.58,.139);
+     let blade=group(p,x,.29,-.069);blade.rotation.y=.53;
+     rod(blade,steel,[-.058,0,0],[.058,0,0],.273,10);
+     rod(blade,ink,[-.077,0,0],[.077,0,0],.101,10)
+    }
+   }else if(id==='drill'){
+    for(let i=-1;i<=1;i++){
+     let x=i*1.912;
+     box(p,pine,x,.937,0,1.83,.528,.69);
+     box(p,gold,x,1.224,0,1.88,.11,.752);
+     box(p,cream,x,.939,-.362,.456,.253,.035);
+     gem(p,pine,x,.941,-.389,.183,.151,.06);
+     for(let j=-1;j<=1;j++)tube(p,ink,x+j*.552,.366,0,.102,.06,.543)
+    }
+   }else{
+    box(p,red,0,.485,.233,5.78,.56,.415);
+    box(p,gold,0,.247,-.29,5.924,.182,1.13);
+    for(let i=-12;i<=12;i++)box(p,brass,i*.235,.229,-.95,.12,.096,.429);
+    for(let s of [-1,1])box(p,berry,2.915*s,.599,-.247,.142,.888,1.411)
+   }
+   bake(p,false);contact(mount,0,0,7.92,2.15,.163)
+  }
+  const reel=group(implementsById.header,0,.736,-.492);
+  rod(reel,ink,[-2.9,0,0],[2.9,0,0],.085,12);
+  for(let i=0;i<5;i++){
+   const g=group(reel);g.rotation.x=i*tau/5;
+   box(g,red,0,.358,0,5.64,.081,.066);
+   for(let x of [-2.69,0,2.69])box(g,black,x,.191,0,.076,.378,.065)
+  }
+  bake(reel,false);
+  function attach(id){for(let key of tools)implementsById[key].visible=key===id}
+  return model={root,wheels,implementsById,reel,attach}
+ }
+ function preview(id){
+  const photo=document.createElement('canvas');photo.width=760;photo.height=236;photo.className='acresPreview';
+  const display=new T.Scene(),lens=new T.PerspectiveCamera(29,photo.width/photo.height,.05,55);
+  display.background=new T.Color(0xc7e8db);
+  const sun=new T.DirectionalLight(0xfff3ce,2.32);sun.position.set(3,7,4);
+  const m=buildTractor();m.attach(id);if(tools.includes(id))m.implementsById[id].position.y=.09;m.root.position.set(0,0,0);m.root.rotation.y=0;
+  display.add(m.root,sun,new T.HemisphereLight(0xfffafa,0xffdda4,2.25));
+  lens.position.set(8.6,4.54,4.66);lens.lookAt(0,1.31,-.42);
+  const w=canvas.width,h=canvas.height,s=Math.min(w/photo.width,h/photo.height),r=renderer.getPixelRatio();
+  renderer.setViewport(0,0,s*photo.width/r,s*photo.height/r);
+  renderer.render(display,lens);
+  photo.getContext('2d').drawImage(canvas,0,h-s*photo.height,s*photo.width,s*photo.height,0,0,photo.width,photo.height);
+  renderer.setViewport(0,0,innerWidth,innerHeight);renderer.render(scene,camera);display.remove(m.root);
+  content.append(photo)
+ }
+ // Scenery is local to this valley. Batch static details and reuse one crop
+ // geometry per growth stage, even across both 12-plot fields.
+ function landscapeHere(a){
+  const land=a.scene,g=group(land),season=seasonIndex(),snow=season===3;
+  const grass=[0x95c561,0x9fc24d,0xcda451,0xe2f3ed][season],pale=[0xb1d968,0xb8d658,0xe8bd62,0xeefcfa][season];
+  const wood=0x965834;
+  const strip=(color,x,y,z,w,h,d)=>shape(g,geo('cube',()=>new T.BoxGeometry()),color,x,y,z,w,h,d);
+  strip(grass,5,-.19,-5,180,.36,140);
+  for(let j=-12;j<=12;j++)strip(pale,j*4,.002,-3,2,.005,61);
+  for(let z of [10,-23]){
+   strip(0xdca562,5,.013,z,94,.016,4.2);
+   for(let s of [-1,1])strip(0xf2c783,5,.023,z+.79*s,94,.013,.72)
+  }
+  for(let z of [-29,20]){
+   for(let x=-36;x<46;x+=3){
+    strip(wood,x,.69,z,.24,1.46,.24);strip(cream,x,1.45,z,.24,.17,.24);
+    for(let y of [.49,1.07])strip(0xce8d4d,x+1.5,y,z,2.98,.18,.115)
+   }
+  }
+  for(let x of [-34,45]){
+   for(let z=-29;z<=19;z+=3){
+    strip(wood,x,.69,z,.24,1.46,.24);
+    for(let y of [.49,1.07])strip(0xce8d4d,x,y,z+1.5,.115,.18,3)
+   }
+  }
+  for(let i=0;i<28;i++){
+   const x=-76+i*5.94,z=-42-Math.sin(i*8)*3,h=2+Math.sin(i*73)*.65;
+   oval(g,i%2?0x659d78:0x78ad77,x,0,z-14,33,19+h*4,25,8);
+   for(let j=0;j<2;j++){
+    const X=x+j*3,Z=z+Math.sin(i+j)*6+3;
+    if(X>-18&&X<3)continue;
+    tube(g,wood,X,1,Z,.19,.39,3,6);
+    for(let k=0;k<3;k++)tube(g,snow&&k===2?cream:[0x216956,0x38875c,0x65a544][k],X,h*(k*.72+1),Z,.08,h*(1.2-.19*k),h*1.89,8)
+   }
+   if(i%4===0)oval(g,cream,x,15+i%9,z-4,17,3,5,8)
+  }
+  // Red barn, paired silos and a working wind pump.
+  const barn=group(g,-8,0,-35);
+  box(barn,berry,0,3,0,11,6,7);
+  for(let j=-7;j<=7;j++)box(barn,red,j*.72,3,3.53,.64,5.9,.12);
+  for(let side of [-1,1]){
+   box(barn,ink,side*2.91,7.24,0,6.74,.4,8.34,-side*.48);
+   box(barn,cream,side*2.91,7.15,4.14,6.82,.33,.24,-side*.48);
+   box(barn,cream,side*5.41,3,3.65,.27,6,.28);
+   box(barn,wood,side*1.29,2.22,3.7,2.58,4.4,.21);
+   box(barn,cream,side*2.59,2.26,3.85,.18,4.59,.18);
+   rod(barn,cream,[side*2.5,.06,3.88],[-side*2.5,4.42,3.88],.12);
+   tube(barn,steel,side*7.52,3,0,1.72,1.72,8,18);
+   tube(barn,red,side*7.52,7.76,0,.17,1.88,1.67,18);
+   for(let y of [2,4,6])tube(barn,cream,side*7.52,y,0,1.75,1.75,.18,18)
+  }
+  box(barn,cream,0,4.49,3.85,5.44,.22,.26);
+  for(let j=0;j<15;j++)box(barn,red,0,6+j*.17,0,10.96-j*.716,.19,7);
+  box(barn,cream,0,5.94,3.98,10.98,.21,.2);
+  tube(g,cream,14,4,-32,.81,1.67,8,9);
+  tube(g,red,14,8.69,-32,.08,1.19,1.49,9);
+  a.mill=group(land,14,7.7,-30.66);
+  for(let i=0;i<4;i++){
+   const blade=group(a.mill);blade.rotation.z=pi*i/2;
+   box(blade,wood,0,2,0,.18,4,.24);
+   box(blade,cream,.43,2.62,0,.78,2.79,.15)
+  }
+  oval(a.mill,gold,0,0,.15,.96,.96,.56);bake(a.mill,false);
+  for(let i=0;i<70;i++){
+   const x=i%2?-31.5:42.4,z=-28+i*.65;
+   const k=.5+Math.sin(i*43)*.35;
+   oval(g,0x599446,x+k,0,z,k*3,k*1.85,2.1);
+   gem(g,i%3?cream:gold,x+k,k*.76,z,.31);
+   if(i%7<2){
+    const h=k*3+3;
+    tube(g,wood,x,h*.37,z,.24,.41,h*.751,7);
+    gem(g,[0x77b23c,0x72a538,0xe08a24,0xebf6ff][season],x,h,z,4.9,5,4.8,1)
+   }
+  }
+  for(const [x,z] of [[-26,-27],[6,-27],[32,-27],[-27,18],[37,18]]){
+   for(let i=0;i<3;i++){
+    const X=x+(i===2?0:i*1.62-.81),y=i===2?2.125:.72;
+    rod(g,0xf1b838,[X,y,z-.94],[X,y,z+.94],.79,12);
+    for(let s of [-1,1])rod(g,wood,[X,y,z+s*.48],[X,y,z+s*.58],.811,12)
+   }
+  }
+  for(const f of sections){
+   const z=f.north;
+   if(open(f))strip(0x72422b,f.x,.044,(z+4)/2,6.23,.082,4.14-z);
+   for(let s of [-1,1])for(let Z of [z,4]){
+    const x=f.x+3.47*s;
+    strip(wood,x,.59,Z,.13,1.18,.13);strip(cream,x,1.15,Z,.13,.17,.13);
+    if(s<0&&Z===z)strip(open(f)?gold:pine,x+.33,1,Z,.65,.35,.055);
+    for(let i=0;i<4;i++){
+     const X=x+s*(.26+i*.24);
+     gem(g,0x568b38,X,.093,Z,.38,.53,.38);
+     gem(g,i%2?cream:gold,X,.32,Z,.23,.16,.22)
+    }
+   }
+  }
+  bake(g,false);a.batched=[g,a.mill]
+ }
+ function redraw(i){
+  const a=area,b=plantAt(i),wet=b?.wet,prepared=tilled(i);
+  const key=b?b.id+'-'+b.age+'-'+wet:prepared?'rows':'empty';
+  if(!a.tiles.has(key)){
+   const p=group(null),soil=wet?0x683e2d:prepared?0x9d502b:0xb56e40;
+   box(p,soil,0,.095,0,1.977,.064,4.737);
+   if(b||prepared){
+    for(let n=-1;n<2;n++)box(p,wet?0x82503a:0xc67842,n*.61,.114,0,.48,.087,4.693)
+   }else for(let j=0;j<8;j++)gem(p,j%2?0xc37a49:0xa55e35,.73*Math.sin(j*9),.118,j*.54-2,.226,.129,.185);
+   if(b){
+    for(let z of [-1.16,1.16]){
+     let plants=group(p,0,-.027,z);plants.scale.setScalar(1.25);crop(plants,b.id,b.age)
+    }
+    if(ready(b))for(let s of [-1,1])box(p,brass,s*.904,.179,0,.072,.052,4.51)
+   }
+   bake(p,false);a.tiles.set(key,p.children[0])
+  }
+  a.cells[i]?.removeFromParent();
+  const mesh=a.cells[i]=a.tiles.get(key).clone();
+  mesh.position.set(a.fieldOf[i].x+(1-i%3)*2,0,center(i));a.scene.add(mesh)
+ }
+ const ui=document.createElement('section');
+ ui.id='acres';ui.hidden=true;
+ ui.innerHTML='<div class="acTop"><button id="acBack">'+icon('exit')+' Farm</button>'+
+  '<button id="acMap"><span></span><small></small></button><button id="acGuide" aria-label="How to play">?</button></div>'+
+  '<div id="acNotice" role="status"></div>'+
+  '<div id="acStick" aria-label="Steer"><i></i></div>'+
+  '<div id="acSide"><button id="acRide"></button><button id="acWater"></button></div>'+
+  '<div id="acBar"><div id="acTools">'+tools.map(k=>'<button id="ac'+k+'">'+icon(k)+'<span>'+gear[k][0]+'</span></button>').join('')+'</div>'+
+  '<button id="acRun"></button></div>';
+ document.body.append(ui);
+ const button=id=>$('#ac'+id);
+ const moveKeys=new Set();
+ function notice(msg,seconds=3){
+  const el=button('Notice');el.textContent=msg;el.hidden=!msg;area.timer=seconds
+ }
+ function status(f){
+  let plants=f.ids.map(plantAt),ripe=plants.filter(ready).length,thirst=plants.filter(dry).length,
+   empty=plants.filter(b=>!b).length,prepared=f.ids.filter(tilled).length;
+  return [ripe&&ripe+' ripe',thirst&&thirst+' dry',prepared&&prepared+' plowed',empty>prepared&&(empty-prepared)+' empty',
+   f.count>empty+ripe+thirst&&(f.count-empty-ripe-thirst)+' growing'].filter(Boolean).join(' · ')
+ }
+ function overview(){
+  const a=area;
+  if(a.job)return;
+  halt();dialog('Broad Acres','sprout','farmBook');
+  note(dateOf(farm.day)+'  ·  '+formatTime()+'  ·  '+farm.coins+' coins  ·  '+(farm.beds.length+kit.long.length)+' / 48 plots');
+  for(const f of sections){
+   if(open(f)){
+    option('sprout',f.name+'  ·  '+f.count+' plots',status(f),()=>{closePanel();target(f)})
+   }else if(f.first<gardenSize){
+    if(f.first===farm.beds.length)option('coin',f.name+'  ·  '+fields[f.first/6].price+' coins','Return to the garden to add 6 plots',()=>{leave();fieldPanel()})
+   }else if(f.first===gardenSize+kit.long.length){
+    const need=!kit.tractor||!tools.every(owned)?'Tractor & all 3 tools required':farm.level!==2?'Install irrigation at Copper Tools':'';
+    option('coin',f.name+'  ·  '+f.price+' coins','12 new plots  ·  '+(need||'View land'),()=>{
+     dialog(f.name,'sprout','farmBook');
+     note('These 12 irrigated plots are in Broad Acres. Use your tractor to grow crops here.');
+     option('coin','Add 12 plots for '+f.price+' coins',farm.coins+' coins in your bag',()=>{
+      if(open(f)||farm.coins<f.price||need||!area)return;
+      farm.coins-=f.price;kit.long.push(...Array(f.count).fill(null));kit.field=sections.indexOf(f);
+      closePanel();leave();enter();notice('Welcome to '+f.name+'! Try plowing all 12 plots.')
+     },farm.coins<f.price);
+     option('exit','Back to fields','',overview)
+    },!!need)
+   }
+  }
+  option('tractor','Visit Copper Tools','Shop for machinery and irrigation in town',dealer)
+ }
+ function guide(){
+  halt();dialog('Driving at Broad Acres','tractor','farmBook');
+  note('Tap the ground to move, drag the stick or use the arrow keys. Tap the field name to travel between fields or buy more land.');
+  note('Select a tool, then tap the green button to start a guided pass. Each row saves as you go. Stop anytime.');
+  for(const k of tools)option(k,gear[k][0]+'  ·  '+(owned(k)?'Owned':gear[k][1]+' coins'),gear[k][2],owned(k)?()=>{closePanel();choose(k)}:dealer);
+  note('Your garden plots are shared. Water them by hand at the farm, or use rain or irrigation. Crops grow overnight. The clock pauses while you are here.');
+  option('tractor','Visit Copper Tools','Walk to the town showroom',dealer);
+  option('sprout','Fields & land','Choose your next field',overview)
+ }
+ function available(f,id){
+  const ok=i=>id==='plow'?!plantAt(i)&&!tilled(i):id==='drill'?tilled(i):id==='header'?ready(plantAt(i)):false;
+  return f.ids.filter(ok).slice(0,id==='drill'?farm.stock[kit.seed]:f.count)
+ }
+ function paint(){
+  const {field:f,driving,job}=area,id=kit.tool,count=available(f,id).length;
+  const locked=!!job;
+  $('#acMap span').textContent=f.name+' ▾';
+  $('#acMap small').textContent=locked?(job.working?'Working':'Lining up')+' · '+job.done+' / '+job.ids.length:status(f);
+  for(let k of ['Map','Guide','Back'])button(k).disabled=locked;
+  button('Ride').hidden=!kit.tractor||locked;
+  button('Ride').innerHTML=driving?icon('boot')+' Walk':icon('tractor')+' Drive';
+  const watering=f.ids.some(i=>dry(plantAt(i)));
+  button('Water').hidden=locked||!watering;
+  button('Water').innerHTML=icon('drop')+' Water at farm';
+  button('Tools').hidden=!driving||locked;
+  button('Stick').hidden=locked;
+  for(let k of tools){
+   let el=button(k);
+   el.setAttribute('aria-pressed',k===id);
+   el.querySelector('span').textContent=k==='drill'&&k===id?seeds[kit.seed].name+' ×'+farm.stock[kit.seed]:gear[k][0];
+   el.setAttribute('aria-label',gear[k][0]+(owned(k)?'':' at Copper Tools'));
+   el.classList.toggle('unowned',!owned(k))
+  }
+  const btn=button('Run');
+  btn.classList.toggle('stop',locked);
+  btn.classList.toggle('idle',!locked&&driving&&!!id&&!count);
+  btn.innerHTML=locked?'Stop':!kit.tractor||!id?icon('tractor')+' Shop':!driving?'Fields & land':
+    count?({plow:'Plow',drill:'Plant',header:'Harvest'})[id]+' '+count:
+    id==='drill'&&!farm.stock[kit.seed]?'Pick seeds':({plow:'No bare soil',drill:'No furrows',header:'None ripe'})[id];
+  if(kit.tractor)model.attach(id);
+  for(const [field,frame] of area.frames)frame.visible=field===f
+ }
+ function choose(id){
+  if(!area||area.job)return;
+  halt();
+  if(!kit[id]){
+   dialog(gear[id][0],id,'farmBook');
+   note(gear[id][2]);option('tractor','Visit Copper Tools',gear[id][1]+' coins  ·  Walk to the showroom',dealer);return
+  }
+  kit.tool=id;paint();saveFarm();
+  if(id!=='drill')return notice(gear[id][2]);
+  dialog('Fill the seed drill','drill','farmBook');
+  const ids=area.field.ids.filter(tilled);
+  note(ids.length?ids.length+' plowed plots. One seed per plot.':'Plow empty soil first. Choose a seed for your next pass.');
+  seeds.forEach(({name,days,icon},id)=>{
+   const count=farm.stock[id];if(!count)return;
+   const bonus=ids.slice(0,count).filter(i=>husbandry.bonus(i,id)).length;
+   option(icon,name+'  × '+count,days+' nights'+(bonus?'  ·  +'+bonus+' rotation bonus':''),()=>{
+    kit.seed=id;closePanel();saveFarm();paint();notice('Seed drill loaded with '+name.toLowerCase()+'.')
+   })
+  });
+  option('town','Get more seeds','Leave Broad Acres for Clover Seeds',()=>{leave();goTo('seeds')})
+ }
+ function run(){
+  if(!area||panel.open)return;
+  const a=area,f=a.field,id=kit.tool;
+  if(a.job)return finish(true);
+  if(!kit.tractor||!id)return dealer();
+  if(!a.driving)return overview();
+  const ids=available(f,id);
+  if(!ids.length){
+   if(id==='drill'&&!farm.stock[kit.seed])return choose('drill');
+   return notice({plow:'Choose the seed drill to plant or the harvester to pick ripe crops.',drill:'Plow some empty plots first.',header:'No ripe crops here yet. Water and sleep to grow them.'}[id])
+  }
+  halt();notice('');
+  // Approach from the nearest headland so successive passes alternate direction.
+  const direction=a.p.z>(f.north+4)/2?-1:1;
+  a.job={id,ids,done:0,items:0,direction,working:false,seed:kit.seed};
+  a.goal=V(f.x,0,direction===-1?7:f.north-3);paint()
+ }
+ function applyRow(){
+  const a=area,j=a.job;
+  for(const i of j.ids){
+   if(j.hit.has(i)||(a.p.z-j.direction*2.22-center(i))*j.direction<0)continue;
+   j.hit.add(i);
+   if(j.id==='plow')kit.plowed[i]=true;
+   else if(j.id==='drill')sow(i,j.seed);
+   else j.items+=husbandry.collect(i,true,beds(i),slot(i)).amount;
+   if(i<gardenSize)drawBed(i);
+   redraw(i);j.done++
+  }
+  if(j.saved!==j.done){j.saved=j.done;saveFarm();paint()}
+ }
+ function finish(stop){
+  const a=area,j=a.job;
+  a.job=null;halt();saveFarm();paint();
+  const reward=j.id==='header'?'Picked '+j.items+' crops':j.id==='plow'?'Plowed '+j.done+' plots':'Planted '+j.done+' × '+seeds[j.seed].name;
+  const next=j.id==='plow'&&kit.drill?' · Choose Seed drill':j.id==='drill'?wetDay(farm.day)?' · Sleep to grow':' · Water at the farm':'';
+  notice((stop?'Stopped · ':'')+reward+(canSave?stop?'':next:' · Save unavailable'))
+ }
+ function halt(){
+  moveKeys.clear();if(!area)return;
+  area.goal=null;area.stick=null;$('#acStick i').style.transform=''
+ }
+ function select(f){
+  area.field=f;kit.field=sections.indexOf(f);paint()
+ }
+ function target(f){
+  halt();select(f);area.goal=V(f.x,0,8);notice('Heading to '+f.name)
+ }
+ function ride(){
+  if(!kit.tractor||area.job)return;
+  halt();
+  const a=area,m=model.root;
+  if(a.driving){
+   // Step down beside the seat, using the opposite side near the fence.
+   for(const side of [1,-1]){
+    const x=a.p.x+side*2.13*Math.cos(a.yaw),z=a.p.z-side*2.13*Math.sin(a.yaw);
+    if(x>=-28&&x<=39&&z>=-24&&z<=15){a.p.set(x,0,z);break}
+   }
+   a.yaw=pi;sound.motor(null);
+  }else{
+   a.p.set(m.position.x,0,m.position.z);a.yaw=m.rotation.y
+  }
+  a.driving=!a.driving;paint()
+ }
+ function steer(e){
+  const a=area,pad=button('Stick'),r=pad.getBoundingClientRect();
+  let x=(e.clientX-r.left-r.width/2)/(r.width*.36),z=(e.clientY-r.top-r.height/2)/(r.height*.36);
+  const cap=Math.max(1,Math.hypot(x,z));x/=cap;z/=cap;
+  a.goal=null;a.stick={id:e.pointerId,x,z};$('#acStick i').style.transform='translate('+x*67+'%,'+z*67+'%)'
+ }
+ button('Stick').onpointerdown=e=>{
+  if(!area||area.job)return;
+  button('Stick').setPointerCapture(e.pointerId);steer(e)
+ };
+ button('Stick').onpointermove=e=>{if(area?.stick?.id===e.pointerId)steer(e)};
+ button('Stick').onlostpointercapture=e=>{if(area?.stick?.id===e.pointerId)halt()};
+ ui.onpointerdown=e=>{
+  if(!area||area.job||e.target!==ui||area.stick)return;
+  const ray=new T.Raycaster();
+  ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-2*e.clientY/innerHeight},area.camera);
+  const point=ray.ray.intersectPlane(new T.Plane(up,0),V());if(!point)return;
+  halt();const f=sections.find(f=>Math.abs(point.x-f.x)<3.43&&point.z>=f.north&&point.z<=4);
+  if(f&&!open(f))return overview();
+  if(f)select(f);
+  area.goal=V(clamp(point.x,-28,39),0,clamp(point.z,-24,15))
+ };
+ button('Run').onclick=run;
+ button('Back').onclick=()=>leave();
+ button('Guide').onclick=guide;
+ button('Map').onclick=overview;
+ button('Map').setAttribute('title','Choose a field or buy land');
+ button('Ride').onclick=ride;
+ button('Water').onclick=()=>{
+  const i=area.field.ids.find(i=>dry(plantAt(i)));
+  leave();if(farm.water&&plots[i])travel(plots[i],true);else riverPanel()
+ };
+ for(let k of tools)button(k).onclick=()=>choose(k);
+ addEventListener('keydown',e=>{
+  if(!area||panel.open||e.metaKey||e.altKey||e.ctrlKey)return;
+  const k=e.key.toLowerCase();
+  if(['arrowup','arrowdown','arrowleft','arrowright','a','d','w','s'].includes(k)){
+   e.preventDefault();if(!area.job){moveKeys.add(k);area.goal=null}
+   return
+  }
+  if(k===' '||k==='e'){e.preventDefault();if(!e.repeat)run();return}
+  if(e.repeat)return;
+  if(k==='escape')return area.job?finish(true):leave();
+  if(area.job)return;
+  if(k==='m')overview();if(k==='h')ride();
+  if(area.driving&&['1','2','3'].includes(k))choose(tools[+k-1])
+ });
+ addEventListener('keyup',e=>moveKeys.delete(e.key.toLowerCase()));
+ addEventListener('blur',()=>{if(area&&!area.job)halt()});
+ function drive(a,dt){
+  const pressed=(k,l)=>Number(moveKeys.has(k)||moveKeys.has(l));
+  const j=a.job,p=a.p,old=p.clone();
+  let dx=pressed('d','arrowright')-pressed('a','arrowleft'),dz=pressed('s','arrowdown')-pressed('w','arrowup');
+  if(a.stick)({x:dx,z:dz}=a.stick);
+  const speed=j?.working?4.25:a.driving?8.7:5.15;
+  if(a.goal){
+   dx=a.goal.x-p.x;dz=a.goal.z-p.z;
+   if(Math.hypot(dx,dz)<.035){
+    p.copy(a.goal);a.goal=null;
+    if(!j){
+     const local=sections.find(f=>open(f)&&Math.abs(f.x-p.x)<4.7);
+     if(local&&local!==a.field)select(local)
+    }
+    if(j){
+     if(j.working){applyRow();finish(false)}
+     else{
+      j.working=true;j.hit=new Set();j.saved=0;
+      a.goal=V(a.field.x,0,j.direction===-1?a.field.north-3:7);paint()
+     }
+    }
+    return 0
+   }
+  }
+  const length=Math.hypot(dx,dz);
+  if(length<.03)return 0;
+  const angle=Math.atan2(dx,dz);
+  a.yaw=nearAngle(a.yaw,angle,1-Math.exp(-dt*(a.driving?7.5:16)));
+  const step=Math.min(dt*speed*(a.goal?1:Math.min(1,length)),length);
+  if(!a.driving||Math.cos(a.yaw-angle)>.56){
+   p.x=clamp(p.x+dx*step/length,-28,39);p.z=clamp(p.z+dz*step/length,-24,15)
+  }
+  if(j?.working)applyRow();
+  if(!a.job&&!a.goal){
+   const next=sections.find(f=>open(f)&&Math.abs(f.x-p.x)<4.7);
+   if(next&&next!==a.field)select(next)
+  }
+  return p.distanceTo(old)/dt
+ }
+ function tick(dt,draw=true){
+  const a=area;
+  if(!a||panel.open){sound.motor(null);return}
+  const speed=drive(a,dt),p=a.p;
+  sound.update(dt);
+  if(!a.nextMotor||a.time>=a.nextMotor){
+   sound.motor(a.driving?speed:null,!!a.job?.working);a.nextMotor=a.time+.09
+  }
+  a.time+=dt;
+  a.mill.rotation.z=-a.time*.48;
+  if(a.timer>0&&(a.timer-=dt)<=0)button('Notice').hidden=true;
+  let height=0;
+  for(const f of sections)if(open(f)&&Math.abs(f.x-p.x)<3.46)height=Math.max(height,.138*clamp(Math.min(5-p.z,p.z-f.north+1),0,1));
+  if(a.driving){
+   const m=model;
+   m.root.position.set(p.x,height+.014+speed*.0016*Math.sin(16*a.time),p.z);m.root.rotation.y=a.yaw;
+   for(const {hub,r} of m.wheels)hub.rotation.x+=dt*speed/r;
+   if(kit.tool){
+    const tool=m.implementsById[kit.tool];
+    tool.position.y=mix(tool.position.y,a.job?.working ? .011 : .27,1-Math.exp(-dt*10));
+    if(a.job?.working&&kit.tool==='header')m.reel.rotation.x+=dt*9
+   }
+   hero.root.position.set(p.x-.447*Math.sin(a.yaw),m.root.position.y,p.z-.447*Math.cos(a.yaw));
+   hero.animate(dt,a.time,0,false,{riding:true,saddleY:1.224,saddleLean:.074});
+  }else{
+   hero.root.position.set(p.x,height,p.z);hero.animate(dt,a.time,speed,false,{})
+  }
+  a.shadow.visible=!a.driving;a.shadow.position.set(p.x,height+.046,p.z);
+  hero.root.rotation.y=a.yaw;
+  for(let i=0;i<a.dust.length;i++){
+   const d=a.dust[i],u=(a.time*1.67+i*.379)%1;
+   d.visible=!!a.job?.working&&speed>0&&!quietMotion.matches;
+   if(d.visible){
+    d.position.set(p.x+Math.sin(i*7)*2.58,height+.16+Math.sin(u*pi)*.7,p.z-a.job.direction*(2.24+u*1.29));
+    d.scale.setScalar((1-u)*.27)
+   }
+  }
+  const lens=a.camera,aspect=innerWidth/innerHeight;
+  if(lens.aspect!==aspect){
+   lens.aspect=aspect;lens.fov=aspect<.86?64:51;lens.updateProjectionMatrix()
+  }
+  const portrait=aspect<.86,working=!!a.job;
+  const front=working?(a.job.direction===1 ? .16 : 1.25):2.02;
+  const distance=portrait?clamp(.625/aspect,1,1.72):1.06;
+  const elevated=working?9.52:6.06;
+  const focus=a.focus;focus.lerp(p,1-Math.exp(-dt*8));
+  a.high=mix(a.high,elevated,1-Math.exp(-dt*3.5));
+  lens.position.set(focus.x+(portrait?.18:1.36),focus.y+a.high*distance,focus.z+(a.driving?8.87:7.68)*distance);
+  lens.lookAt(focus.x,.52,focus.z-front);
+  const night=clamp((farm.minutes-990)/212,0,1);
+  if(a.driving&&night) a.lamp.position.set(p.x,4,p.z);
+  if(draw){
+   // The garden contact atlas projects the valley's buildings and paths
+   // onto shared materials. Restore it immediately after this render.
+   const previous=surface.contactMap.value;
+   surface.contactMap.value=null;
+   try{renderer.render(a.scene,lens)}finally{surface.contactMap.value=previous}
+  }
+ }
+ function enter(){
+  if(area)return;
+  closePanel();stopMoving();work=null;messageBox.classList.remove('show');
+  const chosen=sections[kit.field],f=chosen&&open(chosen)?chosen:sections[0];
+  const p=V(f.x,0,8),sky=new T.Scene(),night=clamp((farm.minutes-990)/212,0,1);
+  const a=area={scene:sky,field:f,driving:!!kit.tractor,cells:[],fieldOf:[],frames:new Map(),tiles:new Map(),dust:[],
+   camera:new T.PerspectiveCamera(51,1,.1,132),p,focus:p.clone(),high:6.06,yaw:pi,time:0};
+  sky.background=new T.Color(forecast(farm.day)?0xb6d4e3:0x98ddff).lerp(new T.Color(0x363d76),night);
+  sky.fog=new T.Fog(sky.background,23,75);
+  const sun=new T.DirectionalLight(0xffebc1,2.28-night*1.41);sun.position.set(-15,27,9);
+  sky.add(sun,new T.HemisphereLight(0xfff8ff,0xffe8d8,2-night*.62));
+  if(night){a.lamp=new T.PointLight(0xffdb89,night*29,10);a.lamp.position.set(p.x,4,p.z);sky.add(a.lamp)}
+  landscapeHere(a);
+  for(const field of sections)if(open(field)){
+   const frame=group(sky);a.frames.set(field,frame);
+   for(let side of [-1,1]){
+    box(frame,brass,field.x+side*3.16,.082,(field.north+4)/2,.093,.037,4.18-field.north);
+    box(frame,brass,field.x,.085,side<0?field.north:4,6.41,.039,.12)
+   }
+   bake(frame,false);a.batched.push(frame);
+   for(let i of field.ids){a.fieldOf[i]=field;redraw(i)}
+  }
+  if(kit.tractor){
+   if(!available(f,kit.tool).length)kit.tool=['header','drill','plow'].find(id=>owned(id)&&available(f,id).length)||kit.tool;
+   buildTractor();sky.add(model.root);
+   model.root.rotation.y=pi;model.root.position.copy(p);
+  }
+  for(let i=0;i<18;i++)a.dust.push(gem(sky,i%2?0xebaf64:0xad6237,0,0,0,.1));
+  a.shadow=contact(sky,0,0,1.9,1.39);
+  sky.add(hero.root);$('#hud').hidden=true;ui.hidden=false;
+  paint();tick(.016);
+  notice(!kit.tractor?'Explore on foot or shop for a tractor in town.':!kit.tool?'Visit the shop for attachments.':'Steer or tap a tool. Tap the field name to change fields.',4);
+  saveFarm()
+ }
+ function leave(){
+  const a=area;if(!a||a.job)return;
+  halt();closePanel();sound.motor(null);
+  scene.add(hero.root);hero.root.position.copy(pos);hero.root.rotation.y=heading;
+  hero.animate(.09,clock,0,false,{});
+  model?.root.removeFromParent();
+  for(let g of a.batched)g.children[0].geometry.dispose();
+  for(let tile of a.tiles.values())tile.geometry.dispose();
+  a.scene.clear();area=null;ui.hidden=true;$('#hud').hidden=false;
+  active=places.find(s=>s.kind==='fields');dirty=true;view(.016);saveFarm()
+ }
+ return {shopLink,fieldLink,showroom,visit,enter,tick,tilled,sow,morning,get active(){return !!area}}
+})();

@@ -204,5 +204,35 @@ const sound=(()=>{
   }
   content.append(credits)
  }
- return {update,play,label,show}
+ // Short filtered bursts of noise repeat at engine speed, through the
+ // existing volume control. Disconnect the looping source when parked.
+ let engine;
+ function motor(speed,working=false){
+  if(speed==null){
+   if(engine){
+    const t=ctx.currentTime,old=engine;
+    old.gain.gain.setTargetAtTime(0,t,.04);old.node.stop(t+.21);engine=null
+   }
+   return
+  }
+  if(!active||!enabled||!ctx||document.hidden||ctx.state!=='running')return;
+  if(!engine){
+   const size=Math.floor(ctx.sampleRate*.4),buffer=ctx.createBuffer(1,size,ctx.sampleRate),samples=buffer.getChannelData(0);
+   const random=brushSeed(3275);
+   for(let i=0;i<size;i++){
+    const phase=(i*5/size)%1;
+    samples[i]=(random()-.5)*(.2+Math.exp(-phase*6)*Math.min(1,phase*70))
+   }
+   const node=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+   node.buffer=buffer;node.loop=true;gain.gain.value=0;
+   filter.type='lowpass';filter.frequency.value=520;
+   node.connect(filter);filter.connect(gain);gain.connect(master);
+   node.onended=()=>{node.disconnect();filter.disconnect();gain.disconnect()};
+   node.start();engine={node,gain}
+  }
+  const load=clamp(speed*.079+(working?.35:0),0,1);
+  engine.node.playbackRate.setTargetAtTime(.88+load,ctx.currentTime,.14);
+  engine.gain.gain.setTargetAtTime(.18+load*.21,ctx.currentTime,.1)
+ }
+ return {update,play,label,show,motor}
 })();

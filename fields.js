@@ -72,8 +72,9 @@ function overviewField(i){
 function fieldPanel(message=''){
  dialog('Crop fields','sprout','farmBook');
  const n=plots.length/6;
- note(farm.coins+' coins  ·  '+plots.length+' of '+fields.length*6+' plots');
+ note(farm.coins+' coins  ·  '+plots.length+' of '+fields.length*6+' garden plots'+(farm.machinery.long.length?'  ·  '+farm.machinery.long.length+' more at Broad Acres':''));
  if(message)note(message);
+ machinery.fieldLink();
  husbandry.fieldLinks();
  if(n<fields.length){
   const {name,price}=fields[n];
@@ -91,7 +92,7 @@ function fieldPanel(message=''){
   const cells=document.createElement('div');cells.className='fieldMap';
   for(let k=5;k>=0;k--){
    const b=beds[k],spot=plots[i*6+k],tile=document.createElement('button');
-   const label=!b?'Plant':ready(b)?'Pick':dry(b)?'Water':'Growing';
+   const label=!b?(machinery.tilled(spot.index)?'Plowed':'Plant'):ready(b)?'Pick':dry(b)?'Water':'Growing';
    tile.className=!b?'free':ready(b)?'ripe':dry(b)?'dry':'growing';
    const extra=b&&husbandry.bonus(spot.index,b.id);
    tile.innerHTML=(b?icon(seeds[b.id].icon):'<b>+</b>')+'<small>'+label+(b&&!ready(b)?' '+b.age+'/'+seeds[b.id].days:'')+'</small>'+(extra?'<i>+1</i>':'');

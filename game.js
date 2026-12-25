@@ -290,7 +290,7 @@ canvas.onpointerup=e=>{
 canvas.onpointercancel=canvas.onlostpointercapture=e=>touches.delete(e.pointerId);
 canvas.onwheel=e=>{zoom=clamp(zoom+e.deltaY*.008,4.6,11);e.preventDefault()};
 addEventListener('keydown',e=>{
- if(interiorEdit||studio||classic.active||doorMotion||panel.open||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(machinery.active||interiorEdit||studio||classic.active||doorMotion||panel.open||e.altKey||e.ctrlKey||e.metaKey)return;
  const k=e.key.toLowerCase();
  if([' ','e','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
  keys.add(k);
@@ -402,6 +402,7 @@ function walk(dt){
   let f=Math.min(1,stride/Math.max(.0001,d));
   pos.x=mix(pos.x,target.x,f);pos.z=mix(pos.z,target.z,f);
   if(f>=1){route.shift();if(!route.length)arrive()}
+  if(machinery.active)return;
  }
  moveSpeed=dist(pos,old)/dt;
  const wasLift=lift;
@@ -627,6 +628,7 @@ function update(dt){
  if(voyage){sailFrame(dt);if((saveIn-=dt)<=0)saveFarm();return}
  syncPeople(dt);followNeighbour();
  walk(dt);
+ if(machinery.active)return;
  windThings[0].rotation.z=-clock*.32;env.flow.position.z=.23*Math.sin(clock*1.1);
  for(let c of clouds)c.position.x+=dt*.12*Math.cos(clock*.042);
  if(room)room.tick?.(clock);
@@ -641,13 +643,14 @@ let lastFrame=0,dirty=true;
 function frame(now){
  const dt=clamp((now-(lastFrame||now-16))/1000,.001,.09);lastFrame=now;
  if(!document.hidden){
+  if(machinery.active){machinery.tick(dt);requestAnimationFrame(frame);return}
   if(race){raceFrame(dt);requestAnimationFrame(frame);return}
   if(interiorEdit){paintInterior();requestAnimationFrame(frame);return}
   if(studio){paintStudio();requestAnimationFrame(frame);return}
   if(panel.open&&room?.id==='aquarium')aquarium.animate(dt);
   if(classic.active)classic.tick(dt);
   else if(!panel.open)update(dt);
-  if(!interiorEdit&&!classic.active&&(!panel.open||dirty)){renderer.render(scene,camera);dirty=false}
+  if(!machinery.active&&!interiorEdit&&!classic.active&&(!panel.open||dirty)){renderer.render(scene,camera);dirty=false}
  }
  requestAnimationFrame(frame)
 }

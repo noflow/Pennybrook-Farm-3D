@@ -156,11 +156,11 @@ function crop(o,id,age){
 function drawBed(i){
  const b=farm.beds[i],s=plots[i],p=s.art;
  p.children[0]?.geometry.dispose();p.clear();
- const wet=b?.wet;
+ const wet=b?.wet,tilled=!b&&machinery.tilled(i);
  box(p,0x683c27,0,.06,0,1.396,.134,1.418);
  box(p,wet?0x633822:0xa85731,0,.112,0,1.355,.074,1.36);
  for(let j=-2;j<3;j++){
-  const c=wet?(j%2?0x643828:0x764832):(j%2?0xbb6940:0xc7794c);
+  const c=tilled?(j%2?0x723d27:0x9b4a29):wet?(j%2?0x643828:0x764832):(j%2?0xbb6940:0xc7794c);
   oval(p,c,0,.139,j*.263,1.474,.103,.354,8);
   for(let k=0;k<3;k++)gem(p,wet?0x57301e:0x96542f,Math.sin(k*4+j)*.51,.19,j*.26,.074,.043,.054)
  }
@@ -236,6 +236,7 @@ function morning(){
   if(!ready(b)&&b.wet)b.age++;
   b.wet=wetDay(farm.day+1)&&!ready(b);drawBed(i)
  }
+ machinery.morning();
  farm.line=null;farm.fishTime=0;farm.rounds={};
  farm.day++;husbandry.refreshMill();refreshShore();farm.minutes=420;planToday();morningPerks();refreshGather();advanceOrchard();decorateSquare();
  closePanel();if(room)selectRoom(null);warp(homeSite.x+.07,homeSite.z+3.9,0,pi);syncPeople();
@@ -245,8 +246,7 @@ function morning(){
 function plant(i,id){
  const seed=seeds[id];
  if(farm.beds[i]||!(farm.stock[id]>0))return;
- farm.stock[id]--;
- farm.beds[i]={id,age:0,wet:wetDay(farm.day)};
+ machinery.sow(i,id);
  closePanel();perform(plots[i],'plant');drawBed(i);
  tell(seed.name+' planted  ·  '+seed.days+' nights'+(husbandry.bonus(i,id)?'  ·  +1 at harvest':''),seed.icon);saveFarm()
 }
@@ -306,7 +306,7 @@ function chore(s){
  if(s.kind==='fish')return fishPanel();
  if(s.kind==='orchard'){autoYaw=pi/2;pitch=.45;return orchardPanel()}
  if(s.kind==='tree')return visitTree(s.index);
- if(s.kind==='fields')return fieldPanel();
+ if(s.kind==='fields')return s.tractorTrip?machinery.enter():fieldPanel();
  if(s.kind==='mill')return husbandry.millPanel();
  if(s.kind==='festival')return festivalPanel();
  if(s.kind==='feed')return carePanel();
