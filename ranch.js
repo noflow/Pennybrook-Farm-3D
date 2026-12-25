@@ -1,0 +1,369 @@
+'use strict';
+// Keep the first three save keys and their pantry stacks intact. Other animals
+// have permanent IDs so names, chore progress and family links are independent.
+const ranch=(()=>{
+ const data=farm.ranch??={ids:[],next:1,pairs:[],grain:0,water:0,meal:0};
+ const kinds={
+  cow:   {name:'Holstein',family:'cow',cost:100,young:'calf',goods:'Milk',unit:'milk',yard:'cow',names:['Daisy','Fern','Clover']},
+  jersey:{name:'Jersey',family:'cow',cost:125,young:'calf',goods:'Jersey milk',unit:'milk',yard:'cow',names:['Maple','Toffee','Bramble']},
+  hen:   {name:'Hen',family:'hen',cost:35,young:'chick',goods:'Egg',unit:'egg',yard:'hen',names:['Dot','Marigold','Ginger']},
+  sheep: {name:'Sheep',family:'sheep',cost:80,young:'lamb',goods:'Wool',unit:'wool',yard:'sheep',names:['Willow','Puff','Basil']},
+  goat:  {name:'Goat',family:'goat',cost:85,young:'kid',goods:'Goat milk',unit:'milk',yard:'sheep',names:['Pip','Juniper','Pepper']},
+  duck:  {name:'Duck',family:'duck',cost:45,young:'duckling',goods:'Duck egg',unit:'egg',yard:'hen',names:['Pebble','Sunny','Sprout']},
+  pig:   {name:'Pig',family:'pig',cost:95,young:'piglet',goods:'Truffle',unit:'truffle',yard:'cow',names:['Peaches','Pickle','Chestnut']}
+ };
+ const prices={Milk:14,'Jersey milk':18,Egg:4,Wool:16,'Goat milk':16,'Duck egg':7,Truffle:22};
+ const base={Milk:'cow',Egg:'hen',Wool:'sheep'};
+ const gradeNames=['','Silver ','Gold '];
+ const goodsFor={Milk:[],Egg:[]};
+ for(const k of Object.values(kinds)){
+  for(let i=0;i<3;i++){
+   const name=gradeNames[i]+k.goods,price=prices[k.goods]+[0,3,7][i];
+   if(!i&&base[name])continue;
+   extras[name]={price,icon:k.unit};
+   if(k.unit!=='milk'&&k.unit!=='egg')continue;
+   goodsFor[k.unit==='milk'?'Milk':'Egg'].push(name)
+  }
+ }
+ for(const list of Object.values(goodsFor))list.sort((a,b)=>extras[a].price-extras[b].price);
+ function substitutes(key,bin=farm.crate){return (goodsFor[key]||[]).reduce((n,name)=>n+(bin[name]||0),0)}
+ // Use plain goods first, then the lowest-value alternative for cooking and requests.
+ function useFood(key,n,pantry=false,transfer=false){
+  const source=pantry?farm.pantry:farm.crate,dest=pantry?farm.crate:farm.pantry;
+  // Graded goods keep their identity in either bin.
+  const p=pals[base[key]],used=Math.min(n,pantry?(source[key]||0):p.count);
+  if(pantry){source[key]=(source[key]||0)-used;if(transfer)p.count+=used}
+  else{p.count-=used;if(transfer)dest[key]=(dest[key]||0)+used}
+  n-=used;
+  for(const name of goodsFor[key]){
+   if(!n)break;
+   const take=Math.min(n,source[name]||0);
+   if(take){
+    source[name]-=take;n-=take;
+    if(transfer)dest[name]=(dest[name]||0)+take
+   }
+  }
+ }
+ const ids=()=>[...produce,...data.ids],pals=farm.pals;
+ const breed=id=>pals[id].breed||id,kind=id=>kinds[breed(id)];
+ const adult=id=>!pals[id].grown||pals[id].grown<=farm.day;
+ const capacity=()=>[0,6,10,15][farm.barnTier];
+ const free=()=>Math.max(0,capacity()-ids().length-data.pairs.length);
+ const watered=()=>data.water===farm.day,fed=()=>farm.feed===farm.day;
+ const rich=()=>data.meal===farm.day,done=id=>pals[id].collected===farm.day;
+ const adults=()=>ids().filter(adult);
+ const waiting=id=>data.pairs.find(p=>p.parents.includes(id));
+ const count=()=>adults().filter(done).length;
+ const choreText=()=>count()+' / '+adults().length+' chores';
+ const description=id=>kind(id).name+(adult(id)?'':' · '+kind(id).young);
+ const label=id=>adult(id)?kind(id).name:kind(id).young;
+ const mood=id=>!fed()?'Hungry':!watered()?'Thirsty':grade(id)===2?'Delighted':grade(id)===1?'Happy':'Content';
+ const grade=id=>{
+  if(!fed()||!watered())return 0;
+  const love=pals[id].petted===farm.day;
+  return love&&(rich()||pals[id].bond>=6)?2:love||rich()||pals[id].bond>=2?1:0
+ };
+ const quality=id=>['Regular','Silver','Gold'][grade(id)];
+ const yieldFor=id=>(kind(id).family==='hen'?3:kind(id).family==='duck'?2:1)+(farm.barnTier>=2?1:0)+(pals[id].bond>=(kind(id).family==='cow'?10:6)?1:0);
+ const areaName={cow:'Clover pasture',sheep:'Cloud pasture',hen:'Hen run'};
+ // Spread particularly large flocks into spare paddocks, keeping the original residents in place.
+ function pens(){
+  const groups={cow:['cow'],sheep:['sheep'],hen:['hen']};
+  for(const id of data.ids){
+   let k=kind(id).yard;
+   if(groups[k].length>=5)k=['cow','sheep','hen'].sort((a,b)=>groups[a].length-groups[b].length)[0];
+   groups[k].push(id)
+  }
+  return groups
+ }
+ function yard(id){return Object.entries(pens()).find(([,group])=>group.includes(id))[0]}
+ function suggested(type){
+  const names=[...kinds[type].names,'Mochi','Poppy','Dune','Fig','Birch','Pea','Button','Cosmo','June','Rain','Bear','Penny','Blue','Misty','Mango','Cherry'];
+  return names.find(n=>!ids().some(i=>pals[i].name===n))
+ }
+ function arrive(type,parents=null){
+  const id='pal'+data.next++,name=suggested(type);
+  pals[id]={name,breed:type,bond:0,petted:0,collected:0,joined:farm.day};
+  if(parents)Object.assign(pals[id],{parents,ancestors:[...new Set(parents.flatMap(i=>[i,...(pals[i].ancestors||[])]))],born:farm.day,grown:farm.day+3});
+  data.ids.push(id);return id
+ }
+ function morning(){
+  const news=[];
+  for(const id of data.ids)if(pals[id].grown===farm.day)news.push(pals[id].name+' grew up!');
+  data.pairs=data.pairs.filter(pair=>{
+   if(pair.due>farm.day)return true;
+   const id=arrive(pair.type,pair.parents);
+   news.push('Meet '+pals[id].name+', your new '+kind(id).young+'!');return false
+  });
+  data.news=news;
+  return news.join(' ')
+ }
+ function give(id,stars){
+  if(!fed()||!adult(id)||done(id))return;
+  const p=pals[id],bonus=stars===3?1:0,amount=yieldFor(id)+bonus;
+  const item=kind(id).unit,name=gradeNames[grade(id)]+kind(id).goods;
+  if(base[name])pals[base[name]].count+=amount;
+  else pack(name,amount);
+  p.collected=farm.day;p.bond=Math.min(10,p.bond+1);
+  farm.barnBest[id]=Math.max(farm.barnBest[id]||0,stars);
+  const xp=5+stars*2,leveled=earnSkill(xp);
+  delete farm.rounds[id];saveFarm();
+  return {item,name,stars,amount,bonus,xp,leveled}
+ }
+ function space(){
+  return ids().length+' / '+capacity()+' animals'+(data.pairs.length?' · '+data.pairs.length+' on the way':'')
+ }
+ function link(){option('cow','Livestock market',space()+' · Harvest Market',visit)}
+ function visit(){
+  if(machinery.active)machinery.leave();
+  closePanel();if(voyage)endVoyage();
+  if(room?.id==='produce')return market();
+  if(room)leaveRoom();
+  travel({...doors.produce,homeTask:{ranch:true}},true)
+ }
+ function title(name,ic){dialog(name,ic,'petPage ranchBook')}
+ function banner(iconId,heading,sub){
+  const el=document.createElement('div');el.className='herdBanner';
+  el.innerHTML=icon(iconId)+'<span>'+heading+'<small>'+sub+'</small></span>';content.append(el)
+ }
+ function projects(){if(machinery.active)machinery.leave();projectPanel()}
+ function full(){
+  if(farm.barnTier<3)option('build','Expand Sunny Barn','Farm projects · '+(farm.barnTier===1?'10':'15')+' spaces after the upgrade',projects);
+  else note('Your barn is full. Open My herd in town to find a new home for a grown animal.')
+ }
+ function market(){
+  if(room?.id!=='produce')return visit();
+  title('Livestock market','cow');
+  banner('coin',farm.coins+' coins',space());
+  if(!free())full();
+  const grid=document.createElement('div');grid.className='herdGrid';content.append(grid);
+  for(const type of ['duck','goat','pig','jersey','hen','cow','sheep']){
+   const k=kinds[type],b=document.createElement('button');
+   b.innerHTML=icon(type)+'<span>'+k.name+'<small>'+k.goods+'</small></span><b>'+k.cost+' coins</b>';
+   b.onclick=()=>offer(type);grid.append(b)
+  }
+  option('heart','My herd',choreText(),()=>book());
+  option('basket','Harvest Market','Sell goods at the counter',()=>marketPanel())
+ }
+ function nameInput(name){
+  const el=document.createElement('input');el.type='text';el.maxLength=14;el.value=name;el.placeholder=name;
+  el.autocomplete='off';el.setAttribute('aria-label','Animal name');content.append(el);return el
+ }
+ function offer(type){
+  const k=kinds[type];title(k.name,type);
+  herdArt.preview(type);
+  note(k.goods+' · '+(prices[k.goods]+3)+' coins each at regular quality. Grown and ready for the farm.');
+  const input=nameInput(suggested(type));
+  const can=free()>0&&farm.coins>=k.cost;
+  const buy=option('coin','Buy for '+k.cost+' coins',!free()?'Barn full':farm.coins<k.cost?'You need '+(k.cost-farm.coins)+' more coins':farm.coins+' coins in your bag',()=>{
+   if(!buy.isConnected||!free()||farm.coins<k.cost||room?.id!=='produce')return;
+   const id=arrive(type);pals[id].name=safeName(input.value)||pals[id].name;
+   farm.coins-=k.cost;saveFarm();
+   title('Welcome, '+pals[id].name+'!',type);
+   banner(type,description(id),space());
+   option('barn','Visit '+pals[id].name,farm.minutes>=1140?'Sunny Barn':areaName[yard(id)],()=>find(id));
+   option('cow','Livestock market',farm.coins+' coins left',market);
+   option('basket','Sell goods','Harvest Market',()=>marketPanel())
+  },!can);
+  if(!free())full();
+  option('exit','Back to market','See all animals',market)
+ }
+ function find(id){
+  if(farm.minutes>=1140){
+   if(machinery.active)machinery.leave();
+   if(room?.id==='barn')return animal(id);
+   return goTo('barn')
+  }
+  if(machinery.active)return machinery.journey(yard(id));
+  machinery.visit(yard(id))
+ }
+ function summary(id){
+  if(!adult(id))return kind(id).young+' · Adult in '+nights(pals[id].grown);
+  if(waiting(id))return 'Baby in '+nights(waiting(id).due);
+  return done(id)?'Done today':!fed()?'Needs breakfast':quality(id)+' '+kind(id).goods.toLowerCase()
+ }
+ const nights=due=>(due-farm.day)+(due-farm.day===1?' night':' nights');
+ function book(tab='herd',msg=''){
+  title('My herd','barn');
+  banner('barn',space(),choreText()+' · Day '+farm.day);
+  const tabs=document.createElement('div');tabs.className='herdTabs';
+  for(const [key,caption] of [['herd','Animals'],['care','Care'],['family','Nursery']]){
+   const b=document.createElement('button');b.textContent=caption;b.setAttribute('aria-pressed',String(tab===key));
+   b.onclick=()=>book(key);tabs.append(b)
+  }
+  content.append(tabs);
+  if(msg)note(msg);
+  if(tab==='care')return care();
+  if(tab==='family')return nursery();
+  if(data.news?.length)note(data.news.join(' '));
+  const needs=!fed()||!watered();
+  option(needs?'drop':'wheat',needs?'Feed & water':'Daily care',(!fed()?'Fill feeders':rich()?'Grain served':'Fed')+' · '+(watered()?'Troughs full':'Fill troughs'),()=>book('care'));
+  for(const id of ids()){
+   const p=pals[id];
+   option(breed(id),p.name+' · '+(p.bond/2)+' ♥',description(id)+' · '+summary(id),()=>animal(id))
+  }
+  link();
+  if(farm.barnTier<3)option('build','Expand the barn','Unlock more spaces',projects)
+ }
+ function care(){
+  const fill=()=>{farm.feed=farm.day;saveFarm();book('care','Breakfast is ready for the whole herd!')};
+  option('corn',fed()?'Feeders full':'Fill the feeders',farm.barnTier===3?'Grand barn · Automatic':'Free hay for the whole herd',fill,fed());
+  option('drop',watered()?'Troughs full':'Fill water troughs','Use the pasture pump · Free for the whole herd',()=>{
+   data.water=farm.day;saveFarm();book('care','Fresh water for everyone!')
+  },watered());
+  option('wheat',rich()?'Grain served':'Serve grain mix',data.grain+' portions · One feeds the whole herd today',()=>{
+   if(rich()||!data.grain)return;
+   data.grain--;data.meal=farm.day;farm.feed=farm.day;saveFarm();book('care','Grain served. Fill the troughs and pet an animal for gold goods.')
+  },rich()||!data.grain);
+  note('Water and pet for silver goods. Add grain or reach three hearts for gold. Care for them before collecting.');
+  for(const i of [7,2]){
+   const n=i===7?3:5;
+   option(seeds[i].icon,'Mix '+n+' portions of feed','Use 1 '+seeds[i].name.toLowerCase()+' · '+farm.goods[i]+' harvested',()=>{
+    if(!farm.goods[i])return;
+    farm.goods[i]--;data.grain+=n;saveFarm();book('care','Mixed '+n+' portions. Serve one to your herd.')
+   },!farm.goods[i])
+  }
+  note('Grow wheat or corn from Clover Seeds. Missed a day? No worries, your animals stay safe.')
+ }
+ function readyParent(id){
+  return adult(id)&&pals[id].bond>=2&&!waiting(id)
+ }
+ function related(a,b){
+  const aa=[a,...(pals[a].ancestors||[])],bb=[b,...(pals[b].ancestors||[])];
+  return aa.some(i=>bb.includes(i))
+ }
+ function matches(a,b){return a!==b&&kind(a).family===kind(b).family&&!related(a,b)&&readyParent(a)&&readyParent(b)}
+ function nursery(){
+  for(const pair of data.pairs)banner(pair.type,'A '+kinds[pair.type].young+' in '+nights(pair.due),pair.parents.map(id=>pals[id].name).join(' + '));
+  for(const id of data.ids)if(!adult(id))option(breed(id),pals[id].name+' · '+kind(id).young,'Grown in '+nights(pals[id].grown),()=>animal(id));
+  note('Pair two unrelated adults of the same species with one heart each. A baby arrives in two nights and grows up in three more.');
+  if(!free())return full();
+  const all=ids();let any=false;
+  for(const [i,a] of all.entries())for(const b of all.slice(i+1)){
+   if(!matches(a,b))continue;
+   any=true;
+   option(breed(a),pals[a].name+' + '+pals[b].name,'Raise a '+kind(a).young+' · One space',()=>{
+    title('Grow your herd',breed(a));
+    banner(breed(a),pals[a].name+' + '+pals[b].name,'A '+kind(a).young+' in two nights');
+    note('This reserves one space in Sunny Barn. The parents can keep doing their daily chores.');
+    option('heart','Start breeding','Reserve a space · Free',()=>{
+     if(!free()||!matches(a,b))return;
+     data.pairs.push({type:breed(Math.random()<.5?a:b),parents:[a,b],due:farm.day+2});
+     saveFarm();book('family','A new arrival is on the way!')
+    });
+    option('exit','Back','',()=>book('family'))
+   })
+  }
+  if(!any){
+   note('No pairs ready yet. Grow friendship by petting and finishing daily chores.');
+   for(const i of all.filter(adult))option(breed(i),pals[i].name+' · '+kind(i).name,waiting(i)?'Expecting':pals[i].bond>=2?'Ready for a partner':'Needs '+(2-pals[i].bond)/2+' more ♥',()=>animal(i))
+  }
+  link()
+ }
+ function relocate(id){
+  const p=pals[id];
+  title('A new home',breed(id));banner(breed(id),p.name,'Move to a nearby farm');
+  note('This frees one barn space. '+p.name+' will leave your herd for good. You keep the goods you collected. No coins change hands.');
+  option('heart','Keep '+p.name,'Back to animal care',()=>animal(id));
+  option('home','Confirm permanent move','Cannot be undone',()=>{
+   if(!data.ids.includes(id)||waiting(id)||!adult(id)||hasYoung(id))return;
+   data.ids.splice(data.ids.indexOf(id),1);
+   delete pals[id];delete farm.barnBest[id];if(farm.rounds)delete farm.rounds[id];
+   saveFarm();book('herd',p.name+' has moved to a new farm.')
+  })
+ }
+ const hasYoung=id=>data.ids.some(i=>!adult(i)&&pals[i].parents.includes(id));
+ function rename(id){
+  const p=pals[id];
+  title('Choose a name',breed(id));note('Up to 14 letters. Keep personal details private.');
+  const el=nameInput(p.name);
+  const btn=option('heart','Save name','',()=>{
+   const next=safeName(el.value);if(!next)return;
+   p.name=next;saveFarm();animal(id,'Hello, '+next+'!')
+  });
+  el.oninput=()=>btn.disabled=!safeName(el.value);
+  el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();btn.click()}};
+  option('exit','Cancel','',()=>animal(id));el.focus();el.select()
+ }
+ function animal(id,message=''){
+  if(produce.includes(id))return petPanel(id,message);
+  const k=kind(id),p=pals[id],type=breed(id);
+  title(p.name,type);bondBar(p);
+  if(message)note(message);
+  banner(type,description(id)+' · '+mood(id),summary(id));
+  const parents=p.parents?.map(i=>pals[i]?.name).filter(Boolean);
+  if(parents?.length)note('Family · '+parents.join(' + '));
+  if(!fed())option('corn','Fill the feeders','Free hay for the whole herd',()=>{farm.feed=farm.day;saveFarm();animal(id,'Breakfast is served!')});
+  if(adult(id)&&fed()&&!done(id)){
+   const action={milk:'Milk '+p.name,wool:'Shear '+p.name,egg:'Gather eggs',truffle:'Hunt for truffles'}[k.unit];
+   option(k.unit,action,yieldFor(id)+' × '+quality(id).toLowerCase()+' '+k.goods.toLowerCase()+' · Three stars earn one extra',()=>play(id,false))
+  }
+  if(!adult(id))note('Little ones grow while you sleep. Give them a cuddle today!');
+  option('heart',k.unit==='milk'?'Brush '+p.name:'Pet '+p.name,p.petted===farm.day?'Again for fun':'Daily care · +½ heart',()=>{
+   if(p.petted!==farm.day){p.petted=farm.day;p.bond=Math.min(10,p.bond+1);saveFarm()}
+   if(machinery.active){closePanel();return machinery.pet(id)}
+   animal(id,p.name+' is happy!')
+  });
+  careLink(id);
+  if(adult(id))option(type,'Practice','Play for fun · No goods or XP',()=>play(id,true));
+  option('hat','Change name',p.name,()=>rename(id));
+  if(farm.minutes<1140)option('barn','Visit '+p.name,areaName[yard(id)],()=>find(id));
+  option('cow','My herd',space(),()=>book());
+  if(adult(id)&&!waiting(id)&&!hasYoung(id)&&!machinery.active&&room?.id!=='barn')option('home','Find a new home','Free a barn space',()=>relocate(id))
+ }
+ function careLink(id){
+  option('drop','Feed & water',(!watered()?'Fill troughs':rich()?'Troughs full · Grain served':'Troughs full · Mix grain')+(done(id)||!adult(id)?'':' · '+quality(id)+' goods'),()=>book('care'))
+ }
+ function play(id,practice){
+  if(!adult(id)||!practice&&(!fed()||done(id)))return;
+  const k=kind(id);
+  if(k.family==='pig')return hunt(id,practice);
+  classic.startBarn({milk:'cow',egg:'hen',wool:'sheep'}[k.unit],practice,id)
+ }
+ // Snout trails. Each turn narrows the search to neighbouring patches.
+ function hunt(id,trial){
+  title('Truffle trail','pig');
+  if(!trial&&farm.choreDay!==farm.day){farm.choreDay=farm.day;farm.rounds={}}
+  const fresh=()=>({target:Math.floor(Math.random()*12),dug:[]});
+  const t=trial?fresh():((farm.rounds??={})[id]??=fresh());
+  let ended=false;
+  const rows=['north','middle','south'];
+  const x=n=>n%4,y=n=>Math.floor(n/4);
+  banner('pig',pals[id].name+' is sniffing…','Start on the '+rows[y(t.target)]+' row. '+(trial?'Practice':'Find it in 3 digs for a bonus!'));
+  const clue=document.createElement('p');clue.className='snoutClue';content.append(clue);
+  const grid=document.createElement('div');grid.className='snoutGrid';content.append(grid);
+  const cells=[];
+  function redraw(){
+   const last=t.dug.at(-1);
+   clue.textContent=last==null?'Tap a patch of grass to dig.':ended?'Found it!':(x(last)===x(t.target)?'Same column':x(last)<x(t.target)?'Go right →':'← Go left')+' · '+(y(last)===y(t.target)?'Same row':y(last)<y(t.target)?'Go down ↓':'Go up ↑');
+   cells.forEach((b,n)=>{
+    const dug=t.dug.includes(n);b.disabled=dug||ended;
+    b.innerHTML=icon(dug?n===t.target?'truffle':'pawPrint':'sprout');
+    b.classList.toggle('dug',dug)
+   })
+  }
+  for(let i=0;i<12;i++){
+   const b=document.createElement('button');b.setAttribute('aria-label',rows[y(i)]+' patch '+(x(i)+1));
+   cells.push(b);grid.append(b);
+   b.onclick=()=>{
+    if(ended||t.dug.includes(i)||!b.isConnected)return;
+    t.dug.push(i);ended=i===t.target;redraw();
+    if(!ended){if(!trial)saveFarm();return}
+    const stars=t.dug.length<=3?3:t.dug.length<=5?2:1;
+    const reward=trial?null:give(id,stars);
+    back.querySelector('span').textContent='★'.repeat(stars)+(reward?'  +'+reward.amount+' '+reward.name+' · +'+reward.xp+' XP':'  Practice complete')
+   }
+  }
+  redraw();
+  const back=option('pig','Back to '+pals[id].name,trial?'Practice only':'Continue this trail later',()=>animal(id))
+ }
+ function pen(id){
+  const group=pens()[id];if(group.length===1)return petPanel(id);
+  title(areaName[id],id);
+  for(const i of group)option(breed(i),pals[i].name+' · '+label(i),summary(i),()=>animal(i));
+  option('drop','Feed & water',watered()?'Troughs full':'Fill troughs',()=>book('care'));
+  option('barn','My herd',space(),()=>book())
+ }
+ return {ids,breed,kind,adult,pens,yard,grade,yieldFor,morning,link,market,visit,book,animal,pen,
+  careLink,watered,mood,choreText,space,give,substitutes,useFood,adults,quality}
+})();

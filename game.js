@@ -117,7 +117,7 @@ function arrive(){
   if(s.kind==='friend'&&trackedPoint&&dist(s,trackedPoint)>.01)return travel(s,true);
   tell('Move closer to try again','boot');return
  }
- aim(s);active=s;
+ aim(s);active=s.resident?places.find(o=>o.kind===s.kind):s;
  if(s.kind==='plot'){
   pitch=Math.max(pitch,.55);
   if(Math.cos(yaw-heading)<-.58||Math.cos(yaw-heading)>.82)autoYaw=heading-pi-1.08
@@ -191,6 +191,7 @@ function tapWorld(x,y){
   const f=cottageAt(room.id),a=rayToGround(x,y,.96);
   if(a&&Math.abs(a.x-f.desk.x)<1.26&&Math.abs(a.z+.303)<.78)return travel(f.desk,true)
  }
+ if(room?.id==='barn'&&herdArt.tapStall(x,y))return;
  if(room?.id==='home'&&tapFitting(x,y))return;
  if(room?.id==='workshop'&&tapFurnace(x,y))return;
  if(room?.id==='mine'&&!work){

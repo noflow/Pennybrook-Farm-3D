@@ -73,6 +73,7 @@ function townPanel(){
  dialog('Town guide','town');
  note('Pick a place to walk there. You’ve met '+Object.keys(farm.friends).length+' of 5 neighbours.');
  aquarium.link();
+ ranch.link();
  for(const d of shops)option(d.icon,d.title,(farm.friends[d.keeper]?who(d.keeper)+'  ·  ':'')+({seeds:'Buy seeds',produce:'Sell produce, wool and fish',tools:'Tractors, boats, horses and tools'})[d.id],()=>goTo(d.id));
  boatLink();
  option('raceFlag','Pennybrook Derby','Race your horse in town',()=>goTo('derby'));
@@ -88,6 +89,8 @@ function bagPanel(){
  option('atlas','Valley map','Walk to a place or find a neighbour',openValleyMap);
  option('sprout','Crop fields',(farm.beds.length+farm.machinery.long.length)+' plots  ·  '+(husbandry.gift()?'Free seed pack waiting':husbandry.millStatus()),fieldPanel);
  option('barn','Farmstead',farm.machinery.parked?'Tractor parked  ·  Barn and pastures':'Sunny Barn, pastures and equipment shed',()=>machinery.visit('barn'));
+ option('cow','My herd',ranch.space()+' · Care & nursery',()=>ranch.book());
+ ranch.link();
  note('Seeds  ·  '+stockText());
  note('Harvest  ·  '+(items()||'Your basket is empty.'));
  if(aquarium.ready().length)aquarium.link();
@@ -102,7 +105,7 @@ function bagPanel(){
  option('basket','Harvest Market','Walk to town  ·  '+(treasures.some(k=>owned(k))?'Sell harvest and minerals':'Sell for '+(value()+countGoods()*3)+' coins'),()=>goTo('produce'));
  option('sprout','Walk to the garden',farm.harvest+' crops harvested',()=>goTo('garden'));
  option('barn','Visit the barn',farm.feed===farm.day?'Milk, eggs and wool':'Feed the animals',()=>goTo('barn'));
- option('dog','My animals',farm.pals.dog.name+' and friends  ·  '+careCount()+' of 3 chores done',()=>carePanel(true));
+ option('dog','My animals',farm.pals.dog.name+' and friends  ·  '+ranch.choreText()+' done',()=>carePanel(true));
  option('fish','Willow Bend','Fish at the pier  ·  '+catchLimit()+' catches left',()=>goTo('fish'));
  option('sun','Calendar','Weather, festivals and birthdays',almanac);
  note(farm.coins+' coins  ·  '+['Small can','Large can','Irrigation'][farm.level]+(farm.boots?'  ·  Trail boots':''))
@@ -137,6 +140,7 @@ function marketPanel(status=''){
  dialog('Harvest Market','basket');
  const bonus=3,total=value()+countGoods()*bonus;
  note(counterName(3)+'  ·  '+farm.coins+' coins'+(status?'  ·  '+status:''));
+ ranch.link();
  counterLink(3);
  if(aquarium.ready().length)aquarium.link();
  husbandry.marketLink();

@@ -175,8 +175,8 @@ Buy each upgrade in order from **Backpack → Farm projects**. Existing barn win
 | --- | --- | --- | --- |
 | Garden porch | 3 | 85 | One seasonal seed every morning |
 | Loft cottage | 8 | 195 | Three seasonal seeds each morning and a full can |
-| Barn wing | 3 | 135 | One extra item per completed barn chore |
-| Grand barn | 9 | 230 | Automatic feeding each morning. Play the animal games for goods as usual. |
+| Barn wing | 3 | 135 | Room for 10 animals and one extra item per completed barn chore |
+| Grand barn | 9 | 230 | Room for 15 animals and automatic feeding each morning. Play the animal games for goods as usual. |
 
 ### Woodland trail
 
@@ -246,6 +246,26 @@ Open **Backpack → My farmhouse** to go straight to the kitchen, get a meal or 
 - Tap the stove for 16 starter recipes. Collect honey to unlock two more. Hazel and Rosie can each teach you a recipe. Green cards show meals you can make now. Start with one harvested carrot for a roast, or combine a tomato and an egg for an omelette. Add each ingredient, then finish and serve. Closing the pot early keeps the ingredients.
 - Eat a packed meal at the table or in **My meals** to get one extra crop the next time you harvest a ripe plant. Save up to three bonuses. You can also sell meals at Harvest Market.
 - Craft and place a pantry chest to store ingredients. **Sell all** leaves stored ingredients alone. Cooking uses your bag first and then the chest. Putting the chest away keeps its contents until you place it again.
+
+## Livestock and ranching
+
+Open **Farm bag → Livestock market** to walk to the counter inside Harvest Market. Tap an animal to see it in 3D, choose a name and confirm the purchase. Your original three animals, friendships and barn upgrades carry over.
+
+| Animal | Coins | Daily activity | Regular sale per item |
+|---|---:|---|---:|
+| Hen | 35 | Gather eggs | 7 |
+| Duck | 45 | Gather duck eggs | 10 |
+| Sheep | 80 | Shear wool | 19 |
+| Goat | 85 | Milk the goat | 19 |
+| Pig | 95 | Follow clues to dig up truffles | 25 |
+| Holstein | 100 | Milk the cow | 17 |
+| Jersey | 125 | Collect Jersey milk | 21 |
+
+- **My herd → Animals** shows friendship, care and chores for each animal. Tap a friend in a pasture or stall, or choose a name in the book. Every adult gets its own game each day. Find a pig's truffle in three digs for a bonus. Practice gives no goods or XP.
+- **Care** offers free hay and water. Tap a pasture pump or use the Care tab to fill all troughs. Turn one harvested wheat into three portions of grain mix or one corn into five. One portion feeds the whole herd for a day. Extra portions stay in the barn.
+- Water and pet an animal before collecting to get silver goods (+3 coins each). Serve grain as well, or reach three hearts, for gold (+7 coins each). The kitchen and neighbours accept milk from either breed or goats and eggs from either bird. Plain goods are used first. Pantry storage keeps grades. Missed days never harm your animals.
+- **Nursery** pairs unrelated adults of the same species with at least one heart each. Name the baby when it arrives after two sleeps. It grows for another three nights before starting chores. Expecting parents can still earn goods. A pending birth reserves one space.
+- Sunny Barn holds **6 animals**, the barn wing holds **10**, and the grand barn holds **15**. Use **Farm projects** to upgrade. If you need a space, open **My herd** in town and choose a new home for an eligible grown animal. This is permanent and requires confirmation. Your three original animals always stay.
 
 ## Animal life
 

@@ -238,9 +238,10 @@ function morning(){
  }
  machinery.morning();
  farm.line=null;farm.fishTime=0;farm.rounds={};
- farm.day++;husbandry.refreshMill();refreshShore();farm.minutes=420;planToday();morningPerks();refreshGather();advanceOrchard();decorateSquare();
+ farm.day++;const news=ranch.morning();husbandry.refreshMill();refreshShore();farm.minutes=420;planToday();morningPerks();refreshGather();advanceOrchard();decorateSquare();
  closePanel();if(room)selectRoom(null);warp(homeSite.x+.07,homeSite.z+3.9,0,pi);syncPeople();
  const bars=finishSmelt(true);saveFarm();
+ if(news)return tell(news,'heart');
  tell(dateOf(farm.day)+'  ·  '+skies[forecast(farm.day)]+(bars?'  ·  +'+bars:'')+(farm.houseTier>1?'  ·  +'+(farm.houseTier===3?3:1)+(farm.houseTier===3?' seeds':' seed'):'')+(husbandry.millReady()?'  ·  Mill order ready!':farm.beds.some(ready)?'  ·  Harvest time!':''),weatherIcon(farm.day))
 }
 function plant(i,id){
@@ -313,6 +314,7 @@ function chore(s){
  if(s.kind==='feed')return carePanel();
  if(s.livestock){
   if(s.away)return goTo('barn');
+  if(room?.id==='barn')return s.resident?ranch.animal(s.resident):ranch.pen(s.kind);
   return petPanel(s.kind)
  }
 }

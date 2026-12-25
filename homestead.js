@@ -120,8 +120,8 @@ const improvements={
   ['Loft cottage',195,8,'Get three seasonal seeds and wake with a full watering can.']
  ],
  barn:[
-  ['Barn wing',135,3,'Earn one extra item from every barn chore.'],
-  ['Grand barn',230,9,'Automatic feeders fill each morning. Play the chores to earn goods.']
+  ['Barn wing',135,3,'Room for 10 animals and one extra item per chore.'],
+  ['Grand barn',230,9,'Room for 15 animals. Feeders fill each morning.']
  ]
 };
 function morningPerks(){

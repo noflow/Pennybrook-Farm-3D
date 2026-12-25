@@ -196,10 +196,10 @@ function newTask(id){
  for(let i=5;i>0;i--){let k=F(Math.random()*(i+1));[order[i],order[k]]=[order[k],order[i]]}
  return {id,order,done:[],misses:0,hits:0,strokes:0}
 }
-function startTask(id){
- if(farm.feed!==farm.day||farm.pals[id].collected===farm.day)return null;
+function startTask(id,key){
+ if(farm.feed!==farm.day||farm.pals[key].collected===farm.day||!ranch.adult(key))return null;
  if(farm.choreDay!==farm.day){farm.choreDay=farm.day;farm.rounds={}}
- return (farm.rounds??={})[id]??=newTask(id)
+ return (farm.rounds??={})[key]??=newTask(id)
 }
 function taskTotal(id){return id==='hen'?3:id==='cow'?6:7}
 function taskCount(t){return t.id==='hen'?t.done.filter(i=>t.order.indexOf(i)<3).length:t.done.length}
@@ -227,14 +227,9 @@ function taskStars(t){
  return t.id==='sheep'?(t.strokes<=3?3:t.strokes<=5?2:1):t.misses===0?3:t.misses<=2?2:1
 }
 function finishTask(t){
- const id=t.id,pet=farm.pals[id];
- if(farm.choreDay!==farm.day||farm.rounds[id]!==t||taskCount(t)!==taskTotal(id)||farm.feed!==farm.day||pet.collected===farm.day)return false;
- const stars=taskStars(t),item=animals[id].item,bonus=stars===3?1:0,amount=dailyYield(id)+bonus;
- const xp=5+stars*2;
- pet.count+=amount;pet.collected=farm.day;pet.bond=M(10,pet.bond+1);
- farm.barnBest[id]=X(farm.barnBest[id]||0,stars);
- const leveled=earnSkill(xp);delete farm.rounds[id];save();
- return {id,item,stars,amount,bonus,xp,leveled}
+ const key=t.key||t.id;
+ if(farm.choreDay!==farm.day||farm.rounds[key]!==t||taskCount(t)!==taskTotal(t.id))return false;
+ return ranch.give(key,taskStars(t))
 }
 const lakeGame=(()=>{
  const dialog=$('#angler'),pond=$('#pond'),scene=$('#fishScene'),play=$('#fishPlay'),
@@ -651,7 +646,13 @@ const barnGame=(()=>{
  const line=(d,color,n)=>path(d,'none',penLine(color,n));
  const label=(x,y,s,n=17,fill=brown)=>'<text x="'+N(x)+'" y="'+N(y+n*.35)+'" font-size="'+n+'" text-anchor="middle" fill="'+fill+'">'+s+'</text>';
  const move=(x,y,k,angle,markup)=>'<g transform="translate('+N(x)+' '+N(y)+') rotate('+N(angle)+') scale('+N(k)+')">'+markup+'</g>';
- const artAt=(k,x,y,w,h=w)=>art(k,x,y,w,h).replace('#tex-','#chore-');
+ function artAt(k,x,y,w,h=w){
+  if(k===t.id&&ranch.breed(t.key)!==k){
+   const size=M(w,h)*1.12;
+   return '<use xlink:href="#chore-pet" x="'+N(x-size/2)+'" y="'+N(y-size*.924)+'" width="'+N(size)+'" height="'+N(size)+'"/>'
+  }
+  return art(k,x,y,w,h).replace('#tex-','#chore-')
+ }
  const g=k=>'url(#chore-'+k+')';
  const shine=(x,y,s)=>move(x,y,s,0,path('M0 -1 Q.12 -.1 .81 0 Q.12 .1 0 1 Q-.12 .1 -.81 0 Q-.12 -.1 0 -1','#fffacc'));
  function location(el,a){
@@ -664,6 +665,7 @@ const barnGame=(()=>{
   const shades={wood:['#ffbf59','#c8632a','#93421c'],paper:['#fffbdf','#ffe29b'],ocean:['#157c8b','#065068'],mint:['#61edba','#02a586','#00726b'],gold:['#fff383','#ffba21','#ed7c0e'],shelf:['#fbb563','#b25f23','#7e3b20'],foam:['#fffef6','#fff2cd','#fffef0']};
   for(let [id,colors] of Object.entries(shades))defs+=gradient('chore-'+id,colors.map((c,i)=>[i/(colors.length-1),c]));
   for(let k of ['cow','hen','sheep','egg','milk','wool','basket','heart','trophy','nest','hiddenNest','pail','fullPail'])defs+='<image id="chore-'+k+'" width="1" height="1" preserveAspectRatio="none" xlink:href="'+ART[k][2]+'"/>';
+  if(t.id!==ranch.breed(t.key))defs+='<symbol id="chore-pet" viewBox="0 0 384 384"><image width="384" height="384" xlink:href="'+herdArt.sprite(ranch.breed(t.key))+'"/></symbol>';
   let w=X(W,H*1.5),h=X(H,W/2.08);
   stage.innerHTML='<defs>'+defs+'</defs><image x="'+N((W-w)*.5)+'" y="'+N((H-h)*.58)+'" width="'+N(w)+'" height="'+N(h)+'" preserveAspectRatio="none" xlink:href="'+BARNSTAGE+'"/>'+rect(0,0,W,H,0,'#351108','opacity=".12"')
  }
@@ -831,9 +833,9 @@ const barnGame=(()=>{
   o+=rect(15,60,300,142,18,g('ocean'),penLine(brown,3))+ground(165,177,146)+artAt(t.id,141,176,113)+artAt(t.id==='cow'?'fullPail':item,200,181,78,76);
   for(let j=0;j<3;j++)o+=starToken(165+(j-1)*49,199-(j===1?10:0),j===1?27:21,j<stars);
   o+=shine(68,138,9)+shine(253,107,12);
-  const title=practice?'Practice complete':'+'+amount+' '+goods[item].name+' · +'+xp+' XP';
+  const title=practice?'Practice complete':'+'+amount+' '+reward.name+' · +'+xp+' XP';
   const sub=practice?'No goods used or earned':bonus?'Perfect round! +1 bonus included':'Your goods are in your bag';
-  o+=label(165,248,title,21)+label(165,279,sub,17,blue);
+  o+=label(165,248,title,title.length>22?16:20)+label(165,279,sub,17,blue);
   o+=key([19,307,292,55],'Back to barn');
   primary=[x+19*k,y+307*k,292*k,55*k];
   tell(title+'. '+stars+(stars===1?' star. ':' stars. ')+sub,'Back to barn');
@@ -855,10 +857,10 @@ const barnGame=(()=>{
     location(el,[x-rx,y-ry,2*rx,2*ry]);el.setAttribute('aria-disabled',String(t.done.includes(i)||peek>0));el.tabIndex=t.done.includes(i)||peek>0?-1:0
   })
  }
- function open(id,trial){
+ function open(id,trial,key){
   if(dialog.open||!Object.hasOwn(animals,id))return;
   practice=trial;
-  t=practice?newTask(id):startTask(id);if(!t)return;
+  t=practice?newTask(id):startTask(id,key);if(!t)return;t.key=key;
   calm=S.calm||!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   action._done=null;reward=owner=fx=null;elapsed=charge=0;trail=[];tipText='';
   peek=id==='hen'&&!t.done.length?(S.slow?4:2.65):0;
@@ -883,7 +885,7 @@ const barnGame=(()=>{
  function stop(){
   if(!dialog.open)return;
   owner=null;trail=[];dialog.close();targets.innerHTML='';stage.innerHTML='';sprites.innerHTML='';
-  lastFrame=0;save();petPanel(t.id)
+  lastFrame=0;save();ranch.animal(t.key)
  }
  function tap(n,first){
   if(!dialog.open||peek>0||reward)return;
@@ -967,7 +969,7 @@ return {
  get line(){return S.fish},
  ids:speciesIds,fish:lakeFish,spots:lakeSpots,available:fishActive,legend:lakeLegend,
  startLake(i){if(catchLimit()<1||!canFishSpot(S.fish?.spot??i))return;stopMoving();lakeGame.start(i)},
- startBarn(id,practice=false){stopMoving();barnGame.open(id,practice)},
+ startBarn(id,practice=false,key=id){stopMoving();barnGame.open(id,practice,key)},
  tick(dt){
   if(lakeGame.active){farm.fishTime=S.elapsed+dt;lakeGame.tick(dt)}
   else if(barnGame.active)barnGame.tick(dt)

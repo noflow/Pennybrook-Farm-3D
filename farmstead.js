@@ -7,7 +7,7 @@ const farmstead=(()=>{
  const bay={plow:7,tractor:14,drill:21,header:28};
  const stops={barn:[-11,-29],shed:[14,-32],cow:[-25,-29],sheep:[-25,-42],hen:[0,-29.8]};
  const animalYard={cow:[-25,-34.1,4.59,4.06],sheep:[-25,-46.1,4.66,4.12],hen:[0,-34.9,2.42,3.21]};
- function ranch(a,model){
+ function buildRanch(a,model){
   const g=group(a.scene),roof=group(a.scene),rng=brushSeed(6603);
   const strip=(p,c,x,y,z,w,h,d,tilt=0)=>{
    const m=shape(p,geo('cube',()=>new T.BoxGeometry()),c,x,y,z,w,h,d);m.rotation.z=tilt;return m
@@ -135,6 +135,7 @@ const farmstead=(()=>{
   for(let z of [-40,-27.9])gate(-25,z,7);
   for(let x of [-4,4])fence(x,-40,x,-28);
   fence(-4,-40,4,-40);gate(0,-28,4);
+  const troughs=[];
   const meadow=[0x94c54e,0x87bb40,0xd8ad5a,0xdcf2ec][seasonIndex()];
   for(const [id,[x,z,w,d]] of Object.entries(animalYard)){
    const hen=id==='hen';
@@ -146,7 +147,14 @@ const farmstead=(()=>{
    }
    const trough=x-w-.86;
    strip(g,wood,trough,.285,z,1.11,.56,3.09);
-   strip(g,0x64c7cf,trough,.578,z,.926,.058,2.91);
+   strip(g,0x553627,trough,.574,z,.924,.051,2.92);
+   const water=strip(a.scene,0x55d7f4,trough,.619,z,.926,.092,2.91);
+   water.visible=ranch.watered();troughs.push(water);
+   tube(g,jade,trough,.954,z-1.25,.108,.137,1.27);
+   rod(g,jade,[trough,1.54,z-1.25],[trough,1.54,z-.765],.086);
+   tube(g,gold,trough,1.449,z-.765,.093,.116,.227);
+   rod(g,iron,[trough,1.549,z-1.25],[trough+.512,1.728,z-1.25],.057);
+   oval(g,red,trough+.512,1.728,z-1.25,.21);
    for(let s of [-1,1])strip(g,iron,trough+s*.519,.59,z,.14,.17,3.04)
   }
   for(let x of [-31,-19])for(let z of [-50,-38,-31]){
@@ -175,7 +183,7 @@ const farmstead=(()=>{
    for(let j=0;j<3;j++)tube(g,[0x226355,0x32825c,0x66a654][j],x,2.1+j*1.97,-56,.07,2.76-.55*j,5.7,8)
   }
   bake(g,false);bake(roof,false);a.batched.push(g,roof);
-  return {gates,racks,roof,animals:herd(a)}
+  return {gates,racks,roof,troughs,animals:herd(a)}
  }
  // Reuse the actual animals and gait rigs, without registering a second set
  // of touch targets or producing a second daily supply of milk, eggs or wool.
@@ -190,21 +198,33 @@ const farmstead=(()=>{
    }
   }
   a.scene.add(herdGroup);herdGroup.visible=farm.minutes<1140;
-  const result={};
-  for(const [id,[x,z,w,d]] of Object.entries(animalYard)){
-   const rig=stock[id];
-   rig.root.position.set(x,.035,z+1.85);
-   rig.root.rotation.y=0;
-   result[id]={rig,target:V(x,.035,z+1.85),phase:0,wait:id==='sheep'?2:1,step:0,
-    rng:brushSeed(farm.day*53+(id==='cow'?24:id==='sheep'?60:8))}
+  const result={},groups=ranch.pens(),offsets=[[0,1.88],[-.64,.13],[.66,-.08],[-.48,-.68],[.44,-.74]];
+  for(const [id,rig] of Object.entries(stock)){
+   if(!farm.pals[id]){rig.root.removeFromParent();rig.shade.removeFromParent();delete stock[id]}
+  }
+  for(const [pen,group] of Object.entries(groups)){
+   const [x,z,w,d]=animalYard[pen];
+   for(const [j,id] of group.entries()){
+    if(!stock[id]){
+     const r=stock[id]=herdArt.make(ranch.breed(id),herdGroup);
+     r.shade=contact(herdGroup,0,0,2,2,.057)
+    }
+    const rig=stock[id],s=j?herdArt.size(id):1;
+    if(j){rig.root.scale.setScalar(s);rig.shade.scale.set(s*(rig.bird?1.1:2.2),s*(rig.bird?1.18:2.5),1)}
+    const [dx,dz]=offsets[j];
+    rig.root.position.set(x+w*dx,.035,z+(j?dz*d:dz));
+    rig.root.rotation.y=-dx*.65;
+    result[id]={rig,pen,index:j,radius:(rig.bird||id==='hen'?.552:1.02)*s,target:rig.root.position.clone(),phase:0,wait:1+j*.426,step:0,
+     rng:brushSeed(farm.day*53+(pen==='cow'?24:pen==='sheep'?60:8)+j*301)}
+   }
   }
   return result
  }
  function graze(a,dt){
   if(!herdGroup.visible)return;
   for(const [id,animal] of Object.entries(a.ranch.animals)){
-   const {rig,target,rng}=animal,{root,shade}=rig,[x,z,w,d]=animalYard[id];
-   const p=root.position,t=a.time+z,hen=id==='hen',cow=id==='cow';
+   const {rig,target,rng,pen,index}=animal,{root,shade}=rig,[x,z,w,d]=animalYard[pen];
+   const p=root.position,t=a.time+z+index*1.6,hen=rig.bird||id==='hen',cow=id==='cow';
    const near=dist(p,a.p)<2.2&&!a.driving;
    let pace=0;
    if(near)root.rotation.y=nearAngle(root.rotation.y,Math.atan2(a.p.x-p.x,a.p.z-p.z),1-Math.exp(-dt*3));
@@ -212,18 +232,28 @@ const farmstead=(()=>{
     const length=dist(p,target);
     if(length<.08){
      if(animal.step++)animal.wait=1.8+3.2*rng();
-     target.set(x+w*(rng()*1.88-.94),.035,z+(hen?.65:0)+d*(rng()*1.74-.87));
+     target.set(x+w*(rng()*1.84-.92),.035,z+(pen==='hen'?.61:0)+d*(rng()*1.74-.87));
     }else{
      const angle=Math.atan2(target.x-p.x,target.z-p.z);
      root.rotation.y=nearAngle(root.rotation.y,angle,1-Math.exp(-dt*(hen?6:3.8)));
      pace=clamp(Math.cos(angle-root.rotation.y),0,1);
      const step=Math.min(length,pace*dt*(cow?.86:hen?1.21:1.08));
-     p.x+=(target.x-p.x)*step/length;p.z+=(target.z-p.z)*step/length;
-     animal.phase+=step*(hen?11:5.7)
+     const nx=p.x+(target.x-p.x)*step/length,nz=p.z+(target.z-p.z)*step/length;
+     let blocked=false;
+     for(const other of Object.values(a.ranch.animals)){
+      if(other===animal||other.pen!==pen)continue;
+      const q=other.rig.root.position;
+      if(Math.hypot(nx-q.x,nz-q.z)<Math.min(dist(p,q),animal.radius+other.radius)){
+       blocked=true;break
+      }
+     }
+     if(blocked){pace=0;target.copy(p);animal.wait=.37}
+     else{p.x=nx;p.z=nz;animal.phase+=step*(hen?11:5.7)}
     }
    }
    p.y=.033+pace*Math.abs(Math.sin(animal.phase))*(hen?.112:.041);
    shade.position.set(p.x,.051,p.z);
+   if(index){herdArt.animate(rig,t,animal.phase,pace,near?0:(1-pace)*(.5+.5*Math.sin(t*2.86)));continue}
    for(const [leg,s] of rig.legs||[])leg.rotation.x=s*Math.sin(animal.phase)*.369*pace;
    const nibble=near?0:(1-pace)*(.5+.5*Math.sin(t*2.86));
    if(cow){
@@ -241,6 +271,7 @@ const farmstead=(()=>{
  }
  function animate(a,dt){
   const {gates,roof}=a.ranch;
+  for(const water of a.ranch.troughs)water.visible=ranch.watered();
   for(let gate of gates){
    const open=!a.driving&&dist(gate,a.p)<3.55;
    gate.p.rotation.y=mix(gate.p.rotation.y,open?pi/2:0,1-Math.exp(-dt*9))
@@ -282,9 +313,15 @@ const farmstead=(()=>{
   return [x,z]
  }
  function hit(a,ray){
-  if(herdGroup.visible&&a.p.z< -17)for(const [id,{rig}] of Object.entries(a.ranch.animals)){
-   const c=rig.root.position.clone();c.y+=id==='hen'?.67:1.01;
-   if(ray.ray.intersectsSphere(new T.Sphere(c,id==='hen'?.85:1.23)))return id
+  if(herdGroup.visible&&a.p.z< -17){
+   let first=Infinity,found;
+   for(const [id,{rig,radius}] of Object.entries(a.ranch.animals)){
+    const c=rig.root.position.clone();c.y+=radius*.961;
+    const hit=ray.ray.intersectSphere(new T.Sphere(c,radius*1.082),V());
+    if(hit&&hit.distanceTo(ray.ray.origin)<first){first=hit.distanceTo(ray.ray.origin);found=id}
+   }
+   if(found)return found;
+   for(const water of a.ranch.troughs)if(ray.ray.intersectsBox(new T.Box3().setFromCenterAndSize(water.position,V(1.37,1.87,3.28))))return 'trough'
   }
   const wall=ray.ray.intersectPlane(new T.Plane(V(0,0,1),39.9),V());
   if(wall&&wall.y>=0&&a.p.z< -13){
@@ -292,5 +329,5 @@ const farmstead=(()=>{
    if(wall.x>3.28&&wall.x<31.87&&wall.y<6.6)return 'shed'
   }
  }
- return {ranch,animate,sync,limit,site,hit,stops,bay}
+ return {ranch:buildRanch,animate,sync,limit,site,hit,stops,bay}
 })();

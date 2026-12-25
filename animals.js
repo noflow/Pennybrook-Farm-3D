@@ -9,18 +9,19 @@ Object.assign(art,{
  egg:'<path fill="#ffe7ba" d="M27 19a11 11 0 0 1-22 0C5 12 11 2 16 2s11 10 11 17Z"/><path stroke="white" stroke-width="3" d="M14 8q-4 3-4 9"/><path stroke="#cd8743" d="M21 21v.4M18 24v.4M23 18v.4"/>',
  ball:'<circle cx="16" cy="16" r="13" fill="#ed6848"/><path d="M3 17Q19 20 17 3M11 28q0-14 18-14" fill="none" stroke="#fff2a1" stroke-width="4"/>'
 });
-const careCount=()=>produce.filter(k=>farm.pals[k].collected===farm.day).length;
 const hearts=p=>Math.min(5,Math.floor(p.bond/2));
-const dailyYield=id=>(id==='hen'?3:1)+(farm.barnTier>=2?1:0)+(hearts(farm.pals[id])>=(id==='cow'?5:3)?1:0);
+const dailyYield=id=>ranch.yieldFor(id);
 function productText(id,n){if(id==='sheep')return n+' fleece'+(n===1?'':'s');return n+(id==='cow'?' jug'+(n===1?'':'s')+' of milk':' egg'+(n===1?'':'s'))}
 function carePanel(journal=false){
  const fed=farm.feed===farm.day;
  dialog(journal?'My animals':'Sunny Barn',journal?'dog':'barn','petPage');
- if(journal)note('Day '+farm.day+'  ·  '+careCount()+' of 3 barn chores done. '+(farm.minutes>=1140?'The animals are in the barn for the night.':'Visit each friend to care for them.'));
+ if(journal)note('Day '+farm.day+'  ·  '+ranch.choreText()+' done. '+(farm.minutes>=1140?'The animals are in the barn for the night.':'Visit each friend to care for them.'));
  else{
-  note(fed?'The animals are fed! Choose a friend to help.':'Breakfast first! Feed all three animals to unlock today’s chores.');
+  note(fed?'The animals are fed! Choose a friend to help.':'Breakfast first! Feed the herd to unlock today’s chores.');
   if(!fed)option('corn','Fill the feeders','Hay and grain from the barn  ·  Free',()=>feedAnimals())
  }
+ option('cow','My herd',ranch.space()+' · Care & nursery',()=>ranch.book());
+ option('drop','Feed & water','Troughs and homegrown feed',()=>ranch.book('care'));
  if(!machinery.active)option('barn','Explore the farmstead','Larger pastures and the equipment shed',()=>machinery.visit('barn'));
  for(const id of Object.keys(animalTypes)){
   if(machinery.active&&id==='dog')continue;
@@ -36,6 +37,7 @@ function carePanel(journal=false){
    petPanel(id)
   })
  }
+ ranch.link();
  skillNote();
  if(journal&&room?.id!=='barn')option('barn','Walk to the barn','Call the animals into their stalls',()=>goTo('barn'))
 }
@@ -61,6 +63,7 @@ function petPanel(id,status=''){
  const prize=id==='cow'?'At 5 hearts, earn an extra jug.':id==='hen'?'At 3 hearts, find an extra egg.':id==='sheep'?'At 3 hearts, earn an extra fleece.':'At 3 hearts, unlock a golden ball.';
  const mood=doggy?'Loves chasing the ball and ear scratches.':id==='cow'?'A gentle grazer who loves a good brushing.':id==='sheep'?'A woolly friend who loves ear scratches.':'A curious explorer who loves a feather rub.';
  note(status||mood);
+ if(!doggy&&fed&&!done)note(ranch.mood(id)+' · '+ranch.quality(id)+' quality · '+(ranch.grade(id)===2?'Top price today!':'Water, grain and petting improve quality.'));
  if(!doggy)note((farm.barnBest[id]?'Best  ·  '+'★'.repeat(farm.barnBest[id])+'  ·  ':'')+'Earn a bonus item with three stars!');
  if(doggy){
   option(p.stay?'dog':'home',p.stay?'Follow me':'Stay home',p.stay?'Waiting by the farmhouse · Call over':'Following you · Wait by the farmhouse',()=>{
@@ -69,7 +72,7 @@ function petPanel(id,status=''){
   });
   option('dog','Puppy games','Trick school, fetch and five more challenges',puppyGames);
   if(!p.stay||dog.root.visible&&dist(dogPos,pos)<2.26)option('ball','Play fetch',p.played===farm.day||p.bond>=10?'Play again for fun':'Bring the ball back  ·  +½ heart',playFetch)
- }else if(!fed)option('corn','Fill the feeders','Feed all three animals before collecting',()=>feedAnimals(id));
+ }else if(!fed)option('corn','Fill the feeders','Feed the herd before collecting',()=>feedAnimals(id));
  else if(done)note('All done today. Come back after a night’s sleep.');
  else option(type.product,id==='cow'?'Milk '+p.name:id==='hen'?'Gather eggs':'Shear '+p.name,productText(id,dailyYield(id))+(p.bond>=10?'':'  ·  +½ heart'),()=>startChore(id));
  if(!doggy)option(id,'Practice','Play without earning or using goods',()=>startChore(id,true));
@@ -90,6 +93,7 @@ function petPanel(id,status=''){
   if(doggy||s)celebrate(doggy?dogPos:s.anchor,doggy?dogPos.y+1.031:s.h,'heart');
   tell(p.name+(loved?' is happy!':'  ·  '+(p.bond/2)+' of 5 hearts'),'heart')
  });
+ if(!doggy){ranch.careLink(id);option('cow','My herd',ranch.space()+' · Care & nursery',()=>ranch.book())}
  option('hat','Change name',type.kind+'  ·  '+p.name,()=>renamePanel(id));
  if(p.bond<(id==='cow'?10:6))note(prize);
  else note(id==='dog'?'Golden ball unlocked!':'Friendship bonus  ·  +1 '+type.product+' each day!');

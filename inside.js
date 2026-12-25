@@ -150,7 +150,8 @@ function insideBarn(g,root){
  rug(g,0,3.61,1.85,1.06,red);
  for(let s of [-1,1])box(g,trim,s*.186,.087,3.59,.47,.047,.118).rotation.y=s*.6;
  spot('exit',0,3.92,1.042,.46);
- return livestock(root,true)
+ const original=livestock(root,true),herd=herdArt.stalls(root);
+ herd(0);return t=>{original(t);herd(t)}
 }
 function insideShop(g,root,people,d){
  for(let s of [-1,1]){

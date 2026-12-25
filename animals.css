@@ -12,3 +12,35 @@
 }
 @media(max-width:375px){.petPage #content{padding:11px;gap:11px}}
 
+
+#panel.ranchBook{width:min(94vw,428px)}
+.ranchBook #content{gap:11px;padding:13px 14px 17px}
+.ranchBook .choice{gap:10px;padding:9px 11px;min-height:53px}
+.ranchBook h1,.ranchBook .choice span{overflow-wrap:anywhere}
+.ranchBook input{width:100%;min-width:0}
+.herdBanner{background:linear-gradient(115deg,#e4f3cd,#fff3c6);padding:11px;border-radius:15px;border:1px solid #b3cb88;display:flex;gap:12px;align-items:center;line-height:1.18;color:#225444}
+.herdBanner .ico{width:44px;height:44px;filter:drop-shadow(0 3px 1px #94673336)}
+.herdBanner small{font-size:.84rem;line-height:1.24;color:#556040}
+.herdTabs,.herdGrid,.snoutGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.herdTabs button{font-size:.92rem;min-height:44px;height:auto;padding:4px;border-radius:14px;box-shadow:0 2px #b37645;border:1px solid #c89b68}
+.herdTabs button[aria-pressed=true]{color:#fffde9;background:#1b7363;border-color:#196457;box-shadow:0 2px #12473d}
+.herdGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.herdGrid button{background:linear-gradient(#feffef,#fff9ed);box-shadow:0 2px #cca66f;border:1px solid #d5b582;height:auto;padding:10px 2px 7px;display:grid;grid-template-columns:1fr;justify-items:center;gap:5px}
+.herdGrid .ico{width:49px;height:49px;filter:drop-shadow(0 4px 1px #b17d4536)}
+.herdGrid small{font-size:13px;color:#785632}
+.herdGrid b{background:#ffdf87;color:#614019;font-size:13px;padding:5px 12px;border-radius:11px}
+.herdPortrait{width:100%;height:auto;border-radius:16px;border:2px solid #f7deb1}
+.snoutGrid{grid-template-columns:repeat(4,minmax(0,1fr));padding:11px;background:#a36a3b;border-radius:18px;box-shadow:inset 0 3px 4px #653d25}
+.snoutGrid button{height:clamp(46px,8vh,73px);border-color:#d0e28a;background:linear-gradient(#c0dc68,#77ae48);box-shadow:0 3px #45632a}
+.snoutGrid .ico{width:35px;height:35px}
+.snoutGrid button.dug{background:#ffdaa2;border-color:#b57f49;box-shadow:inset 0 2px #8b5225;opacity:1;filter:none}
+.snoutClue{color:#135449;text-align:center;font-weight:800}
+@media(max-height:520px) and (orientation:landscape){
+ .herdPortrait{max-width:58%;align-self:center}
+ .herdGrid button{grid-template-columns:40% 60%;gap:3px;padding:7px 3px}
+ .herdGrid .ico{grid-row:1/3;width:42px;height:42px}
+ .herdGrid b{padding:3px 7px}
+ .herdGrid span{font-size:.9rem}
+ .ranchBook #content{padding:9px 12px;gap:8px}
+ .snoutGrid button{height:44px}
+}

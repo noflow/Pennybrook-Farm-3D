@@ -59,8 +59,8 @@ function greet(id){
 function requestItem(id){
  const k=(id+Math.floor((farm.day-1)/7))%5;
  if(k<2){
-  const p=farm.pals[k?'cow':'hen'];
-  return {name:k?'Milk':'Egg',icon:k?'milk':'egg',price:k?14:4,has:()=>p.count>0,take:()=>p.count--}
+  const name=k?'Milk':'Egg';
+  return {name,icon:k?'milk':'egg',price:k?14:4,has:()=>foodCount(name)>0,take:()=>changeFood(name,-1)}
  }
  const i=k===4?seasonCrop():k-2;
  return {...seeds[i],has:()=>farm.goods[i]>0,take:()=>farm.goods[i]--}
