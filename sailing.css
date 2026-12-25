@@ -31,3 +31,24 @@
  .chartPaper .chartIsland .ico{height:31px;width:31px}
  .chartDetails p{font-size:.85rem}
 }
+/* Extra space between pins on small screens. */
+@media(max-width:415px),(max-width:820px) and (min-width:579px) and (max-height:430px){
+ .oceanChart #content{padding:10px;gap:12px}
+ .chartPaper{min-height:290px}
+ .chartPaper .chartPort{top:9%!important}
+ .chartPaper .chartWater{margin-top:-3px}
+ .chartPaper .chartIsland{margin-top:8px}
+ .chartPaper .chartIsland:nth-of-type(5){margin-left:-9px}
+ .chartPaper .chartIsland:nth-of-type(6){margin-left:9px}
+ .chartPaper .chartWater:nth-of-type(2){margin-left:-7px}
+ .chartPaper .chartWater:nth-of-type(3){margin-left:7px}
+ .chartPaper .chartIsland .ico{height:29px;width:29px}
+ .chartPaper .ico{height:23px;width:23px}
+ .chartPaper button{font-size:11px}
+ .chartPaper button span{padding:4px 5px}
+ .chartPaper .chartIsland:before{width:67%;height:76%}
+ .chartPlayer{width:11px;height:11px;margin-left:12px;margin-top:-7px;box-shadow:0 0 0 1.5px #1e467b}
+}
+@media(min-width:579px) and (max-height:430px) and (max-width:820px){
+ .chartPaper{position:relative}
+}
