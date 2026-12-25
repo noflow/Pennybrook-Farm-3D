@@ -192,7 +192,7 @@ function tickVisit(sleep=false){
    if(farm.feed!==farm.day){farm.feed=farm.day;amount=1}
   }else if(b&&b.id===s.seed){
    if(j.kind==='water'&&dry(b)){b.wet=true;amount=1}
-   if(j.kind==='pick'&&ready(b)){farm.goods[b.id]++;farm.harvest++;farm.beds[i]=null;amount=1}
+   if(j.kind==='pick'&&ready(b))amount=husbandry.collect(i,false).amount;
    if(amount)drawBed(i)
   }
   if(amount&&!room&&!sleep)celebrate(s,1.55,j.kind==='water'?'drop':j.kind==='bring'?supplyFor[id]:visitJobs[j.kind][0]);

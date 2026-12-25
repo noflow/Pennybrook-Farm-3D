@@ -38,7 +38,7 @@ Open **Backpack → Neighbours** or use the town guide. Tap a portrait to see th
 
 | Shop | What to do |
 | --- | --- |
-| Clover Seeds | Buy carrot, tomato and corn seeds for 1, 3 and 5 coins respectively. Hazel gives you a carrot seed if you run out of both seeds and money. |
+| Clover Seeds | Buy carrot, tomato, corn and wheat seeds year-round, plus two seasonal varieties. Hazel gives you a carrot seed if you run out of both seeds and money. |
 | Harvest Market | Visit Rosie to sell individual items or a whole basket. She buys vegetables, fruit, eggs, milk, wool, fish, shells and pearls. |
 | Copper Tools | Choose a horse for 90 coins or a fishing boat for 150. Buy boots to run faster and jump higher. Upgrade your watering can to eight pours, then add automatic irrigation. |
 
@@ -118,6 +118,22 @@ Choose **Farms** on the valley map or open **Backpack → Neighbours → Farms**
 2. Water each planted plot once a day. The starter can holds three pours. Tap the can to find the river landing.
 3. Enter the farmhouse, walk to the bed and sleep, or wait for bedtime at 10 PM. Watered plants grow one stage overnight. Dry plants wait. Carrots, tomatoes and corn need three, four and five watered nights respectively.
 4. Pick crops and bring them to Rosie in town. Tap **Backpack → Harvest Market** to walk there, then use the guide button to visit her counter.
+
+## Crop rotation and the windmill
+
+Tap **Backpack → Crop fields** or a **+** on a plot. Claim the free seed pack once per farm for two wheat seeds and one of the new seasonal seeds. The crop guide tracks each kind you harvest starting with this update. Your existing crop totals, inventory and growing plants carry over.
+
+| Crop | When Clover Seeds sells it | Watered nights | Market price | Try it in |
+| --- | --- | ---: | ---: | --- |
+| Wheat | All year | 4 | 20 | Flour |
+| Peas | Spring | 4 | 26 | Garden pea soup |
+| Sunflower | Summer | 5 | 32 | Sunflower oil |
+| Potato | Autumn | 5 | 36 | Crispy potatoes |
+| Leek | Winter | 4 | 27 | Leek chowder |
+
+- **Rotate crops.** Harvest three different plant families in a row on the same plot. Try carrot, peas, then wheat. The seed picker marks bonus options with **+1**. A green flag marks the planted crop. The third harvest gives one extra item and starts a fresh cycle. Repeating a family still gives the usual crop. Neighbours can pick the bonus too. Picking it yourself after a meal can yield three items.
+- **Process a harvest.** Select **Windmill** in Crop fields or Map → Places. Bring harvested wheat or sunflowers in your bag. Grind wheat into flour or press sunflowers into oil. Choose up to three of one crop per batch. Sleep, then return to collect your order. It stays at the mill until you pick it up, even if you move the building. Collect six items in total to unlock batches of up to six.
+- **Bake or sell.** Rosie pays 32 coins per flour and 48 per sunflower oil. Try a country loaf with flour, honey rolls with flour and honey, or crispy potatoes with potato and sunflower oil. Store ingredients in your pantry to keep them out of **Sell all**.
 
 ## Expand the farm
 
@@ -213,7 +229,7 @@ Open **Backpack → My farmhouse** to go straight to the kitchen, get a meal or 
 - Tap **Furnish** inside the house. Drag pieces, or select one and tap a new spot. Mint dots suggest where the piece might fit. Use **Turn**, **Put away** and **Undo** to try new layouts. **Walls** and **Floors** preview four finishes each. **Save** keeps the layout. **Cancel** leaves your old room in place.
 - You start with a bed, a table, a plant and a rug. The stove, wardrobe and fireplace stay in place. Keep a path to the bed and door. Rugs can go under furniture.
 - Use the **Furniture** tab at the workshop bench to craft a cedar chair, meadow sofa, story shelf, pantry chest, honey lamp or sunset rug. You learn a reusable pattern the first time you craft it. The cedar chair also works outdoors. The bed, table, daisy rug and pantry chest each have one spot in your home.
-- Tap the stove for 12 starter recipes. Hazel and Rosie can teach you two more. Green cards show meals you can make now. Start with one harvested carrot for a roast, or combine a tomato and an egg for an omelette. Add each ingredient, then finish and serve. Closing the pot early keeps the ingredients.
+- Tap the stove for 16 starter recipes. Collect honey to unlock two more. Hazel and Rosie can each teach you a recipe. Green cards show meals you can make now. Start with one harvested carrot for a roast, or combine a tomato and an egg for an omelette. Add each ingredient, then finish and serve. Closing the pot early keeps the ingredients.
 - Eat a packed meal at the table or in **My meals** to get one extra crop the next time you harvest a ripe plant. Save up to three bonuses. You can also sell meals at Harvest Market.
 - Craft and place a pantry chest to store ingredients. **Sell all** leaves stored ingredients alone. Cooking uses your bag first and then the chest. Putting the chest away keeps its contents until you place it again.
 
@@ -232,7 +248,7 @@ Tap a pasture animal or choose **Backpack → Visit the barn → Animal care**. 
 
 ## A year in the valley
 
-Tap the clock for weather and the village calendar. Each season lasts seven days. Clover Seeds offers spring radishes, summer strawberries, autumn pumpkins and winter cabbages alongside year-round crops. You keep unused seeds. Rain and storms water crops automatically. Snow still needs watering.
+Tap the clock for weather and the village calendar. Each season lasts seven days. Clover Seeds offers spring radishes and peas, summer strawberries and sunflowers, autumn pumpkins and potatoes, and winter cabbages and leeks alongside carrots, tomatoes, corn and wheat. You keep unused seeds. Rain and storms water crops automatically. Snow still needs watering.
 
 - **Fishing** — Choose **Backpack → Willow Bend**. Pick Lily Cove, Deep Water or The Reeds. Cast in green, hook when the float dips, then hold to reel and release before the line goes red. Return to the same waters to resume an unfinished catch that day.
 - **Fish portraits** — Tap a fish in either journal to see it swim. Use the arrows to browse the other species. Previewing a fish leaves your catch record untouched. The Megalodon casts a shadow before it bites, then breaches and lunges with its three pulls. Reduced motion keeps the artwork still.

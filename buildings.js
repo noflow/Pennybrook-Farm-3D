@@ -148,7 +148,9 @@ function barn(){
 function mill(){
  const m=group(scene,millSite.x,0,millSite.z);block(millSite.x,millSite.z,3.55,3.55);hideable(m,millSite.x,millSite.z,3.74,3.74,8);tube(m,0xfce0a5,0,3,0,1.26,1.92,6,12);
  tube(m,rust,0,6.95,0,.092,1.97,2.26,12);windowBox(m,0,3.21,1.58,.68,.99,false);
+ husbandry.dressMill(m);
  bake(m,false);
+ husbandry.attachMill(m);
  const blades=group(m,0,5.8,1.87);
  for(let i=0;i<4;i++){
   let wing=group(blades);wing.rotation.z=i*pi*.5;

@@ -7,7 +7,13 @@ const seeds=[
  {name:'Radish',icon:'radish',days:3,price:16,cost:2},
  {name:'Strawberry',icon:'berry',days:4,price:26,cost:4},
  {name:'Pumpkin',icon:'pumpkin',days:5,price:39,cost:6},
- {name:'Cabbage',icon:'cabbage',days:4,price:25,cost:3}
+ {name:'Cabbage',icon:'cabbage',days:4,price:25,cost:3},
+ // Keep existing crop indices stable in saves, quests and pantry stacks.
+ {name:'Wheat',icon:'wheat',days:4,price:17,cost:2},
+ {name:'Peas',icon:'peas',days:4,price:23,cost:3,season:0},
+ {name:'Sunflower',icon:'sunflower',days:5,price:29,cost:5,season:1},
+ {name:'Potato',icon:'potato',days:5,price:33,cost:5,season:2},
+ {name:'Leek',icon:'leek',days:4,price:24,cost:3,season:3}
 ];
 function freshStart(){
  return {day:1,minutes:420,coins:15,water:3,level:0,feed:0,goods:[0,0,0],harvest:0,
@@ -89,6 +95,7 @@ function crop(o,id,age){
    oval(o,0xffda7d,s*.29,.183,i*.34,.115,.075,.085,7);
   return
  }
+ if(id>=7)return husbandry.drawCrop(o,id,age);
  const leafy=(p,r,y,n,tilt=.88)=>{
   for(let i=0;i<n;i++){
    const leaf=group(p,0,y,0);leaf.rotation.y=i*tau/n+y*9;
@@ -168,12 +175,13 @@ function drawBed(i){
  if(!b){
   for(let dir of [0,1])softBox(p,0xffedb4,0,.213,0,dir?.458:.112,.056,dir?.112:.458,.017)
  }else crop(p,b.id,b.age);
+ if(b&&husbandry.bonus(i,b.id))husbandry.rotationFlag(p);
  if(farm.level===2){
   tube(p,0x3b6c74,.57,.279,.55,.05,.05,.31);
   tube(p,0xffc343,.57,.454,.55,.108,.058,.065)
  }
  bake(p,false);
- s.h=!b?.age? .32 : .52+ (b.id===2?.33*b.age:b.age*.159)
+ s.h=!b?.age? .32 : .52+(b.id===2?.33*b.age:b.id===9?.286*b.age:b.age*.159)
 }
 function makeGarden(){
  buildFields()
@@ -229,10 +237,10 @@ function morning(){
   b.wet=wetDay(farm.day+1)&&!ready(b);drawBed(i)
  }
  farm.line=null;farm.fishTime=0;farm.rounds={};
- farm.day++;refreshShore();farm.minutes=420;planToday();morningPerks();refreshGather();advanceOrchard();decorateSquare();
+ farm.day++;husbandry.refreshMill();refreshShore();farm.minutes=420;planToday();morningPerks();refreshGather();advanceOrchard();decorateSquare();
  closePanel();if(room)selectRoom(null);warp(homeSite.x+.07,homeSite.z+3.9,0,pi);syncPeople();
  const bars=finishSmelt(true);saveFarm();
- tell(dateOf(farm.day)+'  ·  '+skies[forecast(farm.day)]+(bars?'  ·  +'+bars:'')+(farm.houseTier>1?'  ·  +'+(farm.houseTier===3?3:1)+(farm.houseTier===3?' seeds':' seed'):'')+(farm.beds.some(ready)?'  ·  Harvest time!':''),weatherIcon(farm.day))
+ tell(dateOf(farm.day)+'  ·  '+skies[forecast(farm.day)]+(bars?'  ·  +'+bars:'')+(farm.houseTier>1?'  ·  +'+(farm.houseTier===3?3:1)+(farm.houseTier===3?' seeds':' seed'):'')+(husbandry.millReady()?'  ·  Mill order ready!':farm.beds.some(ready)?'  ·  Harvest time!':''),weatherIcon(farm.day))
 }
 function plant(i,id){
  const seed=seeds[id];
@@ -240,24 +248,23 @@ function plant(i,id){
  farm.stock[id]--;
  farm.beds[i]={id,age:0,wet:wetDay(farm.day)};
  closePanel();perform(plots[i],'plant');drawBed(i);
- tell(seed.name+' planted  ·  '+seed.days+' nights',seed.icon);saveFarm()
+ tell(seed.name+' planted  ·  '+seed.days+' nights'+(husbandry.bonus(i,id)?'  ·  +1 at harvest':''),seed.icon);saveFarm()
 }
 function workBed(s){
  const i=s.index,b=farm.beds[i];
  if(!b){seedPanel(i);return}
  const seed=seeds[b.id];
  if(ready(b)){
-  perform(s,'harvest');const amount=farm.fullHarvests>0?2:1;
-  if(amount===2)farm.fullHarvests--;
-  farm.goods[b.id]+=amount;farm.harvest++;farm.beds[i]=null;
-  tell('+'+amount+' '+seed.name+(amount===2?'  ·  Meal bonus!':' in your bag'),seed.icon)
+  perform(s,'harvest');
+  const {amount,meal,extra}=husbandry.collect(i,true);
+  tell('+'+amount+' '+seed.name+(extra?'  ·  Rotation bonus!':'')+(meal?'  ·  Meal bonus!':'')+(extra||meal?'':' in your bag'),seed.icon)
  }else if(!b.wet){
   if(!farm.water){riverPanel();return}
   perform(s,'water');farm.water--;b.wet=true;
   tell('Watered for today','drop')
  }else{
   const left=seed.days-b.age;
-  tell(seed.name+'  ·  '+left+' more '+(left===1?'night':'nights'),seed.icon);return
+  tell(seed.name+'  ·  '+left+' more '+(left===1?'night':'nights')+(husbandry.bonus(i,b.id)?'  ·  +1 at harvest':''),seed.icon);return
  }
  drawBed(i);saveFarm()
 }
@@ -300,6 +307,7 @@ function chore(s){
  if(s.kind==='orchard'){autoYaw=pi/2;pitch=.45;return orchardPanel()}
  if(s.kind==='tree')return visitTree(s.index);
  if(s.kind==='fields')return fieldPanel();
+ if(s.kind==='mill')return husbandry.millPanel();
  if(s.kind==='festival')return festivalPanel();
  if(s.kind==='feed')return carePanel();
  if(s.livestock){

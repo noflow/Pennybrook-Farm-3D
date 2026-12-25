@@ -115,7 +115,7 @@ function installYard(){
   }
  }
  for(const g of [flat,raised])if(g.children.length)placedYard.add(bake(g,g===raised).children[0]);
- indexObstacles();chooseTreeStances();placeHives();syncStable()
+ indexObstacles();chooseTreeStances();placeHives();syncStable();husbandry.positionMill()
 }
 // Validate a draft without mutating the saved layout. Flood-fill accessible ground
 // around the yard and test both entrances and the farmer's current position.
@@ -146,6 +146,9 @@ function connectedYard(yard,onIssue=()=>{}){
  const access=yardAccess(yard);
  for(const id of ['home','barn']){
   const {x,z}=yard.sites[id];if(access(x,z+3.87)!==2)return false
+ }
+ if(!husbandry.approach(yard.sites.mill,access)){
+  onIssue('Leave an open path to one side of the windmill.');return false
  }
  const stall=stableSite(yard);
  if(stall&&access(stall.x,stall.z+2.67)!==2)return false;

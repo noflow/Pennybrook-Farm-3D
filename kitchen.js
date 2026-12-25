@@ -14,6 +14,9 @@ for(const id of ['cow','hen']){
 }
 for(const [name] of orchardKinds)foodBins[name]={icon:'apple',key:name};
 for(const k of ['berryWild','mushroom'])foodBins[resources[k][0]]={icon:k,bin:craft.bag,key:k};
+for(const {product,icon,price} of husbandry.products){
+ extras[product]={icon,price:price-3};foodBins[product]={icon,key:product}
+}
 const dishes=[
  ['Roasted carrot',{Carrot:1},23,'#f6923b','Roast','carrot'],
  ['Tomato omelette',{Tomato:1,Egg:1},43,'#ffc536','Fold','egg'],
@@ -29,12 +32,18 @@ const dishes=[
  ['Cherry punch',{Cherry:1,Orange:1},42,'#db5063','Mix','apple'],
  ['Honey carrots',{Carrot:1,Honey:1},45,'#e89327','Roast','carrot'],
  ['Sunbeam soup',{Corn:1,Carrot:1},71,'#ffbe39','Stir','corn',2],
- ['Orchard pancakes',{Apple:1,Egg:1,Milk:1},58,'#f19b3f','Fold','apple',3]
+ ['Orchard pancakes',{Apple:1,Egg:1,Milk:1},58,'#f19b3f','Fold','apple',3],
+ ['Country loaf',{Flour:1},46,'#e2a351','Bake','wheat'],
+ ['Garden pea soup',{Peas:1,Carrot:1},55,'#8dc844','Stir','peas'],
+ ['Crispy potatoes',{Potato:1,'Sunflower oil':1},104,'#ffc245','Roast','potato'],
+ ['Leek chowder',{Leek:1,Milk:1},62,'#cbe79f','Stir','leek'],
+ ['Honey rolls',{Flour:1,Honey:1},73,'#e8b34e','Bake','honeyJar']
 ].map(([name,cost,price,color,verb,icon,teacher],i)=>{
  const key='dish'+i;
  art[key]='<path fill="#469f9b" d="M2 13h28q-1 13-11 15h-6Q3 26 2 13Z"/><ellipse fill="'+color+'" cx="16" cy="13" rx="14" ry="6"/><path stroke="#fff1bd" d="M7 21q8 5 17 0"/><g stroke-width="1.1"><path fill="#fff0ac" d="m7 14 3-4 4 3-3 3Z"/><path fill="#87bc40" d="M16 13Q13 3 22 2q1 7-6 11Zm1 0q6-9 11-4-4 5-11 4Z"/><circle cx="21" cy="15" r="2.4" fill="#ff7047"/></g>';
  const garnish='<g transform="translate(9 3) scale(.49)">'+art[icon]+'</g>';
- if(['Blend','Mix'].includes(verb)&&icon!=='tomato'){
+ if(verb==='Bake')art[key]=husbandry.bakedIcon(name);
+ else if(['Blend','Mix'].includes(verb)&&icon!=='tomato'){
   art[key]='<path d="m18 14 6-12h5" stroke-width="3"/><path fill="#fff7dc" d="M5 8h22l-3 21H8Z"/><path fill="'+color+'" d="M7 13h18l-2 14H9Z"/><path d="m11 16 1 7" stroke="white"/>'+garnish
  }else if(name==='Berry jam'||name==='Apple compote'){
   art[key]='<path fill="'+color+'" d="M7 7h18v4l2 4v11q0 3-3 3H8q-3 0-3-3V15l2-4Z"/><path fill="#ffdf7e" d="M6 3h20v5H6Z"/><rect x="5" y="14" width="22" height="11" rx="2" fill="#fff6df"/><g transform="translate(10 13) scale(.38)">'+art[icon]+'</g>'
@@ -91,6 +100,7 @@ function dishPage(d){
   const field=seeds.find(s=>s.name===missing);
   if(!pantryOpen()&&pantryCount(missing))option('chest','Place your pantry chest','Use your stored ingredients',()=>homeTrip('chestDesign'));
   if(field)option(field.icon,'Visit crop fields','Grow and harvest '+missing.toLowerCase()+' first',fieldPanel);
+  else if(husbandry.products.some(p=>p.product===missing))option('mill','Walk to the windmill','Make '+missing.toLowerCase()+' from your crops',()=>goTo('mill'));
   else if(missing==='Egg'||missing==='Milk')option('barn','Visit the barn','Collect '+missing.toLowerCase()+' from your animals',()=>goTo('barn'));
   else if(missing==='Honey')option('honeyJar','Honey Meadow','Collect honey from the hives',()=>goTo('trail2'));
   else if(foodBins[missing].bin===craft.bag)option(foodBins[missing].icon,'Find '+missing.toLowerCase(),'Gather in the woods',()=>showResource(foodBins[missing].key));

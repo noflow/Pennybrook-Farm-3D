@@ -70,10 +70,11 @@ function overviewField(i){
  travel({x:f.x+.37,z:f.z+2.318,overview:true,view:0},true)
 }
 function fieldPanel(message=''){
- dialog('Crop fields','sprout');
+ dialog('Crop fields','sprout','farmBook');
  const n=plots.length/6;
  note(farm.coins+' coins  ·  '+plots.length+' of '+fields.length*6+' plots');
  if(message)note(message);
+ husbandry.fieldLinks();
  if(n<fields.length){
   const {name,price}=fields[n];
   option('coin','Add 6 plots  ·  '+price+' coins',name+(farm.coins<price?'  ·  Save '+(price-farm.coins)+' more coins':''),()=>{
@@ -92,8 +93,9 @@ function fieldPanel(message=''){
    const b=beds[k],spot=plots[i*6+k],tile=document.createElement('button');
    const label=!b?'Plant':ready(b)?'Pick':dry(b)?'Water':'Growing';
    tile.className=!b?'free':ready(b)?'ripe':dry(b)?'dry':'growing';
-   tile.innerHTML=(b?icon(seeds[b.id].icon):'<b>+</b>')+'<small>'+label+'</small>';
-   tile.setAttribute('aria-label',label+' '+(b?seeds[b.id].name:'plot')+' '+(spot.index+1));
+   const extra=b&&husbandry.bonus(spot.index,b.id);
+   tile.innerHTML=(b?icon(seeds[b.id].icon):'<b>+</b>')+'<small>'+label+(b&&!ready(b)?' '+b.age+'/'+seeds[b.id].days:'')+'</small>'+(extra?'<i>+1</i>':'');
+   tile.setAttribute('aria-label',label+' '+(b?seeds[b.id].name:'plot')+' '+(spot.index+1)+(extra?' rotation bonus':''));
    tile.onclick=()=>{closePanel();if(room)leaveRoom();travel(spot,true)};
    cells.append(tile)
   }

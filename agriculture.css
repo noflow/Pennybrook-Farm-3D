@@ -1,0 +1,77 @@
+/* Field notebook and the farm windmill */
+#panel.farmBook{width:min(94vw,462px);background:linear-gradient(#fffdf4,#fff4d8);border-color:#ffe4a1}
+.farmBook .titlebar{background:linear-gradient(135deg,#247867,#145353)}
+.farmBook #content{padding:13px 14px 17px;gap:11px}
+.farmBook p{font-size:.91rem;line-height:1.35;font-weight:650}
+.farmBook .choice{padding:8px 12px;gap:10px}
+.farmBook .choice span{flex:1}
+.grainSeeds,.grainGuide,.grainButtons{display:grid;gap:9px}
+.grainSeeds,.grainGuide{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grainButtons{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.farmBook button{white-space:normal}
+.grainSeed,.grainEntry,.grainCard,.grainGift,.grainHint{box-shadow:0 2px #cb98674d,inset 0 1px #fff;border:1px solid #dbbb80;background:#fffdf5;border-radius:15px}
+.grainHint{padding:12px 14px;color:#17534e;background:linear-gradient(120deg,#d6f2d4,#f3f9d9);border-color:#94c88c}
+.grainHint strong{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:1rem}
+.grainHint p{margin:5px 0 0}
+.grainHint .ico{width:1.38rem;height:1.38rem}
+.grainSeed,.grainGift{justify-content:flex-start;gap:7px;text-align:left;height:auto;min-height:66px;padding:9px}
+.grainSeed .ico,.grainGift .ico,.grainEntry .ico{width:2.15rem;height:2.15rem;filter:drop-shadow(0 2px 0 #57291218)}
+.grainSeed span,.grainGift span{display:grid;gap:4px;font-size:.97rem}
+.grainSeed small,.grainGift small,.grainEntry small{color:#7d5530;font-weight:700;font-size:.8rem}
+.grainSeed b,.grainGift b{margin-left:auto;color:#15624e;font-size:.93rem}
+.grainSeed.rotateCrop{background:#ecfcda;border:2px solid #459a4b;padding:8px}
+.grainSeed.rotateCrop small{color:#186342}
+.grainSeed:disabled{background:#f5eddc;color:#654e3d;opacity:.74}
+.grainGift{background:linear-gradient(135deg,#ffdb72,#ffecaa);border-color:#d69a38;min-height:57px;padding:8px 12px;gap:12px}
+.grainGift b{padding:9px 14px;border-radius:19px;background:#116c5e;color:white}
+.grainBtn{height:auto;min-height:46px;font-size:.97rem;line-height:1.1;padding:6px;border-radius:14px;border:1px solid #12635a;background:linear-gradient(#21987d,#126b61);color:#fffeee;box-shadow:0 3px #104842,inset 0 1px #96dbc0}
+.grainQty{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(26%,1fr))}
+.grainProgress{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;gap:7px 4px;font-size:.84rem;padding:4px 1px;color:#1b6157}
+.grainProgress span{grid-column:1/6}
+.grainProgress b{justify-self:end}
+.grainProgress i{height:9px;background:#e6d4ad;border-radius:8px;box-shadow:inset 0 1px 2px #69431928}
+.grainProgress i.filled{background:#1a987b}
+.grainBtn.gold{background:linear-gradient(#ffe689,#ffbd54);color:#633d18;border-color:#df9a30;box-shadow:0 3px #9b5924}
+.grainHeading{font-size:1.04rem;color:#1b6955;margin:5px 0 0}
+.grainEntry{display:grid;align-content:start;gap:5px;padding:10px}
+.grainEntry div{display:flex;align-items:center;gap:5px}
+.grainEntry b{margin-left:auto;color:#03785b}
+.grainEntry p{margin:0;color:#256453}
+.grainEntry small{display:block;line-height:1.28}
+.grainHead{position:relative;display:flex;align-items:center;min-height:119px;isolation:isolate;overflow:hidden;background:linear-gradient(110deg,#115855 21%,#25877c 72%,#82d6b3);border-radius:16px;color:#fffbed}
+.grainHead>div{padding:14px;width:73%}
+.grainHead strong{color:#ffdf8a;font-size:1.13rem;line-height:1.18}
+.grainHead p{margin:6px 0 0}
+.grainHead .grainMill{position:absolute;width:29%;bottom:0;right:0;z-index:-1}
+.grainSails{transform-origin:58px 45px;animation:sailTurn 14s linear infinite}
+@keyframes sailTurn{from{transform:rotate(16deg)}to{transform:rotate(376deg)}}
+@media(prefers-reduced-motion:reduce){.grainSails{animation:none;transform:rotate(30deg)}}
+.grainCard{display:grid;padding:12px;gap:9px}
+.grainFlow{display:flex;align-items:center;justify-content:space-around;color:#194f47}
+.grainFlow span{display:flex;align-items:center;gap:6px}
+.grainFlow .ico{height:2.3rem;width:2.3rem}
+.grainFlow b{color:#b47730;font-size:1.5rem}
+.grainTime,.grainSuccess{color:#196152}
+.grainSuccess{padding:10px 14px;border-radius:13px;background:#dcf2c6}
+.farmBook .fieldMap{margin:0 0 4px}
+.farmBook .fieldMap button{position:relative;height:59px}
+.farmBook .fieldMap i{position:absolute;right:3px;top:3px;border-radius:8px;color:#fff4a5;background:#137360;padding:3px;font:800 12px/1 system-ui}
+@media(max-width:445px){
+ .farmBook #content{padding:11px 10px 15px}
+ .grainSeeds,.grainGuide,.grainButtons{gap:6px}
+ .grainSeed{gap:4px;padding:7px;min-height:61px}
+ .grainSeed.rotateCrop{padding:6px}
+ .grainSeed span,.grainEntry strong,.grainFlow span{font-size:.9rem}
+ .grainEntry{padding:8px}
+ .grainEntry .ico,.grainSeed .ico{width:1.7rem;height:1.7rem}
+ .grainSeed b{font-size:.84rem}
+ .grainEntry small{font-size:.76rem}
+ .grainFlow .ico{width:1.95rem;height:1.95rem}
+ .grainBtn{font-size:.91rem}
+}
+@media(max-width:350px){
+ .grainSeed{display:grid;grid-template-columns:1fr auto;gap:1px 6px}
+ .grainSeed span{grid-column:1/-1;grid-row:2}
+ .grainHead>div{padding:10px}
+ .grainEntry div{flex-wrap:wrap}
+}

@@ -14,7 +14,8 @@ function almanac(){
  note('Next two days  ·  '+[1,2].map(n=>dateOf(farm.day+n)+' '+skies[forecast(farm.day+n)]).join('  /  '));
  note('Rain and storms water all plots. In snow, water by hand. Planted crops keep growing through the seasons.');
  const seed=seeds[seasonCrop()];
- option(seed.icon,seed.name+' season','Only at Clover Seeds this week',()=>goTo('seeds'));
+ option(seed.icon,seed.name+' & '+seeds[8+seasonIndex()].name.toLowerCase(),'This week at Clover Seeds',()=>goTo('seeds'));
+ option('wheat','Crop guide','Planting seasons, growth and crop rotation',()=>husbandry.guide());
  villageNews();
  option('home','Go home to sleep','Walk to the farmhouse',()=>goTo('home'))
 }

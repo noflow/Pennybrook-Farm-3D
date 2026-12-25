@@ -151,6 +151,7 @@ function directory(){
  add('orchard','West Orchard','apple',spot('orchard'),'Farm');
  add('fish','Willow Bend','fish',spot('fish'),'Farm');
  add('fields','Crop fields','sprout',spot('fields'),'Farm',undefined,2);
+ add('mill','Windmill','mill',spot('mill'),'Farm',undefined,2);
  add('water','River landing','can',spot('water'),'Farm',undefined,2);
  add('workshop',craft.built?'Workshop':'Workshop lot','workshop',craft.built?doors.workshop:spot('site'),'Farm',workshopTrip);
  return list
