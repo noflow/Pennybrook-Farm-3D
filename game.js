@@ -497,20 +497,28 @@ function light(){
   ambient.groundColor.setHex(0xffdda8);ambient.intensity=2.148;
   room.lights(clock,farm.minutes);return
  }
+ shadeAround(pos.x,pos.z);
  pollen.material.uniforms.scale.value=canvas.height;
  const k=clamp((farm.minutes-1000)/205,0,1),late=clamp((farm.minutes-1100)/129,0,1);
  const dawn=clamp((616-farm.minutes)/220,0,1);
  const gold=Math.sin(k*pi*.78)+.367*dawn;
  surface.dusk.value=k;
- sun.color.setHex(0xffefd5).lerp(sunset,gold).lerp(nightBlue,late);sun.intensity=2.42-k*1.25;
+ sun.color.setHex(0xffefd5).lerp(sunset,gold).lerp(nightBlue,late);sun.intensity=2.6-k*1.46;
  ambient.color.setHex(0xe1efff).lerp(dusk,gold*.33).lerp(nightBlue,late*.86);ambient.groundColor.setHex(0xffdbcc).lerp(nightBlue,late*.9);
- ambient.intensity=1.98-.243*k;
+ ambient.intensity=1.79-.084*k;
  if(late)ambient.color.lerp(moonlight,late*.58);
  const uniforms=sky.material.uniforms;
- uniforms.top.value.setHex(0x259aff).lerp(dusk,k*.82+.12*dawn).lerp(night,late);
- uniforms.low.value.setHex(0xadf0ff).lerp(sunset,k+.21*dawn).lerp(nightBlue,late);
+ const orbit=clamp((farm.minutes-390)/786,0,1)*pi;
+ uniforms.top.value.setHex(0x278fee).lerp(dusk,.32*k+.09*dawn).lerp(night,late);
+ uniforms.low.value.setHex(0xb1edfc).lerp(sunset,k+.27*dawn).lerp(nightBlue,late);
+ uniforms.orb.value.set(Math.cos(orbit),.112+.9*Math.sin(orbit),-.515).normalize();
+ if(farm.minutes>1176)uniforms.orb.value.set(.82,.068+.00128*(farm.minutes-1176),-.59).normalize();
+ uniforms.clearSky.value=forecast(farm.day)?0:clamp(Math.abs(farm.minutes-1176)/29,0,1);
+ uniforms.twilight.value=gold*(1-late);uniforms.moon.value=late;
+ env.stars.position.copy(camera.position);
  env.stars.material.opacity=late;env.stars.visible=late>0;
  weatherFX(clock,late);scene.fog.color.copy(uniforms.low.value);
+ scene.fog.density=forecast(farm.day)?.023:.0175;
  for(let o of windows){o.visible=k>0;o.material.opacity=.76*k}
 }
 // Skip pins on the far side of a building or tree. Leave room for the door itself.
@@ -526,6 +534,12 @@ function pinObscured(s){
  }
  return false
 }
+// Keep floating interactions out of the travel controls, including the gap
+// between the compass and the folded map badge. Measure only on a resize.
+const travelStrip=$('#travelStrip');
+let travelBounds;
+const travelSizer=new ResizeObserver(()=>{travelBounds=travelStrip.getBoundingClientRect()});
+travelSizer.observe(travelStrip);travelSizer.observe($('#hud'));
 function markers(){
  const focus=goal()[2],used=[],hive=room?null:nearestHive();
  for(let s of places){
@@ -563,7 +577,9 @@ function markers(){
   if(visible&&!room&&pinObscured(s))visible=false;
   if(visible&&s.model&&!s.model.visible)visible=false;
   if(visible){
-   a.x=clamp(a.x,20,innerWidth-20);
+   const margin=s.livestock||s.kind==='friend'||s.kind==='host'||s.kind==='keeper'?43:20;
+   a.x=clamp(a.x,margin,innerWidth-margin);
+   if(!room&&travelBounds&&a.y<travelBounds.bottom+22&&a.x>travelBounds.left-21)visible=false;
    if(used.some(pt=>Math.hypot(pt.x-a.x,pt.y-a.y)<40))visible=false
   }
   if(visible)used.push(a);
@@ -622,7 +638,7 @@ view(.016);light();
 if(room)renderer.shadowMap.needsUpdate=false;
 renderer.render(scene,camera);
 previewLook($('#face'),true);
-$('#hud').hidden=false;$('#loading').hidden=true;
+$('#hud').hidden=false;updateMiniMap(clock);$('#loading').hidden=true;
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();saveFarm();$('#loading').hidden=false;$('#loadStatus').innerText='Reopening your farm…'});
 canvas.addEventListener('webglcontextrestored',()=>location.reload());
 requestAnimationFrame(frame);

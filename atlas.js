@@ -1,6 +1,6 @@
 'use strict';
 // North is -Z. Roads, trees, crops, doors and routines all use world coordinates.
-let openValleyMap,leaveValleyMap;
+let openValleyMap,leaveValleyMap,updateMiniMap;
 (()=>{
 const bounds={x:-98,z:-45,w:166,h:84};
 const paint=n=>'#'+n.toString(16).padStart(6,'0');
@@ -69,7 +69,12 @@ function valleyDrawing(){
   }
  }
  for(let i=0;i<25;i++)for(const x of [-93.4,62.8])stamp('Fir',x+Math.sin(i*9)*1.08,i*3-36,1.4);
- for(const t of forest)stamp(t.pine?'Fir':'Oak',t.anchor.x,t.anchor.z,.59+t.size*.28);
+ for(const t of gathered){
+  if(!t.timber)continue;
+  const {x,z}=t.anchor;
+  if(t.age===0)disc(x,z,.54,.42,'#9b673d');
+  else stamp(t.pine?'Fir':'Oak',x,z,(.59+t.size*.28)*(.25+.1875*(t.age??4)))
+ }
  for(const [x,z] of [[-16,22],[-20,24],[-23,27],[-67,21],[-60,20],[-62,22],[-68,17],[-71,22],[22,-22],[30,-23],[55,16]]){
   for(let j=0;j<5;j++)disc(x+.72*Math.cos(j*tau/5),z+.72*Math.sin(j*tau/5),.55,.55,'#fff3c1');
   disc(x,z,.54,.54,'#ee992d')
@@ -82,7 +87,17 @@ function valleyDrawing(){
   disc(x-.37,z-2,.64,.43,'#ffefc6')
  }
  rect(-30.6,-5.8,10.2,11.4,'#9ac663',1.3);
- for(let i=0;i<9;i++)stamp('Oak',-29+(i%3)*3.18,-3.31+Math.floor(i/3)*3.48,.76);
+ for(const [i,{x,z}] of grove.entries()){
+  const a=farm.orchard[i];
+  if(a&&(!a.cut||a.age))stamp('Oak',x,z,.35+.109*a.age);
+  else disc(x,z,.6,.5,a?'#8d6442':'#b79d60')
+ }
+ rect(-3.47,-2.95,8.64,3.82,'#f9e7ac');
+ rect(-3,-2.48,7.7,2.88,'#abc96b');
+ for(const d of farm.yard.items)if(fenceTile(d.type)){
+  const side=d.rot%2;
+  rect(d.x-(side?.21:.5),d.z-(side?.5:.21),side?.42:1.02,side?1.02:.42,'#976342',.09)
+ }
  for(const p of plots)rect(p.x-.73,p.z-.73,1.46,1.46,'#b87b43',.28);
  for(const f of friendFarms)cabin(f.x,f.z-4.67*f.dir,paint(f.paint),1.12);
  for(const shop of shops)cabin(33,doors[shop.id].z,paint(shop.paint),.95);
@@ -364,5 +379,6 @@ openValleyMap=(region='all')=>{
  dispose=()=>{resize.disconnect();panel.removeEventListener('keydown',key)};
  layout()
 };
+updateMiniMap=createMiniMap(valleyDrawing,bounds);
 $('#showMap').onclick=()=>openValleyMap()
 })();

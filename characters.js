@@ -19,10 +19,17 @@ function farmer(look){
   box(chest,shirt,0,.228,.271,.267,.127,.031);
  }else{
  // Small leather pack with straps, a folded map, and a brass clasp.
- box(chest,0x764230,0,.284,-.265,.448,.411,.21);
- box(chest,0xd88736,0,.291,-.307,.405,.369,.19);
- box(chest,0x9d5129,0,.374,-.401,.435,.173,.057);
- box(chest,0xffc646,0,.303,-.44,.077,.094,.04);
+ softBox(chest,0x633b34,0,.284,-.265,.464,.426,.215,.067);
+ softBox(chest,0xca7436,0,.291,-.307,.439,.369,.19,.061);
+ softBox(chest,0x914327,0,.374,-.401,.454,.178,.067,.032);
+ for(let k of [-1,1]){
+  box(chest,0x713d2b,.151*k,.207,-.409,.039,.149,.026);
+  oval(chest,0xffcf60,.151*k,.212,-.428,.035,.035,.016,7);
+  for(let i=1;i<=3;i++)box(chest,0xffb465,k*(.036+.044*i),.317,-.439,.026,.012,.008)
+ }
+ box(chest,0x60322a,0,.289,-.438,.102,.128,.024);
+ softBox(chest,0xffc646,0,.303,-.46,.078,.086,.028,.012);
+ oval(chest,0xffeb91,-.01,.325,-.479,.034,.019,.011,6);
  rod(chest,0x58a99b,[-.272,.498,-.31],[.272,.498,-.31],.075);
  for(let k of [-1,1])rod(chest,timber,[k*.123-.025,.498,-.31],[k*.123+.025,.498,-.31],.079);
  }
@@ -66,6 +73,14 @@ function farmer(look){
  tube(hat,straw,0,.234,0,.387,.495,.346,24);
  oval(hat,0xffcc6d,0,.391,0,.777,.157,.777,20);
  tube(hat,shirt,0,.164,0,.483,.518,.148,24);
+ for(const [y,r] of [[.245,.468],[.276,.457],[.308,.447],[.342,.436],[.374,.427]]){
+  tube(hat,0xe9a23d,0,y,0,r-.004,r,.011,32)
+ }
+ for(let j=0;j<32;j++){
+  const a=j*tau/32;
+  const stitch=oval(hat,0xffdd91,.513*Math.sin(a),.116,.513*Math.cos(a),.054,.016,.017,6);
+  stitch.rotation.y=a
+ }
  const flower=group(hat,-.398,.214,-.306);flower.rotation.y=.83;
  for(let j=0;j<6;j++)oval(flower,white,Math.cos(j*pi/3)*.092,Math.sin(j*pi/3)*.092,-.035,.123,.126,.077);
  oval(flower,0xffac10,0,0,-.077,.132);

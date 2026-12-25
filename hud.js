@@ -88,6 +88,7 @@ function helpPanel(){
  dialog('Pennybrook Farm 3D','home');
  option(sound.label()==='Off'?'mute':'speaker','Valley sounds  ·  '+sound.label(),'Change volume or mute',sound.show);
  note('Tap a spot to walk there or use the stick. Drag the view to turn. Pinch to zoom. Tap the boot to run. Use the yellow arrow to jump.');
+ note('Tap the little round map to see the whole valley. Your arrow points the way you face. Pink dots show neighbours and gold stars mark places to explore. Follow the blue trail to your stop.');
  note('On a keyboard, move with WASD or the arrows. Hold Shift to run, press Space to jump and E to interact. G opens Design and M opens the valley map.');
  note('Tap a + to plant. Water once a day, refill at the landing and sleep at the cottage. Dry crops pause. Tap the puppy for a cuddle!');
  note('Use Crop fields in your bag to add plots. Walk west between fields to grow fruit trees. Sell at Harvest Market across the bridge. Visit Willow Bend for fishing and Sunny Barn for animal games.');
@@ -137,11 +138,11 @@ function refresh(active,t){
  const striking=work?.type==='gather'&&work.tool;
  if(!striking)strikeMeter.hidden=true;
  const [id,name]=striking?[work.tool,'Strike']:offer(active),[type,task]=goal();
- travelHud();
+ travelHud();updateMiniMap(t);
  updateText('#time',icon(forecast(farm.day)?weatherIcon(farm.day):farm.minutes<1120?'sun':'moon')+'<span>Day '+farm.day+'<small>'+formatTime()+'</small></span>');
  updateText('#can',icon('can')+(farm.level===2?'Auto':'<span style="--fill:'+Math.round(100*farm.water/capacity())+'%">'+farm.water+'/'+capacity()+'</span>'));
  updateText('#wallet',icon('coin')+(farm.coins>=10000&&innerWidth<551?Math.floor(farm.coins/1000)+'k':farm.coins));
- updateText('#goal',icon(type)+task+icon('next'));
+ updateText('#goal',icon(type)+'<span>'+task+'</span>'+icon('next'));
  updateText('#action',icon(active||striking?id:type)+(active||striking?name:'Guide'));
  updateText('#hint',t<helpUntil?(mobile?'Tap to walk  ·  Drag to look':'WASD to walk  ·  Drag to look'):'');
  $('#action').classList.toggle('near',!!active)

@@ -14,7 +14,8 @@ A third-person farm for touch screens and desktop browsers. Start with six garde
 
 ### Valley map
 
-- Tap the folded map beside **Town** or **Farm**. The blue arrow shows your position and facing direction. Indoors, the marker sits at the building entrance. The clock pauses while you look.
+- The round map in the upper right turns with your camera. Your blue arrow points the way your farmer faces. Look for pink dots for neighbours, gold stars for landmarks and a blue trail when walking to a destination.
+- Tap the round map or press **M** to see the whole valley with north at the top. Indoors, tap the folded map to see the entrance. The clock pauses while you look.
 - Tap a pin, roof, path or clear patch of grass to walk there. Use **Places** for a list of destinations. Reopen the map during a walk to see your route, change your destination or tap **Stop**.
 - Choose **Neighbours** to see all five portraits and what everyone is doing. Tap a portrait or a name to follow that neighbour, including when they visit your farm or go indoors. You’ll see each neighbour’s job until you meet them.
 - Pinch or use + and − to zoom. Drag to look around. The blue target centres on you. **Valley** restores the full view. **Woods**, **Farm**, **Town** and **Farms** take a closer look at each area.

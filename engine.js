@@ -19,11 +19,43 @@ const mobile=matchMedia('(pointer:coarse)').matches;
 sun.shadow.mapSize.setScalar(mobile?1536:2048);
 Object.assign(sun.shadow.camera,{left:-36,right:36,bottom:-34,top:34,near:1,far:88});
 sun.shadow.normalBias=.025;sun.shadow.bias=-.00028;sun.shadow.camera.updateProjectionMatrix();
+// Move the cached sun map in large steps with a buffer around each region.
+// The light keeps its angle, so a long walk never crosses a hard shadow edge.
+function shadeAround(x,z){
+ const center=sun.target.position;
+ if(Math.abs(x-center.x)<12&&Math.abs(z-center.z)<12)return;
+ const u=Math.round(x/8)*8,v=Math.round(z/8)*8;
+ center.set(u,0,v);sun.position.set(u-27,34,v+16);
+ renderer.shadowMap.needsUpdate=true
+}
 scene.fog=new T.FogExp2(0xb4e7fa,.022);
 const sky=new T.Mesh(new T.SphereGeometry(104,32,16),new T.ShaderMaterial({
- side:T.BackSide,depthWrite:false,uniforms:{top:{value:new T.Color(0x279ff0)},low:{value:new T.Color(0xb3edff)}},
- vertexShader:'varying float h; void main(){h=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:'uniform vec3 low;uniform vec3 top;varying float h; void main(){gl_FragColor=vec4(mix(low,top,smoothstep(-.045,.41,h)),1.);\n#include <colorspace_fragment>\n}'
+ side:T.BackSide,depthWrite:false,uniforms:{
+  top:{value:new T.Color(0x279ff0)},low:{value:new T.Color(0xb3edff)},
+  orb:{value:V()},twilight:{value:0},moon:{value:0},clearSky:{value:1}
+ },
+ vertexShader:`varying vec3 ray;
+ void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform vec3 low,top,orb;
+ uniform float twilight,moon,clearSky;
+ varying vec3 ray;
+ void main(){
+  vec3 dir=normalize(ray);
+  float h=max(dir.y,0.);
+  float r=distance(dir,orb);
+  vec3 tint=mix(vec3(1.,.54,.25),vec3(.37,.63,1.),moon);
+  vec3 sky=mix(low,top,smoothstep(-.065,.355,h));
+  float glow=clearSky*(1.-smoothstep(.0,.84,r));
+  sky+=tint*(.1+twilight*.35)*glow*glow;
+  sky=mix(sky,vec3(1.,.72,.43),twilight*(1.-smoothstep(.0,.18,h))*.23*clearSky);
+  sky+=tint*clearSky*.48*exp(-11.*r);
+  vec2 disc=(dir.xy-orb.xy)/.034;
+  float marks=1.-smoothstep(.19,.26,length(disc-vec2(-.31,.28)))+1.-smoothstep(.11,.18,length(disc-vec2(.35,-.22)))+1.-smoothstep(.08,.12,length(disc-vec2(.16,-.51)));
+  vec3 lunar=vec3(.89,.97,1.)-vec3(.12,.08,.04)*marks;
+  sky=mix(sky,mix(vec3(1.,.95,.7),lunar,moon),clearSky*(1.-smoothstep(.032,.036,r)));
+  gl_FragColor=vec4(sky,1.);
+  #include <colorspace_fragment>
+ }`
 }));
 scene.add(sky);
 const matCache=new Map(),geoCache=new Map();

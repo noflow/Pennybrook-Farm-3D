@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="forge.css?v=woods1">
 <link rel="stylesheet" href="valley.css?v=woods1">
 <link rel="stylesheet" href="woodland.css?v=woods1">
-<link rel="stylesheet" href="atlas.css?v=atlas1">
+<link rel="stylesheet" href="atlas.css?v=mini1">
 </head>
 <body>
 <canvas id="view" aria-label="Pennybrook Farm 3D. Walk with the stick or arrow keys, drag to look around, or tap a place to walk there."></canvas>
@@ -30,8 +30,8 @@
 <div class="right"><button id="wallet" aria-label="Farm bag"></button><button id="bag" aria-label="Backpack" data-icon="bag"></button><button id="menu" aria-label="Help and settings" data-icon="menu"></button></div></header>
 <button id="kilnHud" hidden></button>
 <button id="mineLift" hidden></button>
-<button id="goal"></button><button id="design" aria-label="Design farm"></button>
-<div id="travelStrip"><button id="showMap" aria-label="Open valley map" aria-keyshortcuts="M" title="Valley map (M)" data-icon="atlas"></button>
+<button id="goal"></button><button id="design" title="Design farm" aria-label="Design farm"></button>
+<div id="travelStrip"><button id="showMap" aria-label="Open valley map" aria-keyshortcuts="M" title="Valley map (M)" aria-haspopup="dialog"><canvas id="miniMap" width="304" height="304" aria-hidden="true"></canvas><span data-icon="atlas" aria-hidden="true"></span></button>
 <button id="town" aria-label="Town"></button></div>
 <button id="jump" aria-label="Jump" data-icon="jump"></button>
 <div id="where" hidden></div><button id="center" aria-label="Face the garden" data-icon="compass"></button>
@@ -66,19 +66,19 @@
 </dialog>
 <script>window.addEventListener('error',function(){if(!document.getElementById('loading').hidden)document.getElementById('loadStatus').textContent='The valley couldn’t open. Refresh in a browser with WebGL enabled.'})</script>
 <script src="three.min.js"></script>
-<script src="engine.js?v=woods1"></script>
-<script src="finish.js?v=woods1"></script>
-<script src="land.js?v=atlas1"></script>
-<script src="buildings.js?v=woods1"></script>
-<script src="characters.js?v=woods1"></script>
+<script src="engine.js?v=mini1"></script>
+<script src="finish.js?v=mini1"></script>
+<script src="land.js?v=mini1"></script>
+<script src="buildings.js?v=mini1"></script>
+<script src="characters.js?v=mini1"></script>
 <script src="seasons.js?v=woods1"></script>
 <script src="garden.js?v=woods1"></script>
 <script src="town.js?v=woods1"></script>
 <script src="inside.js?v=woods1"></script>
-<script src="hud.js?v=atlas1"></script>
+<script src="hud.js?v=mini1"></script>
 <script src="shops.js?v=atlas1"></script>
 <script src="details.js?v=woods1"></script>
-<script src="breeze.js?v=woods1"></script>
+<script src="breeze.js?v=mini1"></script>
 <script src="animals.js?v=woods1"></script>
 <script src="chores.js?v=woods1"></script>
 <script src="calendar.js?v=woods1"></script>
@@ -99,14 +99,14 @@
 <script src="gather.js?v=woods1"></script>
 <script src="workshop.js?v=woods1"></script>
 <script src="yard.js?v=woods1"></script>
-<script src="studio.js?v=woods1"></script>
+<script src="studio.js?v=mini1"></script>
 <script src="cottage.js?v=woods1"></script>
 <script src="kitchen.js?v=woods1"></script>
 <script src="furnish.js?v=woods1"></script>
 <script src="visits.js?v=atlas1"></script>
 <script src="routines.js?v=woods1"></script>
 <script src="friendship.js?v=woods1"></script>
-<script src="forestry.js?v=woods1"></script>
+<script src="forestry.js?v=mini1"></script>
 <script src="impacts.js?v=woods1"></script>
 <script src="mine.js?v=woods1"></script>
 <script src="caverns.js?v=woods1"></script>
@@ -119,10 +119,11 @@
 <script src="companion.js?v=woods1"></script>
 <script src="social.js?v=woods1"></script>
 <script src="outings.js?v=woods1"></script>
-<script src="west.js?v=woods1"></script>
+<script src="west.js?v=mini1"></script>
 <script src="falls.js?v=woods1"></script>
 <script src="wildlife.js?v=woods1"></script>
-<script src="atlas.js?v=atlas1"></script>
-<script src="game.js?v=atlas1"></script>
+<script src="minimap.js?v=mini1"></script>
+<script src="atlas.js?v=mini1"></script>
+<script src="game.js?v=mini1"></script>
 </body>
 </html>

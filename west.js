@@ -93,6 +93,8 @@ function lilyLake(){
  for(const [r,y,c] of [[1.095,.043,0xddbd77],[1.045,.065,0x66c4ac],[1,.085,0x5ac4d7],[.876,.098,0x369bbf]]){
   const o=tube(g,c,0,y,0,5.5*r,5.51*r,.035,64);o.scale.x*=1.61
  }
+ const pool=shape(scene,new T.CircleGeometry(1,72),lakeMat,-68,.118,-25,8.855,5.5,1);
+ pool.rotation.x=-pi/2;
  const bits=group(scene,-68,0,-25);
  for(let k=0;k<95;k++) {
   const a=between(0,tau),r=Math.sqrt(rnd())*.968;

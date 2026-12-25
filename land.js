@@ -39,20 +39,37 @@ const valleyRoads=[];
 function trail(points,width,y=.01){
  valleyRoads.push({points,width});
  const curve=new T.CatmullRomCurve3(points.map(p=>V(p[0],0,p[1]))),len=Math.ceil(curve.getLength()*2.4);
- let last;
- const arr=[],ix=[];
+ const arr=[],ix=[],rgb=[];
+ const edge=new T.Color(0xbc8959),dust=new T.Color(0xe9b97f),sand=new T.Color(0xf2c788);
+ // A warm worn centre grades into two darker, irregular verges. Keep
+ // the old random samples and the same centreline for saves and routing.
+ const grain=brushSeed(len*117+valleyRoads.length),shades=[edge,dust,sand,dust,sand,dust,edge];
  for(let i=0;i<=len;i++){
   const p=curve.getPointAt(i/len),t=curve.getTangentAt(i/len);
+  const widths=[];
   for(const s of [-1,1]){
    const w=(width*.5+between(-.07,.07))*s;
-   arr.push(p.x-t.z*w,y,p.z+t.x*w);
+   widths.push(w);
    if(rnd()<.37)oval(staticLayer,pick([0xcf914f,0xe4ab6a,0xffde94]),p.x-t.z*w*.89,y+.007,p.z+t.x*w*.89,.16,.018,.11,6)
   }
-  if(i){const k=i*2;ix.push(k-2,k-1,k,k,k-1,k+1)}
+  const row=[widths[0]-.039,widths[0]*.89,widths[0]*.56,0,widths[1]*.56,widths[1]*.89,widths[1]+.039];
+  for(let j=0;j<row.length;j++){
+   const u=row[j],k=arr.length/3,n=row.length;
+   arr.push(p.x-t.z*u,y,p.z+t.x*u);
+   const pigment=shades[j],light=.94+.111*grain();
+   rgb.push(pigment.r*light,pigment.g*light,pigment.b*light);
+   if(i&&j)ix.push(k-n-1,k-n,k-1,k-n,k,k-1)
+  }
+  if(grain()<.48){
+   const side=grain()<.5?1:-1;
+   const w=side*width*(.253+.145*grain());
+   for(let n=0;n<3;n++){
+    const size=.023+grain()*.057;
+    oval(staticLayer,n===0?0xffe2a2:0xdca05f,p.x-t.z*w+(grain()-.5)*.21,y+.004,p.z+t.x*w+(grain()-.5)*.245,size*1.56,.012,size)
+   }
+  }
  }
- const g=geometry(arr,ix);g.computeBoundingBox();
- if(g.attributes.normal.getY(1)<0){for(let i=0;i<ix.length;i+=3){const p=ix[i];ix[i]=ix[i+1];ix[i+1]=p}g.setIndex(ix);g.computeVertexNormals()}
- shape(staticLayer,g,0xe5b77e,0,0,0);
+ shape(staticLayer,geometry(arr,ix,rgb),0xe5b77e,0,0,0);
  for(const i of [0,1]){
   let v=curve.getPoint(i);tube(staticLayer,0xe5b77e,v.x,y-.01,v.z,width*.5,width*.5,.02,16)
  }

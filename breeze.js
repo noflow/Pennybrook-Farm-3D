@@ -1,27 +1,35 @@
 'use strict';
+// Both surfaces use the same program. Lake depth follows its elliptical shore.
+const lakeMat=waterMat.clone();
 function movingWater(){
- waterMat.onBeforeCompile=shader=>{
+ waterMat.onBeforeCompile=lakeMat.onBeforeCompile=function(shader){
+  shader.uniforms.lake={value:this===lakeMat?1:0};
   Object.assign(shader.uniforms,surface);
   shader.vertexShader='varying vec2 place;\n'+shader.vertexShader.replace('#include <project_vertex>',
    'place=(modelMatrix*vec4(transformed,1.)).xz;\n#include <project_vertex>');
   shader.fragmentShader=[
-   'varying vec2 place; uniform sampler2D grain; uniform float time,dusk;',
+   'varying vec2 place; uniform sampler2D grain; uniform float time,dusk,lake,wetSky;',
    shader.fragmentShader
   ].join('\n').replace('#include <opaque_fragment>',[
    'vec2 p=place;float t=time;',
    'float x=p.x-(10.55+.68*sin(p.y*.39));',
-   'vec2 uv=vec2(x,p.y);',
+   'vec2 uv=mix(vec2(x,p.y),p*vec2(.52,1.58),lake);',
    'vec3 a=texture2D(grain,uv*vec2(.28,.136)+vec2(.006,-.027)*t).rgb;',
    'vec3 b=texture2D(grain,uv*vec2(.117,.297)+vec2(-.003,.038)*t).rgb;',
-   'float shore=smoothstep(.69,1.8,abs(x)+.45*(a.r-.49));',
+   'float border=mix(abs(x)/1.72,length((p+vec2(68.,25.))/vec2(8.855,5.5)),lake);',
+   'float edge=border+.092*(a.r+b.r-1.);',
+   'float shore=smoothstep(.51,1.,edge);',
    'float fresnel=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);',
-   'vec3 river=mix(vec3(.018,.58,.88),vec3(.59,1.3,.84),shore);',
-   'river+=vec3(.06,.27,.19)*(a.r+b.r-.97);',
-   'river+=vec3(.37,.28,.28)*fresnel;',
-   'float shine=(a.b*.72+b.b*.7)*(.39+.61*pow(.5+.5*sin(t*2.+p.y*4.+p.x*5.),2.));',
-   'river+=vec3(1.,.93,.67)*shine+.09*smoothstep(.31,.37,a.r*b.r);',
-   'river+=.4*smoothstep(1.53,1.75,abs(x)+.31*(b.r-.5));',
-   'outgoingLight=river*(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse+vec3(.02)) + (.98-.72*dusk)*vec3(.97,.97,.85)*shine;',
+   'vec3 deep=mix(vec3(.009,.49,.78),vec3(.016,.32,.57),lake);',
+   'vec3 river=mix(deep,vec3(.27,1.15,.83),shore);',
+   'river+=vec3(.06,.29,.24)*(a.r+b.r-.97);',
+   'river+=vec3(.38,.4,.34)*fresnel;',
+   'float shine=(a.b*.72+b.b*.7)*(.24+.76*pow(.5+.5*sin(t*2.+p.y*4.+p.x*5.),2.));',
+   'float foam=smoothstep(.67,.94,edge)*smoothstep(.87,.99,sin(57.*edge-1.55*t+b.r*6.));',
+   'river+=vec3(.57,.63,.53)*foam+.081*smoothstep(.31,.37,a.r*b.r);',
+   'river+=.23*smoothstep(.93,1.,edge);',
+   'vec3 light=reflectedLight.directDiffuse+reflectedLight.indirectDiffuse;',
+   'outgoingLight=river*(light+vec3(.02))+(.83-.62*dusk)*vec3(1.,.99,.84)*shine*(1.-wetSky*.53);',
    '#include <opaque_fragment>'
   ].join('\n'))
  }

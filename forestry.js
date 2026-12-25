@@ -16,7 +16,10 @@ function setSceneryFade(b,value){
    ghost.transparent=true;ghost.depthWrite=false;
    pair={original,ghost};b.ghosts.set(mesh,pair)
   }
-  pair.ghost.opacity=pair.original.opacity*(1-amount*(b.sign?.68:.968));
+  // A crown contains dozens of overlapping leaf meshes. Fade the whole
+  // crown faster so stacked transparent leaves cannot hide the farmer.
+  const opacity=b.tree?(1-amount)**4+.006*amount:1-amount*(b.sign?.68:.968);
+  pair.ghost.opacity=pair.original.opacity*opacity;
   mesh.material=amount?pair.ghost:pair.original
  }
  if(amount){
@@ -37,12 +40,15 @@ function fadeScenery(dt){
    const across=Math.max(Math.abs(t*dx-x)/w,Math.abs(t*dz-z)/d);
    const tip=b.height-y-t*dy;
    const forward=(x*dx+z*dz)/Math.max(.1,Math.hypot(dx,dz));
-   amount=(1-easeInto(.65,1.09,across))*easeInto(-.7,.45,tip)*easeInto(.04,.84,forward)
+   amount=b.tree?
+    (1-easeInto(.78,1.19,across))*easeInto(-1.56,-.12,tip)*easeInto(-.27,.61,forward):
+    (1-easeInto(.65,1.09,across))*easeInto(-.7,.45,tip)*easeInto(.04,.84,forward)
   }
-  setSceneryFade(b,mix(b.fade||0,amount,1-Math.exp(-dt*14)))
+  setSceneryFade(b,mix(b.fade||0,amount,1-Math.exp(-dt*(b.tree&&amount>(b.fade||0)?36:14))))
  }
 }
 const forest=[],timberNights=4;
+let treeRevision=0;
 const timberStages=['Stump','New shoot','Sapling','Young tree','Mature tree'];
 function registerTimber(p,x,z,size,pine){
  // The backdrop beyond the playable fence is baked separately. Avoid planting
@@ -85,7 +91,7 @@ function treeYouth(parent,pine){
  return bake(g,true,foliage)
 }
 function prepareTimber(s){
- s.timber=true;s.size??=1;
+ s.timber=true;s.cover.tree=true;s.size??=1;
  s.shadow=contact(s.root,0,0,3,2.9,.033);
  s.stump=stumpModel(s.root);s.stump.visible=false;
  s.sprout=treeYouth(s.root,s.pine);s.sprout.visible=false;
@@ -94,6 +100,7 @@ function prepareTimber(s){
 }
 function setTreeAge(s,age){
  const {model,stump,sprout,size,shadow,cover,fullCover}=s;
+ if(s.age!==age)treeRevision++;
  s.age=age;
  model.visible=age===4;
  model.rotation.set(0,s.turn,0);model.scale.setScalar(size);

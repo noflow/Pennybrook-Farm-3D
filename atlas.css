@@ -1,8 +1,50 @@
-/* Keep the map next to the regular travel shortcut, clear of the thumb controls. */
+/* The folded button stays available indoors and while the outdoor chart loads. */
 #travelStrip{position:absolute;display:flex;align-items:center;gap:8px;top:calc(var(--gap) + var(--btn) + 13px);right:calc(var(--gap) + var(--btn)*.85 + 8px)}
 #travelStrip #town{position:static}
 #showMap{background:linear-gradient(#fffbe1,#ffdf92);width:calc(var(--btn)*.98);height:calc(var(--btn)*.85);min-width:0;border:2px solid #fff5cb;box-shadow:var(--edge);border-radius:22px}
+#showMap span{width:100%;height:100%;display:grid;place-items:center;pointer-events:none}
+#showMap{padding:0}
 #showMap .ico{width:72%;height:78%}
+#miniMap{display:none;pointer-events:none}
+#travelStrip,#center,#design,#goal,#mineLift,#kilnHud,#furnish{z-index:2}
+#goal span{overflow:hidden;text-overflow:ellipsis}
+#hud{--dial:clamp(116px,15.5vmin,142px);--row:calc(var(--gap) + var(--btn) + 13px);--side:calc(var(--gap) + var(--dial) + 12px);--tool:calc(.85 * var(--btn))}
+.hasMap #travelStrip{right:var(--gap);top:var(--row);align-items:flex-start;flex-direction:row-reverse;gap:12px}
+.hasMap #showMap{
+ position:relative;width:var(--dial);height:var(--dial);border:3px solid #fff6ce;border-radius:50%;background:#bcd779;
+ box-shadow:0 0 0 2px #775127,0 3px 0 1px #8a562b,0 6px 12px #3526104d
+}
+.hasMap #showMap:before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1.5px #79542985,inset 0 2px 8px #3e472a69;border-radius:50%}
+.hasMap #miniMap{display:block;width:100%;height:100%;border-radius:50%}
+.hasMap #showMap span{
+ position:absolute;bottom:-3px;right:-3px;width:32%;height:32%;border-radius:50%;
+ background:linear-gradient(#fffde5,#ffda7a);border:2px solid #fff6d6;box-shadow:var(--edge)
+}
+.hasMap #showMap .ico{width:84%;height:84%}
+.hasMap #town{width:calc(2 * var(--tool) + 10px);padding:0;height:var(--tool)}
+.hasMap #center,.hasMap #design{
+ top:calc(var(--row) + var(--tool) + 10px);margin:0;right:var(--side);
+ width:var(--tool);min-width:0;height:var(--tool);border-radius:50%;font-size:0;gap:0;padding:0
+}
+.hasMap #design{right:calc(var(--side) + var(--tool) + 10px)}
+.hasMap #design .ico,.hasMap #center .ico{width:62%;height:62%}
+.hasMap #goal{max-width:calc(100% - var(--gap) - var(--side) - 2 * var(--tool) - 22px)}
+@media(max-width:700px),(max-height:540px){
+ #hud{--dial:clamp(92px,23vmin,109px);--row:calc(var(--btn) + var(--gap) + 11px);--tool:38px}
+}
+@media(max-width:840px) and (min-height:391px),(max-width:550px){#messages{top:calc(var(--row) + var(--dial) + 13px)}}
+@media(max-width:550px){
+ #goal{max-width:calc(100% - 194px)}
+}
+@media(max-width:370px){#goal{max-width:calc(100% - 149px)}#kilnHud{left:var(--gap);right:auto}}
+@media(max-width:359px){
+ #hud{--dial:81px;--tool:35px}
+ .hasMap #goal .ico:last-child{display:none}
+}
+@media(max-height:390px) and (min-width:551px){
+ #hud{--dial:86px;--tool:35px}
+ #messages{top:calc(var(--gap) + var(--btn) + 12px);left:48%;max-width:max(132px,calc(100% - 442px));font-size:12px;padding:6px 8px}
+}
 @media(max-width:700px),(max-height:540px){#travelStrip{top:calc(var(--btn) + var(--gap) + 11px)}}
 @media(max-width:370px){#travelStrip{right:var(--gap)}}
 @media(max-width:550px){#goal{font-size:.84rem;padding:0 6px;gap:3px}#goal .ico{width:1.32rem}}

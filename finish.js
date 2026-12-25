@@ -116,10 +116,10 @@ function paintMaterial(m,kind){
    'float low=1.-smoothstep(.05,1.45,worldP.y);',
    'float level=smoothstep(.58,.94,wn.y);',
    'float lit=groundLight.y*(dusk+inside*.28)*(1.-smoothstep(.2,3.2,worldP.y));',
-   'float strength=inside>.5?.59:.68;',
+   'float strength=inside>.5?.59:.71;',
    'float contact=groundLight.x*low*strength*mix(.33,1.,level);',
    kind==='lawn'?
-   'vec3 pat=texture2D(grain,base*.139).rgb;float m=texture2D(grain,base*.062+.61).r;col*=vec3(.84,1.,.95)*(.985+(pat.r-.5)*.61+(m-.5)*.49-.266*pat.g+.113*pat.b);':
+   'vec3 pat=texture2D(grain,base*.139).rgb;float m=texture2D(grain,base*.062+.61).r;col*=vec3(.77,.968,.97)*(.97+(pat.r-.5)*.63+(m-.5)*.54-.32*pat.g+.14*pat.b);':
    'vec2 uv=mix(vec2(localP.x+localP.z,localP.y*2.35),localP.xz,level);vec3 pat=texture2D(grain,uv*.238).rgb;float rough=mix(.156,.39,low*level);col*=1.+(pat.r-.51)*rough+pat.b*.12*low*level;',
    (kind==='lawn'||kind==='foliage')?[
     'float leaf=smoothstep(.005,.088,diffuseColor.g-diffuseColor.r*.64);',
@@ -128,10 +128,16 @@ function paintMaterial(m,kind){
     'if(season==2.) col=mix(col,col.g*mix(vec3(1.32,.78,.157),vec3(1.74,.313,.062),warm),leaf*.93);',
     'if(season==3.){float snow=leaf*smoothstep(-.08,.53,wn.y);col=mix(col,col.g*vec3(.47,.89,.95),leaf*.64);',
     'col=mix(col,vec3(.877,.962,1.)*(.26+.68*col.g)*(1.-dusk*.71),snow);}',
-    'col*=1.-.146*wetSky;'
+    'col*=1.-.146*wetSky;',
+    // Shared, slow bands of skylight through the leaves.
+    'float wind=.012*time;',
+    'float patchLight=texture2D(grain,(base+worldP.y*.32)*.041+vec2(wind,wind*.38)).r;',
+    'float sunlit=smoothstep(.34,.63,patchLight);',
+    'col*=mix(vec3(.76,.87,.99),vec3(1.11,1.04,.93),sunlit);',
+    'col+=vec3(.062,.072,.029)*sunlit*sunlit*level*(1.-dusk)*(1.-wetSky);'
    ].join('\n'):'',
    'col*=vec3(1.-contact,1.-contact*.92,1.-contact*.74);',
-   'col+=vec3(1.,.79,.43)*rim*rim*rim*(.052+.098*max(0.,wn.y))*(1.-.82*dusk);',
+   'col+=vec3(1.,.79,.43)*rim*rim*rim*(.041+.088*max(0.,wn.y))*(1.-.82*dusk);',
    'col+=dusk*(rim*rim*vec3(.045,.084,.14)+.036*diffuseColor.rgb)*(1.-level);',
    'col+=lit*(diffuseColor.rgb*vec3(1.,.64,.25)*.78+vec3(.112,.05,.009));',
    'outgoingLight=col;',

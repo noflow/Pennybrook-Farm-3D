@@ -126,7 +126,7 @@ function openStudio(){
  const hide=o=>{if(o?.visible){s.hidden.push(o);o.visible=false}};
  for(const o of [room?.root,placedYard,wildLayer,hero.root,dog.root,footShade,pawShade,targetRing,drops,ripples,sky,pollen,env.stars,butterfly,...clouds,...smoke,...windows,...world.children.filter(o=>o.isPoints||o.isLineSegments)])hide(o);
  world.visible=true;scene.background=new T.Color(0x95ce74);scene.fog.density=0;
- clearSceneryFade();chips.clear();
+ clearSceneryFade();chips.clear();shadeAround(-12,0);
  selectSurface(null,exterior.blockers,true);showUpgrades();
  sun.intensity=2.54;ambient.intensity=2.13;sun.color.setHex(0xfff6cf);ambient.color.setHex(0xfffbec);surface.dusk.value=0;
  $('#hud').hidden=true;designer.hidden=false;

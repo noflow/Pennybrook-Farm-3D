@@ -35,6 +35,11 @@ function windowBox(p,x,y,z,w=1,h=1.12,flower=true){
  box(a,timber,0,0,0,w+.14,h+.16,.125);box(a,0x416778,0,0,.066,w,h,.06);
  for(let i of [-1,1]){
   for(let j of [-1,1])box(a,j>0?0x76bbcf:0xffc96b,i*w*.228,j*h*.22,.105,w*.403,h*.388,.05);
+  // A cool reflection above a warm pane, with a narrow painted frame.
+  const u=i*w*.228;
+  box(a,0xc3f6f4,u-.046*w,.258*h,.136,.225*w,.046*h,.012,.81);
+  box(a,0x9ad7df,u+.057*w,.211*h,.136,.156*w,.024*h,.012,.81);
+  box(a,0xfbd393,u,-.346*h,.136,.376*w,.045*h,.012);
   box(a,cream,i*(w/2+.029),0,.115,.115,h+.18,.13);
   if(flower){
    box(a,doorBlue,i*(w*.5+.26),0,.049,.294,h+.02,.116);
@@ -76,7 +81,14 @@ function house(){
   box(p,timber,k*1.011,1.29,f+.68,.126,2.45,.13);
   rod(p,timber,[k*1.01,1.97,f+.68],[k*.55,2.47,f+.69],.079,5);
  }
+ // Recessed trim and a double ring around the attic window.
+ for(const side of [-1,1]){
+  box(p,0xbf7341,side*1.55,3.592,f+.064,2.96,.103,.116,-side*.525);
+  box(p,0xffe7ae,side*.998,3.568,f+.068,.21,.21,.065,pi/4);
+  box(p,honey,side*.998,3.568,f+.109,.106,.106,.025,pi/4)
+ }
  ring(p,timber,0,3.555,f+.125,.512,.087);
+ ring(p,cream,0,3.555,f+.174,.561,.033);
  oval(p,0x376879,0,3.555,f+.053,1.02,1.02,.096);
  for(let t of [0,pi/2])box(p,cream,0,3.555,f+.16,.87,.067,.084,t);
  box(p,0xbe6241,-1.95,4.013,-.8,.684,2.43,.72);
@@ -117,7 +129,12 @@ function barn(){
  for(let i=-1;i<=1;i++)box(p,ink,i*.194,5.75,.139,.106,.454,.05);
  tube(p,0x324969,0,6.28,-.41,.077,1.04,.656,4).rotation.y=pi/4;
  rod(p,ink,[0,6.49,-.41],[0,7.229,-.41],.039);
- box(p,0xf5bf45,.353,7.01,-.41,.681,.334,.07);
+ // Swallowtail pennant and brass finial on the cupola.
+ for(let i=0;i<11;i++){
+  const depth=Math.max(0,i-5)*.023;
+  for(const side of [-1,1])box(p,i===1?cream:0xffb630,.055+i*.065,7.002+side*(.092+depth/2),-.41+.067*Math.sin(i*.47),.073,.19-depth,.044)
+ }
+ oval(p,0xffcf5e,0,7.245,-.41,.16);
  barnFinish(p,f);
  hideable(bake(p),x,z,w+.51,f*2+.5,6.36);
  hangDoors(p,'barn',f+.265,barnRed,0xb5231d);
