@@ -135,7 +135,7 @@ function directory(){
  landmarks.forEach((s,i)=>add('trail'+i,s.title,trailIcons[i],s,'Trails',undefined,0));
  add('derby','Pennybrook Derby','raceFlag',derbyStop,'Town');
  add('beach','Shell Beach','shell',beachStop,'Trails',undefined,0);
- add('pier','Pearl Pier','seaRod',pierStop,'Trails',undefined,0);
+ add('pier',fleet.owned?'Pearl Pier & boat':'Pearl Pier',fleet.owned?'skiff':'seaRod',pierStop,'Trails',undefined,0);
  add('mine','Starfall Mine','mine',doors.mine,'Trails');
  add('woods','Cedar Woods','wood',spot('woods'),'Trails',undefined,2);
  for(const f of friendFarms)add(f.house,f.name,f.icon,{x:f.x,z:f.z+3.49*f.dir},'Farms',()=>visitFarm(f));

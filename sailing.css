@@ -1,0 +1,33 @@
+#hud.voyaging :is(#can,#avatar,#design,#jump,#ride,#markers,#hint,#kilnHud,#mineLift,#furnish,#strikeMeter){display:none!important}
+#hud.voyaging #where{animation:none;opacity:1}
+.voyaging #goal{gap:6px}
+#panel.oceanChart{width:min(880px,95vw);overflow:auto}
+.oceanChart #content{display:grid;grid-template-columns:1.44fr 1fr;align-items:center;gap:18px}
+.chartPaper{position:relative;border:3px solid #986139;box-shadow:0 3px 0 #f5ca79;border-radius:23px;overflow:hidden;isolation:isolate;aspect-ratio:1.11;width:100%;background:#189fb6}
+.chartArt{position:absolute;width:100%;height:100%;inset:0;z-index:-1}
+.chartPaper button{position:absolute;transform:translate(-50%,-50%);height:auto;min-height:44px;flex-direction:column;gap:0;background:none;border:none;box-shadow:none;padding:0;font-size:clamp(11px,1.6vw,14px)}
+.chartPaper .ico{height:30px;width:30px;border:2px solid #fff8cf;border-radius:50%;padding:2px;background:var(--accent);box-shadow:0 0 0 1px #6b5645,0 2px 3px #12455985}
+.chartPaper .chartIsland:before{content:"";position:absolute;z-index:-1;border:4px solid #ffe298;box-shadow:0 0 0 4px #90f8f1ad;width:76%;height:89%;background:var(--accent);border-radius:65% 53% 42% 69%;transform:rotate(-13deg)}
+.chartPaper .chartIsland .ico{background:none;border:0;box-shadow:none;height:40px;width:40px}
+.chartPaper button span{background:#fff5d8;border:1.5px solid #714221;border-radius:14px;padding:4px 8px;box-shadow:0 2px 0 #14344770}
+.chartPaper .chartWater span{color:white;background:#104465;border-color:#c4f2ee}
+.chartPlayer{position:absolute;transform:translate(-50%,-50%);width:15px;height:15px;background:#1666ff;border:2px solid #fffde8;border-radius:50%;box-shadow:0 0 0 2px #1e467b,0 0 0 6px #fff6;pointer-events:none}
+.chartDetails{display:flex;flex-direction:column;gap:9px}
+.chartDetails strong{color:#136357;font-size:1.06rem}
+.chartDetails .choice{padding:8px 10px;gap:7px}
+@media(max-width:720px) and (orientation:portrait),(max-width:578px){
+ #panel.oceanChart{width:min(450px,95vw)}
+ .oceanChart #content{display:flex;flex-direction:column;gap:15px}
+ .chartPaper{aspect-ratio:1;flex:none}
+ .chartDetails{width:100%}
+ .chartPaper .chartIsland .ico{height:33px;width:33px}
+ .chartPaper button span{padding:4px 5px}
+}
+@media(max-height:490px) and (min-width:579px){
+ .oceanChart #content{align-items:start;gap:10px;padding:10px}
+ .chartPaper{aspect-ratio:1.4;max-height:calc(100dvh - 110px);position:sticky;top:0}
+ .chartPaper button{font-size:11px}
+ .chartPaper .ico{height:25px;width:25px}
+ .chartPaper .chartIsland .ico{height:31px;width:31px}
+ .chartDetails p{font-size:.85rem}
+}

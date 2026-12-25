@@ -4,7 +4,7 @@ const offers={farmVisit:['home','Visit'],helpFarm:['heart','Help'],fields:['spro
  stove:['cookpot','Cook'],chest:['chest','Store'],dining:['supper','Eat'],wardrobe:['hat','Dress'],exit:['exit','Exit'],feed:['heart','Feed']};
 function townOffer(s){
  if(s.kind==='derby')return ['raceFlag','Race'];
- if(s.kind==='pier')return ['fish','Fish'];
+ if(s.kind==='pier')return fleet.owned?['skiff','Pier']:['fish','Fish'];
  if(s.kind==='beach')return ['shell','Beach'];
  if(s.kind==='shell')return ['shell','Collect'];
  if(s.kind==='stable')return ['stable','Stable'];
@@ -29,6 +29,7 @@ const who=i=>farm.friends[i]?villagers[i].name:'New neighbour';
 const stockText=()=>seeds.map((s,i)=>availableSeed(i)?farm.stock[i]+' '+s.name.toLowerCase():'').filter(Boolean).join('  ·  ');
 const countGoods=()=>farm.goods.reduce((a,b)=>a+b,0)+produce.reduce((n,id)=>n+farm.pals[id].count,0)+extraCount();
 function goTo(kind){
+ if(voyage)endVoyage();
  if(typeof kind==='number')return visitNeighbour(kind);
  closePanel();
  if(room?.id==='mine'&&kind==='mine')return minePanel();
@@ -66,7 +67,8 @@ $('#jump').onclick=e=>{if(e.detail===0)jump()};
 function townPanel(){
  dialog('Town guide','town');
  note('Pick a place to walk there. You’ve met '+Object.keys(farm.friends).length+' of 5 neighbours.');
- for(const d of shops)option(d.icon,d.title,(farm.friends[d.keeper]?who(d.keeper)+'  ·  ':'')+({seeds:'Buy seeds',produce:'Sell produce, wool and fish',tools:'Horses, boots and watering cans'})[d.id],()=>goTo(d.id));
+ for(const d of shops)option(d.icon,d.title,(farm.friends[d.keeper]?who(d.keeper)+'  ·  ':'')+({seeds:'Buy seeds',produce:'Sell produce, wool and fish',tools:'Boats, horses and farm tools'})[d.id],()=>goTo(d.id));
+ boatLink();
  option('raceFlag','Pennybrook Derby','Race your horse in town',()=>goTo('derby'));
  friendsLink();friendFarmLink();
  option('star','Village calendar','Festivals, birthdays and requests',villagePanel);
@@ -84,7 +86,7 @@ function bagPanel(){
  note('Harvest  ·  '+(items()||'Your basket is empty.'));
  friendsLink();
  option('axe','Gather & craft',craft.built?'Materials, tools and recipes':'Build a workshop  ·  '+owned('wood')+'/6 wood  ·  '+owned('rock')+'/4 stone',()=>craftBook());
- stableLink();shoreLink();apiaryLink();
+ stableLink();shoreLink();boatLink();apiaryLink();
  option('home','My farmhouse','Kitchen, meals and furniture'+(farm.fullHarvests?'  ·  '+farm.fullHarvests+' bonus harvests':''),cottageMenu);
  option('build','Design farm','Move buildings, lay paths and decorate',openStudio);
  option('compass','Explore the valley',foundCount()+' of '+landmarks.length+' landmarks  ·  Wildlife and farms',trailPanel);
@@ -156,6 +158,7 @@ function marketPanel(status=''){
 function toolsPanel(status=''){
  dialog('Copper Tools','can');
  note(counterName(4)+'  ·  '+farm.coins+' coins'+(status?'  ·  '+status:''));
+ boatLink();
  option('horse',myHorse()?'Your horse':'Horses  ·  '+horsePrice+' coins',myHorse()?horseName()+'  ·  Your stable':'Meet Maple, Pepper and Sunny',horseShop);
  const cost=farm.level?150:60;
  if(farm.level<2)option('can',(farm.level?'Irrigation':'Large watering can')+'  ·  '+cost+' coins',farm.level?'Water all plots automatically, every day.':'Holds '+(craft.made.flask?10:8)+' pours per refill.',()=>{

@@ -11,8 +11,9 @@ const keys=new Set(),touches=new Map(),stick=$('#stick');
 let yaw=0,pitch=.34,zoom=7.6,heading=pi,running=false,autoYaw=null,axisX=0,axisY=0,joyId=-1;
 let route=[],destination=null,active=null,clock=0,moveSpeed=0,petUntil=0,work=null,saveIn=4;
 function saveFarm(){
- const point=doorMotion?.origin||pos;
- Object.assign(farm,{x:point.x,z:point.z,yaw,angle:heading});
+ if(voyage)recordVoyage();
+ const point=voyage?pierStop:doorMotion?.origin||pos;
+ Object.assign(farm,{x:point.x,z:point.z,yaw:voyage?pi:yaw,angle:voyage?0:heading});
  try{localStorage.setItem(saveKey,JSON.stringify(farm));canSave=true}
  catch(e){if(canSave)tell('Saving unavailable on this device');canSave=false}
  updateQuestBadge();saveIn=4
@@ -71,6 +72,7 @@ function releaseControls(){
  axisX=axisY=0;joyId=-1;$('#thumb').style.transform='';keys.clear();touches.clear();
 }
 function stopMoving(){
+ if(voyage)cancelCourse();
  releaseControls();destination=null;route=[];autoYaw=null;moveSpeed=0;followRoute=false
 }
 let viewTilt,viewLength,toolFocus=0;
@@ -176,6 +178,7 @@ function perform(s,type){
  if(type==='water'){autoYaw=heading-pi-1.1;pitch=Math.max(.47,pitch)}
 }
 function tapWorld(x,y){
+ if(voyage)return seaTap(x,y);
  if(doorMotion)return;
  const dogHit=project(dogPos.x,dogPos.y+.55,dogPos.z);
  if(dog.root.visible&&dogHit.visible&&Math.hypot(x-dogHit.x,y-dogHit.y)<clamp(innerHeight/zoom*.47,26,76)){
@@ -290,6 +293,11 @@ addEventListener('keydown',e=>{
  if([' ','e','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
  keys.add(k);
  if(e.repeat)return;
+ if(voyage){
+  if(k==='e'||k===' ')seaAction();
+  if(k==='m'||k==='b'||k==='escape')seaChart();
+  return
+ }
  if(k===' ')jump();
  if(k==='e')useNearby();
  if(k==='b')bagPanel();
@@ -433,6 +441,7 @@ function resize(){
  camera.fov=room?(a<1?56:50):(a<1?62:a>1.95?52:55);camera.aspect=a;camera.updateProjectionMatrix()
 }
 function view(dt){
+ if(voyage)return seaView(dt);
  if(room){indoorView(dt);return}
  if(autoYaw!==null){
   yaw=nearAngle(yaw,autoYaw,1-Math.exp(-dt*5.9));
@@ -610,8 +619,10 @@ function update(dt){
  clock+=dt;animateBuildings(dt);sound.update(dt);
  if(doorMotion){stepThrough(dt);light();view(dt);return}
  farm.minutes=Math.min(1320,farm.minutes+dt*3);
- if(farm.minutes>=1320){saveFarm();sleepPanel(true);return}
- finishSmelt();tickVisit();syncPeople(dt);followNeighbour();
+ if(farm.minutes>=1320){if(voyage)endVoyage();saveFarm();sleepPanel(true);return}
+ finishSmelt();tickVisit();
+ if(voyage){sailFrame(dt);if((saveIn-=dt)<=0)saveFarm();return}
+ syncPeople(dt);followNeighbour();
  walk(dt);
  windThings[0].rotation.z=-clock*.32;env.flow.position.z=.23*Math.sin(clock*1.1);
  for(let c of clouds)c.position.x+=dt*.12*Math.cos(clock*.042);
@@ -653,7 +664,7 @@ view(.016);light();
 if(room)renderer.shadowMap.needsUpdate=false;
 renderer.render(scene,camera);
 previewLook($('#face'),true);
-$('#hud').hidden=false;updateMiniMap(clock);$('#loading').hidden=true;
+$('#hud').hidden=false;updateMiniMap(clock);restoreVoyage();$('#loading').hidden=true;
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();saveFarm();$('#loading').hidden=false;$('#loadStatus').innerText='Reopening your farm…'});
 canvas.addEventListener('webglcontextrestored',()=>location.reload());
 requestAnimationFrame(frame);

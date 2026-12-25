@@ -21,7 +21,9 @@ function terrain(){
   let a=i*tau/34,r=(band?between(45,56):between(30,40))+Math.max(0,Math.cos(a))*22+Math.max(0,-Math.cos(a))*15,h=band?between(9,21):between(5,12);
   const m=gem(backHills,band?pick([0x779fc0,0x6f9cb3,0x668eae]):pick([0x78ae6a,0x85bd77,0x67a774]),(r+22+Math.max(0,Math.cos(a))*17)*Math.cos(a)-4,-.85,(r+22)*Math.sin(a),between(18,28),h*1.65,between(18,26),1);
   if(m.position.x< -34)m.position.x-=40.6;
-  if(m.position.z>42&&m.position.x> -43&&m.position.x<11)m.position.x+=m.position.x< -17?-47:46;
+  // Keep the southern mountain silhouettes outside the navigable sound.
+  if(m.position.z>49&&m.position.x> -79&&m.position.x<43)m.position.x=m.position.x< -17?-82-Math.abs(m.position.x)*.27:46+Math.abs(m.position.x)*.24;
+  else if(m.position.z>42&&m.position.x> -43&&m.position.x<11)m.position.x+=m.position.x< -17?-47:46;
   m.rotation.y=rnd()*tau
  }
  bake(backHills,false,backdrop);

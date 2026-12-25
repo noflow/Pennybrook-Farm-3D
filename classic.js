@@ -24,7 +24,7 @@ const gradient=(name,list,radial=false)=>{
 }
  const animals={hen:{item:'egg'},cow:{item:'milk'},sheep:{item:'wool'}};
  const goods={egg:{name:'Egg'},milk:{name:'Milk'},wool:{name:'Wool'}};
- const lakeSpots=['Lily Cove','Deep Water','The Reeds','Coral Reef','Open Sea','The Trench'];
+ const lakeSpots=['Lily Cove','Deep Water','The Reeds','Coral Reef','Open Sea','The Trench','Kelp Banks','Blue Shelf','Midnight Rift'];
  const S={
   get rod(){return farm.rod},get day(){return farm.day},get minute(){return farm.minutes},
   get fish(){return farm.line},set fish(v){farm.line=v},
@@ -119,6 +119,7 @@ function pickFish(spot,good){
 }
 
 function castZone(spot){
+ if(spot>=6)return {centre:[.29,.64,.5][spot-6],half:(spot===8?.094:.118)+.012*S.rod+(S.slow?.04:0)};
  if(spot===5&&lakeLegend(spot)==='meg')return {centre:.71,half:S.slow?.115:.077};
  return {centre:[.36,.62,.48][spot%3],half:.124+.027*S.rod+(S.slow?.032:0)}
 }
@@ -257,7 +258,7 @@ const lakeGame=(()=>{
    grad('leaf',['#55e8b6','#0eac89','#008875'])+grad('hot',['#ffad43','#e34423'])+grad('gold',['#fff589','#ffb117'])+
    grad('green',['#bafc59','#42c631'])+grad('float',['#ff8057','#e42319']);
   for(let k of ['rod','trophy',...species])defs+='<image id="angler-'+k+'" width="1" height="1" preserveAspectRatio="none" xlink:href="'+ART[k][2]+'"/>';
-  if(spot>=3){scene.innerHTML='<defs>'+defs+'</defs>'+oceanView(W,H);return}
+  if(spot>=3){scene.innerHTML='<defs>'+defs+'</defs>'+oceanView(W,H,spot);return}
   let width=X(W,H*1.63),height=X(H,W/2.03),x=(W-width)*[.018,.49,.982][spot];
   scene.innerHTML='<defs>'+defs+'</defs><image x="'+N(x)+'" y="0" width="'+N(width)+'" height="'+N(height)+'" preserveAspectRatio="none" xlink:href="'+LAKE[2]+'"/>'
  }
@@ -311,7 +312,7 @@ const lakeGame=(()=>{
   return o
  }
  function status(f,stage){
-  let x=left,y=top,o=pill(x,y+2,86,40,'paper')+wire('M'+(x+21)+' '+(y+16)+' l-7 6 7 6',ink,3.6)+cap(x+52,y+22,spot>=3?'Pier':'Lake',17);
+  let x=left,y=top,o=pill(x,y+2,86,40,'paper')+wire('M'+(x+21)+' '+(y+16)+' l-7 6 7 6',ink,3.6)+cap(x+52,y+22,spot>=6?'Boat':spot>=3?'Pier':'Lake',17);
   o+=pill(right-83,y+2,83,40,'paper')+fishArt('rod',right-60,y+38,31)+cap(right-25,y+22,'Lv '+(S.rod+1),14);
   const w=M(245,right-left-186),fight=stage==='fight',idx=stage==='aim'?0:fight?2:1;
   if(fight){
@@ -509,7 +510,7 @@ const lakeGame=(()=>{
   play.innerHTML='<g font-family="Trebuchet MS, Arial, sans-serif" font-weight="bold">'+view+'</g>'
  }
  function start(i){
-  if(dialog.open||!Number.isInteger(i)||i<0||i>=lakeSpots.length||onOceanPier()!==(i>=3))return;
+  if(dialog.open||!Number.isInteger(i)||i<0||i>=lakeSpots.length||!canFishSpot(i))return;
   spot=S.fish?.spot??i;local=phase=0;held=false;prize=owner=null;info=mode='';
   calm=S.calm||!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   dialog.setAttribute('aria-label',fishingPlace()+' fishing');
@@ -904,7 +905,7 @@ return {
  get active(){return lakeGame.active||barnGame.active},
  get line(){return S.fish},
  ids:speciesIds,fish:lakeFish,spots:lakeSpots,available:fishActive,legend:lakeLegend,
- startLake(i){if(catchLimit()<1||onOceanPier()!==((S.fish?.spot??i)>=3))return;stopMoving();lakeGame.start(i)},
+ startLake(i){if(catchLimit()<1||!canFishSpot(S.fish?.spot??i))return;stopMoving();lakeGame.start(i)},
  startBarn(id,practice=false){stopMoving();barnGame.open(id,practice)},
  tick(dt){
   if(lakeGame.active){farm.fishTime=S.elapsed+dt;lakeGame.tick(dt)}

@@ -162,6 +162,12 @@ function farmer(look){
     }
    }
   }
+  if(pose.helm){
+   body.rotation.x=.095;head.rotation.y*=.37;
+   for(const {a,elbow,s} of arms){
+    a.rotation.set(-.97,0,-s*.153);elbow.rotation.set(-.77,0,-s*.11)
+   }
+  }
   if(pose.riding){
    body.position.set(0,pose.saddleY,-.084);body.rotation.set(pose.saddleLean,0,0);
    head.rotation.x=-pose.saddleLean*.65;head.rotation.y*=.26;

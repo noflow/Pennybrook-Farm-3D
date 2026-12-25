@@ -135,10 +135,10 @@ const sound=(()=>{
   const wet=weather===1||weather===2,evening=easeInto(1050,1140,farm.minutes);
   const river=1-easeInto(1.6,7.1,Math.min(Math.abs(pos.x-riverX(pos.z)),Math.hypot(pos.x+21,pos.z+34),Math.abs(Math.hypot((pos.x+68)*.62,pos.z+25)-5.5)));
   const fountain=1-easeInto(1.48,6,Math.hypot(pos.x-townX,pos.z-townZ));
-  const garden=(indoors?.073:inTown()?.19:.32)*(wet?.15:1)*(seasonIndex()===3?.31:1);
+  const garden=voyage?0:(indoors?.073:inTown()?.19:.32)*(wet?.15:1)*(seasonIndex()===3?.31:1);
   blend('birds',garden*(1-evening));
   blend('crickets',seasonIndex()===3?0:garden*evening*.62);
-  blend('river',indoors?0:.36*river+.215*fountain);
+  blend('river',voyage?.17+Math.min(.28,moveSpeed*.025):indoors?0:.36*river+.215*fountain);
   blend('rain',wet?(indoors?.092:weather===2?.415:.278):0);
   const flash=Math.floor((clock-1.65)/10);
   if(weather===2&&lastFlash!==flash&&clock>1.65){

@@ -40,7 +40,7 @@ Open **Backpack → Neighbours** or use the town guide. Tap a portrait to see th
 | --- | --- |
 | Clover Seeds | Buy carrot, tomato and corn seeds for 1, 3 and 5 coins respectively. Hazel gives you a carrot seed if you run out of both seeds and money. |
 | Harvest Market | Visit Rosie to sell individual items or a whole basket. She buys vegetables, fruit, eggs, milk, wool, fish, shells and pearls. |
-| Copper Tools | Choose a horse for 90 coins. Buy boots to run faster and jump higher. Upgrade your watering can to eight pours, then add automatic irrigation. |
+| Copper Tools | Choose a horse for 90 coins or a fishing boat for 150. Buy boots to run faster and jump higher. Upgrade your watering can to eight pours, then add automatic irrigation. |
 
 ## Horses and stables
 
@@ -54,7 +54,7 @@ Open **Backpack → Neighbours** or use the town guide. Tap a portrait to see th
 ## Shell Beach and Pearl Pier
 
 - Head south from Honey Meadow or pick **Shell Beach** under **Map → Places**. Tap a shell or choose **Find a shell** to walk to it. Ten wash up every morning. Each has a 5% chance of containing a pearl. You keep both and can sell them at Harvest Market for 5 coins per shell and 85 per pearl.
-- Walk out to **Pearl Pier** to fish. The ocean has six common fish, three rares and three legends. Cast in green for a better chance at a rare catch. Check the ocean page in the fish journal for the current conditions.
+- Walk out to **Pearl Pier** to fish. The pier has six common fish, three rares and three legends. Cast in green for a better chance at a rare catch. Check the ocean page in the fish journal for the current conditions.
 
 | Spot | Regular catches | Rare | Legendary |
 | --- | --- | --- | --- |
@@ -63,6 +63,30 @@ Open **Backpack → Neighbours** or use the town guide. Tap a portrait to see th
 | The Trench | Bluefin tuna, mahi-mahi | Hammerhead | Megalodon, 7–10 PM |
 
 Equip the Star rod from Copper Tools and log three different ocean species to unlock the Megalodon. Aim for the narrow green zone in The Trench. Let go during each of its three pulls and reel in short bursts between them. A slip costs extra progress. A Megalodon sells for 250 coins.
+
+## Sailing on Pearl Sound
+
+1. Visit **Copper Tools → Fishing boat** and buy the Sandpiper for 150 coins. Your boat stays with your farm and trips are free.
+2. Choose **Go to Pearl Pier** and walk to the end of the dock. Tap **Launch your boat**. Your usual rod works on board.
+3. Use the stick or arrow keys to steer. Drag to look, pinch to zoom and tap the speedometer or hold Shift for more speed. Tap open water to cruise there. The stick takes over at any time.
+4. Tap the mini-map or press **M** for the **Ocean chart**. Choose a fish to sail to its buoy or an island to land at its jetty. On foot, tap sparkling finds to walk over and collect them. **Board boat** takes you back on board.
+5. Tap **Pier** to return straight away, or choose Pearl Pier on the chart to sail back. Reloading during a trip keeps your position. At bedtime your boat returns to the dock.
+
+| Island | Finds each morning | Market price each |
+| --- | --- | --- |
+| Coconut Cay | 3 coconuts | 9 coins |
+| Starfish Key | 3 pieces of sea glass | 12 coins |
+| Moonstone Isle | 3 moonstones | 17 coins |
+
+Explore each island for a chest worth 20 coins. Each chest opens once. Collect all three for a bonus pearl.
+
+| Offshore waters | Regular catches | Rare | Legendary |
+| --- | --- | --- | --- |
+| Kelp Banks | Rockfish, lingcod | Wolf eel | — |
+| Blue Shelf | Wahoo, albacore | Blue marlin | — |
+| Midnight Rift | Lanternfish, anglerfish | Oarfish | Starlight squid, 6–10 PM |
+
+The boat, pier and freshwater spots share a daily limit. If you leave a line out, return to the same fishing ground that day to resume or release the fish for free.
 
 ## Visit friends’ farms
 
@@ -202,8 +226,8 @@ Tap a pasture animal or choose **Backpack → Visit the barn → Animal care**. 
 
 Tap the clock for weather and the village calendar. Each season lasts seven days. Clover Seeds offers spring radishes, summer strawberries, autumn pumpkins and winter cabbages alongside year-round crops. You keep unused seeds. Rain and storms water crops automatically. Snow still needs watering.
 
-- **Fishing** — Choose **Backpack → Willow Bend**. Pick Lily Cove, Deep Water or The Reeds. Cast in green, hook when the float dips, then hold to reel and release before the line goes red. Return to the pier to resume an unfinished catch that day.
-- **Fish journal** — Discover 28 freshwater and 12 ocean species, including 11 legends in all. Check the spot, season, hour and weather. Cast in green for legends, which can be caught once per year each. Five need the Star rod. Upgrade at Copper Tools to go from four to five and then six catches per day.
+- **Fishing** — Choose **Backpack → Willow Bend**. Pick Lily Cove, Deep Water or The Reeds. Cast in green, hook when the float dips, then hold to reel and release before the line goes red. Return to the same waters to resume an unfinished catch that day.
+- **Fish journal** — Discover 28 freshwater and 22 ocean species, including 12 legends in all. Check the spot, season, hour and weather. Cast in green for legends, which can be caught once per year each. Five need the Star rod. Upgrade at Copper Tools to go from four to five and then six catches per day.
 - **Village life** — Each neighbour has an annual birthday and a new request each season. Bring the requested item for coins and friendship. On the seventh day visit the fountain in town and play the lantern memory game to earn a ribbon and 25 coins.
 
 ## Motion and sound

@@ -33,7 +33,7 @@ function buildShore(){
   shape(parent,geometry(pts,idx,rgb),solid,0,0,0)
  }
  ribbon([[x=>32.7+.78*Math.sin(x*.7),.024,0xd5bc6a],[-9,.045,0xffde94],[-3,.044,0xffe59c],[-.3,.042,0xf2be71],[1,.027,0xe9aa6b]],bank);
- ribbon([[-.14,.053,0xbaf8e6],[1,.054,0x70e4d7],[4,.052,0x3ac8cd],[12,.052,0x209fc2],[27,.052,0x177bb0],[113,.051,0x275f93]],bank);
+ ribbon([[-.14,.053,0xbaf8e6],[1,.054,0x70e4d7],[4,.052,0x3ac8cd],[12,.052,0x209fc2],[27,.052,0x177bb0],[74,.051,0x135f9d],[212,.051,0x254c8e]],bank);
  for(let j=0;j<3;j++){
   const wave=group(seaGroup);
   ribbon([[j*1.8,.073,0xc7fff4],[j*1.8+.148,.071,0xeffffb],[j*1.8+.29,.07,0x78e7e0]],wave);
@@ -116,7 +116,7 @@ function buildShore(){
  for(const s of [-1,1])for(const a of [-1,1])box(light,ink,s*.677,9.56,a*.677,.112,1.67,.112);
  bake(light);
  for(let i=0;i<3;i++){
-  const boat=group(seaGroup,[-33,-9,-47][i],.2,[60,78,73][i]);
+  const boat=group(seaGroup,[-37,34,-73][i],.2,[58,97,88][i]);
   oval(boat,0x98462b,0,.18,0,4.6,1.24,1.65);
   oval(boat,cream,0,.574,0,4.58,.32,1.79);
   oval(boat,0x713824,0,.67,0,3.88,.17,1.29);
@@ -127,6 +127,7 @@ function buildShore(){
   sails.push(bake(boat,false))
  }
  bake(bank,false);bake(deck);
+ buildArchipelago();
  beachStop=spot('beach',-17.9,38.96,1.89,1.09);beachStop.placeName='Shell Beach';
  pierStop=spot('pier',-18,61.32,2.28,1.32);pierStop.placeName='Pearl Pier';
  for(let i=0;i<10;i++){
@@ -152,8 +153,10 @@ function refreshShore(){
  })
 }
 function shoreMotion(t){
- seaGroup.visible=pos.z> -31&&pos.x<55&&pos.x> -86;
- if(!seaGroup.visible||quietMotion.matches)return;
+ seaGroup.visible=!!voyage||pos.z> -31&&pos.x<55&&pos.x> -86;
+ if(!seaGroup.visible)return;
+ moveHarbour(t);
+ if(quietMotion.matches)return;
  surf.forEach((o,i)=>o.position.z=.245*Math.sin(t*1.53+i));
  sails.forEach((o,i)=>{o.position.y=.106+.073*Math.sin(t*1.7+i*2);o.rotation.z=.087*Math.cos(t+i)})
 }
@@ -196,6 +199,7 @@ function beachPanel(){
  const log=farm.shore;
  fieldBanner('shell',10-log.found.length+' shells left today',log.pearls+' pearls found');
  note('New shells wash ashore every morning. Each has a 5% chance of hiding a pearl. Sell both at Harvest Market.');
+ boatLink();
  option('seaRod','Fish from Pearl Pier','Follow the long dock out to sea',()=>goTo('pier'));
  const next=nextShell();
  if(next)option('shell','Find a shell','Go to the nearest uncollected shell',()=>{closePanel();if(room)leaveRoom();travel(next,true)});
