@@ -57,7 +57,7 @@ function note(msg){const p=document.createElement('p');p.textContent=msg;content
 function option(id,title,subtitle,call,disabled=false){
  const row=document.createElement('button');row.disabled=disabled;row.className='choice';
  row.innerHTML=icon(id)+'<span>'+title+(subtitle?'<small>'+subtitle+'</small>':'')+'</span>'+icon('next');
- row.onclick=call;content.append(row);return row
+ row.onclick=()=>call();content.append(row);return row
 }
 function sleepPanel(forced=false){
  dialog(forced?'Bedtime!':'End the day?','moon');
@@ -72,7 +72,7 @@ function riverPanel(){
  dialog('Watering can','can');note(farm.water+' of '+capacity()+' pours left. Water each plant once a day.');
  option('drop','Walk to the river','Refill at the wooden landing',()=>goTo('water'));
  option('fish','Go fishing','Walk to Willow Bend',()=>goTo('fish'));
- option('basket','Fish journal',Object.keys(farm.catches).length+' species caught',fishBook);
+ option('basket','Fish journal',fishCount(),fishBook);
  if(farm.level<2)option('coin','Walk to Copper Tools','Shop for watering upgrades',()=>goTo('tools'))
 }
 function items(){
@@ -87,6 +87,7 @@ function helpPanel(){
  note('Tap a spot to walk there or use the stick. Drag the view to turn. Pinch to zoom. Tap the boot to run. Use the yellow arrow to jump.');
  note('On a keyboard, move with WASD or the arrows. Hold Shift to run, press Space to jump and E to interact.');
  note('Tap a + to plant. Water once a day, refill at the landing and sleep at the cottage. Dry crops pause. Tap the puppy for a cuddle!');
+ note('Use Crop fields in your bag to add plots. Follow the path west between the fields to grow fruit trees. Visit Willow Bend for fishing and Sunny Barn for animal games.');
  option('town','Town guide','Shops and neighbours',townPanel);
  option('dog','My animals','Friendship and daily care',()=>carePanel(true));
  option('hat','Customize farmer','Change your look',dressPanel);
