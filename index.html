@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="forge.css?v=woods1">
 <link rel="stylesheet" href="valley.css?v=woods1">
 <link rel="stylesheet" href="woodland.css?v=woods1">
+<link rel="stylesheet" href="atlas.css?v=atlas1">
 </head>
 <body>
 <canvas id="view" aria-label="Pennybrook Farm 3D. Walk with the stick or arrow keys, drag to look around, or tap a place to walk there."></canvas>
@@ -30,7 +31,8 @@
 <button id="kilnHud" hidden></button>
 <button id="mineLift" hidden></button>
 <button id="goal"></button><button id="design" aria-label="Design farm"></button>
-<button id="town" aria-label="Town"></button>
+<div id="travelStrip"><button id="showMap" aria-label="Open valley map" aria-keyshortcuts="M" title="Valley map (M)" data-icon="atlas"></button>
+<button id="town" aria-label="Town"></button></div>
 <button id="jump" aria-label="Jump" data-icon="jump"></button>
 <div id="where" hidden></div><button id="center" aria-label="Face the garden" data-icon="compass"></button>
 <div id="markers"></div><div id="gesture" aria-hidden="true" hidden></div>
@@ -66,15 +68,15 @@
 <script src="three.min.js"></script>
 <script src="engine.js?v=woods1"></script>
 <script src="finish.js?v=woods1"></script>
-<script src="land.js?v=woods1"></script>
+<script src="land.js?v=atlas1"></script>
 <script src="buildings.js?v=woods1"></script>
 <script src="characters.js?v=woods1"></script>
 <script src="seasons.js?v=woods1"></script>
 <script src="garden.js?v=woods1"></script>
 <script src="town.js?v=woods1"></script>
 <script src="inside.js?v=woods1"></script>
-<script src="hud.js?v=woods1"></script>
-<script src="shops.js?v=woods1"></script>
+<script src="hud.js?v=atlas1"></script>
+<script src="shops.js?v=atlas1"></script>
 <script src="details.js?v=woods1"></script>
 <script src="breeze.js?v=woods1"></script>
 <script src="animals.js?v=woods1"></script>
@@ -91,7 +93,7 @@
 <script src="classic.js?v=woods1"></script>
 <script src="puppy.js?v=woods1"></script>
 <script src="fields.js?v=woods1"></script>
-<script src="trails.js?v=woods1"></script>
+<script src="trails.js?v=atlas1"></script>
 <script src="homestead.js?v=woods1"></script>
 <script src="craft.js?v=woods1"></script>
 <script src="gather.js?v=woods1"></script>
@@ -101,7 +103,7 @@
 <script src="cottage.js?v=woods1"></script>
 <script src="kitchen.js?v=woods1"></script>
 <script src="furnish.js?v=woods1"></script>
-<script src="visits.js?v=woods1"></script>
+<script src="visits.js?v=atlas1"></script>
 <script src="routines.js?v=woods1"></script>
 <script src="friendship.js?v=woods1"></script>
 <script src="forestry.js?v=woods1"></script>
@@ -120,6 +122,7 @@
 <script src="west.js?v=woods1"></script>
 <script src="falls.js?v=woods1"></script>
 <script src="wildlife.js?v=woods1"></script>
-<script src="game.js?v=woods1"></script>
+<script src="atlas.js?v=atlas1"></script>
+<script src="game.js?v=atlas1"></script>
 </body>
 </html>

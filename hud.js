@@ -1,5 +1,6 @@
 'use strict';
 const art={
+ atlas:'<path fill="#ffecae" d="M2 7 11 3l10 4 9-4v22l-9 4-10-4-9 4Z"/><path fill="#85c776" stroke-width="1.3" d="M2 7 11 3l10 4 9-4v10l-10 6-8-7-10 5Z"/><path stroke="#24a8c3" stroke-width="3" d="M3 22q5-5 10 0t16-4"/><path stroke-width="1" d="M11 4v20M21 8v20"/><path fill="#f96744" d="M22 19Q11 6 22 5q11 1 0 14Z"/><circle cx="22" cy="10" r="2" fill="#fff9c9" stroke="none"/>',
  speaker:'<path fill="#51bcb5" d="M4 12h6l8-7v22l-8-7H4z"/><path d="M22 11q5 5 0 10m4-14q8 9 0 18"/>',
  mute:'<path fill="#e69a71" d="M4 12h6l8-7v22l-8-7H4z"/><path d="m22 12 7 8m0-8-7 8"/>',
  jump:'<path fill="#ffce43" d="M16 2 2 17h8v8h12v-8h8Z"/><path stroke-width="3" d="M9 30h14"/>',
@@ -44,11 +45,13 @@ function tell(msg,id){
  clearTimeout(toastId);toastId=setTimeout(()=>messageBox.classList.remove('show'),2300)
 }
 function closePanel(){
+ if(panel.classList.contains('atlas'))leaveValleyMap();
  if(panel.open)panel.close();
  requiredSleep=false;content.replaceChildren();$('#close').hidden=false;panel.className=''
 }
 function dialog(title,id,style=''){
- stopMoving();panel.className=style;panel.scrollTop=0;
+ if(style==='atlas')releaseControls();else stopMoving();
+ panel.className=style;panel.scrollTop=0;
  $('#title').innerHTML=icon(id)+title;content.replaceChildren();
  if(!panel.open)panel.showModal();
  content.scrollTop=0
@@ -85,12 +88,13 @@ function helpPanel(){
  dialog('Pennybrook Farm 3D','home');
  option(sound.label()==='Off'?'mute':'speaker','Valley sounds  ·  '+sound.label(),'Change volume or mute',sound.show);
  note('Tap a spot to walk there or use the stick. Drag the view to turn. Pinch to zoom. Tap the boot to run. Use the yellow arrow to jump.');
- note('On a keyboard, move with WASD or the arrows. Hold Shift to run, press Space to jump and E to interact. G opens Design and M opens the trail guide.');
+ note('On a keyboard, move with WASD or the arrows. Hold Shift to run, press Space to jump and E to interact. G opens Design and M opens the valley map.');
  note('Tap a + to plant. Water once a day, refill at the landing and sleep at the cottage. Dry crops pause. Tap the puppy for a cuddle!');
  note('Use Crop fields in your bag to add plots. Walk west between fields to grow fruit trees. Sell at Harvest Market across the bridge. Visit Willow Bend for fishing and Sunny Barn for animal games.');
  option('axe','Gather & craft','Open the bag or press R. Tap a material to find it.',()=>craftBook());
  option('build','Design farm','Move buildings and decorate',openStudio);
- option('compass','Explore the valley','Find three landmarks',trailPanel);
+ option('atlas','Valley map','Tap a place or neighbour to walk there',openValleyMap);
+ option('compass','Explore the valley','Find six landmarks',trailPanel);
  option('town','Town guide','Shops and neighbours',townPanel);
  option('dog','My animals','Friendship and daily care',()=>carePanel(true));
  option('hat','Customize farmer','Change your look',dressPanel);

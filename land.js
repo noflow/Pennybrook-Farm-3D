@@ -34,7 +34,10 @@ function terrain(){
  const stars=new T.Points(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(st,3)),new T.PointsMaterial({size:.17,color:0xfff3c8,transparent:true,opacity:0,fog:false}));
  scene.add(stars);return stars
 }
+// Retain the original centre lines so the travel map matches the built trails.
+const valleyRoads=[];
 function trail(points,width,y=.01){
+ valleyRoads.push({points,width});
  const curve=new T.CatmullRomCurve3(points.map(p=>V(p[0],0,p[1]))),len=Math.ceil(curve.getLength()*2.4);
  let last;
  const arr=[],ix=[];

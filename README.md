@@ -10,7 +10,14 @@ A third-person farm for touch screens and desktop browsers. Start with six garde
 - Drag to orbit outdoors. Pinch to zoom. Use the compass to face the garden or the shops.
 - Head past the barn and cross the bridge to reach Pennybrook Square. Tap **Town** to follow the path automatically and **Farm** to walk back.
 - Tap a marker or approach a door and choose **Enter**. Move around inside and use **Exit** or the doormat to leave.
-- On a computer use WASD or arrows, Shift to run, Space to jump, E to interact, B for the bag and C for the camera. Drag and use the mouse wheel to look around. G opens the designer. M opens the trail guide.
+- On a computer use WASD or arrows, Shift to run, Space to jump, E to interact, B for the bag and C for the camera. Drag and use the mouse wheel to look around. G opens the designer. M opens the valley map.
+
+### Valley map
+
+- Tap the folded map beside **Town** or **Farm**. The blue arrow shows your position and facing direction. Indoors, the marker sits at the building entrance. The clock pauses while you look.
+- Tap a pin, roof, path or clear patch of grass to walk there. Use **Places** for a list of destinations. Reopen the map during a walk to see your route, change your destination or tap **Stop**.
+- Choose **Neighbours** to see all five portraits and what everyone is doing. Tap a portrait or a name to follow that neighbour, including when they visit your farm or go indoors. You’ll see each neighbour’s job until you meet them.
+- Pinch or use + and − to zoom. Drag to look around. The blue target centres on you. **Valley** restores the full view. **Woods**, **Farm**, **Town** and **Farms** take a closer look at each area.
 
 ## Visits and helping hands
 
@@ -36,7 +43,7 @@ Open **Backpack → Neighbours** or use the town guide. Tap a portrait to see th
 
 ## Visit friends’ farms
 
-Choose **Backpack → Neighbours → Farms**. Tap a farm on the map to walk there. The roads from the north and south town gates join the eastern lane. Tap a cottage door to enter. Use the doormat or **Exit** to leave.
+Choose **Farms** on the valley map or open **Backpack → Neighbours → Farms**. Tap a farm to walk there. The roads from the north and south town gates join the eastern lane. Tap a cottage door to enter. Use the doormat or **Exit** to leave.
 
 | Neighbour | Farm | Jobs in the yard | Jobs at the cottage table |
 | --- | --- | --- | --- |

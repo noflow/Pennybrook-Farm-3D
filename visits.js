@@ -39,19 +39,7 @@ function farmLink(f){
  option(f.icon,f.name,(friend?who(f.id)+'  ·  ':'')+(done?'Helped today':dailyJob(f).name),()=>visitFarm(f))
 }
 function farmDirectory(){
- const map=document.createElement('div');map.className='farmMap';
- const pins=[[42,16],[42,84],[80,16],[80,84],[80,50]];
- const stops=[['Home','home',13,50,()=>goTo('farm')],['Town','town',42,50,()=>goTo('square')],...friendFarms.map(f=>[f.name,f.icon,...pins[f.id],()=>visitFarm(f)])];
- map.innerHTML='<svg viewBox="0 0 360 218" preserveAspectRatio="none" aria-hidden="true"><rect width="360" height="218" fill="#acda80"/><path d="M0 9Q138 7 198 77T360 15V0H0ZM0 168Q100 125 178 201T360 180V218H0Z" fill="#8ac876"/><path stroke="#62c4d3" stroke-width="20" d="M79 -12Q54 62 88 104T87 226" fill="none"/><path d="M42 109H151M151 35V183H288M151 35H288M151 61H218V154H151M218 109H288" stroke="#ffdf9f" stroke-width="9" fill="none" stroke-linejoin="round"/><path stroke="#91583b" stroke-width="20" d="M68 109H110"/><path stroke="#e3a753" stroke-dasharray="6 2" stroke-width="15" d="M68 109H110"/><g fill="#498c59" stroke="#6aac5b" stroke-width="3"><circle cx="26" cy="25" r="14"/><circle cx="54" cy="30" r="16"/><circle cx="35" cy="43" r="11"/><circle cx="34" cy="179" r="15"/><circle cx="15" cy="159" r="12"/><circle cx="325" cy="147" r="15"/><circle cx="342" cy="138" r="12"/></g><ellipse cx="147" cy="175" rx="29" ry="18" fill="#47b9dc"/></svg>';
- const current=cottageAt(room?.id)||localFarm();
- const here=current?2+current.id:room?roomType(room.id)?1:room.id==='mine'?-1:0:inTown()?1:!inWilds()?0:-1;
- stops.forEach(([name,art,x,y,go],i)=>{
-  const pin=document.createElement('button');pin.innerHTML=icon(art)+name;
-  pin.style.left=x+'%';pin.style.top=y+'%';pin.onclick=go;
-  if(i===here)pin.setAttribute('aria-current','location');
-  map.append(pin)
- });
- content.append(map);
+ option('atlas','See farms on the map','Find the cottages and their owners',()=>openValleyMap('east'));
  note('Tap a farm to walk there. Meet the owner, then help once a day. The job changes after sleep.');
  for(const f of friendFarms)farmLink(f);
  option('compass','Explore the valley','Woodland trails, workshop and mine',trailPanel)

@@ -41,18 +41,21 @@ function jump(){
  rise=farm.boots?8.95:7.82;work=null;helpUntil=0
 }
 function canWalk(x,z,vault=false){
- if(room){
-  if(Math.abs(x)>4.81||z< -3.61||z>3.972)return false;
-  if(z>3.763&&Math.abs(x)> .836)return false
- }else{
- if(x< westLimit||x>60.68||z< -38.9||z>31.9)return false;
+ if(!room)return valleyWalkable(x,z,vault);
+ if(Math.abs(x)>4.81||z< -3.61||z>3.972||z>3.763&&Math.abs(x)>.836)return false;
+ return clearOfObjects(blockers,x,z,vault)
+}
+function valleyWalkable(x,z,vault=false){
+ if(x<westLimit||x>60.68||z< -38.9||z>31.9)return false;
  if(x>=17){
   if(!insideFarmGates(x,z))return false
  }else if(x>riverX(z)&&(z< -13||z>13))return false;
  if(Math.abs(x-17)<.407&&Math.abs(z-townZ)>1.17)return false;
  if(Math.abs(x-riverX(z))<2.07&&Math.abs(z-bridgeZ)>.88&&!(Math.abs(z-2.2)<.72&&x<riverX(2.2)-.73))return false;
-  }
- for(let o of room||!obstacleGrid?blockers:obstaclesNear(x,z))if(!(vault&&o.low)&&Math.abs(x-o.x)<o.w+.29&&Math.abs(z-o.z)<o.d+.29)return false;
+ return clearOfObjects(obstacleGrid?obstaclesNear(x,z):exterior.blockers,x,z,vault)
+}
+function clearOfObjects(objects,x,z,vault){
+ for(const o of objects)if(!(vault&&o.low)&&Math.abs(x-o.x)<o.w+.29&&Math.abs(z-o.z)<o.d+.29)return false;
  return true
 }
 function ground(x,z){
@@ -63,9 +66,11 @@ function ground(x,z){
  for(let p of plots)if(Math.abs(p.x-x)<.69&&Math.abs(p.z-z)<.7)return .171;
  return bridgeHeight(x,z)
 }
-function stopMoving(){
+function releaseControls(){
  axisX=axisY=0;joyId=-1;$('#thumb').style.transform='';keys.clear();touches.clear();
- destination=null;route=[];autoYaw=null;moveSpeed=0;followRoute=false
+}
+function stopMoving(){
+ releaseControls();destination=null;route=[];autoYaw=null;moveSpeed=0;followRoute=false
 }
 let viewTilt,viewLength,toolFocus=0;
 function warp(x,z,turn,view){
@@ -101,7 +106,12 @@ function arrive(){
   return
  }
  if((s.kind==='friend'||s.kind==='host')&&s.away)return visitNeighbour(s.index);
- if(!nearby(s)){tell('Move closer to try again','boot');return}
+ if(!nearby(s)){
+  // A moving neighbour can turn a corner between the last route check and arrival.
+  // Only replan for a changed target, so an unreachable stop cannot recurse.
+  if(s.kind==='friend'&&trackedPoint&&dist(s,trackedPoint)>.01)return travel(s,true);
+  tell('Move closer to try again','boot');return
+ }
  aim(s);active=s;
  if(s.kind==='plot'){
   pitch=Math.max(pitch,.55);
@@ -281,7 +291,7 @@ addEventListener('keydown',e=>{
  if(k==='e')useNearby();
  if(k==='b')bagPanel();
  if(k==='g')openStudio();
- if(k==='m')trailPanel();
+ if(k==='m')openValleyMap();
  if(k==='r')craftBook();
  if(k==='c')centerView();
  if(k==='escape')helpPanel()

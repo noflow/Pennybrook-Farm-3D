@@ -73,6 +73,7 @@ function seedPanel(i){
 }
 function bagPanel(){
  dialog('Farm bag','bag');
+ option('atlas','Valley map','Walk to a place or find a neighbour',openValleyMap);
  note('Seeds  ·  '+stockText());
  note('Harvest  ·  '+(items()||'Your basket is empty.'));
  friendsLink();
