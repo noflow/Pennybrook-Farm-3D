@@ -124,7 +124,7 @@ function openStudio(){
   cam:new T.OrthographicCamera(-20,20,20,-20,.01,121),draft:group(scene),guides:group(scene),
   hidden:[],weather:scene.fog.density,oldBackground:scene.background};
  const hide=o=>{if(o?.visible){s.hidden.push(o);o.visible=false}};
- for(const o of [room?.root,placedYard,hero.root,dog.root,footShade,pawShade,targetRing,drops,ripples,sky,pollen,env.stars,butterfly,...clouds,...smoke,...windows,...world.children.filter(o=>o.isPoints||o.isLineSegments)])hide(o);
+ for(const o of [room?.root,placedYard,wildLayer,hero.root,dog.root,footShade,pawShade,targetRing,drops,ripples,sky,pollen,env.stars,butterfly,...clouds,...smoke,...windows,...world.children.filter(o=>o.isPoints||o.isLineSegments)])hide(o);
  world.visible=true;scene.background=new T.Color(0x95ce74);scene.fog.density=0;
  clearSceneryFade();chips.clear();
  selectSurface(null,exterior.blockers,true);showUpgrades();

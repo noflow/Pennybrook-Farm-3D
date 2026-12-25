@@ -59,7 +59,7 @@ function skillNote(){
  note('Farm skills  ·  Level '+(1+Math.floor(xp/100))+'  ·  '+xp%100+'/100 XP  ·  10 coins per level');
  option('heart',farm.gentle?'Gentle pace  ✓':'Standard pace',farm.gentle?'Switch to regular timing':'Try slower timing and longer egg reveals',()=>{
   farm.gentle=!farm.gentle;saveFarm();
-  if($('#title').textContent.includes('Willow Bend'))fishPanel();else carePanel(room?.id!=='barn')
+  if(['Willow Bend','Lily Lake'].includes($('#title').textContent))fishPanel();else carePanel(room?.id!=='barn')
  })
 }
 function fishCount(){
@@ -81,8 +81,9 @@ function fishBook(){
  }
  content.append(list)
 }
+function fishingPlace(){return !room&&dist(pos,landmarks[3])<4?'Lily Lake':'Willow Bend'}
 function fishPanel(){
- dialog('Willow Bend','fish');
+ dialog(fishingPlace(),'fish');
  const remaining=catchLimit();
  note(rodNames[farm.rod]+'  ·  '+dateOf(farm.day)+'  ·  '+skies[forecast(farm.day)]+'  ·  '+formatTime());
  note(remaining?remaining+' catches left. Cast in green, hook at the bite, then reel in short bursts. Release before the line turns red!':'That’s your catch for today. Come back tomorrow!');

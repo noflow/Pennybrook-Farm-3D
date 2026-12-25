@@ -43,7 +43,7 @@ function selectSurface(id,objects,preview=false){
  const indoor=!!id,key=preview?'designer':id==='mine'?'mine'+mining.level:id||'outside';
  if(!areas.has(key)){
   // Red stores soft contact shade. Green stores the pool of light under each lamp.
-  const w=indoor?12:120,h=indoor?10:80,x=indoor?-6:-55,z=indoor?-5:-43;
+  const w=indoor?12:161,h=indoor?10:80,x=indoor?-6:-96,z=indoor?-5:-43;
   const c=document.createElement('canvas');c.width=indoor?512:1024;c.height=indoor?512:1024;
   const g=c.getContext('2d');g.scale(c.width/w,c.height/h);g.translate(-x,-z);
   g.fillStyle='#000';g.fillRect(x,z,w,h);g.globalCompositeOperation='lighter';
@@ -77,7 +77,7 @@ function selectSurface(id,objects,preview=false){
    if(id==='home')ovalShade(0,-2.99,2.8,2.27,1,'#0f0')
   }else{
    for(let s of plots)edge(s.x,s.z,.675,.68,.315,.34);
-   if(!preview)for(const item of farm.yard.items)if(item.type==='lamp'||forgePatterns[item.type])ovalShade(item.x,item.z,2.82,2.83,.88,'#0f0');
+   if(!preview)for(const item of farm.yard.items)if(item.type==='lamp'||forgeGlows[item.type])ovalShade(item.x,item.z,2.82,2.83,.88,'#0f0');
    if(!preview)for(let [u,v] of [[homeSite.x,homeSite.z+3.22],[barnSite.x,barnSite.z+3.19],...streetLights.map(p=>[p.x,p.z]),...shops.map(d=>[doors[d.id].x,doors[d.id].z])]){
     ovalShade(u,v,3.55,3.56,.96,'#0f0')
    }

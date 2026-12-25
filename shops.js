@@ -4,7 +4,7 @@ const offers={farmVisit:['home','Visit'],helpFarm:['heart','Help'],fields:['spro
  stove:['cookpot','Cook'],chest:['chest','Store'],dining:['supper','Eat'],wardrobe:['hat','Dress'],exit:['exit','Exit'],feed:['heart','Feed']};
 function townOffer(s){
  if(s.kind==='hive')return ['honeyJar','Honey'];
- if(s.kind==='trail'&&s.index)return outingOffer(s.index);
+ if(s.kind==='trail')return outingOffer(s.index);
  if(s.face)return ['home','Enter'];
  if(s.kind==='host')return ['talk',farm.friends[s.index]?'Talk':'Meet'];
  if(s.kind==='jobTable')return ['heart','Chores'];
@@ -79,7 +79,7 @@ function bagPanel(){
  option('axe','Gather & craft',craft.built?'Materials, tools and recipes':'Build a workshop  ·  '+owned('wood')+'/6 wood  ·  '+owned('rock')+'/4 stone',()=>craftBook());
  option('home','My farmhouse','Kitchen, meals and furniture'+(farm.fullHarvests?'  ·  '+farm.fullHarvests+' bonus harvests':''),cottageMenu);
  option('build','Design farm','Move buildings, lay paths and decorate',openStudio);
- option('compass','Explore the valley',foundCount()+' of 3 landmarks  ·  Friends’ farms',trailPanel);
+ option('compass','Explore the valley',foundCount()+' of '+landmarks.length+' landmarks  ·  Wildlife and farms',trailPanel);
  option('home','Farm projects','Upgrade your house and barn or expand your land',projectPanel);
  option('town','Town guide','Shops and neighbours  ·  '+Object.keys(farm.friends).length+' of 5 met',townPanel);
  option('basket','Harvest Market','Walk to town  ·  '+(treasures.some(k=>owned(k))?'Sell harvest and minerals':'Sell for '+(value()+countGoods()*3)+' coins'),()=>goTo('produce'));

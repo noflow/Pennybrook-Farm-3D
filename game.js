@@ -45,7 +45,7 @@ function canWalk(x,z,vault=false){
   if(Math.abs(x)>4.81||z< -3.61||z>3.972)return false;
   if(z>3.763&&Math.abs(x)> .836)return false
  }else{
- if(x< -50.9||x>60.68||z< -38.9||z>31.9)return false;
+ if(x< westLimit||x>60.68||z< -38.9||z>31.9)return false;
  if(x>=17){
   if(!insideFarmGates(x,z))return false
  }else if(x>riverX(z)&&(z< -13||z>13))return false;
@@ -57,6 +57,7 @@ function canWalk(x,z,vault=false){
 }
 function ground(x,z){
  if(room)return .069;
+ if(Math.abs(x+68)<1.22&&z>=-20.1&&z<=-16.5)return .216;
  if(Math.abs(x-31.263)<.765&&z>13.61&&z<15.42)return .315;
  if(x>=20.85&&x<35&&Math.abs(z-townZ)<9.01)return .062;
  for(let p of plots)if(Math.abs(p.x-x)<.69&&Math.abs(p.z-z)<.7)return .171;
@@ -111,6 +112,7 @@ function arrive(){
 function travel(s,guide=false){
  if(doorMotion||panel.open||!s||work?.type==='refill'&&s.kind==='water')return;
  if(s.kind==='guide')return townPanel();
+ if(s.kind==='sighting')return observeAnimal(s.animal);
  if(s.kind==='jobGuide')return walkToJob(friendFarms[s.index]);
  if(work?.type==='gather'&&(work.s===s||s.kind==='tree'&&work.s.orchardIndex===s.index))return bonusStrike();
  stopMoving();work=null;helpUntil=0;destination=s;
@@ -155,8 +157,8 @@ function perform(s,type){
  if(type==='feed')celebrate(s,1.14,'heart');
  work={s,type,elapsed:0,origin:pos.clone(),startFill:farm.water/capacity()};aim(s);
  if(type==='refill'){
-  heading=pi/2;hero.root.rotation.y=heading;
-  if(!quietMotion.matches)autoYaw=-pi+.035
+  heading=s.falls?pi:pi/2;hero.root.rotation.y=heading;
+  if(!quietMotion.matches)autoYaw=s.falls?-1.08:-pi+.035
  }
  if(type==='water'){autoYaw=heading-pi-1.1;pitch=Math.max(.47,pitch)}
 }
@@ -177,7 +179,7 @@ function tapWorld(x,y){
   if(Math.abs(x-a.x)<Math.max(21,Math.abs(b.y-a.y)*.4)&&y>a.y-8&&y<b.y+4)
    return travel(places.find(s=>s.kind==='mineLift'),true)
  }
- if(!room&&tapOuting(x,y))return;
+ if(!room&&(spotAnimal(x,y)||tapOuting(x,y)))return;
  if(tapGather(x,y))return;
  if(!room&&pos.x<-13&&tapTree(x,y))return;
  if(!room){
@@ -218,7 +220,7 @@ function tapWorld(x,y){
   if(s.kind==='friend'||s.kind==='host'&&s.away)continue;
   if(room?.id==='home'&&s.anchor)continue;
   if(s.kind==='gather'||s.kind==='tree'||s.kind==='plot'||s.livestock||s.kind==='festival'&&!fairDay())continue;
-  if(s.kind==='hive'||s.kind==='trail'&&s.index)continue;
+  if(s.kind==='hive'||s.kind==='trail')continue;
   if(s.kind==='keeper'){
    const npc=activePeople.find(n=>n.s===s),v=npc.a.root.position;
    let face=project(v.x,1.43,v.z);
@@ -233,7 +235,7 @@ function tapWorld(x,y){
  if(!p)return;
  if(room){p.x=clamp(p.x,-4.7,4.7);p.z=clamp(p.z,-3.6,3.9);travel(p);return}
  if(Math.abs(p.x-riverX(p.z))<1.95&&Math.abs(p.z-bridgeZ)>1.3&&p.z>0&&p.z<4.7){goTo('water');return}
- p.x=clamp(p.x,-50.88,60.65);p.z=clamp(p.z,-38.88,31.88);travel(p)
+ p.x=clamp(p.x,westLimit+.02,60.65);p.z=clamp(p.z,-38.88,31.88);travel(p)
 }
 function steer(e){
  const r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width*.5,y=e.clientY-r.top-r.height*.5;
@@ -325,7 +327,8 @@ function animateFarmer(dt,fast){
  drops.visible=pour&&u>.295&&u<.834||scoop&&u>.375&&u<.849;
  ripples.visible=scoop&&u>.328&&u<.91;
  if(ripples.visible){
-  ripples.position.set(work.s.x+.705,0,work.s.z-.469);
+  if(work.s.falls)ripples.position.set(work.s.x-.469,.18,work.s.z-.705);
+  else ripples.position.set(work.s.x+.705,0,work.s.z-.469);
   ripples.children.forEach((o,i)=>o.scale.setScalar(.084+1.61*clamp((u-.328-.073*i)*2.48,0,1)));
   glint.opacity=.84*span(u,.325,.413,.644,.91)
  }
@@ -428,8 +431,9 @@ function view(dt){
  const targetY=pos.y-lift*.82+mix(mix(2.17,.75,clamp((viewTilt-.34)/.8,0,1)),.805,dip)-approach*.633-.815*toolFocus;
  const horizontal=viewLength*Math.cos(viewTilt);
  camera.position.set(pos.x+Math.sin(yaw)*horizontal,targetY+Math.sin(viewTilt)*viewLength,pos.z+Math.cos(yaw)*horizontal);
- camera.position.x+=.386*dip;
- camera.lookAt(pos.x+.386*dip+.54*toolFocus*Math.sin(heading),targetY,pos.z+.54*toolFocus*Math.cos(heading));camera.updateMatrixWorld();sky.position.copy(camera.position);townMotion();
+ const offset=(work?.s?.falls?-.385:.386)*dip;
+ camera.position.x+=offset;
+ camera.lookAt(pos.x+offset+.54*toolFocus*Math.sin(heading),targetY,pos.z+.54*toolFocus*Math.cos(heading));camera.updateMatrixWorld();sky.position.copy(camera.position);townMotion();
  fadeScenery(dt);
  showUpgrades();
  targetRing.visible=!!destination;
@@ -574,7 +578,7 @@ function update(dt){
  for(let c of clouds)c.position.x+=dt*.12*Math.cos(clock*.042);
  if(room)room.tick?.(clock);
  else{
-  animateAnimals(clock);breeze(clock);trailMotion(clock);farmLife(clock);
+  roamWildlife(dt);westernMotion(clock);animateAnimals(clock);breeze(clock);trailMotion(clock);farmLife(clock);
   sprays.forEach((o,i)=>o.position.y=.776+.238*Math.abs(Math.sin(clock*5.45+i)))
  }
  light();view(dt);markers();showGesture();refresh(active,clock);
@@ -596,10 +600,11 @@ function frame(now){
 world=group(scene);
 const persistent=new Set([world,sun,sun.target,ambient,hero.root,dog.root,footShade,pawShade,drops,targetRing]);
 for(const o of [...scene.children])if(!persistent.has(o)&&!o.userData.debris)world.add(o);
-installYard();
+installYard();buildWildlife();
 if(doors[farm.room])selectRoom(farm.room);else selectSurface(null,blockers);
 const valid=canWalk(farm.x,farm.z);
 warp(valid?farm.x:room?0:farmX,valid?farm.z:room?2.348:5.65,farm.angle,room?0:farm.yaw);
+if(!room)roamWildlife(0);
 syncPeople();updateQuestBadge();resize();
 addEventListener('resize',()=>{resize();if(studio)studio.redraw=true;else if(interiorEdit)interiorEdit.redraw=true;else view(.001);dirty=true});
 view(.016);light();

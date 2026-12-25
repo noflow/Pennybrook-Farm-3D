@@ -187,7 +187,11 @@ function goal(){
  }
  if(cottageAt(room?.id))return ['heart','Chore table',neighbour.desk];
  if(!room){
-  for(let i of [1,2])if(dist(landmarks[i],pos)<5.5)return [...outingOffer(i),landmarks[i].place];
+  if(!work){
+   for(let i=0;i<landmarks.length;i++)if(dist(landmarks[i],pos)<5.5)return [...outingOffer(i),landmarks[i].place];
+   const critter=inWilds()&&watchableAnimal();
+   if(critter)return ['pawPrint','Spot '+wildName(critter.id).toLowerCase(),{kind:'sighting',animal:critter}]
+  }
   const hive=nearestHive();
   if(hive&&dist(hive,pos)<2.1&&farm.apiary.home!==farm.day)return ['honeyJar','Collect honey',hive];
   const v=farm.visit;

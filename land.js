@@ -5,13 +5,13 @@ const timber=0x895036,honey=0xd18a45,cream=0xffedbe,white=0xfff8db,ink=0x412e32,
 const windThings=[],motes=[],clouds=[];
 const waterMat=new T.MeshPhongMaterial({color:0x86d9ef,shininess:55,specular:0x84efff,side:T.DoubleSide});
 function terrain(){
- const pos=[],rgb=[],indices=[],steps=130,cols=187;
+ const pos=[],rgb=[],indices=[],steps=130,cols=245;
  for(let zi=0;zi<=steps;zi++)for(let xi=0;xi<=cols;xi++){
-  let x=xi*.7-58.8,z=zi*.7-49.7;
+  let x=(xi-58)*.7-58.8,z=zi*.7-49.7;
   const idx=zi*(cols+1)+xi;
-  const y=Math.min(1,Math.max(0,Math.max(-x-52,x-62,-z-40,z-33)/9))*(1.4+Math.sin(x*.4)*.8+Math.sin(z*.36));
+  const y=Math.min(1,Math.max(0,Math.max(-x-92.6,x-62,-z-40,z-33)/9))*(1.4+Math.sin(x*.4)*.8+Math.sin(z*.36));
   pos.push(x,y,z);
-  const c=new T.Color(0x68bf70).lerp(new T.Color(0xaddf64),clamp(.5+.21*Math.sin(x*1.2+z*.75)+.12*Math.sin(z*2.4)+(xi<=156?between(-.18,.19):.17*Math.sin(71*x+33*z)),0,1));
+  const c=new T.Color(0x68bf70).lerp(new T.Color(0xaddf64),clamp(.5+.21*Math.sin(x*1.2+z*.75)+.12*Math.sin(z*2.4)+(xi>=58&&xi<=214?between(-.18,.19):.17*Math.sin(71*x+33*z)),0,1));
   if(Math.hypot(x-farmX,z)<10)c.lerp(new T.Color(0xc4e76e),.25);
   rgb.push(c.r,c.g,c.b);
   if(xi&&zi)indices.push(idx-cols-2,idx-1,idx,idx-cols-2,idx,idx-cols-1)
@@ -20,6 +20,7 @@ function terrain(){
  for(let band=0;band<2;band++)for(let i=0;i<34;i++){
   let a=i*tau/34,r=(band?between(45,56):between(30,40))+Math.max(0,Math.cos(a))*22+Math.max(0,-Math.cos(a))*15,h=band?between(9,21):between(5,12);
   const m=gem(backHills,band?pick([0x779fc0,0x6f9cb3,0x668eae]):pick([0x78ae6a,0x85bd77,0x67a774]),(r+22+Math.max(0,Math.cos(a))*17)*Math.cos(a)-4,-.85,(r+22)*Math.sin(a),between(18,28),h*1.65,between(18,26),1);
+  if(m.position.x< -34)m.position.x-=40.6;
   m.rotation.y=rnd()*tau
  }
  bake(backHills,false,foliage);
@@ -174,7 +175,7 @@ function meadow(){
   for(let i=0;i<132;i++){
    const x=between(-55,40),z=pick([-41.6,34.7])+between(-1.4,1.4);
    tree(x,z,between(1.14,2.09),i%4!==0,false);
-   if(i%3===0)tree(between(-55,-53),between(-41,34),between(1.15,2.1),true,false)
+   if(i%3===0)tree(between(-95.6,-93.6),between(-41,34),between(1.15,2.1),true,false)
   }
   for(let i=0;i<54;i++){
    let x=between(13,39),z=i%2?between(-28,-17):between(11,24);
@@ -185,6 +186,7 @@ function meadow(){
   for(const [x,z,s,pine] of [[-15.96,-9,1.24],[-31.9,8.8,1.31,1],[6.7,-12.8,1.32,1],[6.9,8.09,1.27,1],[14.5,-8,1.49,1],[15,4.3,1.14],[14.3,8.6,1.22,1]])tree(x,z,s,pine);
   wildTrails();
   farmRoads();
+  westernLandscape();
  bake(farLayer,false,foliage);bake(plants,false,foliage)
 }
 function landscape(){

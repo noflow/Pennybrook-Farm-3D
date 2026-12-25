@@ -1,0 +1,323 @@
+'use strict';
+// One entry per species. The first six IDs are the Pine Hollow print IDs.
+farm.sightings??={};
+const wildNotes=[
+ ['Rabbit','Pine Hollow','Watch the long back feet push off together.',1],
+ ['Deer','Pine Hollow','A deer can turn its ears separately to follow two sounds.',1],
+ ['Duck','Lily Lake','A duck spreads its webbed toes to push water behind it.',3],
+ ['Fox','Pine Hollow','That thick tail works like a blanket on cold nights.',1],
+ ['Owl','Firefly Grove','Soft fringes on the wings help an owl fly quietly.',4],
+ ['Bear','Bramble Wood','Watch for a brown bear sniffing for berries west of camp.',1],
+ ['Squirrel','Sunpetal Glen','Squirrels bury seeds. The ones they forget can grow into trees.',5],
+ ['Frog','Fern Falls','Frogs blink when they swallow. Watch for one on the riverbank.',0],
+ ['Robin','Honey Meadow','Robins tilt their heads to spot worms in the grass.',2],
+ ['Raccoon','Lily Lake','Raccoons use their sensitive front paws to feel for food.',3]
+];
+const wildName=i=>wildNotes[i][0],sightCount=()=>wildNotes.filter((_,i)=>farm.sightings[i]).length;
+art.critter6='<path fill="#d67232" d="M20 20C36 6 10-2 14 8 0 0 14 24 20 20Z"/><path fill="#e59747" d="M6 17 5 8l8 5 6-5v9c9 13-20 15-13 0Z"/><ellipse fill="#ffe4af" cx="13" cy="23" rx="8" ry="5"/><path d="M9 18h1m6 0h1m-5 4h2"/>';
+art.critter7=art.frog;
+art.critter8='<ellipse cx="15" cy="17" rx="12" ry="13" fill="#875941"/><ellipse cx="18" cy="21" rx="9" ry="8" fill="#ff813e"/><path fill="#ffdd63" d="m23 12 8 3-8 3z"/><circle fill="#fff" cx="19" cy="10" r="3"/><path d="M19 10h1"/>';
+art.critter9='<path fill="#94959a" d="M4 14Q0-3 11 8h10Q32-3 28 14q8 13-12 16Q-4 27 4 14Z"/><path fill="#49464e" d="M3 20Q9 11 16 17q7-6 13 3l-6 4-7-5-7 5Z"/><path stroke="white" d="M9 19h1m12 0h1"/><path d="M14 24h4l-2 2Z"/>';
+const animalsWild=[],wildLayer=group(scene);
+const speciesSize=[.98,1.43,.94,1.12,1.01,1.37,.8,.76,.75,.99];
+// Build the body, head, tail, legs and wings as separate rigid groups.
+// Reuse the finished geometry for animals of the same species.
+const wildModels=new Map();
+function wildModel(id){
+ let base=wildModels.get(id);
+ if(!base){
+  const body=group(null),parts=[];
+  const part=(n,x,y,z)=>{const g=group(null,x,y,z);g.name=n;parts.push(g);return g};
+  const rabbit=id===0,deer=id===1,duck=id===2,fox=id===3,owl=id===4,bear=id===5,squirrel=id===6,frog=id===7,robin=id===8,coon=id===9;
+  const bird=duck||owl||robin,hopping=rabbit||frog||squirrel;
+  const dark=0x402727,ivory=0xffeed0,beak=0xff9b1f;
+  const fur=[0xe4b389,0xc47a3b,0x865538,0xdf6024,0x98582e,0x864327,0xc45724,0x70c642,0x765137,0x90888a][id];
+  const height=deer?.706:bear?.551:bird?.363:hopping?.265:.393;
+  const span=deer||bear?.327:fox?.247:.189;
+  const width=bear?.773:deer?.551:fox?.438:.528;
+  const chest=bird||hopping?.026:.148;
+  const head=part('head',0,height+(deer?.524:bird?.345:frog?.147:bear?.214:.205),deer?.461:bird?duck?.27:.109:hopping?.202:span+.151);
+  const tail=part('tail',0,height+.05,-span-.068);
+  const eyes=(x,y,z,w=.084)=>{
+   for(let s of [-1,1]){
+    oval(head,dark,x*s,y,z,w,w*1.27,w*.91,9);
+    oval(head,white,x*s-.012,y+w*.26,z+w*.385,w*.34,w*.32,w*.32,6)
+   }
+  };
+  const limb=(s,f,h,x,z,shoe,slim)=>{
+   const p=part('leg'+s+','+f,x*s,h,z);
+   const foot=bird?beak:frog?0x569234:deer||fox||coon?dark:bear?0x66351f:fur;
+   const thick=slim?.055:bear?.185:.128;
+   rod(p,slim?foot:fur,[0,0,0],[0,-h*.66,-.032*f],thick,8,slim?.042:thick*.79);
+   rod(p,foot,[0,-h*.57,-.032*f],[0,-h+.066,.012],thick*.76,8,thick*.63);
+   oval(p,foot,0,-h+.072,shoe*.26,thick*1.64+.051,.148,shoe,8)
+  };
+  if(bird){
+   oval(body,duck?0x9d6a43:fur,0,height,0,duck?.595:.557,owl?.71:.542,duck?.872:.522,10);
+   oval(body,robin?0xff782a:ivory,0,height-.029,.111,.472,.487,duck?.623:.432,10);
+   oval(tail,duck?dark:fur,0,.043,-.115,.29,.148,.473,8).rotation.x=.45;
+   const faceColor=duck?0x196b5a:fur;
+   oval(head,faceColor,0,0,0,owl?.78:.527,owl?.618:.506,owl?.568:.499,12);
+   if(duck){
+    tube(body,ivory,0,.567,.228,.172,.18,.125,10);
+    oval(head,beak,0,-.081,.263,.366,.133,.363,10);
+    oval(head,0xce631e,0,-.117,.269,.332,.069,.341,8)
+   }else{
+    rod(head,beak,[0,-.026,.234],[0,-.134,.393],.091,7,.012)
+   }
+   for(const s of [-1,1]){
+    if(owl){
+     oval(head,ivory,s*.145,.005,.181,.342,.38,.192,10);
+     oval(head,0xffbb30,s*.141,.021,.266,.234,.245,.068,9);
+     const tuft=tube(head,fur,.228*s,.244,0,.012,.129,.261,7);tuft.rotation.z=-s*.485;
+     for(let k=0;k<2;k++)oval(body,0xb9874c,s*.094,.321+.104*k,.325,.072,.099,.05,6)
+    }
+    const wing=part('wing'+s,s*.215,height+.09,0);
+    oval(wing,duck?0xb29778:owl?0x824022:0x60402f,.049*s,-.094,-.076,.19,.362,duck?.624:.412,9);
+    for(let k=0;k<3;k++)oval(wing,k===1&&duck?0x166786:k%2?0xb26a3b:ivory,.121*s,-.117-.05*k,-.17+k*.05,.066,.07,.232,7);
+    limb(s,1,.246,.118,.046,duck?.309:.213,true)
+   }
+   eyes(owl?.14:.151,owl?.025:.043,owl?.306:.198,owl?.149:.083)
+  }else if(frog){
+   oval(body,fur,0,.192,0,.632,.381,.552,9);oval(body,0xdaee81,0,.145,.072,.547,.232,.488,9);
+   oval(head,fur,0,-.026,0,.703,.301,.49,10);
+   for(let s of [-1,1]){
+    oval(head,fur,.204*s,.084,.02,.241,.251,.23);
+    oval(head,0xffedb1,.204*s,.112,.077,.178,.173,.166);
+    for(let f of [-1,1])limb(s,f,.157,.238,.169*f,.201,true);
+    oval(body,0x529c3a,s*.286,.141,-.161,.286,.251,.298,8)
+   }
+   eyes(.207,.119,.146,.109);
+   rod(head,dark,[-.12,-.069,.217],[.12,-.069,.217],.012,5)
+  }else{
+   const scale=bear?1.26:deer?.87:1;
+   head.scale.setScalar(scale);
+   oval(body,fur,0,height,0,width,bear?.811:deer?.586:.463,2*span+.447,12);
+   oval(body,bear?0xb76435:ivory,0,height-.039,chest+.105,width*.811,bear?.572:.394,2*span+.007,9);
+   if(deer){
+    rod(body,fur,[0,height,.277],[0,1.244,.473],.242,9,.145);
+    oval(body,ivory,0,1.024,.534,.245,.436,.124,9).rotation.x=.32;
+    for(let s of [-1,1])for(let j=0;j<5;j++)oval(body,0xffedba,s*.225,.858+.045*(j%2),-.287+j*.093,.069,.072,.064,6)
+   }
+   oval(head,fur,0,0,0,fox?.691:deer?.512:.617,fox?.497:.544,.552,12);
+   const tan=bear?0xe1a361:ivory;
+   for(let s of [-1,1]){
+    if(fox||coon)oval(head,ivory,s*.147,-.091,.098,.392,.256,.337,9);
+    if(coon)oval(head,0x433b3d,s*.174,.008,.222,.29,.179,.118,9).rotation.z=s*.399;
+    const ear=group(head,s*(deer?.229:.185),.218,-.021);
+    ear.rotation.z=-s*(deer?1.08:rabbit?.178:.379);
+    if(fox){
+     tube(ear,0x783629,0,.101,0,.01,.148,.336,6);
+     tube(ear,0xffc699,0,.084,.051,.005,.102,.245,6)
+    }else{
+     const h=rabbit?.604:deer?.319:squirrel?.251:.191;
+     oval(ear,fur,0,h*.346,0,.217,h,.128,9);
+     oval(ear,bear||deer?0x6f3423:0xf39c91,0,h*.346,.042,.125,h*.736,.071,9)
+    }
+    for(let f of [-1,1]){
+     const h=height-(deer?.09:.051);
+     limb(s,f,h,width*.27,f*span,bear?.327:rabbit&&f<0?.331:.223,deer)
+    }
+   }
+   eyes(fox||coon?.18:.157,.039,coon?.276:.223,.086);
+   oval(head,tan,0,-.075,.243,deer?.32:.337,.242,deer||fox?.321:.244,9);
+   oval(head,rabbit?0xdb7968:dark,0,-.038,deer||fox?.398:.362,.128,.081,.082,8);
+   if(fox||coon){
+    for(let k=0;k<6;k++){
+     const y=.04*k,z=-.083-.137*k;
+     oval(tail,coon?k%2?0x524345:0xb6a9a5:k<4?fur:ivory,0,y,z,.25+.041*Math.sin(k*.75),.264,.256,8)
+    }
+   }else if(squirrel){
+    oval(tail,fur,0,.265,-.142,.309,.72,.35,10);
+    oval(tail,0xe57636,0,.568,-.05,.336,.335,.476,9);
+    oval(tail,0xffcf81,0,.48,.095,.245,.183,.201,8)
+   }else oval(tail,bear?fur:white,0,.04,-.146,.189,.198,.235,8)
+  }
+  bake(body,false);body.name='body';base=group(null);base.add(body);
+  for(const g of parts)if(g.children.length)base.add(bake(g,false));
+  wildModels.set(id,base)
+ }
+ const root=group(wildLayer),rig=base.clone();
+ root.add(rig);
+ const units=Object.fromEntries(rig.children.map(o=>[o.name,o]));
+ const legs=rig.children.filter(o=>o.name.startsWith('leg'));
+ const size=speciesSize[id];
+ root.scale.setScalar(size);
+ const shade=contact(root,0,0,1.46,1.44,.048);
+ const feet=legs.map(leg=>{const [s,f]=leg.name.slice(3).split(',').map(Number);return {leg,s,f}});
+ return {root,rig,shade,units,feet}
+}
+
+// Loops have a home range, resting spots and a speed in world units per second.
+// Route around solid scenery once at load, then check the next step for moved farm props.
+function buildWildlife(){
+ function add(id,way,speed,mode='walk',scale=1){
+  const a=wildModel(id),legs=[];
+  const points=way.map(([x,z])=>({x,z})).filter(p=>mode!=='walk'||canWalk(p.x,p.z));
+  if(points.length<2){a.root.removeFromParent();return}
+  const first=points[0];
+  let cur=first;
+  const leg=p=>{
+   const len=dist(cur,p);if(len<.016)return;
+   legs.push({from:cur,to:p,len,angle:Math.atan2(p.x-cur.x,p.z-cur.z)});cur=p
+  };
+  for(const p of [...points.slice(1),first]){
+   if(mode==='walk'&&!clearPath(cur,p)){
+    const steps=walkingLeg(cur,p,.14,true);
+    if(!steps.length||!clearPath(steps[steps.length-1],p))continue;
+    for(const step of steps)leg({x:step.x,z:step.z})
+   }
+   leg(p)
+  }
+  if(!legs.length||dist(cur,first)>.016){a.root.removeFromParent();return}
+  const phase=animalsWild.length*1.573;
+  a.root.scale.multiplyScalar(scale);
+  Object.assign(a,{id,mode,legs,speed,phase,x:first.x,z:first.z,h:[.84,1.99,.88,1,1.12,1.37,.68,.434,.64,.936][id]*scale,
+   progress:0,stage:0,step:phase,wait:0,stride:0,turn:legs[0].angle,stops:points,hop:0});
+  a.root.visible=false;animalsWild.push(a)
+ }
+ add(0,[[-42,-3.4],[-41,-6.6],[-44.5,-5.1],[-43.8,-2.5]],.889);
+ add(1,[[-44,-9.64],[-41.4,-12.6],[-39.8,-7.63],[-42.7,-6.7]],.815);
+ add(3,[[-49.72,-2.26],[-51.5,-7.6],[-47.45,-8.3],[-49.6,-6]],1.18);
+ add(5,[[-54.7,.63],[-59,3.85],[-56.85,6.49],[-52.73,3.42]],.78);
+ add(4,[[-46.9,-9.22],[-41,-6.25],[-39,-12],[-46,-13]],2.05,'fly');
+ add(2,[[-44.74,-.02],[-42.6,2.78],[-40,1.16],[-42.5,-.75]],.795);
+ add(2,[[-70,-22.2],[-74,-25],[-68,-28],[-64,-25.9],[-65,-22]],.95,'swim');
+ add(2,[[-65.4,-23.1],[-70,-24.2],[-71.55,-26.22],[-65,-26.7]],.68,'swim',.74);
+ add(9,[[-63.9,-18.16],[-67,-16.92],[-66,-14.1],[-62.88,-14.82]],.864);
+ add(7,[[-22.47,-32.36],[-20.4,-32.08],[-18.96,-31.24],[-21.7,-30.64]],.676);
+ add(4,[[-85,-.18],[-80.7,-2],[-78,-4.4],[-82.7,1.03]],2.43,'fly');
+ add(6,[[-64.1,19.1],[-62.25,15.13],[-67.1,17.44],[-67.29,19.62]],1.2);
+ add(1,[[-77,10.54],[-80,13.5],[-75.16,16.78],[-73,12]],.945);
+ add(5,[[-83,-18.53],[-85,-22.89],[-80,-24.25],[-79.36,-19.6]],.751);
+ add(3,[[-37.52,8.65],[-34,9.65],[-34.86,14.6],[-37.3,13.68]],1.17);
+ add(8,[[-19,24.31],[-16,26.02],[-14.49,23.6],[-18.26,22.94]],1.55,'fly');
+ add(9,[[-36.7,-25.9],[-33,-24.54],[-31,-21.53],[-33,-24.1]],.84);
+ add(6,[[-18.7,1.51],[-18.08,-1],[-17.6,-3.41],[-17.41,3.8]],1.16);
+ add(0,[[-4.93,8.08],[-5.58,6.16],[-7.11,6],[-5.49,5.86]],.873);
+ add(8,[[23.9,.473],[28.64,.92],[27.59,3.71],[23.83,3.46]],1.61,'fly');
+ add(7,[[6.76,4.26],[7.295,1.369],[6.45,.44],[6.22,3.32]],.686);
+ add(2,[[10.8,5.78],[11.43,10.5],[10.4,14.85],[9.61,12.6],[10.8,9.15]],.835,'swim');
+ add(0,[[23.63,-17.12],[26.35,-16.43],[28,-19],[24.89,-19.36]],.87);
+ add(8,[[49.42,9.02],[52.91,9.02],[53.8,11.77],[49,10.96]],1.7,'fly');
+ add(1,[[-60.34,-32.4],[-66,-33.4],[-69,-35.08],[-64.4,-36.6]],.915);
+ add(6,[[20,-1.25],[20,-5.84],[18,-4.05],[19,-2]],1.06)
+}
+function roamWildlife(dt){
+ for(const a of animalsWild){
+  const {id,root,rig,units,mode}=a,fly=mode==='fly',swim=mode==='swim',hop=id===0||id===6||id===7;
+  const near=dist(a,pos);
+  // Wildlife outside the fog stays in its home range without updating joints.
+  root.visible=near<32;
+  if(!root.visible)continue;
+  const t=clock+a.phase,leg=a.legs[a.stage];
+  a.wait-=dt;
+  const walking=a.wait<=0,rest=walking?0:Math.sin(pi*clamp(a.wait/a.pause,0,1));
+  a.stride=mix(a.stride,walking?1:0,1-Math.exp(-dt*10));
+  a.step+=dt*a.speed*(hop?9.6:id===1?5.02:7.96)*a.stride;
+  a.hop=hop?Math.max(0,Math.sin(a.step))*a.stride:0;
+  if(walking){
+   const pace=hop?.28+2.27*Math.max(0,Math.sin(a.step)):1;
+   a.progress=Math.min(leg.len,a.progress+dt*pace*a.speed);
+   const u=a.progress/leg.len,x=mix(leg.from.x,leg.to.x,u),z=mix(leg.from.z,leg.to.z,u);
+   if(mode==='walk'&&!canWalk(x,z)){
+    // If a new yard item blocks the route, turn back along the traversed segment.
+    a.legs=a.legs.reverse().map(l=>({from:l.to,to:l.from,len:l.len,angle:l.angle+pi}));
+    a.stage=a.legs.length-1-a.stage;a.progress=leg.len-a.progress;
+    a.pause=a.wait=1.28
+   }else{
+    a.x=x;a.z=z;
+    if(u>=1){
+     a.stage=(a.stage+1)%a.legs.length;a.progress=0;
+     if(a.stops.includes(leg.to))a.pause=a.wait=fly?2.5+1.5*Math.cos(t):1.68+.765*Math.sin(t*.84)
+    }
+   }
+  }
+  const gap=fly?a.legs[a.stage].len:1;
+  const arc=fly?Math.sin(pi*a.progress/gap):0;
+  const alt=fly?arc*((id===4?2.89:1.94)+.089*Math.sin(4.93*t)):0;
+  const y=swim?(a.x>0?-.109:-.022)+.024*Math.cos(t*3.43):ground(a.x,a.z);
+  root.position.set(a.x,y+alt,a.z);
+  a.turn=nearAngle(a.turn,leg.angle,dt?1-Math.exp(-dt*6):1);
+  root.rotation.y=a.turn;
+  a.shade.visible=!swim;a.shade.position.y=(.047-alt)/root.scale.x;
+  a.shade.scale.setScalar((fly?.91:1.52)/(1+alt*.28));
+  if(near>21)continue;
+  const swing=Math.sin(a.step)*a.stride;
+  rig.position.y=a.hop*(id===7?.48:.289)+.014*Math.sin(t*2.61)+.041*Math.abs(swing);
+  rig.rotation.z=(id===2?.099:.046)*swing;
+  rig.rotation.x=hop?-.15*Math.cos(a.step)*a.hop:.022*Math.sin(t*2);
+  const turn=Math.atan2(pos.x-a.x,pos.z-a.z)-a.turn;
+  if(units.head){
+   units.head.rotation.y=near<3.65?clamp(Math.atan2(Math.sin(turn),Math.cos(turn)),-.93,.93):.32*Math.sin(1.51*t);
+   units.head.rotation.x=(fly?.185:.042)*Math.sin(3.12*t)+(fly?0:rest*(id===1?.77:.43))+.07*swing
+  }
+  if(units.tail){
+   units.tail.rotation.y=(id===3||id===9?.41:.16)*Math.sin(t*4.63);
+   units.tail.rotation.x=(id===6?.28:.086)*Math.sin(t*4.4)
+  }
+  for(const {leg,s,f} of a.feet){
+   leg.rotation.x=fly?.88*a.stride:swim?.61+swing*.26:hop?f*a.hop*.786:s*f*swing*.64
+  }
+  for(const s of [-1,1]){
+   const wing=units['wing'+s];
+   if(wing){
+    wing.rotation.z=s*(fly?.12+a.stride*(1.22+.83*Math.sin(t*(id===4?10.4:16.52))):.104+.114*rest);
+    if(fly)wing.scale.y=1+a.stride*(id===4?1.53:.91)
+   }
+  }
+ }
+}
+function visibleAnimal(a){
+ if(room||!a.root.visible||dist(pos,a)>10.5)return false;
+ const top=a.root.position.y+a.h*.58+a.rig.position.y;
+ const p=project(a.x,top,a.z);
+ return p.visible&&!pinObscured({x:a.x,z:a.z,h:top-.42})?p:null
+}
+function watchableAnimal(){
+ if(room||work||doorMotion||panel.open)return null;
+ for(const a of animalsWild){
+  if(farm.sightings[a.id]||dist(a,pos)>5.4)continue;
+  const p=visibleAnimal(a);
+  if(p&&p.y>innerHeight*.15&&p.y<innerHeight*.8)return a
+ }
+ return null
+}
+function spotAnimal(x,y){
+ let best,score=Infinity;
+ for(const a of animalsWild){
+  const p=visibleAnimal(a);if(!p)continue;
+  const foot=project(a.x,a.root.position.y,a.z),r=Math.max(21,Math.abs(foot.y-p.y)*1.18);
+  const d=Math.hypot(p.x-x,p.y-y);
+  if(d<r&&d<score){best=a;score=d}
+ }
+ if(!best)return false;
+ observeAnimal(best);return true
+}
+function observeAnimal(a){
+ if(!visibleAnimal(a))return;
+ const i=a.id,first=!farm.sightings[i],k='critter'+i;
+ if(first){
+  farm.sightings[i]=farm.day;earnSkill(5);saveFarm()
+ }
+ dialog(wildName(i),k,'kit outing');
+ fieldBanner(k,first?'New sighting!':'Spotted on day '+farm.sightings[i],sightCount()+' of '+wildNotes.length+' species');
+ note(wildNotes[i][2]);
+ if(first)note('You earned 5 farm XP. Your sighting is saved in the wildlife journal.');
+ if(i<6){
+  const both=farm.tracks.seen.includes(i);
+  note((both?'Tracks matched! ':'Pine Hollow clue  ·  ')+trackBook[i][1])
+ }
+ option('pawPrint','Wildlife journal','Find more animals around the valley',wildJournal);
+ option('compass','Keep exploring','',closePanel)
+}
+function wildJournal(){
+ dialog('Wildlife journal','pawPrint','kit outing');
+ note(sightCount()+' of '+wildNotes.length+' species spotted. Tap an animal outdoors to record it. Pick a row to walk to its habitat.');
+ for(const [id,[name,area,,home]] of wildNotes.entries()){
+  const day=farm.sightings[id],print=id<6&&farm.tracks.seen.includes(id);
+  const row=option('critter'+id,name+(day?'  ✓':''),area+(day?'  ·  Seen day '+day:'')+(print?'  ·  Tracks matched':''),()=>goTo('trail'+home));
+  if(day)row.classList.add('recorded')
+ }
+ option('compass','Explore the valley','Walk to a landmark',trailPanel)
+}

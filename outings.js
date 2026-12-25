@@ -1,8 +1,13 @@
 'use strict';
 farm.apiary??={jars:0};
 farm.tracks??={seen:[]};
-const outingOffer=i=>i===1?['tent','Tracks']:['honeyJar','Honey'];
-const outingHint=i=>i===1?farm.tracks.day===farm.day?'Tracks found  ·  Try again tomorrow':'Match animal tracks':farm.apiary.meadow===farm.day?'Honey collected  ·  More tomorrow':'Collect wildflower honey';
+const outingOffer=i=>[trailIcons[i],['Frog hop','Tracks','Honey','Fish','Fireflies','Seeds'][i]];
+function outingHint(i){
+ if(i===0)return farm.frogDay===farm.day?'Frog home  ·  More tomorrow':'Guide a frog to the quartz spring';
+ if(i===1)return farm.tracks.day===farm.day?'Tracks found  ·  Try again tomorrow':'Match animal tracks';
+ if(i===2)return farm.apiary.meadow===farm.day?'Honey collected  ·  More tomorrow':'Collect wildflower honey';
+ return landmarks[i].hint
+}
 const homeHives=()=>farm.yard.items.filter(it=>it.type==='bee').length;
 const hiveYield=key=>key==='home'?Math.min(2,homeHives()):1;
 let hiveSpots=[];
@@ -38,6 +43,10 @@ function tapOuting(x,y){
   if(!(a.visible||b.visible)||Math.abs(a.x-x)>Math.max(19,Math.abs(a.y-b.y)*w)||y<a.y-6||y>b.y+6)return false;
   travel(s,true);return true
  }
+ for(const i of [0,3,4,5]){
+  const s=landmarks[i].place;
+  if(hit(s,s.anchor,i===0?4.6:i===3?1.65:3.9,i===0?.93:i===3?1.52:.61))return true
+ }
  const camp=landmarks[1].place,meadow=landmarks[2].place;
  if(hit(camp,camp.anchor,2.8,.54))return true;
  for(const i of [-1,0,1])if(hit(meadow,{x:-19+i*2.15,z:28.65},2.33,.33))return true;
@@ -45,10 +54,13 @@ function tapOuting(x,y){
  return false
 }
 function outingOptions(i){
+ if(i===0)return fallsOptions();
+ if(i>=3)return westernOptions(i);
  if(i===2)return honeyLink('meadow');
  const done=farm.tracks.day===farm.day;
  if(!done)option('pawPrint','Follow the tracks','Find three animals for berries and mushrooms',startTracks);
  else note('Today’s trail is complete. Come back after you sleep.');
+ option('pawPrint','Look for wildlife','Tap an animal in the woods to record a sighting',wildJournal);
  option('tent','Field journal',farm.tracks.seen.length+' of '+trackBook.length+' animals found',trackJournal)
 }
 function hivePanel(s){
@@ -148,11 +160,12 @@ function trackJournal(){
  dialog('Field journal','tent','kit outing');
  note('Pine Hollow  ·  '+farm.tracks.seen.length+' of '+trackBook.length+' tracks identified');
  trackBook.forEach(([name,clue],i)=>{
-  const known=farm.tracks.seen.includes(i);
+  const known=farm.tracks.seen.includes(i),spotted=!!farm.sightings[i];
   const row=document.createElement('div');row.className='animalEntry'+(known?'':' undiscovered');
-  row.innerHTML=icon('track'+i)+'<div><b>'+(known?name:'Unknown tracks')+'</b><small>'+(known?clue:'Watch the trail for these prints.')+'</small></div>'+(known?icon('critter'+i):'');
+  row.innerHTML=icon('track'+i)+'<div><b>'+(known?name+(spotted?'  ·  Spotted ✓':''):'Unknown tracks')+'</b><small>'+(known?clue:'Watch the trail for these prints.')+'</small></div>'+(known?icon('critter'+i):'');
   content.append(row)
  });
+ option('pawPrint','Wildlife journal','Sightings, habitats and field notes',wildJournal);
  option('tent','Back to camp','',()=>visitLandmark(1))
 }
 function startTracks(){

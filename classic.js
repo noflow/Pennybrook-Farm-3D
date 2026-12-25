@@ -479,7 +479,7 @@ const lakeGame=(()=>{
   if(info!==hint||mode!==label){
    info=hint;mode=label;
    press.setAttribute('aria-label',label);press.setAttribute('aria-disabled',String(waiting));
-   leave.setAttribute('aria-label',prize?'Done':'Back to Willow Bend');
+   leave.setAttribute('aria-label',prize?'Done':'Back to '+fishingPlace());
    live.textContent=hint
   }
  }

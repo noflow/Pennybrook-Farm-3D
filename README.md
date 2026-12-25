@@ -71,7 +71,7 @@ Tap the hammer or open **Backpack → Design farm**. The clock pauses while you 
 
 - **Paths** offers dirt, stone, brick and wooden boards. Drag a line to lay several tiles.
 - **Fences** offers pickets and timber rails. Drag in either direction or use Turn.
-- **Decor** includes benches, lanterns, planters and sunflowers. Find three more designs on the trail.
+- **Decor** includes benches, lanterns, planters and sunflowers. Find six more designs on the trail.
 - Use + and − to zoom, Pan to move the map and the compass to see the whole yard. Tap Erase to remove your pieces or Undo to reverse a stroke. A layout can have up to 320 pieces. Moving and decorating are free.
 - **Save** applies the layout. **Cancel** discards all changes since you opened the designer.
 
@@ -90,8 +90,18 @@ Buy each upgrade in order from **Backpack → Farm projects**. Existing barn win
 
 Walk the loop around the farm or pick a destination in **Backpack → Explore the valley**. Find Fern Falls to the north for a stone pool, Pine Hollow beyond the orchard for a tent and Honey Meadow to the south for a beehive. Each discovery unlocks a new piece in **Design → Decor**. Tap **Farm** on the trail to walk back.
 
+- **Fern Falls** has a daily lily pad puzzle. Tap a white-ringed pad to hop, gather three fireflies, then take the frog to the pink crystals for 2 quartz and 8 XP. Use **Show my next hop** at any time. You can also fill your watering can at the spring.
 - **Honey Meadow** has one harvest per day. Tap the hives and choose five golden drops to fill a jar. Leave the pale cells and bees alone. A farm hive in **Design → Decor** gives one extra jar per day. Two or more give two jars in a single harvest. The first jar unlocks **Honey carrots** at your stove. Sell honey at Harvest Market for 18 coins a jar.
 - **Pine Hollow** has a daily trail at the tent. Match three tracks with the animals that left them. Add six different stamps to your field journal over several visits. Each day's completed trail gives two wild berries and two mushrooms.
+- **Wildlife journal** records the first day you spot each species. Walk close and tap an animal to earn 5 XP the first time. Look for rabbits, deer, ducks, foxes, owls and bears in and around Pine Hollow. Watch for frogs by the water, robins in the meadow, squirrels among the flowers and raccoons by the pier. Matching a track and seeing its owner are separate discoveries.
+
+### West of Pine Hollow
+
+Follow the fork west into Bramble Wood for more trees, stone, berries, flowers and mushrooms. The western loop has three new stops.
+
+- Cast from the pier at **Lily Lake** and watch the ducks swim past. The daily fishing allowance is shared with Willow Bend. Unlock a lily bowl for your yard.
+- Visit **Firefly Grove** after 6 pm for two mushrooms each day. Take home the glowcap design.
+- Pick up two free seasonal seeds a day at **Sunpetal Glen** and unlock a garden pinwheel.
 
 ## Gathering and crafting
 
