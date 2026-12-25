@@ -65,6 +65,40 @@ function skillNote(){
 function fishCount(){
  return classic.ids.filter(id=>farm.catches[classic.fish[id].name]).length+' of '+classic.ids.length+' species caught'
 }
+// Keep the journal light. Only the selected portrait needs live joints.
+function watchFish(id,scrollTop=0){
+ const f=classic.fish[id],ocean=!!f.ocean,n=farm.catches[f.name]||0,best=farm.fishBest[id];
+ const ids=classic.ids.filter(k=>!!classic.fish[k].ocean===ocean),i=ids.indexOf(id);
+ dialog('Fish journal','fish','watchFish');
+ const frame=document.createElement('div');
+ frame.className='fishTank'+(f.legend?' legend':f.rare?' rare':'');
+ frame.innerHTML='<div class="fishIndex">'+(ocean?'Ocean':'Freshwater')+'  ·  '+(i+1)+' / '+ids.length+'</div>'+
+  '<img alt="'+f.name+'" src="'+shoal.uri(id,!quietMotion.matches)+'">'+
+  '<strong>'+(f.legend?'★ ':f.rare?'Rare · ':'')+f.name+'</strong>';
+ content.append(frame);
+ const nav=document.createElement('div');
+ nav.className='fishBrowse';
+ const action=(label,html,fn)=>{
+  const b=document.createElement('button');b.setAttribute('aria-label',label);b.innerHTML=html;b.onclick=fn;nav.append(b);return b
+ };
+ function step(dir){
+  watchFish(ids[(i+dir+ids.length)%ids.length],scrollTop);
+  $('.fishBrowse').children[dir>0?2:0].focus({preventScroll:true})
+ }
+ action('Previous fish','‹',()=>step(-1));
+ action('Back to fish journal','Back to journal',()=>{
+  fishBook(ocean);panel.scrollTop=scrollTop;
+  const row=$('.fishCards').children[i];
+  row.focus({preventScroll:true});
+  const box=row.getBoundingClientRect();
+  if(box.top<$('#title').getBoundingClientRect().bottom||box.bottom>panel.getBoundingClientRect().bottom)row.scrollIntoView({block:'center'})
+ });
+ action('Next fish','›',()=>step(1));
+ content.append(nav);
+ note((f.spot==null?'':classic.spots[f.spot]+' · ')+f.where);
+ note(n?n+' caught'+(best?' · Best '+best+' cm':''):'Undiscovered · Catch one to fill in your journal.');
+ if(id==='meg')note('Star rod '+(farm.rod===2?'✓':'needed')+' · Ocean species '+Math.min(3,seaCount())+'/3. Let go during all three pulls.')
+}
 function fishBook(ocean=!!voyage||onOceanPier()){
  dialog('Fish journal','fish');
  note(fishCount()+'  ·  '+dateOf(farm.day)+'  ·  '+formatTime());
@@ -77,14 +111,15 @@ function fishBook(ocean=!!voyage||onOceanPier()){
  }else if(voyage)option('skiff','Ocean chart','Back to your trip',seaChart);
  else option('fish','Walk to Willow Bend','Downstream from the water landing',()=>goTo('fish'));
  note('Legends need a green cast. Each legend can be caught once a year. Copper Tools sells rod upgrades.');
+ note('Tap a fish to see it up close.');
  const list=document.createElement('div');list.className='fishCards';
  for(const id of classic.ids){
   const f=classic.fish[id],n=farm.catches[f.name]||0,best=farm.fishBest[id];
   if(!!f.ocean!==ocean)continue;
   const here=f.spot==null?'':classic.spots[f.spot]+' · ';
   const active=(f.spot<6||f.spot==null||fleet.owned)&&classic.spots.some((_,i)=>classic.available(id,i));
-  const row=document.createElement('article');
-  row.innerHTML='<img alt="" style="'+(n&&f.tint?'filter:'+f.tint:'')+'" src="'+valleyArt[id][2]+'"><div><b>'+(f.legend?'★ ':f.rare?'Rare · ':'')+f.name+'</b><small>'+here+f.where+'</small><small>'+(n?n+' caught'+(best?' · Best '+best+' cm':''):'Undiscovered')+(active?' · Biting now':'')+'</small></div>';
+  const row=document.createElement('button');row.onclick=()=>watchFish(id,panel.scrollTop);
+  row.innerHTML='<img alt="" src="'+valleyArt[id][2]+'"><span><b>'+(f.legend?'★ ':f.rare?'Rare · ':'')+f.name+'</b><small>'+here+f.where+'</small><small>'+(n?n+' caught'+(best?' · Best '+best+' cm':''):'Undiscovered')+(active?' · Biting now':'')+'</small></span>';
   if(!n)row.className='unknown';list.append(row)
  }
  content.append(list)
@@ -116,7 +151,6 @@ function fishPanel(){
   const id=classic.legend(i);
   const button=option('fish',spot,id?'★ '+classic.fish[id].name+' · Cast in green!':bank?bank.fish:['Look beside the lily pads','Cast beyond the shallows','Try the shady bank','Clownfish, tangs and rare parrotfish','Snapper, mackerel and rare swordfish','Tuna, mahi-mahi and rare hammerheads'][i],()=>classic.startLake(i));
   const img=document.createElement('img');img.alt='';img.className='lakeThumb';img.src=valleyArt[id||bank?.art||['koi','trout','bass','clown','sword','hammer'][i]][2];
-  if(id&&classic.fish[id].tint)img.style.filter=classic.fish[id].tint;
   button.firstChild.replaceWith(img)
  });
  if(ocean)note('Megalodon  ·  The Trench, 7–10 PM. Star rod '+(farm.rod===2?'✓':'needed')+'  ·  Ocean species '+Math.min(3,seaCount())+'/3. Cast in green and release during its powerful pulls.');

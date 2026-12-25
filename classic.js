@@ -66,19 +66,18 @@ native.forEach((id,i)=>{
  const f=lakeFish[id];
  f.name??=['Rainbow trout','Sunfish','Starfin'][i];f.value=classicValues[i];
 });
-const pictures=['trout','trout','goldfish','carp','perch','goldfish','catfish','whitefish','whitefish','pike','koi','thunderfin','emberhart','aurora'];
+const statModels=['trout','trout','goldfish','carp','perch','goldfish','catfish','whitefish','whitefish','pike','koi','thunderfin','emberhart','aurora'];
 const habitats=[1,0,2,0,2,0,1,2,0,1,0,1,2,1];
 const hints=['Any time',...seasons,'Before 10 AM','After 6 PM','Rain','Snow','Thunderstorms',...seasons.map(n=>n+' · Star rod at dawn, after 6 PM or in bad weather')];
 fishTypes.forEach(([name,value],n)=>{
  if(n===1)return;
- const id='river'+n,ref=lakeFish[pictures[n]];
+ const id='river'+n,ref=lakeFish[statModels[n]];
  lakeFish[id]={name,value,min:ref.min,range:ref.range,cycle:ref.cycle,pace:ref.pace,spot:habitats[n],local:n,legend:n>=10,where:hints[n]};
- lakeFish[id].tint=['saturate(.23)','none','hue-rotate(165deg)','sepia(.48)','hue-rotate(145deg)','hue-rotate(-25deg)','hue-rotate(40deg)','sepia(.54)','hue-rotate(-45deg)','hue-rotate(195deg)','hue-rotate(35deg)','hue-rotate(175deg)','hue-rotate(-25deg)','hue-rotate(-62deg)'][n];
- ART[id]=ART[pictures[n]]
 });
 Object.assign(lakeFish,oceanFish);
 const speciesIds=Object.keys(lakeFish),legends=speciesIds.filter(k=>lakeFish[k].legend);
 for(const [id,f] of Object.entries(lakeFish)){
+ ART[id]=[260,144,shoal.uri(id)];
  goods[id]=f;extras[f.name]={price:f.value,icon:'fish'}
 }
 function fishActive(id,spot,day=S.day,minute=S.minute){
@@ -139,12 +138,16 @@ function hookFish(){
    tension:10,time:0,slips:0,rest:false});
  return true
 }
+// Keep the camera pulse and tension changes on the same three beats.
+const megPulls=[[.91,1.62],[2.19,2.79],[3.85,4.86]];
+function megPulse(time){
+ const t=time%5.2;
+ for(const [a,b] of megPulls)if(t>a&&t<b)return Math.sin(Math.PI*(t-a)/(b-a));
+ return 0
+}
 function fishPull(f){
  const cycle=lakeFish[f.id].cycle;
- if(f.id==='meg'){
-  const t=f.time%5.2;
-  return t>.91&&t<1.62||t>2.19&&t<2.79||t>3.85&&t<4.86
- }
+ if(f.id==='meg')return megPulse(f.time)>0
  const phase=f.time%cycle;
  return phase>cycle*.48&&phase<cycle*.78
 }
@@ -237,7 +240,7 @@ const lakeGame=(()=>{
  const dialog=$('#angler'),pond=$('#pond'),scene=$('#fishScene'),play=$('#fishPlay'),
   press=$('#fishPress'),leave=$('#fishLeave'),live=$('#fishLive');
  const {sin,cos,PI}=Math,ink='#522a1c',ivory='#fff8dc',ocean='#073958';
- const species=[...native,...Object.keys(oceanFish)],spots=lakeSpots;
+ const spots=lakeSpots;
  let W,H,left,right,top,bottom,minHit,wide,cx,deck,exitBox,actionBox,gauge,spot=1,phase=0,local=0,
   owner=null,held=false,prize=null,info='',mode='',calm=false;
  const edge=(color,n,more='')=>'stroke="'+color+'" stroke-width="'+n+'" stroke-linejoin="round" stroke-linecap="round" '+more;
@@ -245,11 +248,14 @@ const lakeGame=(()=>{
  const cap=(x,y,t,size,fill=ink,extra='')=>'<text x="'+N(x)+'" y="'+N(y+size*.345)+'" text-anchor="middle" font-size="'+size+'" fill="'+fill+'" '+extra+'>'+t+'</text>';
  const ring=(x,y,rx,ry,color,w=1,alpha=1)=>'<ellipse cx="'+N(x)+'" cy="'+N(y)+'" rx="'+N(rx)+'" ry="'+N(ry)+'" fill="none" stroke="'+color+'" stroke-width="'+w+'" opacity="'+N(alpha)+'"/>';
  const spin=(x,y,angle,body,k=1)=>'<g transform="translate('+N(x)+' '+N(y)+') rotate('+N(angle)+') scale('+N(k)+')">'+body+'</g>';
- const fishArt=(key,x,base,w,h=w)=>{
-  const local=lakeFish[key]?.local;
-  if(local==null)return art(key,x,base,w,h).replace('#tex-','#angler-');
-  return art(pictures[local],x,base,w,h,'style="filter:'+lakeFish[key].tint+'"').replace('#tex-','#angler-')
- };
+ const fishArt=(key,x,base,w,h=w)=>art(key,x,base,w,h).replace('#tex-','#angler-');
+ function showFish(id){
+  if(scene.querySelector('#angler-'+id))return;
+  // Only the current species needs an articulated rig and a status icon.
+  scene.querySelector('#fishRig')?.remove();
+  scene.querySelector('#fishIcon')?.remove();
+  scene.insertAdjacentHTML('beforeend',shoal.rig(id)+'<defs id="fishIcon"><image id="angler-'+id+'" width="1" height="1" preserveAspectRatio="none" xlink:href="'+ART[id][2]+'"/></defs>')
+ }
  const url=k=>'url(#angler-'+k+')';
  function background(){
   let defs='';
@@ -257,7 +263,8 @@ const lakeGame=(()=>{
   defs+=grad('paper',['#fff8ce','#ffd78c'])+grad('blue',['#2185a2','#07496b'])+grad('wood',['#e89142','#a34424'])+
    grad('leaf',['#55e8b6','#0eac89','#008875'])+grad('hot',['#ffad43','#e34423'])+grad('gold',['#fff589','#ffb117'])+
    grad('green',['#bafc59','#42c631'])+grad('float',['#ff8057','#e42319']);
-  for(let k of ['rod','trophy',...species])defs+='<image id="angler-'+k+'" width="1" height="1" preserveAspectRatio="none" xlink:href="'+ART[k][2]+'"/>';
+  defs+=gradient('angler-aura',[[0,'#fff8bd',1],[.45,'#a0fff7',.79],[1,'#55f3fb',0]],true);
+  for(let k of ['rod','trophy'])defs+='<image id="angler-'+k+'" width="1" height="1" preserveAspectRatio="none" xlink:href="'+ART[k][2]+'"/>';
   if(spot>=3){scene.innerHTML='<defs>'+defs+'</defs>'+oceanView(W,H,spot);return}
   let width=X(W,H*1.63),height=X(H,W/2.03),x=(W-width)*[.018,.49,.982][spot];
   scene.innerHTML='<defs>'+defs+'</defs><image x="'+N(x)+'" y="0" width="'+N(width)+'" height="'+N(height)+'" preserveAspectRatio="none" xlink:href="'+LAKE[2]+'"/>'
@@ -333,10 +340,10 @@ const lakeGame=(()=>{
   return o
  }
  // The tip and the metal guides follow the same bent curve, including during a surge.
- function pole(bx,by,t,force,air){
-  const dy=deck[1]-top,tipX=cx+(right-left)*.17+sin(t*3)*2+air*29-force*13,
-   tipY=top+dy*(.32+.09*force)-air*25,
-   tailX=W+26,tailY=deck[1]+(wide?4:47),ctrlX=W*.91,ctrlY=tipY-29+force*10;
+ function pole(bx,by,t,force,air,mega=false){
+  const dy=deck[1]-top,tipX=cx+(right-left)*(mega?.398:.17)+sin(t*3)*2+air*29-force*13,
+   tipY=top+(mega?55:dy*(.32+.09*force))-air*25,
+   tailX=W+26,tailY=deck[1]+(wide?4:47),ctrlX=W*(mega?.983:.91),ctrlY=tipY-29+force*10;
   function p(a){
    const v=1-a;
    return [N(v*v*tipX+2*v*a*ctrlX+a*a*tailX),N(v*v*tipY+2*v*a*ctrlY+a*a*tailY)]
@@ -366,6 +373,45 @@ const lakeGame=(()=>{
    o+=spin(x+dx*(.35+.9*p)*k,y-(4*p*(1-p)*(12+(j*23)%48)-6)*k,dx*.75,
     ellipse(0,0,2.7,5,'#ccfcff',1-p)+ellipse(0,-2,1.7,2,'white',1-p),k)
   }
+  return o
+ }
+ // Project a rig and its line attachment with the same scale and rotation.
+ function breach(f,x,y,size,angle,t,pull,mega){
+  const k=N(size/260),rad=angle*PI/180,[u,v]=shoal.lip(f.id),h=130-u,dy=v-72;
+  const bx=x+k*(h*cos(rad)-dy*sin(rad)),by=y+k*(h*sin(rad)+dy*cos(rad));
+  const fig=shoal.pose(f.id,t,calm,pull);
+  let o=spin(x,y,angle,'<g transform="scale(-1 1) translate(-130 -72)">'+fig+'</g>',k);
+  o+=pole(bx,by-15,t,f.tension/100||0,0,mega)+float(bx,by,t,mega?.47:.52);
+  return o
+ }
+ function giant(f,bite,t){
+  const w=right-left,h=deck[1]-top-90,mid=top+48+h/2;
+  const pull=!bite&&fishPull(f),clock=calm||bite?0:f.time;
+  // The camera pushes in on the hook and surges with the three actual pulls.
+  const entry=calm||bite?0:X(0,1-clock/.82),rush=megPulse(clock);
+  const lift=entry*sin(entry*PI),tilt=wide?6:M(52,Math.atan(h/w)*45);
+  const angle=-tilt+(calm?0:sin(t*2.5)*3-9*lift-4*rush);
+  const size=M(w*(wide?.84:1.07),h*(wide?2.10:1.12))*(bite?.73:1+.39*lift+.094*rush+.04*f.progress/100);
+  const x=M(cx-(wide?.028:.061)*w+sin(t*1.9)*w*.024-lift*w*.065,right-size*.49*cos(angle*PI/180)-24);
+  const y=mid+h*(.025+entry*.14-.15*lift+sin(t*3)*.024);
+  const foam=mid+h*.32;
+  let o=rect(0,0,W,H,0,'#031536','opacity=".26"');
+  o+=ellipse(cx,foam,w*.47,h*.107,'#00112f',.48);
+  for(let j=0;j<4;j++){
+   const p=(j*.25+t*.71)%1;
+   o+=ring(cx,foam,w*(.17+p*.45),h*(.04+p*.11),'#baf8ff',4,1-p)
+  }
+  o+=ellipse(x,y,size*.52,size*.215,url('aura'),.78);
+  if(!calm){
+   for(let j=0;j<22;j++){
+    const p=(j*.27+t*.88)%1,r=(j*37%11+1)/12,xx=cx+w*(j%2?1:-1)*(.12+r*.3+p*.1);
+    const yy=foam-4*p*(1-p)*h*(.07+r*.34+lift*.42);
+    o+=spin(xx,yy,(j%2?1:-1)*30,ellipse(0,0,3,7,'#c5ffff',1-p)+ellipse(1,-2,2,3,'white',1-p),.8+r)
+   }
+  }
+  o+=breach(f,x,y,size,angle,t,pull,true);
+  if(!calm)o+=splashes(x-size*.24,foam,t,1.2+lift)+splashes(cx+w*.22,foam,t+.3,.92);
+  if(bite)o+=pill(cx-46,top+52,92,32,'hot')+cap(cx,top+68,'Bite!',20,ivory);
   return o
  }
  function water(f,stage){
@@ -398,17 +444,31 @@ const lakeGame=(()=>{
    o+=ring(x,y,r,r*.245,'#dffeff',2.4-p,1-p)+ring(x,y+1,r+3,r*.245,'#19f0ef',1,.61-p*.6)
   }
   let bx=x+air*(W*.81-x),by=y-air*(d*.31)-sin(PI*air)*d*.29;
-  if(fight||bite){
-   let size=M((right-left)*.36,d*(bite?.406:.48),181)*(.78+a*.35),jump=calm?0:Math.abs(sin(t*3.2))*(fight?19:9);
-   if(f.id==='meg')size*=1.43;
-   const portraitFish='<g transform="scale(-1 1)">'+fishArt(f.id,0,8,size,size*.79)+'</g>';
-   o+=ellipse(x,y+6,size*.47,11,'#00354e',.56)+spin(x,y+4-jump,5+sin(t*4.4)*9,portraitFish);
-   o+=splashes(x,y,t,wide?.78:1);
-   bx+=size*.41;by+=3;
+  if(f?.id==='meg'){
+   if(fight||bite)return o+giant(f,bite,t);
+   const p=calm?.5:clamp(1-(f.at-S.elapsed)/X(.1,f.at-(f.castTime??f.at-4)),0,1);
+   const sx=cx+(right-left)*(.82-p*1.15);
+   o+=spin(sx,y+24,4,'<g transform="scale(1 .48) translate(-130 -72)" opacity=".57">'+
+    path('M4 72Q55 12 190 67L251 13L229 73L246 123L190 79Q145 99 112 96L151 141L76 101Q22 99 4 72','#001531')+'</g>',(right-left)/246);
+   o+=spin(sx,y,0,path('M-39 0Q-29-44 21-59Q9-32 37 0','#0c3049',edge('#1f5362',3))+wire('M-46 1Q-15-3 42 0','#dcffff',3),.57+p*.47)
   }
-  o+=pole(bx,by-(fight||bite?22:31),t,force,air);
-  o+=float(bx,by,t,bite||fight?.73:1);
-  if(!air)o+=wire('M'+N(bx-18)+' '+N(by+1)+' q17 4 36 0','#e9ffff',2.6);
+  if(fight||bite){
+   const profile=lakeFish[f.id],pull=fight&&fishPull(f);
+   const [dx,dy,angle]=shoal.swim(f.id,t,calm);
+   const size=M((right-left)*.44,d*.54,233)*(.84+a*.29)*(profile.legend?1.15:1);
+   const xx=clamp(x+dx,left+size*.46,right-size*.5-12);
+   const yy=clamp(y-size*.17+dy,top+59+size*.28,deck[1]-47-size*.27);
+   o+=ellipse(xx,y+6,size*.47,11,'#00354e',.56);
+   if(profile.legend||profile.rare){
+    o+=ellipse(xx,yy,size*.65,size*.4,url('aura'),.9);
+    for(let i=0;i<6;i++)o+=glint(xx+cos(i*1.04+t)*size*.51,yy+sin(i*1.04+t)*size*.26,4+sin(i+t*4)*2)
+   }
+   o+=breach(f,xx,yy,size,-11+angle,t,pull,false);
+   if(!calm)o+=splashes(xx,yy+size*.2,t,wide?.78:1)
+  }else{
+   o+=pole(bx,by-31,t,force,air)+float(bx,by,t,1);
+   if(!air)o+=wire('M'+N(bx-18)+' '+N(by+1)+' q17 4 36 0','#e9ffff',2.6)
+  }
   if(aim||wait||bite){
    let text=aim?spots[spot]:bite?'Bite!':lakeFish[f.id].legend?'Legend!':f.good?'Great cast!':'Line out!';
    let w=bite?89:139,yy=aim||wait?y-80:y-M((right-left)*.3,d*.4,147)-39;
@@ -472,7 +532,7 @@ const lakeGame=(()=>{
   o+=rect(16,60,310,163,19,url('blue'),edge(ink,3));
   let rays='';
   for(let i=0;i<14;i++)rays+=spin(171,141,360*i/14,path('M0 0 L-8 -77 Q0 -87 8 -77Z','#8cfff3','opacity=".14"'));
-  o+=rays+ellipse(171,190,78,10,'#052642',.48)+fishArt(id,171,191,166,123);
+  o+=rays+ellipse(171,190,78,10,'#052642',.48)+'<image width="'+(id==='meg'?282:213)+'" height="151" x="'+(id==='meg'?30:64.5)+'" y="58" xlink:href="'+shoal.uri(id,!calm)+'"/>';
   for(let [x,y,r] of [[84,105,9],[263,129,10],[65,162,5],[279,95,5]])o+=glint(x,y,r);
   for(let j=0;j<3;j++)o+=burstStar(171+49*(j-1),213-(j===1?9:0),j===1?26:21,j<stars);
   let detail=record?'New best!':'Best '+S.fishBest[id]+' cm';
@@ -502,6 +562,7 @@ const lakeGame=(()=>{
  function paint(){
   if(!dialog.open)return;
   const stage=current(),f=S.fish;
+  if(prize||f)showFish(prize?.id||f.id);
   let view=prize?result():water(f,stage)+status(f,stage)+control(f,stage);
   if(!prize){const k=stage==='aim'?lakeLegend(spot):lakeFish[f.id].legend?f.id:null;
    let desc=k?'Legendary · '+goods[k].name:dateInfo().name+' · '+weatherNames[sky()]+' · '+timeString();
@@ -527,7 +588,7 @@ const lakeGame=(()=>{
    case 'landed':if(!catchLimit())return stop();prize=null;phase=local=0;break;
    case 'aim':cast(spot,aimValue());sound.play("water",.48);save();break;
    case 'wait':return;
-   case 'bite':hookFish();save();break;
+   case 'bite':hookFish();if(S.fish?.id==='meg')sound.play('water',.75);save();break;
    case 'fight':
     owner=token;held=true;break
   }

@@ -227,6 +227,7 @@ Tap a pasture animal or choose **Backpack → Visit the barn → Animal care**. 
 Tap the clock for weather and the village calendar. Each season lasts seven days. Clover Seeds offers spring radishes, summer strawberries, autumn pumpkins and winter cabbages alongside year-round crops. You keep unused seeds. Rain and storms water crops automatically. Snow still needs watering.
 
 - **Fishing** — Choose **Backpack → Willow Bend**. Pick Lily Cove, Deep Water or The Reeds. Cast in green, hook when the float dips, then hold to reel and release before the line goes red. Return to the same waters to resume an unfinished catch that day.
+- **Fish portraits** — Tap a fish in either journal to see it swim. Use the arrows to browse the other species. Previewing a fish leaves your catch record untouched. The Megalodon casts a shadow before it bites, then breaches and lunges with its three pulls. Reduced motion keeps the artwork still.
 - **Fish journal** — Discover 28 freshwater and 22 ocean species, including 12 legends in all. Check the spot, season, hour and weather. Cast in green for legends, which can be caught once per year each. Five need the Star rod. Upgrade at Copper Tools to go from four to five and then six catches per day.
 - **Village life** — Each neighbour has an annual birthday and a new request each season. Bring the requested item for coins and friendship. On the seventh day visit the fountain in town and play the lantern memory game to earn a ribbon and 25 coins.
 
