@@ -134,17 +134,15 @@ function cosyHouse(g){
    tube(g,j%2?0xf57047:0xff9162,x,2.388,-3.692,.147,.115,2.01,9);
    tube(g,honey,x,2.082,-3.692,.152,.152,.145,9)
   }
-  pot(g,s*1.203,0,-3.25,.693);
+  if(s<0)pot(g,s*1.203,0,-3.25,.693);
   
  }
  rod(g,timber,[-4.442,3.454,-3.672],[-1.298,3.454,-3.672],.053);
- for(let j=-2;j<=2;j++)for(let k=0;k<5;k++)if((j+k)%2===0){
-  box(g,0xffe694,-3.125+j*.51,1.097,-2.088+k*.48,.186,.012,.186).rotation.y=.785
- }
+
  for(let j=0;j<2;j++){
   rod(g,timber,[-.245,.097,-3.105+j*.083],[.239,.142,-3.074-j*.128],.09)
  }
- for(let j=0;j<3;j++)box(g,[0xffc947,0x438999,0xd84833][j],3.712,1.019+j*.114,-.251,.583,.108,.37).rotation.y=.43*j
+
 }
 function indoorBackdrop(){
  const c=document.createElement('canvas');c.width=512;c.height=512;

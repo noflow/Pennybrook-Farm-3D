@@ -136,7 +136,7 @@ let doorMotion=null,closingDoor=null,landedAt=-2;
 function swingDoor(id,k){
  for(const {pivot,side} of hinges[id])pivot.rotation.y=side*k*(id==='barn'?1.45:1.48)
 }
-function openDoor(id){
+function openDoor(id,homeTask){
  if(doorMotion||room||panel.open)return;
  if(closingDoor){swingDoor(closingDoor.id,0);closingDoor=null}
  stopMoving();work=null;lift=rise=0;active=null;
@@ -148,7 +148,7 @@ function openDoor(id){
  else{start.z+=barn?1.15:1.227;start.x+=barn?0:.456}
  const waiting=start.clone();
  if(shop)waiting.x-=1.08;else waiting.z+=1.06;
- doorMotion={id,shop,origin,start,target,waiting,dogStart:dogPos.clone(),turn:heading,elapsed:0,approach:clamp(dist(pos,start)/4,.13,.53)};
+ doorMotion={id,homeTask,shop,origin,start,target,waiting,dogStart:dogPos.clone(),turn:heading,elapsed:0,approach:clamp(dist(pos,start)/4,.13,.53)};
  if(!quietMotion.matches){autoYaw=shop?-1.02:.63;pitch=.295}
  $('#hud').inert=true;$('#markers').hidden=true;
  targetRing.visible=drops.visible=false;reward=null;gesture.hidden=true
@@ -181,6 +181,7 @@ function stepThrough(dt){
  if(t>=1){
   swingDoor(id,0);doorMotion=null;enterRoom(id);
   $('#hud').inert=false;$('#markers').hidden=false;
+  if(m.id==='home'&&m.homeTask)beginHomeTask(m.homeTask);
   canvas.style.opacity='';canvas.animate([{opacity:0},{opacity:1}],{duration:quietMotion.matches?50:203})
  }
 }

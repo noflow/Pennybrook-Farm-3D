@@ -72,6 +72,17 @@ Open **Backpack → Gather & craft → Build a workshop** or press **R** for the
 - Make a water flask for two extra pours per refill. Craft a cedar chair, a marina fence, a rose arch, a picnic table or a star tile once to use it repeatedly in **Design**.
 - Turn two berries, two mushrooms and one wildflower into a forest hamper. Rosie pays **28 coins** per hamper at Harvest Market. **Sell all** keeps your raw materials and tools.
 
+## Inside the farmhouse
+
+Open **Backpack → My farmhouse** to go straight to the kitchen, get a meal or decorate. You can also walk in and tap the steaming pot, table, wardrobe or bed.
+
+- Tap **Furnish** inside the house. Drag pieces, or select one and tap a new spot. Mint dots suggest where the piece might fit. Use **Turn**, **Put away** and **Undo** to try new layouts. **Walls** and **Floors** preview four finishes each. **Save** keeps the layout. **Cancel** leaves your old room in place.
+- You start with a bed, a table, a plant and a rug. The stove, wardrobe and fireplace stay in place. Keep a path to the bed and door. Rugs can go under furniture.
+- Use the **Furniture** tab at the workshop bench to craft a cedar chair, meadow sofa, story shelf, pantry chest, honey lamp or sunset rug. You learn a reusable pattern the first time you craft it. The cedar chair also works outdoors. The bed, table, daisy rug and pantry chest each have one spot in your home.
+- Tap the stove to see all 12 recipes. Green cards show meals you can make now. Start with one harvested carrot for a roast, or combine a tomato and an egg for an omelette. Add each ingredient, then finish and serve. Closing the pot early keeps the ingredients.
+- Eat a packed meal at the table or in **My meals** to get one extra crop the next time you harvest a ripe plant. Save up to three bonuses. You can also sell meals at Harvest Market.
+- Craft and place a pantry chest to store ingredients. **Sell all** leaves stored ingredients alone. Cooking uses your bag first and then the chest. Putting the chest away keeps its contents until you place it again.
+
 ## Animal life
 
 Tap a pasture animal or choose **Backpack → Visit the barn → Animal care**. The animals come inside at 7 PM. A barn visit also calls them into their stalls during the day.

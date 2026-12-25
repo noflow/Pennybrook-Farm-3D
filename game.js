@@ -156,6 +156,7 @@ function tapWorld(x,y){
  if(dogHit.visible&&Math.hypot(x-dogHit.x,y-dogHit.y)<clamp(innerHeight/zoom*.47,26,76)){
   petPanel('dog');return
  }
+ if(room?.id==='home'&&tapFitting(x,y))return;
  if(tapGather(x,y))return;
  if(!room&&pos.x<-13&&tapTree(x,y))return;
  if(!room&&pos.x>14){
@@ -181,6 +182,7 @@ function tapWorld(x,y){
   if(a.visible&&Math.hypot(a.x-x,a.y-y)<26){travel(s);return}
  }
  for(const s of places){
+  if(room?.id==='home'&&s.anchor)continue;
   if(s.kind==='gather'||s.kind==='tree'||s.kind==='plot'||s.livestock||s.kind==='festival'&&!fairDay())continue;
   if(s.kind==='keeper'||s.kind==='friend'){
    const npc=activePeople.find(n=>n.s===s),v=npc.a.root.position;
@@ -235,7 +237,7 @@ canvas.onpointerup=e=>{
 canvas.onpointercancel=canvas.onlostpointercapture=e=>touches.delete(e.pointerId);
 canvas.onwheel=e=>{zoom=clamp(zoom+e.deltaY*.008,4.6,11);e.preventDefault()};
 addEventListener('keydown',e=>{
- if(studio||classic.active||doorMotion||panel.open||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(interiorEdit||studio||classic.active||doorMotion||panel.open||e.altKey||e.ctrlKey||e.metaKey)return;
  const k=e.key.toLowerCase();
  if([' ','e','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
  keys.add(k);
@@ -547,10 +549,11 @@ let lastFrame=0,dirty=true;
 function frame(now){
  const dt=clamp((now-(lastFrame||now-16))/1000,.001,.09);lastFrame=now;
  if(!document.hidden){
+  if(interiorEdit){paintInterior();requestAnimationFrame(frame);return}
   if(studio){paintStudio();requestAnimationFrame(frame);return}
   if(classic.active)classic.tick(dt);
   else if(!panel.open)update(dt);
-  if(!classic.active&&(!panel.open||dirty)){renderer.render(scene,camera);dirty=false}
+  if(!interiorEdit&&!classic.active&&(!panel.open||dirty)){renderer.render(scene,camera);dirty=false}
  }
  requestAnimationFrame(frame)
 }
@@ -563,7 +566,7 @@ if(doors[farm.room])selectRoom(farm.room);else selectSurface(null,blockers);
 const valid=canWalk(farm.x,farm.z);
 warp(valid?farm.x:room?0:farmX,valid?farm.z:room?2.348:5.65,farm.angle,room?0:farm.yaw);
 resize();
-addEventListener('resize',()=>{resize();if(studio)studio.redraw=true;else view(.001);dirty=true});
+addEventListener('resize',()=>{resize();if(studio)studio.redraw=true;else if(interiorEdit)interiorEdit.redraw=true;else view(.001);dirty=true});
 view(.016);light();
 for(const o of occluders)o.o.visible=true;
 if(room)renderer.shadowMap.needsUpdate=false;

@@ -1,7 +1,7 @@
 'use strict';
 const offers={fields:['sprout','Fields'],tree:['apple','Tree'],fish:['fish','Fish'],orchard:['apple','Trees'],festival:['star','Fair'],water:['can','Refill'],trail:['compass','Explore'],home:['home','Enter'],barn:['barn','Enter'],
  seeds:['sprout','Enter'],produce:['basket','Enter'],tools:['can','Enter'],bed:['moon','Sleep'],
- wardrobe:['hat','Dress'],exit:['exit','Exit'],feed:['heart','Feed']};
+ stove:['cookpot','Cook'],chest:['chest','Store'],dining:['supper','Eat'],wardrobe:['hat','Dress'],exit:['exit','Exit'],feed:['heart','Feed']};
 function townOffer(s){
  const maker=gatherOffer(s);if(maker)return maker;
  if(s.kind==='friend'||s.kind==='keeper'){
@@ -62,6 +62,7 @@ function bagPanel(){
  note('Seeds  ·  '+stockText());
  note('Harvest  ·  '+(items()||'Your basket is empty.'));
  option('axe','Gather & craft',craft.built?'Materials, tools and recipes':'Build a workshop  ·  '+owned('wood')+'/6 wood  ·  '+owned('rock')+'/4 stone',()=>craftBook());
+ option('home','My farmhouse','Kitchen, meals and furniture'+(farm.fullHarvests?'  ·  '+farm.fullHarvests+' bonus harvests':''),cottageMenu);
  option('build','Design farm','Move buildings, lay paths and decorate',openStudio);
  option('compass','Explore the valley',foundCount()+' of 3 landmarks discovered',trailPanel);
  option('home','Farm projects','Upgrade your house and barn or expand your land',projectPanel);

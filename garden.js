@@ -221,8 +221,10 @@ function workBed(s){
  if(!b){seedPanel(i);return}
  const seed=seeds[b.id];
  if(ready(b)){
-  perform(s,'harvest');farm.goods[b.id]++;farm.harvest++;farm.beds[i]=null;
-  tell('+1 '+seed.name+' in your bag',seed.icon)
+  perform(s,'harvest');const amount=farm.fullHarvests>0?2:1;
+  if(amount===2)farm.fullHarvests--;
+  farm.goods[b.id]+=amount;farm.harvest++;farm.beds[i]=null;
+  tell('+'+amount+' '+seed.name+(amount===2?'  ·  Meal bonus!':' in your bag'),seed.icon)
  }else if(!b.wet){
   if(!farm.water){riverPanel();return}
   perform(s,'water');farm.water--;b.wet=true;
@@ -242,9 +244,12 @@ function chore(s){
   tell('Tap a gold-banded tree or a rock to gather.','axe');return
  }
  if(s.kind==='plot')workBed(s);
- if(doors[s.kind])return openDoor(s.kind);
+ if(doors[s.kind])return openDoor(s.kind,s.homeTask);
  if(s.kind==='exit')return leaveRoom();
  if(s.kind==='bed')return sleepPanel();
+ if(s.kind==='stove')return kitchenPanel();
+ if(s.kind==='chest')return pantryPanel();
+ if(s.kind==='dining')return mealsPanel();
  if(s.kind==='wardrobe')return dressPanel();
  if(s.kind==='friend'||s.kind==='keeper')return talk(s.index);
  if(s.kind==='trail')return visitLandmark(s.index);

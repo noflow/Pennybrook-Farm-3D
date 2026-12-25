@@ -75,19 +75,9 @@ function roomShell(g,id,color){
 }
 function insideHouse(g){
  cosyHouse(g);
- cabinet(g,3.246,-3.607,'home');
+ kitchenFittings(g);
  windowBox(g,-2.862,2.481,-4.01,2.215,1.695,false);
- pot(g,4.371,0,2.634,1.663);
- rug(g,.682,.089,3.53,3.213,0x399897);
- for(let s of [-1,1]){
-  box(g,timber,-3.125,.553,-1.59+s*1.672,2.668,s===1?1:1.98,.153);
-  for(let b of [-1,1])box(g,honey,-3.125+b*1.299,.619,-1.59+s*1.674,.183,s===1?1.23:2.088,.229)
- }
- box(g,white,-3.125,.785,-1.59,2.577,.513,3.323);
- oval(g,white,-3.125,1.082,-2.759,1.835,.45,.807);
- for(let j=-2;j<=2;j++)for(let k=0;k<5;k++)box(g,(j+k)%2?0xf36849:0xffac71,-3.125+j*.51,1.037,-2.088+k*.48,.509,.106,.479);
- box(g,cream,-3.125,1.124,-2.019,2.563,.114,.322);
- block(-3.125,-1.59,2.761,3.56);spot('bed',-3.031,.716,1.616,1.168);
+ // The bed, rug and other furniture belong to the saved layout.
  // A kettle by the brick hearth.
  for(let i=0;i<9;i++)for(let j=-1;j<=1;j++){
   if(i<3&&j===0)continue;
@@ -99,10 +89,7 @@ function insideHouse(g){
  tube(g,cream,0,2.27,-3.236,.386,.386,.084,24).rotation.x=pi/2;
 
  block(0,-3.58,2.1,1);
- tube(g,0x8f522d,3.427,.453,-.637,.218,.462,.913);
- tube(g,honey,3.427,.924,-.637,1.013,1.007,.134,16);pot(g,3.372,1.021,-.724,.723);
- block(3.427,-.637,1.984,1.936);
- spot('wardrobe',2.358,-2.222,1.564,1.204)
+
 }
 function insideBarn(g,root){
  windowBox(g,0,2.773,-4.02,2.422,1.838,false);
@@ -162,7 +149,12 @@ function buildRoom(id){
  blockers=[];places=[];
  if(id!=='mine')roomShell(g,id,d?.paint||(id==='home'?0x56a297:0xbf4d36));
  let tick=null;
- if(id==='home'){insideHouse(g);tick=hearthDetails(root)}
+ let interior;
+ if(id==='home'){
+  insideHouse(g);interior=fitCottage(root);
+  const clockTick=hearthDetails(root),steam=stoveSteam(root);
+  tick=t=>{clockTick(t);steam(t)}
+ }
  else if(id==='barn')tick=insideBarn(g,root);
  else if(id==='workshop')workroom(g,root);
  else if(id==='mine')mineroom(g,root);
@@ -170,7 +162,7 @@ function buildRoom(id){
  bake(g,false);g.children[0].receiveShadow=false;
  if(id==='home')housePaint(g);
  root.visible=false;
- return {id,root,people,places,blockers,tick,lights:indoorLights(root,id)}
+ return {id,root,people,places,blockers,tick,interior,lights:indoorLights(root,id)}
 }
 function selectRoom(id){
  if(room)room.root.visible=false;
@@ -185,6 +177,7 @@ function selectRoom(id){
  scene.background=room?roomBackdrop:null;
  scene.fog.density=room?.006:.022;
  farm.room=id||null;selectSurface(farm.room,blockers);
+ $('#furnish').hidden=id!=='home';
  active=null;dirty=true;resize()
 }
 function enterRoom(id){
@@ -204,9 +197,9 @@ function leaveRoom(){
  saveFarm()
 }
 function indoorView(){
- const f=camera.aspect<1?(room.id==='mine'?clamp(.84/camera.aspect,1.35,2.1):1.35):1;
+ const f=room.id==='home'?clamp(1.04/camera.aspect,1,2.42):camera.aspect<1?(room.id==='mine'?clamp(.84/camera.aspect,1.35,2.1):1.35):1;
  const h=clamp(zoom/7.6,.8,1.38)*f;
- const x=pos.x*(camera.aspect<1?.8:.29),z=pos.z*.35;
+ const x=pos.x*(room.id==='home'?.16:camera.aspect<1?.8:.29),z=pos.z*.35;
  camera.position.set(x,1.18+7.65*h,z+9.073*h);
  camera.lookAt(x,1.155,z);camera.updateMatrixWorld();
  targetRing.visible=!!destination;

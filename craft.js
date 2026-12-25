@@ -117,7 +117,7 @@ function showResource(k,back){
 }
 function craftBook(page='bag'){
  dialog('Gather & craft','axe','kit');
- tabRow({bag:'Materials',plans:'Projects',tools:'Tools'},page,craftBook);
+ tabRow({bag:'Materials',plans:'Projects',furniture:'Furniture',tools:'Tools'},page,craftBook);
  if(page==='bag'){
   if(!craft.built)option('workshop','Build a workshop',owned('wood')+' / 6 wood  ·  '+owned('rock')+' / 4 stone',sitePlan);
   else option('workshop',room?.id==='workshop'?'Use the workbench':'Visit the workshop','Make new gear and garden designs',workshopTrip);
@@ -125,9 +125,12 @@ function craftBook(page='bag'){
   supplyGrid();
   option('mine','Starfall Mine','Copper, iron and gold  ·  North of the orchard',()=>goTo('mine'));
   option('wood','Cedar Woods','Head west past the orchard for trees and rocks',()=>goTo('woods'))
- }else if(page==='plans'){
+  }else if(page==='plans'||page==='furniture'){
+  const indoor=page==='furniture';
+  if(indoor)option('sofa','Furnish the house','Move furniture and change colours',()=>homeTrip('furnish'));
   if(!craft.built)option('workshop','Build a workshop','Start here  ·  6 wood and 4 stone',sitePlan);
-  for(const [k,[label,cost,desc]] of Object.entries(craftRecipes)){
+  for(const [k,[label,cost,desc]] of Object.entries(indoor?indoorRecipes:craftRecipes)){
+   if(!indoor&&indoorRecipes[k]&&k!=='chair')continue;
    const done=craft.made[k]&&k!=='hamper';
    option(k,label+(done?'  ✓':''),done?desc:costLabel(cost),()=>recipePage(k))
   }
@@ -166,14 +169,17 @@ function sitePlan(){
  option('bag','Materials','Check your supplies',()=>craftBook())
 }
 function recipePage(k){
- const gear=k==='axe'||k==='pickaxe',level=craft[k],category=gear?'tools':'plans';
+ const gear=k==='axe'||k==='pickaxe',level=craft[k],category=gear?'tools':indoorRecipes[k]?'furniture':'plans';
  if(gear&&level>=3)return craftBook('tools');
  const metal=['copper','iron','gold'][level];
  const [title,cost,desc]=gear?[ranks[level+1]+(k==='axe'?' axe':' pickaxe'),{[metal]:3,wood:level+2,rock:level+1},k==='axe'?'Gather more wood from each cedar.':level<2?'Break '+(level?'gold':'iron')+' seams and collect more from each rock.':'Gather the most ore with a single swing.']:craftRecipes[k];
  dialog(title,k,'kit');note(desc);
  if(!gear&&k!=='hamper'&&craft.made[k]){
   if(k==='flask')note('Equipped  ·  Your can holds '+capacity()+' pours.');
-  else option(k,'Place in Design','Use your design as many times as you like',()=>designNew(k))
+  else{
+   if(indoorRecipes[k])homeDesignLink(k);
+   if(craftPieces.includes(k))option(k,'Place in Design','Use your design as many times as you like',()=>designNew(k))
+  }
  }else{
   supplyGrid(cost);
   if(!craft.built)option('workshop','Build a workshop','Make projects at the workbench',sitePlan);
@@ -192,6 +198,7 @@ function recipePage(k){
     if(k==='flask')farm.water=capacity()
    }
    saveFarm();dialog(title+' ready!',k,'kit');note(desc);
+   if(indoorRecipes[k])homeDesignLink(k);
    if(craftPieces.includes(k))option(k,'Place in Design','Your new design is reusable',()=>designNew(k));
    if(k==='hamper')option('basket','Harvest Market','Sell your hamper to Rosie',()=>goTo('produce'));
    if(gear){
@@ -201,7 +208,7 @@ function recipePage(k){
    option('build','Back to workbench','More recipes',()=>craftBook(category))
   })
  }
- option('bag','Recipe book','See all '+category,()=>craftBook(category))
+ option('bag','Recipe book',category==='furniture'?'All furniture patterns':'See all '+category,()=>craftBook(category))
 }
 function designNew(k){
  openStudio();

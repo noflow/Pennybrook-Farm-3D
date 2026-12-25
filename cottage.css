@@ -1,0 +1,115 @@
+#furnish{position:absolute;left:var(--gap);top:calc(var(--gap) + 2 * var(--btn) + 17px);height:43px;border-radius:25px;background:linear-gradient(#fff8cf,#ffcb6e);border:2px solid #fff7c2;box-shadow:var(--edge)}
+.kitTabs:has(>button:nth-child(4)){grid-template-columns:1.12fr 1fr 1.15fr .76fr}
+.kitTabs:has(>button:nth-child(4)) button{font-size:.87rem;padding:0 2px}
+#roomEditor{--left:max(9px,env(safe-area-inset-left));--right:max(9px,env(safe-area-inset-right));--top:max(8px,env(safe-area-inset-top));--foot:max(9px,env(safe-area-inset-bottom));position:fixed;inset:0;z-index:7;touch-action:none;pointer-events:auto;display:grid;justify-items:center;grid-template-rows:auto minmax(0,1fr) auto;padding:var(--top) var(--right) var(--foot) var(--left);gap:7px}
+#roomGlass{grid-row:2;width:100%;height:100%;cursor:grab;touch-action:none}
+#roomGlass:active{cursor:grabbing}
+.roomTools,.roomCard{background:linear-gradient(170deg,#23776c,#113f3d);border:2px solid #fff2be;box-shadow:0 0 0 1.5px #4b3526,0 4px 10px #14232761,inset 0 2px 0 #ffffff1f;padding:6px;display:flex;align-items:center;gap:6px;border-radius:20px;color:#fff7da;z-index:2}
+.roomTools{grid-row:1;width:max-content;max-width:100%}
+.roomTools strong{display:flex;align-items:center;gap:9px;padding:0 12px}
+#roomEditor button,.pantryRow button{height:42px;min-width:0;background:linear-gradient(#fffff9,#ffe8b4);font-size:15px;border:1px solid #f6c765;border-radius:13px;padding:0 12px;color:#5b3522;box-shadow:0 2px #3b281e61}
+#roomEditor #keepRoom,#roomEditor button[aria-pressed=true]{color:#48270f;background:linear-gradient(#ffea89,#ffbc48);box-shadow:inset 0 -3px #eb8432;border-color:#ffeab1}
+.roomTray{grid-row:3;display:flex;flex-direction:column;align-items:center;gap:7px;max-width:min(100%,920px);min-width:0;width:100%}
+#roomHint{color:white;background:#143c36eb;border:1px solid #fff3ca;border-radius:16px;padding:7px 15px;font-size:14px;line-height:1.2;text-align:center}
+#roomHint.bad{background:#9c3522}
+.roomCard{flex-direction:column;align-items:stretch;gap:4px;max-width:100%;padding:6px 8px 8px}
+#roomTabs,#roomChoices{display:flex;align-items:center;gap:6px}
+#roomTabs{justify-content:center;padding-bottom:5px;border-bottom:1px solid #fff4b863}
+#roomTabs button{background:none;color:#fff7d2;box-shadow:none;border:0;height:36px}
+#roomChoices{overflow-x:auto;overscroll-behavior:contain;touch-action:pan-x;padding:2px 0;scrollbar-width:thin}
+#roomChoices button{height:74px;padding:4px 8px;flex-direction:column;gap:2px;font-size:13px;flex-shrink:0;min-width:88px}
+#roomChoices button.locked{background:#b9d4bf;color:#1c4b41}
+#roomChoices small{margin:0;font-size:10px}
+#roomChoices i{display:block;width:42px;height:31px;border-radius:9px;border:2px solid #633b29}
+#roomChoices .ico{width:34px;height:34px}
+#roomChoices .locked .ico{width:27px;height:27px}
+@media(max-width:700px),(max-height:520px){
+ .roomTools strong{display:none}
+ #roomEditor button{font-size:13px;height:38px;padding:0 9px}
+ .roomTools,.roomCard{border-radius:16px;gap:4px;padding:5px}
+ #roomHint{font-size:12px;padding:6px 9px}
+ #roomChoices button{height:65px;font-size:12px;padding:3px 6px;min-width:72px}
+ #roomChoices .ico{width:30px;height:30px}
+ #furnish{height:38px;font-size:13px}
+}
+@media(max-width:420px){
+ #roomEditor button{font-size:12px;padding:0 7px}
+ .kitTabs:has(>button:nth-child(4)){gap:2px;padding:4px}
+ #panel.kit #content{padding-left:12px;padding-right:12px}
+}
+@media(max-width:355px){#roomEditor .roomTools button{font-size:11px;padding:0 4px}.kitTabs:has(>button:nth-child(4)) button{font-size:.81rem}}
+@media(orientation:landscape) and (max-height:565px){
+ #roomEditor{grid-template-columns:minmax(0,1fr) 202px;grid-template-rows:auto minmax(0,1fr)}
+ .roomTools{grid-column:1;grid-row:1}
+ #roomGlass{grid-column:1;grid-row:2}
+ .roomTray{grid-column:2;grid-row:1/3;align-self:stretch;min-height:0}
+ .roomCard{min-height:0;width:100%}
+ #roomTabs{gap:0;justify-content:space-evenly}
+ #roomTabs button{font-size:12px;padding:0 5px}
+ #roomChoices{display:grid;grid-template-columns:1fr 1fr;gap:5px;overflow-y:auto;overflow-x:hidden;touch-action:pan-y}
+ #roomChoices button{min-width:0;padding:3px 0;font-size:11px}
+}
+@media(orientation:landscape) and (max-width:679px){
+ #roomEditor{grid-template-columns:minmax(0,1fr) 173px}
+ #roomEditor button{padding:0 5px;font-size:11px}
+ #roomChoices button{font-size:10px}
+}
+#panel.kitchen{width:min(92vw,505px)}
+.dishGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dishCard{display:grid;grid-template-columns:46px 1fr;grid-template-rows:auto auto;gap:4px 6px;justify-items:start;text-align:left;white-space:normal;padding:10px;height:auto;min-height:84px;border:1.5px solid #e0b272;box-shadow:0 2px #d7a566;font-size:.91rem}
+.dishCard>.ico{width:44px;height:44px;grid-row:1/3}
+.dishCard small{grid-column:1;grid-row:3;color:#8b4724;font-size:11px;white-space:nowrap;justify-self:center}
+.dishCard div{display:flex;grid-column:2;grid-row:2/4;gap:4px;align-items:center}
+.dishCard i{display:flex;align-items:center;font-size:12px;font-style:normal}
+.dishCard i .ico{width:23px;height:23px}
+.dishCard .need{filter:grayscale(.85);opacity:.6}
+.dishCard.canCook{background:linear-gradient(#fffaff,#d9f6cc);border-color:#71ab70;box-shadow:0 2px #529e70}
+.dishCard.canCook small{color:#186433}
+.ingredient,.dishBanner,.pantryRow{display:flex;gap:9px;align-items:center;background:#fffbeb;border-radius:14px;border:1px solid #ecc28e;padding:8px 10px}
+.ingredient b{color:#246045;margin-left:auto}
+.ingredient.short b{color:#ab3722}
+.dishBanner{background:linear-gradient(110deg,#ffdf91,#fff9dc);padding:11px;gap:15px}
+.dishBanner .ico{height:70px;width:70px;filter:drop-shadow(1px 4px 1px #ac61223b)}
+.dishBanner p{margin:5px 0 0;font-size:.87rem}
+.pantryRow span{flex:1;min-width:0;overflow-wrap:anywhere}
+.pantryRow button{font-size:14px;padding:0 10px;height:38px}
+#content .cookAction{background:linear-gradient(#228b78,#156157);color:white;justify-content:center;box-shadow:0 3px #114c3d;min-height:57px;border-color:#2d7a62}
+#content .cookAction .ico{margin:0;width:31px;height:31px}
+.cookStep{text-align:center}
+.potScene{height:208px;position:relative;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at center,#fff9d4,#ffe2a1 73%,#ffcf87);box-shadow:inset 0 -24px #bf7647,inset 0 -86px #e49f62}
+.potBody,.potBody:before,.stew,.mixIns,.woodSpoon,.mist{position:absolute;left:50%;transform:translateX(-50%)}
+.potBody{top:50%;width:166px;height:80px;border-radius:8px 8px 60px 60px;background:linear-gradient(90deg,#ae402c,#fa6944 38%,#dc3f2d);border:4px solid #73392a;box-shadow:inset 0 -10px #a33824,0 9px 0 -3px #a46135;display:grid;place-items:center;color:#ffed9a;font-size:29px}
+.potBody:before{content:'';top:6px;width:202px;height:16px;border-radius:23px;background:#603629;z-index:-1;clip-path:polygon(0 0,100% 0,100% 100%,89% 100%,89% 0,11% 0,11% 100%,0 100%)}
+.stew{top:40%;width:179px;height:44px;background:var(--food);border:5px solid #fff4c8;border-radius:50%;z-index:1;box-shadow:0 0 0 3px #73392a,inset 0 7px #8135123d}
+.woodSpoon{top:12%;margin-left:21px;transform:rotate(28deg);transform-origin:bottom center;width:14px;height:82px;background:#d38340;border:3px solid #763f29;border-radius:10px;z-index:2}
+.mixIns{display:flex;justify-content:center;align-items:center;top:40%;z-index:3}
+.mixIns .ico{width:36px;height:36px;filter:drop-shadow(0 3px #a8683b4a)}
+.mist{top:26%;display:flex;gap:15px;margin-left:-20px}
+.mist i{width:21px;height:26px;border-radius:55%;background:#fff}
+@media(prefers-reduced-motion:no-preference){
+ .hot .woodSpoon{animation:stirFood 1.45s infinite alternate ease-in-out}
+ .mixIns .ico{animation:addFood .4s ease-out}
+ .mist i{animation:stovePuff 1.9s ease-out infinite}
+ .mist i:nth-child(2){animation-delay:-.68s}
+ .mist i:nth-child(3){animation-delay:-1.2s}
+ @keyframes stirFood{from{transform:translateX(-45px) rotate(-15deg)}to{transform:translateX(10px) rotate(35deg)}}
+ @keyframes addFood{from{transform:translateY(-70px) rotate(35deg)}to{transform:none}}
+ @keyframes stovePuff{from{opacity:.94;transform:translateY(8px) scale(.56)}to{opacity:0;transform:translateY(-52px) scale(1.3)}}
+}
+@media(max-width:444px){
+ .dishGrid{gap:8px}
+ .dishCard{padding:8px 5px;grid-template-columns:41px 1fr;font-size:.87rem;gap:3px;min-height:82px}
+ .dishCard>.ico{width:35px;height:35px;justify-self:center}
+ .dishCard i .ico{width:19px;height:19px}
+ .dishCard small{font-size:10px}
+ .pantryRow{font-size:13px;gap:5px;padding:7px}
+ .pantryRow button{font-size:12px;padding:0 6px}
+}
+@media(max-height:480px){
+ #panel.kitchen .titlebar{padding:6px 12px}
+ #panel.kitchen #content{gap:7px;padding:9px 13px 12px}
+ .potScene{height:163px}
+ .potBody{height:65px}
+ .woodSpoon{height:68px}
+ .dishCard{min-height:69px}
+}
