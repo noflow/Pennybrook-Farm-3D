@@ -23,7 +23,7 @@ function terrain(){
   if(m.position.x< -34)m.position.x-=40.6;
   m.rotation.y=rnd()*tau
  }
- bake(backHills,false,foliage);
+ bake(backHills,false,backdrop);
  for(let i=0;i<17;i++){
   let a=i*tau/17,c=group(scene,Math.cos(a)*43,between(8,16),Math.sin(a)*43);
   for(let j=-2;j<3;j++)oval(c,0xfffdf1,j*2,.6*(2-Math.abs(j)),between(-1,1),between(3.6,6.5),between(2,4),4,8);
@@ -207,7 +207,7 @@ function meadow(){
   wildTrails();
   farmRoads();
   westernLandscape();
- bake(farLayer,false,foliage);bake(plants,false,foliage)
+ bake(farLayer,false,backdrop);bake(plants,false,foliage)
 }
 function landscape(){
  trail([[-5,21],[-5.34,6.8],[-5.15,3.3],[-5.34,-3.68],[-7.16,-5.62],[-10.35,-5.8]],1.7);

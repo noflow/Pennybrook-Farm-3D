@@ -97,17 +97,33 @@ function selectSurface(id,objects,preview=false){
  surface.contactMap.value=data.map;surface.area.value.copy(data.area);surface.inside.value=indoor?1:0
 }
 // Lambert lighting keeps the low-poly silhouettes. Use the same two maps across all batches.
+const backdropFocus={value:V()};
 function paintMaterial(m,kind){
  m.customProgramCacheKey=()=>kind;
  m.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,surface);
+  if(kind==='backdrop')shader.uniforms.focusPoint=backdropFocus;
   shader.vertexShader='varying vec3 worldP; varying vec3 localP;\n'+shader.vertexShader.replace('#include <project_vertex>',
   'localP=transformed;worldP=(modelMatrix*vec4(transformed,1.)).xyz;\n#include <project_vertex>');
   shader.fragmentShader=[
    'varying vec3 worldP;varying vec3 localP;',
    'uniform sampler2D grain,contactMap; uniform vec4 area;uniform float dusk,inside,time,season,wetSky;',
+   kind==='backdrop'?'uniform vec3 focusPoint;':'',
    shader.fragmentShader
   ].join('\n').replace('#include <opaque_fragment>',[
+   // Outer woods are batched. Cut a softly edged opening only through
+   // foreground hills and trees, using the sightline to the farmer.
+   kind==='backdrop'?`
+    vec3 gaze=focusPoint-cameraPosition;
+    float len2=max(dot(gaze,gaze),.01);
+    float part=dot(worldP-cameraPosition,gaze)/len2;
+    if(part<1.){
+     float span=length(worldP-cameraPosition-part*gaze);
+     float width=mix(5.1,1.56,clamp(part,0.,1.));
+     float fade=(1.-smoothstep(width,width+1.85,span))*(1.-smoothstep(.88,1.,part));
+     if(fade>.994)discard;
+     diffuseColor.a*=1.-fade;
+    }`:'',
    'vec3 col=outgoingLight;',
    'vec3 wn=normalize(inverseTransformDirection(normal,viewMatrix));',
    'float rim=1.0-clamp(dot(normal,normalize(vViewPosition)),0.,1.);',
@@ -121,7 +137,7 @@ function paintMaterial(m,kind){
    kind==='lawn'?
    'vec3 pat=texture2D(grain,base*.139).rgb;float m=texture2D(grain,base*.062+.61).r;col*=vec3(.77,.968,.97)*(.97+(pat.r-.5)*.63+(m-.5)*.54-.32*pat.g+.14*pat.b);':
    'vec2 uv=mix(vec2(localP.x+localP.z,localP.y*2.35),localP.xz,level);vec3 pat=texture2D(grain,uv*.238).rgb;float rough=mix(.156,.39,low*level);col*=1.+(pat.r-.51)*rough+pat.b*.12*low*level;',
-   (kind==='lawn'||kind==='foliage')?[
+   (kind==='lawn'||kind==='foliage'||kind==='backdrop')?[
     'float leaf=smoothstep(.005,.088,diffuseColor.g-diffuseColor.r*.64);',
     'float warm=.5+.5*sin(worldP.x*.57+worldP.z*.753+worldP.y*.524);',
     'if(season==1.) col*=mix(vec3(1.),vec3(.87,.93,.87),leaf);',
@@ -148,6 +164,7 @@ function paintMaterial(m,kind){
 }
 paintMaterial(solid,'finish');
 const foliage=paintMaterial(new T.MeshLambertMaterial({vertexColors:true}),'foliage');
+const backdrop=paintMaterial(new T.MeshLambertMaterial({vertexColors:true,transparent:true}),'backdrop');
 const lawn=paintMaterial(new T.MeshLambertMaterial({vertexColors:true}),'lawn');
 
 // Indexed chamfered edges, kept for foreground props to avoid extra draw calls.

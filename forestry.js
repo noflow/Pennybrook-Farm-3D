@@ -41,7 +41,8 @@ function fadeScenery(dt){
    const tip=b.height-y-t*dy;
    const forward=(x*dx+z*dz)/Math.max(.1,Math.hypot(dx,dz));
    amount=b.tree?
-    (1-easeInto(.78,1.19,across))*easeInto(-1.56,-.12,tip)*easeInto(-.27,.61,forward):
+    (1-easeInto(.78,1.19,across))*easeInto(-1.56,-.12,tip)*
+     Math.max(easeInto(-.27,.61,forward),1-easeInto(.42,.78,Math.hypot(x/w,z/d))):
     (1-easeInto(.65,1.09,across))*easeInto(-.7,.45,tip)*easeInto(.04,.84,forward)
   }
   setSceneryFade(b,mix(b.fade||0,amount,1-Math.exp(-dt*(b.tree&&amount>(b.fade||0)?36:14))))

@@ -203,7 +203,7 @@ function westernLandscape(){
  // Enclose the outer loop with distant ridgelines.
  const ridge=group(scene);
  for(let i=0;i<19;i++)gem(ridge,i%2?0x71a476:0x78a2b8,between(-92,-44),-.76,i%2?-52:45,16,between(8,19),15,1);
- bake(ridge,false,foliage);
+ bake(ridge,false,backdrop);
  const verges=group(scene);
  for(let j=0;j<1020;j++){
   const x=between(-91,-51.5),z=between(-38.6,31.6);

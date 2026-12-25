@@ -444,6 +444,7 @@ function view(dt){
  const offset=(work?.s?.falls?-.385:.386)*dip;
  camera.position.x+=offset;
  camera.lookAt(pos.x+offset+.54*toolFocus*Math.sin(heading),targetY,pos.z+.54*toolFocus*Math.cos(heading));camera.updateMatrixWorld();sky.position.copy(camera.position);townMotion();
+ backdropFocus.value.set(pos.x,pos.y+1.25,pos.z);
  fadeScenery(dt);
  showUpgrades();
  targetRing.visible=!!destination;
