@@ -51,6 +51,14 @@ Open **Backpack → Neighbours** or use the town guide. Tap a portrait to see th
 - Find the checkered flags in town or select **Map → Places → Pennybrook Derby**. Race two other riders over eight hurdles. Jump when the cue turns green and sprint between fences. On a keyboard, use Space to jump and Shift to sprint. Choose Gentle pace for more time to react.
 - Start with two sprints. Earn a third at two hearts and a fourth at five. Your first win each day pays 25 coins. Try again for a faster time as often as you like.
 
+## Pennybrook Aquarium
+
+Cross the town bridge and turn left at the blue dome with the gold fish. You can also choose **Pennybrook Aquarium** under **Places** on the map.
+
+- Tap **Donate** or visit the desk on the left. Pick a fish from your bag and confirm to give it a permanent home. The aquarium accepts one of each of the 50 species. You keep your extra fish, journal entries and personal records.
+- Tap the freshwater or ocean glass to watch your collection swim. Use the arrows to visit all seven exhibits. Tap a swimmer for its name, donation day and your best catch. **Fish** lists the residents and where to look for missing species.
+- The enormous window at the back belongs to the Megalodon. Donate one to see it cruise past the little yellow submarine in **Megalodon Hall**.
+
 ## Shell Beach and Pearl Pier
 
 - Head south from Honey Meadow or pick **Shell Beach** under **Map → Places**. Tap a shell or choose **Find a shell** to walk to it. Ten wash up every morning. Each has a 5% chance of containing a pearl. You keep both and can sell them at Harvest Market for 5 coins per shell and 85 per pearl.

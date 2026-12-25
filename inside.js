@@ -1,7 +1,7 @@
 'use strict';
 const rooms={};
 const roomType=id=>shops.find(s=>s.id===id);
-const roomTitle=id=>cottageAt(id)?cottageAt(id).name+' cottage':roomType(id)?.title||({workshop:'Workshop',mine:'Starfall Mine'})[id]||(id==='home'?'Farmhouse':'Sunny Barn');
+const roomTitle=id=>cottageAt(id)?cottageAt(id).name+' cottage':roomType(id)?.title||({workshop:'Workshop',mine:'Starfall Mine',aquarium:'Pennybrook Aquarium'})[id]||(id==='home'?'Farmhouse':'Sunny Barn');
 function rug(g,x,z,w,d,c){
  if(d>2)fancyRug(g,x,z,w,d);
  box(g,c,x,.027,z,w,.052,d);
@@ -147,7 +147,7 @@ function insideShop(g,root,people,d){
 function buildRoom(id){
  const root=group(scene),g=group(root),people=[],d=roomType(id);
  blockers=[];places=[];
- if(id!=='mine')roomShell(g,id,cottageAt(id)?.paint||d?.paint||(id==='home'?0x56a297:0xbf4d36));
+ if(id!=='mine'&&id!=='aquarium')roomShell(g,id,cottageAt(id)?.paint||d?.paint||(id==='home'?0x56a297:0xbf4d36));
  let tick=null;
  let interior;
  if(id==='home'){
@@ -158,6 +158,7 @@ function buildRoom(id){
  else if(id==='barn')tick=insideBarn(g,root);
  else if(id==='workshop')tick=workroom(g,root);
  else if(id==='mine')tick=mineroom(g,root);
+ else if(id==='aquarium')tick=aquarium.inside(g,root);
  else if(cottageAt(id))tick=insideNeighbour(g,root,people,cottageAt(id));
  else insideShop(g,root,people,d);
  bake(g,false);g.children[0].receiveShadow=false;
@@ -176,8 +177,9 @@ function selectRoom(id){
  $('#markers').replaceChildren();
  for(let s of places)s.pin=null;
  if(room)room.root.visible=true;
+ if(id==='aquarium')room.tick(clock);
  const underground=id==='mine';
- $('#mineLift').hidden=!underground;$('#design').hidden=underground||id==='workshop'||!!cottageAt(id);
+ $('#mineLift').hidden=!underground;$('#design').hidden=underground||id==='aquarium'||id==='workshop'||!!cottageAt(id);
  $('#kilnHud').hidden=id!=='workshop';
  if(underground){syncMineSeams();mineClose=0}
  scene.background=underground?new T.Color(mineFloors[mining.level].sky):room?roomBackdrop:null;
@@ -194,6 +196,7 @@ function enterRoom(id,level=0){
  selectRoom(id);warp(0,2.348,pi,0);
  if(id==='mine'&&mining.level)tell('Level '+(mining.level+1)+'  ·  '+mineFloors[mining.level].name,'mineLift');
  else if(id==='mine')tell(mining.deepest?'Tap Lift to revisit a level.':nextFloorReady(1)?'Level 2 is open! Take the lift.':'Mine two seams to open level 2.', 'mineLift');
+ else if(id==='aquarium')tell('Tap a tank to watch or the desk to donate.','aquarium');
  else if(cottageAt(id)){
   const f=cottageAt(id);
   tell(roomTitle(id)+'  ·  '+(routine(f.id).home?'Come on in!':'Check the chore table'),f.icon)
@@ -213,6 +216,7 @@ function leaveRoom(){
 }
 let mineClose=0;
 function indoorView(dt=.016){
+ if(room.id==='aquarium')return aquarium.cameraView();
  const digging=room.id==='mine'&&work?.type==='gather'&&work.tool&&!quietMotion.matches;
  mineClose=room.id==='mine'?mix(mineClose,Number(!!digging),1-Math.exp(-dt*8)):0;
  const f=room.id==='home'||cottageAt(room.id)?clamp(1.04/camera.aspect,1,2.42):camera.aspect<1?(room.id==='mine'||room.id==='workshop'?clamp(.84/camera.aspect,1.35,2.1):1.35):1;

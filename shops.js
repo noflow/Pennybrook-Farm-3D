@@ -3,6 +3,9 @@ const offers={farmVisit:['home','Visit'],helpFarm:['heart','Help'],fields:['spro
  seeds:['sprout','Enter'],produce:['basket','Enter'],tools:['can','Enter'],bed:['moon','Sleep'],
  stove:['cookpot','Cook'],chest:['chest','Store'],dining:['supper','Eat'],wardrobe:['hat','Dress'],exit:['exit','Exit'],feed:['heart','Feed']};
 function townOffer(s){
+ if(s.kind==='aquarium')return ['aquarium','Enter'];
+ if(s.kind==='donate')return ['aquarium','Donate'];
+ if(s.kind==='exhibit')return ['fish','Watch'];
  if(s.kind==='derby')return ['raceFlag','Race'];
  if(s.kind==='pier')return fleet.owned?['skiff','Pier']:['fish','Fish'];
  if(s.kind==='beach')return ['shell','Beach'];
@@ -32,6 +35,7 @@ function goTo(kind){
  if(voyage)endVoyage();
  if(typeof kind==='number')return visitNeighbour(kind);
  closePanel();
+ if(room?.id==='aquarium'&&kind==='aquarium')return aquarium.goDesk();
  if(room?.id==='mine'&&kind==='mine')return minePanel();
  if(room?.id==='workshop'&&kind==='workshop')return travel(benchSpot,true);
  if(room?.id===kind)return travel(places.find(s=>s.kind===(roomType(kind)?'keeper':kind==='home'?'bed':'feed')),true);
@@ -67,6 +71,7 @@ $('#jump').onclick=e=>{if(e.detail===0)jump()};
 function townPanel(){
  dialog('Town guide','town');
  note('Pick a place to walk there. You’ve met '+Object.keys(farm.friends).length+' of 5 neighbours.');
+ aquarium.link();
  for(const d of shops)option(d.icon,d.title,(farm.friends[d.keeper]?who(d.keeper)+'  ·  ':'')+({seeds:'Buy seeds',produce:'Sell produce, wool and fish',tools:'Boats, horses and farm tools'})[d.id],()=>goTo(d.id));
  boatLink();
  option('raceFlag','Pennybrook Derby','Race your horse in town',()=>goTo('derby'));
@@ -84,6 +89,7 @@ function bagPanel(){
  option('atlas','Valley map','Walk to a place or find a neighbour',openValleyMap);
  note('Seeds  ·  '+stockText());
  note('Harvest  ·  '+(items()||'Your basket is empty.'));
+ if(aquarium.ready().length)aquarium.link();
  friendsLink();
  option('axe','Gather & craft',craft.built?'Materials, tools and recipes':'Build a workshop  ·  '+owned('wood')+'/6 wood  ·  '+owned('rock')+'/4 stone',()=>craftBook());
  stableLink();shoreLink();boatLink();apiaryLink();
@@ -128,6 +134,7 @@ function marketPanel(status=''){
  const bonus=3,total=value()+countGoods()*bonus;
  note(counterName(3)+'  ·  '+farm.coins+' coins'+(status?'  ·  '+status:''));
  counterLink(3);
+ if(aquarium.ready().length)aquarium.link();
  function sell(i){
   const amount=i<0?value()+countGoods()*bonus:seeds[i].price+bonus;
   if(!amount||(i>=0&&!farm.goods[i]))return;

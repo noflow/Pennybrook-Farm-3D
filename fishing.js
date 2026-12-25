@@ -111,6 +111,7 @@ function fishBook(ocean=!!voyage||onOceanPier()){
  }else if(voyage)option('skiff','Ocean chart','Back to your trip',seaChart);
  else option('fish','Walk to Willow Bend','Downstream from the water landing',()=>goTo('fish'));
  note('Legends need a green cast. Each legend can be caught once a year. Copper Tools sells rod upgrades.');
+ if(!voyage)aquarium.link();
  note('Tap a fish to see it up close.');
  const list=document.createElement('div');list.className='fishCards';
  for(const id of classic.ids){
@@ -119,7 +120,7 @@ function fishBook(ocean=!!voyage||onOceanPier()){
   const here=f.spot==null?'':classic.spots[f.spot]+' · ';
   const active=(f.spot<6||f.spot==null||fleet.owned)&&classic.spots.some((_,i)=>classic.available(id,i));
   const row=document.createElement('button');row.onclick=()=>watchFish(id,panel.scrollTop);
-  row.innerHTML='<img alt="" src="'+valleyArt[id][2]+'"><span><b>'+(f.legend?'★ ':f.rare?'Rare · ':'')+f.name+'</b><small>'+here+f.where+'</small><small>'+(n?n+' caught'+(best?' · Best '+best+' cm':''):'Undiscovered')+(active?' · Biting now':'')+'</small></span>';
+  row.innerHTML='<img alt="" src="'+valleyArt[id][2]+'"><span><b>'+(f.legend?'★ ':f.rare?'Rare · ':'')+f.name+'</b><small>'+here+f.where+'</small><small>'+(n?n+' caught'+(best?' · Best '+best+' cm':''):'Undiscovered')+(aquarium.displayed(id)?' · On display':aquarium.available(id)?' · Ready to donate':'')+(active?' · Biting now':'')+'</small></span>';
   if(!n)row.className='unknown';list.append(row)
  }
  content.append(list)

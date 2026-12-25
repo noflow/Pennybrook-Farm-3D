@@ -215,6 +215,7 @@ function town(){
   block(townX-4.11,townZ+s*5.47,.64,2.3);
   for(let j=0;j<32;j++){
    let x=s*between(1.7,8.94),z=between(5.51,8.61);
+   if(s<0&&z>5.64&&z<7.9)z=z<6.77?5.56:8.13;
    blooms(g,x,0,z,between(.117,.315),pick([white,0xff7884,0xffc127]))
   }
   for(let u of [1.13,2.64])pot(g,8.609*s,0,u,1.32);
@@ -231,7 +232,11 @@ function town(){
   tube(g,[0xe4613f,0xffcd36,0x269b88,0xfff2c4][i%4],u,y-.213,z,.195,.003,.413,4)
  }
  bake(g);
- for(let [x,z,s] of [[18.95,-11,1.31],[18.88,3.6,1.41],[23.1,-12.79,1.13],[23.37,4.85,1.11],[15.182,-.28,.847]])tree(x,z,s);
+ // Move the orchard tree behind the shops and preserve its regrowth timer.
+ tree(36.16,-10.33,1.31);
+ const oak=forest.find(t=>t.anchor.x===36.16&&t.anchor.z===-10.33);
+ if(oak)oak.key='tree:18.950,-11.000';
+ for(let [x,z,s] of [[18.88,3.6,1.41],[23.1,-12.79,1.13],[23.37,4.85,1.11],[15.182,-.28,.847]])tree(x,z,s);
  const rim=group(scene);
  for(let i=0;i<23;i++){
   let x=between(17,38),z=i%2?between(-30.9,-14.47):between(7,23);

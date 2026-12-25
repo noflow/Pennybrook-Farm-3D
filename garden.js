@@ -179,6 +179,7 @@ function makeGarden(){
  buildFields()
 }
 function goal(){
+ if(room?.id==='aquarium')return aquarium.heading();
  const neighbour=cottageAt(room?.id)||localFarm();
  if(neighbour&&!work&&(room||dist(pos,neighbour)<11)){
   const f=farm.friends[neighbour.id],job=dailyJob(neighbour);
@@ -261,6 +262,7 @@ function workBed(s){
  drawBed(i);saveFarm()
 }
 function chore(s){
+ if(s.kind==='donate'||s.kind==='exhibit')return aquarium.interact(s);
  if(s.kind==='stable')return stablePanel();
  if(s.kind==='derby')return derbyPanel();
  if(s.kind==='beach')return beachPanel();

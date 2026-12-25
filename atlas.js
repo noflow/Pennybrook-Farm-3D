@@ -113,6 +113,7 @@ function valleyDrawing(){
  for(const p of plots)rect(p.x-.73,p.z-.73,1.46,1.46,'#b87b43',.28);
  for(const f of friendFarms)cabin(f.x,f.z-4.67*f.dir,paint(f.paint),1.12);
  for(const shop of shops)cabin(33,doors[shop.id].z,paint(shop.paint),.95);
+ cabin(19.23,-10.43,'#0f8ea3',.77);
  lake(26,townZ,1.94,1.94);
  cabin(sites.home.x,sites.home.z,'#da5548',1.31);
  if(stableStop)cabin(stableStop.anchor.x,stableStop.anchor.z,'#238579',.93);
@@ -133,6 +134,7 @@ function directory(){
  add('farm','Your farm','home',{x:farmX,z:4.95},'Farm',undefined,0);
  add('square','Town square','town',townCentre,'Town',undefined,0);
  landmarks.forEach((s,i)=>add('trail'+i,s.title,trailIcons[i],s,'Trails',undefined,0));
+ add('aquarium','Pennybrook Aquarium','aquarium',doors.aquarium,'Town');
  add('derby','Pennybrook Derby','raceFlag',derbyStop,'Town');
  add('beach','Shell Beach','shell',beachStop,'Trails',undefined,0);
  add('pier',fleet.owned?'Pearl Pier & boat':'Pearl Pier',fleet.owned?'skiff':'seaRod',pierStop,'Trails',undefined,0);
@@ -336,7 +338,7 @@ openValleyMap=(region='all')=>{
   if(Math.hypot(x-pin.x,y-pin.y)<13)return locate.click();
   // The illustrated roofs stay tappable even if their labels don't fit.
   const roof=[
-   ['home',sites.home],['barn',sites.barn],...(stableStop?[['stable',stableStop.anchor]]:[]),
+   ['aquarium',{x:19.23,z:-10.43}],['home',sites.home],['barn',sites.barn],...(stableStop?[['stable',stableStop.anchor]]:[]),
    ...friendFarms.map(f=>[f.house,{x:f.x,z:f.z-4.67*f.dir}]),
    ...shops.map(d=>[d.id,{x:33,z:doors[d.id].z}]),
    ...(craft.built?[['workshop',shedAt]]:[])

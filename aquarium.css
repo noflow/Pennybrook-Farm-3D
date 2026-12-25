@@ -1,0 +1,68 @@
+/* Pennybrook Aquarium */
+#panel.aqPage{width:min(94vw,465px);background:linear-gradient(#f5fffb,#e0f3ec);border-color:#e6fff6;color:#153e50}
+#panel.aqPage .titlebar{background:linear-gradient(140deg,#117987,#124566);border-color:#e7c67d}
+.aqPage #content{gap:10px;padding:13px}
+.aqPage #content>p{color:#275463;font-size:.95rem;line-height:1.38}
+.aqPage .aqHeading{margin:7px 0 0;font-size:1.03rem;color:#164b5a}
+.aqProgress,.aqPreview{border-radius:17px;background:radial-gradient(ellipse at top right,#338f9c,transparent 67%),linear-gradient(170deg,#18566d,#0c3751);color:#edfffc;padding:15px;display:grid;gap:9px;text-align:center}
+.aqProgress strong,.aqPreview strong{font-size:1.2rem;color:#ffebae}
+.aqProgress span{font-size:.88rem}
+.aqProgress div{height:10px;border-radius:9px;background:#082c43;overflow:hidden}
+.aqProgress i{background:linear-gradient(90deg,#40dacb,#f4d371);display:block;height:100%;border-radius:inherit}
+.aqPreview img{width:100%;height:min(175px,30dvh);object-fit:contain;filter:drop-shadow(0 6px 6px #061f3e80)}
+.aqPreview small{color:#b0faff;font-size:.95rem}
+.aqTabs,.aqControls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:4px}
+.aqTabs button,.aqControls button,.aqPage #content .aqYes,.aqPage #content .aqKeep,.aqEmpty button{min-width:0;min-height:44px;font-size:1rem;font-weight:800;padding:4px 7px;box-shadow:0 3px #153752,0 5px 8px #25444619;color:white;border:1px solid #116275;background:linear-gradient(#159789,#0a726e)}
+.aqTabs .ico,.aqControls .ico{width:1.48em;height:1.48em}
+.aqPage #content .aqGold{color:#603918;background:linear-gradient(#ffef9b,#ffbd54);border-color:#cf8939;box-shadow:0 3px #a36628}
+.aqPage #content .aqKeep{background:#fffdf4;color:#34586c;box-shadow:none}
+.aqPage .aqRow,.aqPage .aqList{white-space:normal;height:auto;min-height:52px;justify-content:flex-start;gap:11px;text-align:left;background:#fffef6;box-shadow:0 2px #afcecb;padding:8px 11px;border:1px solid #96bdba}
+.aqRow img{flex:none;width:24%;height:54px;object-fit:contain;border-radius:11px;background:linear-gradient(#9cdbdf,#2b859f)}
+.aqRow b{font-size:1rem}
+.aqRow small{display:block;margin-top:3px;font-size:.83rem;color:#356078}
+.aqRow:disabled{opacity:1;box-shadow:none;background:#dcece9}
+.aqRow:disabled img{filter:grayscale(1);opacity:.52}
+.aqRow .ico,.aqList .ico{width:1rem;flex:none}
+.aqRow .ico,.aqList span{margin-left:auto}
+.aqList i{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 2px #ffffff70,0 0 0 2px #276071}
+.aqList span{color:#04706d}
+#panel.aqGallery{width:min(96vw,1080px);max-height:95dvh;background:#0e3048;color:white;border-color:#edca7c}
+#panel.aqGallery.aqGiant{width:min(97vw,1420px)}
+.aqGallery .titlebar{padding:7px 11px 9px 16px}
+.aqGallery #content{padding:0 0 10px;gap:0}
+.aqSea{width:100%;height:min(65dvh,max(52dvh,49vw));position:relative;isolation:isolate;overflow:hidden;background:#124765;box-shadow:inset 0 -3px #050e21}
+.aqGiant .aqSea{height:min(69dvh,max(48dvh,48vw))}
+.aqSea canvas{width:100%;height:100%;position:absolute;inset:0}
+.aqGallery .aqSwimmer{will-change:transform;position:absolute;left:0;top:0;padding:0;min-width:0;min-height:0;height:auto;aspect-ratio:260/144;background:transparent;box-shadow:none;border:0;display:block;transition:none}
+.aqSwimmer img{display:block;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 4px 5px #011d3947)}
+.aqSwimmer[aria-pressed="true"] img{filter:drop-shadow(0 0 6px #cfffff85) drop-shadow(0 7px 6px #01152666)}
+.aqGallery .aqSwimmer:focus-visible{outline:2px solid #fff5af}
+.aqEmpty{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);text-align:center;display:grid;gap:8px;width:min(84%,388px);border-radius:17px;padding:14px 20px;background:#092540c9;border:1px solid #a6fcff8a}
+.aqEmpty strong{font-size:1.19rem;color:#ffea9e}
+.aqEmpty span{font-size:.91rem;line-height:1.4}
+.aqCaption{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;justify-content:center;text-align:center;padding:11px 6px;line-height:1.1;color:#ffe3a2;border-top:2px solid #5a9eaa}
+.aqCaption span{font-size:.86rem;color:#b4ebfa}
+.aqControls{grid-template-columns:48px 1fr 1fr 48px;padding:0 10px;width:min(100%,660px);align-self:center}
+.aqControls .aqArrow{font-size:2rem;line-height:1;background:#245370;border-color:#86c6d8;box-shadow:0 3px #031c31}
+.aqBubble{position:absolute;border-radius:50%;border:1px solid #bdefff82;background:radial-gradient(circle at 31% 22%,#e9ffff 0 8%,transparent 34%);aspect-ratio:1;animation:aqRise 5s linear infinite;pointer-events:none}
+@keyframes aqRise{0%{bottom:7%;opacity:0;transform:translateX(-5px)}20%{opacity:.9}48%{transform:translateX(14px)}95%{opacity:.6}100%{bottom:101%;opacity:0;transform:translateX(3px)}}
+@media(prefers-reduced-motion:reduce){.aqBubble{display:none}.aqSwimmer{will-change:auto}}
+@media(max-width:470px){
+ .aqTabs button,.aqControls button{font-size:.88rem;padding:3px;gap:3px}
+ .aqControls{gap:5px;padding:0 6px;grid-template-columns:44px 1fr 1fr 44px}
+ .aqControls .ico{display:none}
+ .aqCaption{flex-direction:column}
+ .aqSea,.aqGiant .aqSea{height:min(55dvh,102vw)}
+}
+@media(max-height:560px){
+ .aqGallery .titlebar{padding:2px 8px 4px 14px}
+ .aqGallery .titlebar button{height:42px}
+ .aqGallery #content{padding-bottom:6px}
+ .aqSea,.aqGiant .aqSea{height:calc(94dvh - 164px);min-height:118px}
+ .aqCaption{padding:6px;flex-direction:row;font-size:.92rem}
+ .aqCaption span{font-size:.78rem}
+ .aqEmpty{padding:8px;gap:4px;width:min(92%,480px)}
+ .aqEmpty strong{font-size:1rem}
+ .aqEmpty span{font-size:.82rem}
+ .aqControls button{height:44px}
+}

@@ -1,6 +1,6 @@
 'use strict';
 const env=landscape();buildings();const animateAnimals=livestock();
-makeGarden();town();flowerBeds();fishingPier();farmProjects();fairGround();buildFarmsteads();makerLand();buildShore();raceBooth();
+makeGarden();town();flowerBeds();fishingPier();farmProjects();fairGround();buildFarmsteads();makerLand();buildShore();raceBooth();aquarium.outside();
 let hero=farmer(farm.look);
 const dog=puppy(),dogPos=dog.root.position,pos=V(),crumbs=[];
 const footShade=contact(scene,0,0,1.62,1.3),pawShade=contact(scene,0,0,1.15,1);
@@ -184,6 +184,7 @@ function tapWorld(x,y){
  if(dog.root.visible&&dogHit.visible&&Math.hypot(x-dogHit.x,y-dogHit.y)<clamp(innerHeight/zoom*.47,26,76)){
   dismount();petPanel('dog');return
  }
+ if(aquarium.tap(x,y))return;
  if(room&&cottageAt(room.id)){
   const f=cottageAt(room.id),a=rayToGround(x,y,.96);
   if(a&&Math.abs(a.x-f.desk.x)<1.26&&Math.abs(a.z+.303)<.78)return travel(f.desk,true)
@@ -234,7 +235,7 @@ function tapWorld(x,y){
  }
  for(const s of places){
   if(s.kind==='friend'||s.kind==='host'&&s.away)continue;
-  if(room?.id==='home'&&s.anchor)continue;
+  if((room?.id==='home'||room?.id==='aquarium')&&s.anchor)continue;
   if(s.kind==='gather'||s.kind==='tree'||s.kind==='plot'||s.livestock||s.kind==='festival'&&!fairDay())continue;
   if(s.kind==='shell'||s.kind==='hive'||s.kind==='stable'||s.kind==='trail')continue;
   if(s.kind==='keeper'){
@@ -578,7 +579,7 @@ function markers(){
   if(s.kind==='derby')visible=visible&&d<9;
   if(s.kind==='hive')visible=visible&&s===hive&&d<6;
   if(s.kind==='stable')visible=visible&&d<10;
-  if(s.kind==='mineLift')visible=false;
+  if(s.kind==='mineLift'||s.kind==='exhibit'||s.kind==='donate')visible=false;
   if(s.kind==='furnace')visible=visible&&d>1.62;
   if(s.kind==='farmVisit'||s.kind==='helpFarm')visible=visible&&d<10&&work?.help!==s.index;
   if(s.kind==='helpFarm')visible=visible&&jobSpot(friendFarms[s.index])===s&&farm.friends[s.index]?.helpDay!==farm.day;
@@ -641,6 +642,7 @@ function frame(now){
   if(race){raceFrame(dt);requestAnimationFrame(frame);return}
   if(interiorEdit){paintInterior();requestAnimationFrame(frame);return}
   if(studio){paintStudio();requestAnimationFrame(frame);return}
+  if(panel.open&&room?.id==='aquarium')aquarium.animate(dt);
   if(classic.active)classic.tick(dt);
   else if(!panel.open)update(dt);
   if(!interiorEdit&&!classic.active&&(!panel.open||dirty)){renderer.render(scene,camera);dirty=false}
