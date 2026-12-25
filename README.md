@@ -14,7 +14,13 @@ A third-person farm for touch screens and desktop browsers. Start with six garde
 
 ## Town guide
 
-Meet five neighbours, including three shopkeepers. Talk to the two locals by the fountain to learn what they would like from your farm. The guide remembers introductions and completed requests.
+Open **Backpack → Neighbours** or use the town guide. Tap a portrait to see the neighbour’s routine. **Go say hello** or **Find** walks you to them, even if they head back to work on the way. Tap a walker or their speech bubble to talk. The three shops have self-service counters while their owners are outside.
+
+- Chat on a new day for half a heart. Bring a favourite gift once a day for another half. Birthdays and seasonal requests still count. At five hearts you become best friends.
+- Each neighbour has three personal quests. Accept one in person and check **Neighbours → Quests** for progress. A star on your bag means you can finish a quest. Visit your friend again to hand it in.
+- Deliveries use items from your bag when you give them. Take stored ingredients out of the pantry first. Fishing, harvesting and cooking tasks count new activities after you accept and let you keep the results.
+- Quests have no deadline. The next chapter opens on a later day at two hearts, then four hearts. Old carrot and tomato gifts to Pip and Finn count as their first quests.
+- Finish all three chapters for a new farmhouse decoration from Pip, Finn or Gus, or a recipe from Hazel or Rosie.
 
 | Shop | What to do |
 | --- | --- |
@@ -79,7 +85,7 @@ Open **Backpack → My farmhouse** to go straight to the kitchen, get a meal or 
 - Tap **Furnish** inside the house. Drag pieces, or select one and tap a new spot. Mint dots suggest where the piece might fit. Use **Turn**, **Put away** and **Undo** to try new layouts. **Walls** and **Floors** preview four finishes each. **Save** keeps the layout. **Cancel** leaves your old room in place.
 - You start with a bed, a table, a plant and a rug. The stove, wardrobe and fireplace stay in place. Keep a path to the bed and door. Rugs can go under furniture.
 - Use the **Furniture** tab at the workshop bench to craft a cedar chair, meadow sofa, story shelf, pantry chest, honey lamp or sunset rug. You learn a reusable pattern the first time you craft it. The cedar chair also works outdoors. The bed, table, daisy rug and pantry chest each have one spot in your home.
-- Tap the stove to see all 12 recipes. Green cards show meals you can make now. Start with one harvested carrot for a roast, or combine a tomato and an egg for an omelette. Add each ingredient, then finish and serve. Closing the pot early keeps the ingredients.
+- Tap the stove for 12 starter recipes. Hazel and Rosie can teach you two more. Green cards show meals you can make now. Start with one harvested carrot for a roast, or combine a tomato and an egg for an omelette. Add each ingredient, then finish and serve. Closing the pot early keeps the ingredients.
 - Eat a packed meal at the table or in **My meals** to get one extra crop the next time you harvest a ripe plant. Save up to three bonuses. You can also sell meals at Harvest Market.
 - Craft and place a pantry chest to store ingredients. **Sell all** leaves stored ingredients alone. Cooking uses your bag first and then the chest. Putting the chest away keeps its contents until you place it again.
 

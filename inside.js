@@ -176,7 +176,7 @@ function selectRoom(id){
  if(room)room.root.visible=true;
  scene.background=room?roomBackdrop:null;
  scene.fog.density=room?.006:.022;
- farm.room=id||null;selectSurface(farm.room,blockers);
+ farm.room=id||null;selectSurface(farm.room,blockers);syncPeople();
  $('#furnish').hidden=id!=='home';
  active=null;dirty=true;resize()
 }

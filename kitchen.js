@@ -24,8 +24,10 @@ const dishes=[
  ['Woodland stew',{Mushrooms:2,Carrot:1},36,'#bd7341','Stir','mushroom'],
  ['Berry jam',{Berries:2,Strawberry:1},47,'#bc5289','Simmer','berryWild'],
  ['Orchard salad',{Pear:1,Peach:1,Plum:1},56,'#f3b151','Toss','apple'],
- ['Cherry punch',{Cherry:1,Orange:1},42,'#db5063','Mix','apple']
-].map(([name,cost,price,color,verb,icon],i)=>{
+ ['Cherry punch',{Cherry:1,Orange:1},42,'#db5063','Mix','apple'],
+ ['Sunbeam soup',{Corn:1,Carrot:1},71,'#ffbe39','Stir','corn',2],
+ ['Orchard pancakes',{Apple:1,Egg:1,Milk:1},58,'#f19b3f','Fold','apple',3]
+].map(([name,cost,price,color,verb,icon,teacher],i)=>{
  const key='dish'+i;
  art[key]='<path fill="#469f9b" d="M2 13h28q-1 13-11 15h-6Q3 26 2 13Z"/><ellipse fill="'+color+'" cx="16" cy="13" rx="14" ry="6"/><path stroke="#fff1bd" d="M7 21q8 5 17 0"/><g stroke-width="1.1"><path fill="#fff0ac" d="m7 14 3-4 4 3-3 3Z"/><path fill="#87bc40" d="M16 13Q13 3 22 2q1 7-6 11Zm1 0q6-9 11-4-4 5-11 4Z"/><circle cx="21" cy="15" r="2.4" fill="#ff7047"/></g>';
  const garnish='<g transform="translate(9 3) scale(.49)">'+art[icon]+'</g>';
@@ -36,13 +38,14 @@ const dishes=[
  }else if(verb==='Roast'||verb==='Fold'){
   art[key]='<ellipse fill="#fffbe3" cx="16" cy="19" rx="15" ry="10"/><ellipse fill="'+color+'" cx="16" cy="19" rx="11" ry="6"/><g transform="translate(5 2) scale(.66)">'+art[icon]+'</g>'
  }else art[key]+=garnish;
- extras[name]={icon:key,price:price-3};return {name,cost,price,color,verb,key}
+ extras[name]={icon:key,price:price-3};return {name,cost,price,color,verb,key,teacher}
 });
 farm.cooked??={};farm.fullHarvests??=0;
 const foodCount=k=>{const f=foodBins[k];return (f.bin||farm.crate)[f.key]||0};
 const pantryCount=k=>farm.pantry[k]||0;
 const kitchenCount=k=>foodCount(k)+(pantryOpen()?pantryCount(k):0);
-const readyDish=d=>Object.entries(d.cost).every(([k,n])=>kitchenCount(k)>=n);
+const recipeKnown=d=>d.teacher==null||farm.friends[d.teacher]?.chapter===3;
+const readyDish=d=>recipeKnown(d)&&Object.entries(d.cost).every(([k,n])=>kitchenCount(k)>=n);
 const cookCount=()=>dishes.filter(readyDish).length;
 const mealCount=()=>dishes.reduce((n,d)=>n+(farm.crate[d.name]||0),0);
 function changeFood(k,delta){
@@ -57,10 +60,10 @@ function kitchenPanel(view='cook'){
  tabRow({cook:'Cookbook',meals:'Meals ('+mealCount()+')',pantry:'Pantry'},view,kitchenPanel);
  if(view==='meals')return listMeals();
  if(view==='pantry')return pantryRows(true);
- const learned=dishes.filter(d=>farm.cooked[d.name]).length;
- note(cookCount()+' ready to cook  ·  '+learned+' of '+dishes.length+' recipes tried');
+ const book=dishes.filter(recipeKnown),learned=book.filter(d=>farm.cooked[d.name]).length;
+ note(cookCount()+' ready to cook  ·  '+learned+' of '+book.length+' recipes tried');
  const cards=document.createElement('div');cards.className='dishGrid';content.append(cards);
- for(const d of [...dishes].sort((a,b)=>Number(readyDish(b))-Number(readyDish(a)))){
+ for(const d of book.sort((a,b)=>Number(readyDish(b))-Number(readyDish(a)))){
   const b=document.createElement('button');b.className='dishCard';
   const ready=readyDish(d);
   b.classList.toggle('canCook',ready);

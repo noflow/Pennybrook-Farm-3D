@@ -5,8 +5,8 @@ const shops=[
  {id:'tools',name:'Tools',title:'Copper Tools',icon:'can',paint:0x305582,light:0x5899ba,wall:0xefb98c,keeper:4}
 ];
 const villagers=[
- {name:'Pip',skin:1,hair:3,shirt:2,style:1,hat:0x9981ed,line:'I’m Pip. I tend the flower beds by the bridge. A carrot would make my rabbit Clover very happy!',again:'Clover loved that carrot! I’ll save you a spot by the fountain.',gift:0},
- {name:'Finn',skin:2,hair:2,shirt:3,style:0,hat:0x479baf,line:'I’m Finn. I built the little bridge with my grandpa. Could you bring a tomato for our picnic?',again:'That tomato made the best picnic sandwich. See you at the bridge!',gift:1},
+ {name:'Pip',skin:1,hair:3,shirt:2,style:1,hat:0x9981ed,line:'I’m Pip. I tend the flower beds by the bridge. A carrot would make my rabbit Clover very happy!'},
+ {name:'Finn',skin:2,hair:2,shirt:3,style:0,hat:0x479baf,line:'I’m Finn. I built the little bridge with my grandpa. Could you bring a tomato for our picnic?'},
  {name:'Hazel',skin:3,hair:2,shirt:1,style:1,hat:0xffcb59,line:'I’m Hazel. Welcome to Clover Seeds! I grow every seed here in my little greenhouse.'},
  {name:'Rosie',skin:0,hair:3,shirt:4,style:1,hat:0xfc7858,line:'I’m Rosie. I buy vegetables, fruit, animal goods and fish. Bring your harvest here whenever you’re ready!'},
  {name:'Gus',skin:1,hair:0,shirt:0,style:0,hat:0x6384a0,line:'I’m Gus. I make watering cans and springy boots. My irrigation pipes can water the whole garden for you.'}
@@ -142,28 +142,17 @@ function neighbour(parent,list,id,x,z,angle,kind='friend'){
  const look=villagers[id],a=farmer({...look,npc:true});
  parent.add(a.root);a.root.position.set(x,0,z);a.root.rotation.y=angle;
  const s=spot(kind,x,z,1.94,2.15,id);
- block(x,z,.34,.34);
- if(kind==='friend'){s.x+=Math.sin(angle)*.74;s.z+=Math.cos(angle)*.74;s.anchor={x,z}}
- contact(parent,x,z,1.46,1.31);
- list.push({a,s,angle})
+ if(kind==='keeper')block(x,z,.34,.34);
+ else {s.model=a.root;s.r=1.68}
+ const shade=contact(parent,x,z,1.46,1.31);
+ list.push({a,s,shade,angle,prop:kind==='friend'?carryItem(a.leftHand,id):null})
 }
 function townMotion(){
  hands[0].rotation.z=-farm.minutes*tau/720;
  hands[1].rotation.z=-farm.minutes*tau/60;
  for(const {p,x,z,angle} of roadSigns)p.visible=(camera.position.x-x)*Math.sin(angle)+(camera.position.z-z)*Math.cos(angle)>-.54
 }
-function animatePeople(dt){
- for(const {a,s,angle} of activePeople){
-  const t=clock+s.index*1.67;
-  const face=dist(pos,s)<3.3?Math.atan2(pos.x-a.root.position.x,pos.z-a.root.position.z):angle+Math.sin(t*.73)*.279;
-  a.root.rotation.y=nearAngle(a.root.rotation.y,face,1-Math.exp(-dt*5));
-  const near=dist(pos,s)<3.9;
-  if(near&&!a.greeted)a.hello=clock;
-  a.greeted=near;
-  const wave=near?Math.sin(pi*clamp((clock-a.hello)/1.58,0,1)):0;
-  a.animate(dt,t,0,false,{wave});a.head.rotation.z=.055*Math.sin(1.75*t)
- }
-}
+
 function fountain(p){
  tube(p,0xba8969,0,.119,0,1.59,1.79,.249,16);
  tube(p,0xe2bc91,0,.356,0,1.482,1.428,.48,16);
@@ -242,7 +231,8 @@ function town(){
  }
  bake(rim,false);
  signpost(7.52,-2.616,-.93,'TOWN →');signpost(14.89,-6.212,1.21,'← FARM');
- neighbour(scene,exterior.people,0,24.3,-6.407,-1.05);
- neighbour(scene,exterior.people,1,24.3,-1.393,-2.08);
+ villagers.forEach((v,id)=>{
+  const r=routine(id);neighbour(scene,exterior.people,id,r.x,r.z,r.face)
+ });
  for(let s of places)if(s.kind==='home'||s.kind==='barn')doors[s.kind]=s
 }

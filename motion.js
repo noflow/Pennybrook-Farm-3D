@@ -182,6 +182,7 @@ function stepThrough(dt){
   swingDoor(id,0);doorMotion=null;enterRoom(id);
   $('#hud').inert=false;$('#markers').hidden=false;
   if(m.id==='home'&&m.homeTask)beginHomeTask(m.homeTask);
+  if(m.homeTask?.friend!=null)visitNeighbour(m.homeTask.friend);
   canvas.style.opacity='';canvas.animate([{opacity:0},{opacity:1}],{duration:quietMotion.matches?50:203})
  }
 }

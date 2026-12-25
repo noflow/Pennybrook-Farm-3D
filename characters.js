@@ -109,7 +109,7 @@ function farmer(look){
  if(heroTool)heroTool.visible=false;
  grip.visible=false;
  let phase=0,pace=0,run=0;
- return {root,body,head,can,animate(dt,t,speed,running,pose={}){
+ return {root,body,head,can,leftHand:arms[0].elbow,animate(dt,t,speed,running,pose={}){
   const {kneel=0,dip=0,pour=0,hold=0,air=0,land=0,reach=0,pat=0,wave=0,throwing=0,pick=0,fill=0}=pose;
   const ease=1-Math.exp(-dt*17);
   pace=mix(pace,clamp(speed/2.28,0,1),ease);

@@ -199,7 +199,7 @@ function furnitureModel(type){
    rod(p,0xffe49e,[.425*x,1.487,.425*z],[.249*x,2.104,.249*z],.021)
   }
   ring(p,0xffeba1,0,1.491,0,.42,.044).rotation.x=pi/2;oval(p,honey,0,2.132,0,.143)
- }
+ }else keepsakeModel(p,type);
  bake(p,false);
  p.children[0].receiveShadow=false;
  furnitureModels.set(type,p);

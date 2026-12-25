@@ -1,0 +1,17 @@
+.friends #content{gap:11px}
+#bag.hasQuest:after{content:"★";position:absolute;right:-1px;top:0;width:17px;height:17px;border-radius:50%;background:#267c65;color:#ffe57c;border:1.5px solid #fff5cf;box-shadow:0 1px 3px #59382477;display:grid;place-content:center;font-size:13px;line-height:1}
+.friends .palCard{gap:11px;padding:9px 12px}
+.friends .palCard .ico:first-child{width:3.1rem;height:3.1rem;flex-shrink:0}
+.friends .palCard small,.palBanner small,.palStops small{display:block;color:#754a30;line-height:1.25;font-size:.85rem;letter-spacing:0;font-weight:650;margin:2px 0}
+.friends .palCard em{display:block;color:#24685a;font-weight:800;font-size:.82rem;font-style:normal}
+.friends .palReady{border-color:#82be8a;background:linear-gradient(#f7fff0,#ddf3cd);box-shadow:0 2px #76a26e}
+.palBanner{display:flex;align-items:center;gap:13px;padding:9px 13px;background:linear-gradient(105deg,#fbe3a2,#fff3d3);border:1px solid #edc788;border-radius:19px}
+.palBanner .ico{height:3.6rem;width:3.6rem;flex-shrink:0}
+.friends .hearts{align-items:center;gap:2px;flex-wrap:wrap}
+.friends .hearts .ico{width:1.7rem;height:1.7rem}
+.friends .hearts b{margin-left:6px;font-size:.86rem;color:#943e35}
+.palStops{position:relative;overflow:auto;overscroll-behavior:contain;border-radius:13px;border:1px solid #e5bc84;max-height:42dvh;touch-action:pan-y}
+.palStops>div{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid #edd4ab;background:#fff9e7;font-weight:800}
+.palStops b{font-size:.84rem;color:#276c60;min-width:4.4rem}
+.palStops .palNow{background:#d6efbf;box-shadow:inset 4px 0 #3c9266}
+@media(max-width:440px){.friends #content{padding:13px 10px 17px}.friends .palCard{padding:9px}.friends .palCard .ico:first-child{width:2.54rem;height:2.54rem}.friends h1{font-size:1.11rem}}

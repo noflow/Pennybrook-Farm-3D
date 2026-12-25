@@ -15,7 +15,7 @@ function saveFarm(){
  Object.assign(farm,{x:point.x,z:point.z,yaw,angle:heading});
  try{localStorage.setItem(saveKey,JSON.stringify(farm));canSave=true}
  catch(e){if(canSave)tell('Saving unavailable on this device');canSave=false}
- saveIn=4
+ updateQuestBadge();saveIn=4
 }
 function changeLook(){
  scene.remove(hero.root);hero.root.traverse(o=>{if(o.isMesh)o.geometry.dispose()});
@@ -96,6 +96,7 @@ function arrive(){
   else if(s?.x===farmX&&s.z===4.95){autoYaw=0;pitch=.3;zoom=7.6}
   return
  }
+ if(s.kind==='friend'&&s.away)return visitNeighbour(s.index);
  if(!nearby(s)){tell('Move closer to try again','boot');return}
  aim(s);active=s;
  if(s.kind==='plot'){
@@ -109,8 +110,12 @@ function travel(s,guide=false){
  if(s.kind==='guide')return townPanel();
  if(work?.type==='gather'&&work.s===s)return bonusStrike();
  stopMoving();work=null;helpUntil=0;destination=s;
+ if(s.kind==='friend'){
+  if(s.away)return visitNeighbour(s.index);
+  trackedPoint={x:s.x,z:s.z};followCheck=clock+.32
+ }
  if(s.kind&&nearby(s)&&(s.kind!=='gather'||dist(pos,s)<.29)){arrive();return}
- route=findPath(s,s.kind==='gather'?.17:s.kind?(s.kind==='plot'?1.28:1.02):.24);
+ route=findPath(s,s.kind==='gather'?.17:s.kind?(s.kind==='plot'?1.28:s.kind==='friend'?1.15:1.02):.24);
  if(!route.length){arrive();return}
  if(guide&&!room){followRoute=true;autoYaw=Math.atan2(pos.x-s.x,pos.z-s.z);pitch=s.kind==='plot'?.52:.297}
 }
@@ -160,6 +165,17 @@ function tapWorld(x,y){
  if(tapGather(x,y))return;
  if(!room&&pos.x<-13&&tapTree(x,y))return;
  if(!room&&pos.x>14){
+  // Tap a walker in front of the shops before checking the door behind them.
+  let best=null,score=Infinity;
+  for(const {s} of activePeople){
+   if(s.away||pinObscured(s))continue;
+   const top=project(s.x,1.96,s.z),foot=project(s.x,.08,s.z);
+   const w=Math.max(18,Math.abs(top.y-foot.y)*.264),dx=Math.abs(top.x-x);
+   if(!top.visible||dx>w||y<top.y-6||y>foot.y+4)continue;
+   const d=dx+.1*Math.abs(y-(top.y+foot.y)/2);
+   if(d<score){best=s;score=d}
+  }
+  if(best)return travel(best,true);
   for(const shop of shops){
    const door=doors[shop.id],a=project(29.84,3.65,door.z);
    const left=project(29.84,3.65,door.z-1.69);
@@ -182,16 +198,15 @@ function tapWorld(x,y){
   if(a.visible&&Math.hypot(a.x-x,a.y-y)<26){travel(s);return}
  }
  for(const s of places){
+  if(s.kind==='friend')continue;
   if(room?.id==='home'&&s.anchor)continue;
   if(s.kind==='gather'||s.kind==='tree'||s.kind==='plot'||s.livestock||s.kind==='festival'&&!fairDay())continue;
-  if(s.kind==='keeper'||s.kind==='friend'){
+  if(s.kind==='keeper'){
    const npc=activePeople.find(n=>n.s===s),v=npc.a.root.position;
    let face=project(v.x,1.43,v.z);
-   if(face.visible&&Math.hypot(face.x-x,face.y-y)<innerHeight*.088){travel(s,true);return}
-   if(s.kind==='keeper'){
-    let top=rayToGround(x,y,.86);
-    if(top&&Math.abs(top.x)<2.02&&Math.abs(top.z+1.33)<1.04){travel(s,true);return}
-   }
+   if(!s.away&&face.visible&&Math.hypot(face.x-x,face.y-y)<innerHeight*.088){travel(s,true);return}
+   const top=rayToGround(x,y,.86);
+   if(top&&Math.abs(top.x)<2.02&&Math.abs(top.z+1.33)<1.04){travel(s,true);return}
   }
   let a=project(s.x,s.h,s.z),b=project(s.x,0,s.z);
   if(a.visible&&Math.abs(x-a.x)<Math.max(23,Math.abs(b.y-a.y)*.63)&&y>=a.y-25&&y<=b.y+10){travel(s,true);return}
@@ -375,6 +390,7 @@ function walk(dt){
  if(moveSpeed>.01||!active||!nearby(active)){
   let best=Infinity;active=null;
   for(let s of places){
+   if(s.kind==='friend'&&s.away)continue;
    if(s.kind==='gather'&&picked(s))continue;
    if(s.kind==='tree'&&!treeAvailable(s.index))continue;
    if(s.kind==='festival'&&!fairDay())continue;
@@ -503,6 +519,7 @@ function markers(){
    visible=visible&&!picked(s)&&s.root.visible&&d<(room?8:7.95);
    if(work?.type==='gather')visible=false
   }
+  if(s.kind==='friend')visible=visible&&!s.away&&d<8.9;
   if(s.kind==='festival')visible=visible&&fairDay();
   if(s.kind==='fish'||s.kind==='orchard'||s.kind==='fields')visible=visible&&d<9;
   if(s.kind==='tree')visible=visible&&treeAvailable(s.index)&&(s===active||d<4.9&&fruitReady(farm.orchard[s.index]));
@@ -523,7 +540,7 @@ function markers(){
   const pin=s.pin;pin.hidden=!visible;
   if(!visible)continue;
   const [id,label]=offer(s);
-  const person=s.kind==='friend'||s.kind==='keeper',tag=person&&farm.friends[s.index]?who(s.index):s.livestock&&d<4?farm.pals[s.kind].name:'';
+  const person=!s.away&&(s.kind==='friend'||s.kind==='keeper'),tag=person&&farm.friends[s.index]?who(s.index):s.livestock&&d<4?farm.pals[s.kind].name:'';
   if(pin.dataset.symbol!==id+tag){pin.dataset.symbol=id+tag;pin.innerHTML=icon(id)+(tag?'<span>'+tag+'</span>':'');pin.setAttribute('aria-label',person?label+' '+who(s.index):label+' '+(s.mat?resources[s.mat][0]:roomType(s.kind)?.title||s.kind))}
   pin.classList.toggle('focus',s===focus);
   pin.style.transform='translate('+Math.round(a.x)+'px,'+Math.round(a.y)+'px) translate(-50%,-50%)'
@@ -534,6 +551,7 @@ function update(dt){
  if(doorMotion){stepThrough(dt);light();view(dt);return}
  farm.minutes=Math.min(1320,farm.minutes+dt*3);
  if(farm.minutes>=1320){saveFarm();sleepPanel(true);return}
+ syncPeople(dt);followNeighbour();
  walk(dt);
  windThings[0].rotation.z=-clock*.32;env.flow.position.z=.23*Math.sin(clock*1.1);
  for(let c of clouds)c.position.x+=dt*.12*Math.cos(clock*.042);
@@ -542,7 +560,7 @@ function update(dt){
   animateAnimals(clock);breeze(clock);trailMotion(clock);
   sprays.forEach((o,i)=>o.position.y=.776+.238*Math.abs(Math.sin(clock*5.45+i)))
  }
- animatePeople(dt);light();view(dt);markers();showGesture();refresh(active,clock);
+ light();view(dt);markers();showGesture();refresh(active,clock);
  if((saveIn-=dt)<=0)saveFarm()
 }
 let lastFrame=0,dirty=true;
@@ -565,7 +583,7 @@ installYard();
 if(doors[farm.room])selectRoom(farm.room);else selectSurface(null,blockers);
 const valid=canWalk(farm.x,farm.z);
 warp(valid?farm.x:room?0:farmX,valid?farm.z:room?2.348:5.65,farm.angle,room?0:farm.yaw);
-resize();
+syncPeople();updateQuestBadge();resize();
 addEventListener('resize',()=>{resize();if(studio)studio.redraw=true;else if(interiorEdit)interiorEdit.redraw=true;else view(.001);dirty=true});
 view(.016);light();
 for(const o of occluders)o.o.visible=true;

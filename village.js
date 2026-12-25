@@ -40,10 +40,10 @@ function villagePanel(){
  else note(fairName()+' in '+(7-farm.day%7)+' days at the fountain.');
  villagers.forEach((v,i)=>{
   const f=farm.friends[i];
-  const loc=i<2?'Square':shops[i-2].title;
+  const loc=routine(i).label;
   const task=f&&f.requestWeek!==Math.floor((farm.day-1)/7)?'  ·  Wants '+requestItem(i).name.toLowerCase():'';
   option(i<2?'talk':shops[i-2].icon,who(i)+(f?'  ·  '+(f.hearts||1)+'/5 ♥':''),
-    loc+(f?'  ·  Birthday '+(birthday(i)?'today!':birthdayName(i)):'')+task,()=>goTo(i<2?i:shops[i-2].id))
+    loc+(f?'  ·  Birthday '+(birthday(i)?'today!':birthdayName(i)):'')+task,()=>visitNeighbour(i))
  })
 }
 function greet(id){

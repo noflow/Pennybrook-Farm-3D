@@ -5,9 +5,9 @@ const offers={fields:['sprout','Fields'],tree:['apple','Tree'],fish:['fish','Fis
 function townOffer(s){
  const maker=gatherOffer(s);if(maker)return maker;
  if(s.kind==='friend'||s.kind==='keeper'){
-  if(!farm.friends[s.index])return ['talk','Meet'];
+  if(!s.away&&!farm.friends[s.index])return ['talk','Meet'];
   if(s.kind==='keeper')return [roomType(room.id).icon,room.id==='produce'?'Sell':'Shop'];
-  return ['talk','Talk']
+  return [storyReady(s.index)?'storyStar':'talk','Talk']
  }
  if(s.kind==='tree')return !farm.orchard[s.index]?['sprout','Plant']:fruitReady(farm.orchard[s.index])?['apple','Pick']:['apple','Check'];
  if(s.kind==='feed')return ['heart','Care'];
@@ -18,6 +18,7 @@ const who=i=>farm.friends[i]?villagers[i].name:'New neighbour';
 const stockText=()=>seeds.map((s,i)=>availableSeed(i)?farm.stock[i]+' '+s.name.toLowerCase():'').filter(Boolean).join('  ·  ');
 const countGoods=()=>farm.goods.reduce((a,b)=>a+b,0)+produce.reduce((n,id)=>n+farm.pals[id].count,0)+extraCount();
 function goTo(kind){
+ if(typeof kind==='number')return visitNeighbour(kind);
  closePanel();
  if(room?.id==='mine'&&kind==='mine')return craftBook();
  if(room?.id==='workshop'&&kind==='workshop')return travel(benchSpot,true);
@@ -27,7 +28,7 @@ function goTo(kind){
  if(kind==='square')return travel(townCentre,true);
  if(kind==='farm')return travel({x:farmX,z:4.95},true);
  if(kind==='garden')return travel(plots[Math.max(0,farm.beds.indexOf(null))],true);
- travel(typeof kind==='number'?places.find(s=>s.kind==='friend'&&s.index===kind):places.find(s=>s.kind===kind),true)
+ travel(places.find(s=>s.kind===kind),true)
 }
 function travelHud(){
  const name=room?'Exit':inTown()||inWilds()?'Farm':'Town';
@@ -45,10 +46,7 @@ function townPanel(){
  dialog('Town guide','town');
  note('Pick a place to walk there. You’ve met '+Object.keys(farm.friends).length+' of 5 neighbours.');
  for(const d of shops)option(d.icon,d.title,(farm.friends[d.keeper]?who(d.keeper)+'  ·  ':'')+({seeds:'Buy seeds',produce:'Sell produce, wool and fish',tools:'Upgrade gear and buy boots'})[d.id],()=>goTo(d.id));
- for(const i of [0,1]){
-  const f=farm.friends[i],name=who(i);
-  option(f?.gifted?'heart':'talk',name,f?(f.gifted?'Visit your friend':'Bring 1 '+seeds[i].name.toLowerCase()):i?'Beside the east bench':'By the flower beds',()=>goTo(i))
- }
+ friendsLink();
  option('star','Village calendar','Festivals, birthdays and requests',villagePanel);
  option('home','Walk home','Follow the path across the bridge',()=>goTo('farm'))
 }
@@ -61,6 +59,7 @@ function bagPanel(){
  dialog('Farm bag','bag');
  note('Seeds  ·  '+stockText());
  note('Harvest  ·  '+(items()||'Your basket is empty.'));
+ friendsLink();
  option('axe','Gather & craft',craft.built?'Materials, tools and recipes':'Build a workshop  ·  '+owned('wood')+'/6 wood  ·  '+owned('rock')+'/4 stone',()=>craftBook());
  option('home','My farmhouse','Kitchen, meals and furniture'+(farm.fullHarvests?'  ·  '+farm.fullHarvests+' bonus harvests':''),cottageMenu);
  option('build','Design farm','Move buildings, lay paths and decorate',openStudio);
@@ -76,29 +75,7 @@ function bagPanel(){
  option('sun','Calendar','Weather, festivals and birthdays',almanac);
  note(farm.coins+' coins  ·  '+['Small can','Large can','Irrigation'][farm.level]+(farm.boots?'  ·  Trail boots':''))
 }
-function talk(id){
- const v=villagers[id],first=!farm.friends[id],shop=id>=2;
- if(first){farm.friends[id]={day:farm.day,gifted:false};saveFarm()}
- const f=farm.friends[id];
- const party=greet(id);
- if(shop&&!first&&!party)return openShop(id);
- dialog(first?'Meet '+v.name:v.name,'talk');
- note(party?'You remembered my birthday! Take two '+seeds[seasonCrop()].name.toLowerCase()+' seeds to plant.':f.gifted?v.again:v.line);
- if(shop){
-  const d=shops[id-2];option(d.icon,'Visit '+d.title,'Browse the counter',()=>openShop(id));return
- }
- if(!f.gifted){
-  const item=seeds[v.gift],has=farm.goods[v.gift]>0;
-  option(item.icon,'Give 1 '+item.name.toLowerCase(),has?'A thank-you gift awaits!':'Grow one on your farm',()=>{
-   if(f.gifted||farm.goods[v.gift]<1)return;
-   farm.goods[v.gift]--;f.gifted=true;f.hearts=Math.min(5,(f.hearts||1)+1);farm.coins+=18;farm.stock[2]+=2;saveFarm();
-   dialog(v.name,'heart');note('Thank you! Here are 18 coins and two corn seeds for your garden.');
-   option('heart','See you soon!','',closePanel)
-  },!has)
- }
- weeklyRequest(id);
- option('heart','See you later','Met on day '+f.day,closePanel)
-}
+
 function openShop(id){
  if(id===2)return supplyPanel();
  if(id===3)return marketPanel();
@@ -106,7 +83,7 @@ function openShop(id){
 }
 function supplyPanel(status='',bulk=false){
  dialog('Clover Seeds','sprout');
- note('Hazel  ·  '+farm.coins+' coins'+(status?'  ·  '+status:''));
+ note(counterName(2)+'  ·  '+farm.coins+' coins'+(status?'  ·  '+status:''));
  if(plots.length>6)option('sprout',bulk?'Buying six at a time':'Buying one at a time',bulk?'Tap for single seeds':'Tap for packs of six',()=>supplyPanel('',!bulk));
  seeds.forEach((s,i)=>{
   if(i>2&&i!==seasonCrop())return;
@@ -116,14 +93,15 @@ function supplyPanel(status='',bulk=false){
    farm.coins-=cost;farm.stock[i]+=qty;saveFarm();supplyPanel('+'+qty+' '+s.name.toLowerCase()+(qty===1?' seed':' seeds'),bulk)
   },farm.coins<cost)
  });
- weeklyRequest(2);
+ counterLink(2);
  option('home','Walk home','Return to the farm',()=>goTo('farm'))
 }
 function marketPanel(status=''){
  if(room?.id!=='produce')return goTo('produce');
  dialog('Harvest Market','basket');
  const bonus=3,total=value()+countGoods()*bonus;
- note('Rosie  ·  '+farm.coins+' coins'+(status?'  ·  '+status:''));
+ note(counterName(3)+'  ·  '+farm.coins+' coins'+(status?'  ·  '+status:''));
+ counterLink(3);
  function sell(i){
   const amount=i<0?value()+countGoods()*bonus:seeds[i].price+bonus;
   if(!amount||(i>=0&&!farm.goods[i]))return;
@@ -147,12 +125,11 @@ function marketPanel(status=''){
   })
  }
  seeds.forEach((s,i)=>{if(farm.goods[i])option(s.icon,'Sell 1 '+s.name.toLowerCase(),(s.price+bonus)+' coins  ·  '+farm.goods[i]+' in bag',()=>sell(i))});
- weeklyRequest(3);
  option('exit','Back to the square','',()=>{closePanel();leaveRoom()})
 }
 function toolsPanel(status=''){
  dialog('Copper Tools','can');
- note('Gus  ·  '+farm.coins+' coins'+(status?'  ·  '+status:''));
+ note(counterName(4)+'  ·  '+farm.coins+' coins'+(status?'  ·  '+status:''));
  const cost=farm.level?150:60;
  if(farm.level<2)option('can',(farm.level?'Irrigation':'Large watering can')+'  ·  '+cost+' coins',farm.level?'Water all plots automatically, every day.':'Holds '+(craft.made.flask?10:8)+' pours per refill.',()=>{
   if(farm.coins<cost||farm.level===2)return;
@@ -166,6 +143,6 @@ function toolsPanel(status=''){
   farm.boots=true;farm.coins-=35;saveFarm();toolsPanel('Boots equipped!')
  },farm.coins<35);
  else note('Trail boots equipped.');
- weeklyRequest(4);gearOption();option('axe','Axe and pickaxe','Upgrade at the workshop',()=>craftBook('tools'));option('apple','Farm projects','Buildings, upgrades, fields and fruit trees',projectPanel);
+ counterLink(4);gearOption();option('axe','Axe and pickaxe','Upgrade at the workshop',()=>craftBook('tools'));option('apple','Farm projects','Buildings, upgrades, fields and fruit trees',projectPanel);
  option('exit','Back to the square','',()=>{closePanel();leaveRoom()})
 }
