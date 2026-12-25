@@ -8,10 +8,11 @@
 <meta name="apple-mobile-web-app-title" content="Pennybrook 3D">
 <title>Pennybrook Farm 3D</title>
 <link rel="icon" href="sprout.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=acres1">
-<link rel="stylesheet" href="animals.css?v=acres1">
-<link rel="stylesheet" href="year.css?v=acres1">
-<link rel="stylesheet" href="classic.css?v=acres1">
+<link rel="stylesheet" href="style.css?v=meadow1">
+<link rel="stylesheet" href="animals.css?v=meadow1">
+<link rel="stylesheet" href="year.css?v=meadow1">
+<link rel="stylesheet" href="classic.css?v=meadow1">
+<link rel="stylesheet" href="studio.css?v=meadow1">
 </head>
 <body>
 <canvas id="view" aria-label="Pennybrook Farm 3D. Walk with the stick or arrow keys, drag to look around, or tap a place to walk there."></canvas>
@@ -19,7 +20,7 @@
 <div id="hud" hidden>
 <header><div class="left"><button id="avatar" aria-label="Customize farmer"><canvas id="face" width="108" height="108" aria-hidden="true"></canvas></button><button id="time" aria-label="Farm clock"></button><button id="can" aria-label="Watering can"></button></div>
 <div class="right"><button id="wallet" aria-label="Farm bag"></button><button id="bag" aria-label="Backpack" data-icon="bag"></button><button id="menu" aria-label="Help and settings" data-icon="menu"></button></div></header>
-<button id="goal"></button>
+<button id="goal"></button><button id="design" aria-label="Design farm"></button>
 <button id="town" aria-label="Town"></button>
 <button id="jump" aria-label="Jump" data-icon="jump"></button>
 <div id="where" hidden></div><button id="center" aria-label="Face the garden" data-icon="compass"></button>
@@ -53,33 +54,37 @@
 </dialog>
 <script>window.addEventListener('error',function(){if(!document.getElementById('loading').hidden)document.getElementById('loadStatus').textContent='The valley couldn’t open. Refresh in a browser with WebGL enabled.'})</script>
 <script src="three.min.js"></script>
-<script src="engine.js?v=acres1"></script>
-<script src="finish.js?v=acres1"></script>
-<script src="land.js?v=acres1"></script>
-<script src="buildings.js?v=acres1"></script>
-<script src="characters.js?v=acres1"></script>
-<script src="seasons.js?v=acres1"></script>
-<script src="garden.js?v=acres1"></script>
-<script src="town.js?v=acres1"></script>
-<script src="inside.js?v=acres1"></script>
-<script src="hud.js?v=acres2"></script>
-<script src="shops.js?v=acres1"></script>
-<script src="details.js?v=acres1"></script>
-<script src="breeze.js?v=acres1"></script>
-<script src="animals.js?v=acres1"></script>
-<script src="chores.js?v=acres1"></script>
-<script src="calendar.js?v=acres1"></script>
-<script src="fishing.js?v=acres1"></script>
-<script src="projects.js?v=acres1"></script>
-<script src="village.js?v=acres1"></script>
-<script src="motion.js?v=acres1"></script>
-<script src="sound.js?v=acres1"></script>
-<script src="lake-art.js?v=acres1"></script>
-<script src="barn-art.js?v=acres1"></script>
-<script src="puppy-art.js?v=acres1"></script>
-<script src="classic.js?v=acres1"></script>
-<script src="puppy.js?v=acres1"></script>
-<script src="fields.js?v=acres1"></script>
-<script src="game.js?v=acres1"></script>
+<script src="engine.js?v=meadow1"></script>
+<script src="finish.js?v=meadow1"></script>
+<script src="land.js?v=meadow1"></script>
+<script src="buildings.js?v=meadow1"></script>
+<script src="characters.js?v=meadow1"></script>
+<script src="seasons.js?v=meadow1"></script>
+<script src="garden.js?v=meadow1"></script>
+<script src="town.js?v=meadow1"></script>
+<script src="inside.js?v=meadow1"></script>
+<script src="hud.js?v=meadow1"></script>
+<script src="shops.js?v=meadow1"></script>
+<script src="details.js?v=meadow1"></script>
+<script src="breeze.js?v=meadow1"></script>
+<script src="animals.js?v=meadow1"></script>
+<script src="chores.js?v=meadow1"></script>
+<script src="calendar.js?v=meadow1"></script>
+<script src="fishing.js?v=meadow1"></script>
+<script src="projects.js?v=meadow1"></script>
+<script src="village.js?v=meadow1"></script>
+<script src="motion.js?v=meadow1"></script>
+<script src="sound.js?v=meadow1"></script>
+<script src="lake-art.js?v=meadow1"></script>
+<script src="barn-art.js?v=meadow1"></script>
+<script src="puppy-art.js?v=meadow1"></script>
+<script src="classic.js?v=meadow1"></script>
+<script src="puppy.js?v=meadow1"></script>
+<script src="fields.js?v=meadow1"></script>
+<script src="trails.js?v=meadow1"></script>
+<script src="homestead.js?v=meadow1"></script>
+<script src="yard.js?v=meadow1"></script>
+<script src="studio.js?v=meadow1"></script>
+<script src="game.js?v=meadow1"></script>
 </body>
 </html>

@@ -85,9 +85,11 @@ function helpPanel(){
  dialog('Pennybrook Farm 3D','home');
  option(sound.label()==='Off'?'mute':'speaker','Valley sounds  ·  '+sound.label(),'Change volume or mute',sound.show);
  note('Tap a spot to walk there or use the stick. Drag the view to turn. Pinch to zoom. Tap the boot to run. Use the yellow arrow to jump.');
- note('On a keyboard, move with WASD or the arrows. Hold Shift to run, press Space to jump and E to interact.');
+ note('On a keyboard, move with WASD or the arrows. Hold Shift to run, press Space to jump and E to interact. G opens Design and M opens the trail guide.');
  note('Tap a + to plant. Water once a day, refill at the landing and sleep at the cottage. Dry crops pause. Tap the puppy for a cuddle!');
- note('Use Crop fields in your bag to add plots. Follow the path west between the fields to grow fruit trees. Visit Willow Bend for fishing and Sunny Barn for animal games.');
+ note('Use Crop fields in your bag to add plots. Walk west between fields to grow fruit trees. Sell at Harvest Market across the bridge. Visit Willow Bend for fishing and Sunny Barn for animal games.');
+ option('build','Design farm','Move buildings and decorate',openStudio);
+ option('compass','Explore the valley','Find three landmarks',trailPanel);
  option('town','Town guide','Shops and neighbours',townPanel);
  option('dog','My animals','Friendship and daily care',()=>carePanel(true));
  option('hat','Customize farmer','Change your look',dressPanel);

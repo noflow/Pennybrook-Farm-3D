@@ -5,8 +5,8 @@ const orchardKinds=[
 for(const [name,,price] of orchardKinds)extras[name]={price,icon:'apple'};
 farm.orchard??=[null,null,null];farm.paint??=0;
 const palettes=[['Lagoon',0x168783],['Bluebell',0x417bbe],['Mulberry',0x9d567d],['Cinnamon',0xb74e29]];
-const trims=[],grove=[],buildingCost=135;
-let wing,orchardSign;
+const trims=[],grove=[];
+let orchardSign;
 function housePaint(root){
  const rgb=root.children[0].geometry.attributes.color;
  const edges=[];
@@ -26,14 +26,7 @@ function repaint(){
  }
 }
 function farmProjects(){
- wing=group(scene,barnSite.x+3.682,0,barnSite.z+.354);
- box(wing,barnRed,0,1.265,0,2.167,2.51,2.364);
- box(wing,0x425b6f,0,2.73,0,2.5,.29,2.757,-.236);
- for(let k of [-1,1])box(wing,cream,k*.977,1.239,1.154,.185,2.53,.237);
- windowBox(wing,0,1.534,1.174,.847,.822,false);
- box(wing,cream,0,.156,1.186,2.136,.196,.157);
- bake(wing);wing.visible=!!farm.barnWing;
- if(wing.visible)installWing();
+ prepareUpgrades();
  const gate=group(scene,-19.24,0,1.06);
  gate.rotation.y=pi/2;
  for(let s of [-1,1]){
@@ -81,14 +74,6 @@ function farmProjects(){
   grove.push({g,tree,fruit,x,z,s})
  }
  refreshOrchard()
-}
-function installWing(){
- wing.visible=true;
- exterior.blockers.push({x:wing.position.x,z:wing.position.z,w:1.0835,d:1.182});
- hideable(wing,wing.position.x,wing.position.z,2.21,2.48,3.16);
- const old=areas.get('outside');if(old){old.map.dispose();areas.delete('outside')}
- if(!room&&world)selectSurface(null,blockers);
- renderer.shadowMap.needsUpdate=true
 }
 // One merged mesh per fruit variety, shared between trees. Buds open a day before harvest.
 function growFruit(fruit,a){
@@ -179,7 +164,7 @@ function orchardPanel(msg=''){
 }
 function chooseTree(i){
  dialog('Choose a sapling','sprout');
- orchardKinds.forEach(([name,,price],id)=>option('apple',name+'  ·  18 coins','Fruit sells for '+price+' coins at the stand',()=>{
+ orchardKinds.forEach(([name,,price],id)=>option('apple',name+'  ·  18 coins','Fruit sells for '+(price+3)+' coins at Harvest Market',()=>{
   if(!treeAvailable(i)||farm.orchard[i]||farm.coins<18)return;
   farm.coins-=18;farm.orchard[i]={id,age:0,rest:0};refreshOrchard();gardenShade();if(!canWalk(pos.x,pos.z))warp(grove[i].s.x,grove[i].z,-pi/2,pi/2);saveFarm();orchardPanel('New tree planted!')
  },farm.coins<18));
@@ -187,14 +172,10 @@ function chooseTree(i){
 }
 function projectPanel(){
  dialog('Farm projects','home');note(farm.coins+' coins');
+ option('build','Design farm','Move your buildings and decorate the yard',openStudio);
  option('sprout','Crop fields',farm.beds.length+' of 24 plots  ·  Expand the garden',fieldPanel);
  option('apple','Visit West Orchard',farm.land?'Check your trees':'Buy land for 85 coins',()=>goTo('orchard'));
- option('barn',farm.barnWing?'Barn wing built':'Expand the barn  ·  '+buildingCost+' coins','One extra item per completed barn chore',()=>{
-  if(farm.barnWing||farm.coins<buildingCost)return;
-  farm.coins-=buildingCost;farm.barnWing=true;installWing();saveFarm();closePanel();
-  if(!room&&!canWalk(pos.x,pos.z))warp(barnSite.x,barnSite.z+3.1,pi,0);
-  tell('Barn expanded!','barn')
- },farm.barnWing||farm.coins<buildingCost);
+ upgradeOptions();
  option('home','Paint your farmhouse','Doors, shutters and interior  ·  '+palettes[farm.paint][0],paintPanel)
 }
 function paintPanel(){

@@ -465,7 +465,7 @@ const lakeGame=(()=>{
   for(let j=0;j<3;j++)o+=burstStar(171+49*(j-1),213-(j===1?9:0),j===1?26:21,j<stars);
   let detail=record?'New best!':'Best '+S.fishBest[id]+' cm';
   o+=cap(85,259,cm+' cm',25)+fishArt('trophy',155,272,30)+cap(236,259,detail,19,'#7e3a10');
-  o+=cap(171,294,'In your bag · Worth '+goods[id].value+' coins',17);
+  o+=cap(171,294,'Harvest Market · '+(goods[id].value+3)+' coins',17);
   o+=cap(171,321,'+'+xp+' XP'+(prize.leveled?' · Level up! +10 coins':clean?' · No slips!':''),19,'#076744');
   const done=[17,347,97,49],again=[124,347,200,49];
   const againText=catchLimit()?'Cast again':'Back to pier';

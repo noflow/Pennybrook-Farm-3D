@@ -10,7 +10,7 @@ A third-person farm for touch screens and desktop browsers. Start with six garde
 - Drag to orbit outdoors. Pinch to zoom. Use the compass to face the garden or the shops.
 - Head past the barn and cross the bridge to reach Pennybrook Square. Tap **Town** to follow the path automatically and **Farm** to walk back.
 - Tap a marker or approach a door and choose **Enter**. Move around inside and use **Exit** or the doormat to leave.
-- On a computer use WASD or arrows, Shift to run, Space to jump, E to interact, B for the bag and C for the camera. Drag and use the mouse wheel to look around.
+- On a computer use WASD or arrows, Shift to run, Space to jump, E to interact, B for the bag and C for the camera. Drag and use the mouse wheel to look around. G opens the designer. M opens the trail guide.
 
 ## Town guide
 
@@ -19,7 +19,7 @@ Meet five neighbours, including three shopkeepers. Talk to the two locals by the
 | Shop | What to do |
 | --- | --- |
 | Clover Seeds | Buy carrot, tomato and corn seeds for 1, 3 and 5 coins respectively. Hazel gives you a carrot seed if you run out of both seeds and money. |
-| Harvest Market | Sell one crop at a time or your whole basket. Rosie pays three extra coins per vegetable compared with your farm stand. |
+| Harvest Market | Visit Rosie to sell individual items or a whole basket. She buys vegetables, fruit, eggs, milk, wool and fish. |
 | Copper Tools | Buy boots to run faster and jump higher. Upgrade your watering can to eight pours, then add automatic irrigation. |
 
 ## Your first week
@@ -27,15 +27,40 @@ Meet five neighbours, including three shopkeepers. Talk to the two locals by the
 1. Tap a plus sign to pick from the seeds in your bag. Existing farms also get a starter pack of five carrot, two tomato and one corn seed.
 2. Water each planted plot once a day. The starter can holds three pours. Tap the can to find the river landing.
 3. Enter the farmhouse, walk to the bed and sleep, or wait for bedtime at 10 PM. Watered plants grow one stage overnight. Dry plants wait. Carrots, tomatoes and corn need three, four and five watered nights respectively.
-4. Pick crops and take them to market. Follow the main path through the yard, past Sunny Barn and across the bridge.
+4. Pick crops and bring them to Rosie in town. Tap **Backpack → Harvest Market** to walk there, then use the guide button to visit her counter.
 
 ## Expand the farm
 
 - Open **Backpack → Crop fields** or use the Fields sign. Each small map shows six plots. Tap a tile to walk to it and plant, check, water or harvest. Tap a field name to walk to its entrance.
-- Start with six plots in Home field. Cottage, Market and West fields add six plots apiece for 45, 95 and 160 coins. All 24 plots work with irrigation. After your first expansion, Clover Seeds also sells packs of six at the usual per-seed price.
+- Start with six plots in Home field. Cottage, Meadow and West fields add six plots apiece for 45, 95 and 160 coins. All 24 plots work with irrigation. After your first expansion, Clover Seeds also sells packs of six at the usual per-seed price.
 - Open **Backpack → Farm projects → Visit West Orchard** or follow the path between the fields to the arch. The first row costs 85 coins and includes an apple sapling. Add two more rows for 70 and 125 coins, for nine trees in all.
 - Tap an open mound or choose a spot at the gate. Apple, pear, peach, plum, cherry and orange saplings cost 18 coins each. Trees take four nights to mature. Pick two fruits per tree every other day, either by tapping the tree or using the gate.
-- **Farm projects** also has free farmhouse colours and a barn wing for 135 coins. The wing gives one extra item for each completed barn chore.
+- **Farm projects** also offers free farmhouse colours and house and barn upgrades.
+
+## Design your farm
+
+Tap the hammer or open **Backpack → Design farm**. The clock pauses while you work. Choose a building and tap a blue square inside the gold border, or drag the farmhouse, barn or windmill into place. Reset returns the selected building to its original spot if the space is free. Keep the doors and main lanes clear. The orchard, crop fields and pasture have reserved spaces so you can still expand later.
+
+- **Paths** offers dirt, stone, brick and wooden boards. Drag a line to lay several tiles.
+- **Fences** offers pickets and timber rails. Drag in either direction or use Turn.
+- **Decor** includes benches, lanterns, planters and sunflowers. Find three more designs on the trail.
+- Use + and − to zoom, Pan to move the map and the compass to see the whole yard. Tap Erase to remove your pieces or Undo to reverse a stroke. A layout can have up to 320 pieces. Moving and decorating are free.
+- **Save** applies the layout. **Cancel** discards all changes since you opened the designer.
+
+### Farm projects
+
+Buy each upgrade in order from **Backpack → Farm projects**. Existing barn wings already count as level 2.
+
+| Upgrade | Earliest day | Coins | Benefit |
+| --- | --- | --- | --- |
+| Garden porch | 3 | 85 | One seasonal seed every morning |
+| Loft cottage | 8 | 195 | Three seasonal seeds each morning and a full can |
+| Barn wing | 3 | 135 | One extra item per completed barn chore |
+| Grand barn | 9 | 230 | Automatic feeding each morning. Play the animal games for goods as usual. |
+
+### Woodland trail
+
+Walk the loop around the farm or pick a destination in **Backpack → Explore the valley**. Find Fern Falls to the north for a stone pool, Pine Hollow beyond the orchard for a tent and Honey Meadow to the south for a beehive. Each discovery unlocks a new piece in **Design → Decor**. Tap **Farm** on the trail to walk back.
 
 ## Animal life
 
@@ -45,7 +70,7 @@ Tap a pasture animal or choose **Backpack → Visit the barn → Animal care**. 
 - **Milking** — Hold Squeeze and release in the green zone. Good timing fills the pail twice as fast.
 - **Egg hunt** — Remember which three nests hold eggs before the straw covers them.
 - **Shearing** — Swipe over all seven wool puffs in three strokes for a perfect round. You can also tap them individually.
-- Three stars earn a bonus item. Milk sells for 14 coins, eggs for 4 and wool for 16. Harvest Market pays 3 more per item. Friendship also boosts your harvest at three hearts for hens and sheep, and five for cows.
+- Three stars earn a bonus item. At Harvest Market milk sells for 17 coins, eggs for 7 and wool for 19. Friendship also boosts your harvest at three hearts for hens and sheep, and five for cows.
 - Tap your dog for outdoor fetch or choose **Puppy games** for fetch, brushing, treasure hunting, a missing glove, lost chicks and a crystal code. In **Trick school**, remember three to seven moves in sequence. The first completed routine each day earns 10 coins and builds friendship.
 - **Backpack → My animals** shows daily progress. Select an animal to give it a nickname. The **Gentle pace** option slows timing and shows the eggs for longer. Games give farm skill XP and each 100 XP earns 10 coins.
 

@@ -11,7 +11,7 @@ Object.assign(art,{
 });
 const careCount=()=>produce.filter(k=>farm.pals[k].collected===farm.day).length;
 const hearts=p=>Math.min(5,Math.floor(p.bond/2));
-const dailyYield=id=>(id==='hen'?3:1)+(farm.barnWing?1:0)+(hearts(farm.pals[id])>=(id==='cow'?5:3)?1:0);
+const dailyYield=id=>(id==='hen'?3:1)+(farm.barnTier>=2?1:0)+(hearts(farm.pals[id])>=(id==='cow'?5:3)?1:0);
 function productText(id,n){if(id==='sheep')return n+' fleece'+(n===1?'':'s');return n+(id==='cow'?' jug'+(n===1?'':'s')+' of milk':' egg'+(n===1?'':'s'))}
 function carePanel(journal=false){
  const fed=farm.feed===farm.day;

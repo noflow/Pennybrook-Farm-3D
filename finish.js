@@ -39,12 +39,12 @@ const paintMap=tileSurface(),surface={
  season:{value:0},wetSky:{value:0},grain:{value:paintMap},contactMap:{value:null},area:{value:new T.Vector4()},dusk:{value:0},inside:{value:0},time:{value:0}
 };
 const areas=new Map();
-function selectSurface(id,objects){
- const indoor=!!id,key=id||'outside';
+function selectSurface(id,objects,preview=false){
+ const indoor=!!id,key=preview?'designer':id||'outside';
  if(!areas.has(key)){
   // Red stores soft contact shade. Green stores the pool of light under each lamp.
-  const w=indoor?12:76,h=indoor?10:36,x=indoor?-6:-35,z=indoor?-5:-19;
-  const c=document.createElement('canvas');c.width=indoor?512:1024;c.height=512;
+  const w=indoor?12:96,h=indoor?10:80,x=indoor?-6:-55,z=indoor?-5:-43;
+  const c=document.createElement('canvas');c.width=indoor?512:1024;c.height=indoor?512:1024;
   const g=c.getContext('2d');g.scale(c.width/w,c.height/h);g.translate(-x,-z);
   g.fillStyle='#000';g.fillRect(x,z,w,h);g.globalCompositeOperation='lighter';
   function ovalShade(px,pz,dx,dz,amount,color='#f00'){
@@ -61,7 +61,7 @@ function selectSurface(id,objects){
    }
   }
   for(let b of objects){
-   if(b.paddock)continue;
+   if(b.paddock||preview&&(b.custom||b.building))continue;
    if(b.w<.22&&b.d<.22){ovalShade(b.x,b.z,.65,.56,.92);continue}
    edge(b.x,b.z,b.w,b.d,b.low?.59:1.47,b.low?.65:1);
    edge(b.x,b.z,b.w,b.d,.47,.82)
@@ -77,15 +77,16 @@ function selectSurface(id,objects){
    if(id==='home')ovalShade(0,-2.99,2.8,2.27,1,'#0f0')
   }else{
    for(let s of plots)edge(s.x,s.z,.675,.68,.315,.34);
-   for(let [u,v] of [[homeSite.x,homeSite.z+3.22],[barnSite.x,barnSite.z+3.19],[-13.94,6.91],...streetLights.map(p=>[p.x,p.z]),...shops.map(d=>[doors[d.id].x,doors[d.id].z])]){
+   if(!preview)for(const item of farm.yard.items)if(item.type==='lamp')ovalShade(item.x,item.z,2.82,2.83,.88,'#0f0');
+   if(!preview)for(let [u,v] of [[homeSite.x,homeSite.z+3.22],[barnSite.x,barnSite.z+3.19],...streetLights.map(p=>[p.x,p.z]),...shops.map(d=>[doors[d.id].x,doors[d.id].z])]){
     ovalShade(u,v,3.55,3.56,.96,'#0f0')
    }
    for(let side of [-1,1])for(let x of [1.2,2.82,4.37,5.82]){
     ovalShade(townX+x,townZ+side*6.16,1.7,1.8,.37,'#0f0')
    }
    for(let k of [-1,1]){
-    ovalShade(homeSite.x+k*1.96,homeSite.z+2.6,1.93,.89,.86);
-    ovalShade(barnSite.x+k*2.28,barnSite.z+2.68,1.78,.71,.68);
+    if(!preview)ovalShade(homeSite.x+k*1.96,homeSite.z+2.6,1.93,.89,.86);
+    if(!preview)ovalShade(barnSite.x+k*2.28,barnSite.z+2.68,1.78,.71,.68);
     for(let s of shops)ovalShade(29.23,doors[s.id].z+k*1.86,1.18,.92,.78)
    }
   }

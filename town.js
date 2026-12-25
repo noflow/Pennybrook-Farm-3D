@@ -8,7 +8,7 @@ const villagers=[
  {name:'Pip',skin:1,hair:3,shirt:2,style:1,hat:0x9981ed,line:'I’m Pip. I tend the flower beds by the bridge. A carrot would make my rabbit Clover very happy!',again:'Clover loved that carrot! I’ll save you a spot by the fountain.',gift:0},
  {name:'Finn',skin:2,hair:2,shirt:3,style:0,hat:0x479baf,line:'I’m Finn. I built the little bridge with my grandpa. Could you bring a tomato for our picnic?',again:'That tomato made the best picnic sandwich. See you at the bridge!',gift:1},
  {name:'Hazel',skin:3,hair:2,shirt:1,style:1,hat:0xffcb59,line:'I’m Hazel. Welcome to Clover Seeds! I grow every seed here in my little greenhouse.'},
- {name:'Rosie',skin:0,hair:3,shirt:4,style:1,hat:0xfc7858,line:'I’m Rosie. I buy fresh vegetables for our village suppers. You’ll earn three extra coins per crop in town.'},
+ {name:'Rosie',skin:0,hair:3,shirt:4,style:1,hat:0xfc7858,line:'I’m Rosie. I buy vegetables, fruit, animal goods and fish. Bring your harvest here whenever you’re ready!'},
  {name:'Gus',skin:1,hair:0,shirt:0,style:0,hat:0x6384a0,line:'I’m Gus. I make watering cans and springy boots. My irrigation pipes can water the whole garden for you.'}
 ];
 const townX=26,townZ=-3.9;

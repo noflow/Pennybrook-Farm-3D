@@ -125,39 +125,8 @@ function barn(){
  oval(silo,roofRed,0,5.26,0,2.36,2.26,2.36,16);tube(silo,deepRed,0,5.32,0,1.206,1.206,.162,16);
  hideable(bake(silo),x+3.03,z-1.81,2.22,2.22,6.4);block(x+3.03,z-1.81,2.18,2.18)
 }
-function stand(){
- const p=group(scene,-13.94,0,8.16);block(-13.94,8.16,3,1.61);contact(scene,-13.94,8.16,4.7,2.4);
- p.rotation.y=pi;
- box(p,timber,0,.476,0,3,.947,1.35);
- for(let i=-1;i<=1;i++){
-  let h=1.939+.087*Math.abs(i);
-  rod(p,timber,[i*.735-.365,h-.065*i,.84],[i*.735+.365,h+.065*i,.84],.016,5);
-  tube(p,[0xff8742,0xffdb4f,0xf76d58][i+1],i*.735,h-.163,.84,.187,.003,.317,4)
- }
- for(let k=-5;k<=5;k++)box(p,k%2?honey:0xe2a45a,k*.263,.481,.693,.248,.894,.129);
- box(p,0x9b5327,0,.954,0,3.22,.156,1.52);
- for(let s of [-1,1])box(p,timber,1.395*s,1.47,-.39,.151,2.94,.16);
- for(let i=-4;i<=4;i++){
-  const c=i%2?0xfff3c6:0x108976;
-  box(p,c,i*.388,2.641,0,.392,.112,2.01).rotation.x=.225;
-  box(p,c,i*.388,2.34,.966,.389,.229,.092);
-  oval(p,c,i*.388,2.243,.963,.392,.32,.092)
- }
- for(let k=-1;k<=1;k++){
-  box(p,0xe6ae63,k*.906,1.117,.21,.861,.24,.87);
-  for(let i=0;i<10;i++){
-   let x=k*.906+between(-.29,.29),z=between(-.1,.5);
-   oval(p,[0xfc7933,0xee3324,0x91c343][k+1],x,1.27+i*.016,z,.282,.293,.292,7)
-  }
- }
- const sign=group(p,0,1.93,-.53);box(sign,0x69412b,0,0,0,2.1,.506,.108);
- const coin=tube(p,0xf4aa13,0,.545,.804,.364,.364,.141,16);coin.rotation.x=pi/2;
- ring(p,0xffdb5a,0,.544,.886,.293,.045);
- box(p,cream,0,.541,.91,.075,.32,.04,.03);
- hideable(bake(p),-13.94,8.16,3.42,2.22,2.99);spot('market',-13.94,6.62,1.82,1.54).model=p
-}
 function mill(){
- const m=group(scene,farmX+.86,0,-20.3);tube(m,0xfce0a5,0,3,0,1.26,1.92,6,12);
+ const m=group(scene,millSite.x,0,millSite.z);block(millSite.x,millSite.z,3.55,3.55);hideable(m,millSite.x,millSite.z,3.74,3.74,8);tube(m,0xfce0a5,0,3,0,1.26,1.92,6,12);
  tube(m,rust,0,6.95,0,.092,1.97,2.26,12);windowBox(m,0,3.21,1.58,.68,.99,false);
  bake(m,false);
  const blades=group(m,0,5.8,1.87);
@@ -169,15 +138,25 @@ function mill(){
  }
  oval(blades,roofRed,0,0,.18,.67);windThings.push(bake(blades,false))
 }
-function bale(x,z){
+function bale(p,x,z){
  for(let n=0;n<3;n++){
   const y=n===2?1.122:.379,u=n===2?0:n?.562:-.562;
-  box(staticLayer,0xffc251,x+u,y,z,1.083,.741,.817);
-  for(let i of [-1,1])box(staticLayer,0xbe7a23,x+u+i*.281,y,z,.078,.757,.826)
+  box(p,0xffc251,x+u,y,z,1.083,.741,.817);
+  for(let i of [-1,1])box(p,0xbe7a23,x+u+i*.281,y,z,.078,.757,.826)
  }
- block(x,z,2.1,.76)
+
 }
 function buildings(){
- const chimney=house();barn();stand();mill();bale(-4.01,-7.87);bale(1.44,-7.6);
- bake(staticLayer);return chimney
+ trackBuild('home',house);
+ trackBuild('barn',()=>{
+  barn();
+  const p=group(scene,barnSite.x,0,barnSite.z);
+  for(let side of [-1,1]){
+   bale(p,side*2.36,2.43);
+   block(p.position.x+side*2.36,p.position.z+2.43,2.09,.76)
+  }
+  bake(p)
+ });
+ trackBuild('mill',mill);
+ bake(staticLayer)
 }

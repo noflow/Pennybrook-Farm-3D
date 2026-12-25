@@ -3,7 +3,7 @@
 const fields=[
  {name:'Home field',x:-8.48,z:3.43,price:0},
  {name:'Cottage field',x:-8.48,z:-1.347,price:45},
- {name:'Market field',x:-14.409,z:3.43,price:95},
+ {name:'Meadow field',x:-14.409,z:3.43,price:95},
  {name:'West field',x:-14.409,z:-1.347,price:160}
 ];
 const orchardRows=[-21.27,-25.11,-28.968],orchardBeds=[3.64,-1.012,-4.488];
@@ -22,6 +22,7 @@ function orchardFences(){
  }
 }
 function gardenShade(){
+ indexObstacles();
  const old=areas.get('outside');
  if(old){old.map.dispose();areas.delete('outside')}
  if(!room&&world)selectSurface(null,exterior.blockers);

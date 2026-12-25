@@ -1,5 +1,5 @@
 'use strict';
-const env=landscape(),chimney=buildings(),animateAnimals=livestock();
+const env=landscape();buildings();const animateAnimals=livestock();
 makeGarden();town();flowerBeds();fishingPier();farmProjects();fairGround();
 let hero=farmer(farm.look);
 const dog=puppy(),dogPos=dog.root.position,pos=V(),crumbs=[];
@@ -45,12 +45,13 @@ function canWalk(x,z,vault=false){
   if(Math.abs(x)>4.81||z< -3.61||z>3.972)return false;
   if(z>3.763&&Math.abs(x)> .836)return false
  }else{
- if(x< -31.61||x>37.04||z< (x<7.12?-16:-13)||z>13)return false;
+ if(x< -50.9||x>37.04||z< -38.9||z>31.9)return false;
+ if(x>riverX(z)&& (z< -13||z>13))return false;
  if(x>16.61&&z>5.68)return false;
  if(Math.abs(x-17)<.407&&Math.abs(z-townZ)>1.17)return false;
  if(Math.abs(x-riverX(z))<2.07&&Math.abs(z-bridgeZ)>.88&&!(Math.abs(z-2.2)<.72&&x<riverX(2.2)-.73))return false;
   }
- for(let o of blockers)if(!(vault&&o.low)&&Math.abs(x-o.x)<o.w+.29&&Math.abs(z-o.z)<o.d+.29)return false;
+ for(let o of room||!obstacleGrid?blockers:obstaclesNear(x,z))if(!(vault&&o.low)&&Math.abs(x-o.x)<o.w+.29&&Math.abs(z-o.z)<o.d+.29)return false;
  return true
 }
 function ground(x,z){
@@ -76,32 +77,7 @@ function clearPath(a,b){
  for(let i=1;i<=n;i++)if(!canWalk(mix(a.x,b.x,i/n),mix(a.z,b.z,i/n)))return false;
  return true
 }
-// Shortest route on a small eight-way grid. Trim visible corners so walking feels continuous.
-function findPath(target,radius){
- if(target.r)radius=Math.min(radius,target.r*.85);
- const step=.33,queue=[{x:pos.x,z:pos.z,i:0,j:0}],seen=new Set([0]);
- let best=queue[0],distance=dist(pos,target);
- for(let idx=0;idx<queue.length;idx++){
-  const a=queue[idx],d=dist(a,target);
-  if(d<distance){distance=d;best=a}
-  if(d<=radius&&clearPath(a,target)){best=a;break}
-  for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++){
-   const i=a.i+x,j=a.j+z,id=i*256+j;
-   if(seen.has(id))continue;
-   const b={x:pos.x+step*i,z:pos.z+step*j,i,j,parent:a};
-   if(!canWalk(b.x,b.z)||!clearPath(a,b))continue;
-   seen.add(id);queue.push(b)
-  }
- }
- const points=[];
- while(best.parent){points.unshift(best);best=best.parent}
- let a=pos,smoothed=[];
- while(points.length){
-  let j=points.length-1;while(j>0&&!clearPath(a,points[j]))j--;
-  a=points[j];smoothed.push(a);points.splice(0,j+1)
- }
- return smoothed
-}
+
 function nearby(s){return dist(pos,s)<=s.r&&clearPath(pos,s)}
 function aim(s){
  if(dist(pos,s)>.08)heading=Math.atan2(s.x-pos.x,s.z-pos.z);
@@ -142,6 +118,7 @@ function useNearby(){
 }
 function centerView(){
  if(room){zoom=7.6;return}
+ if(inWilds()){pitch=.39;zoom=8;autoYaw=Math.atan2(pos.x-farmX,pos.z-4);return}
  if(inTown()){pitch=.224;zoom=8.91;autoYaw=-pi/2;return}
  pitch=.36;zoom=7.6;autoYaw=Math.atan2(pos.x-farmX+2.4,pos.z-2)
 }
@@ -218,7 +195,7 @@ function tapWorld(x,y){
  if(!p)return;
  if(room){p.x=clamp(p.x,-4.7,4.7);p.z=clamp(p.z,-3.6,3.9);travel(p);return}
  if(Math.abs(p.x-riverX(p.z))<1.95&&Math.abs(p.z-bridgeZ)>1.3&&p.z>0&&p.z<4.7){goTo('water');return}
- p.x=clamp(p.x,-31.61,37.02);p.z=clamp(p.z,-16,13);travel(p)
+ p.x=clamp(p.x,-50.88,37.02);p.z=clamp(p.z,-38.88,31.88);travel(p)
 }
 function steer(e){
  const r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width*.5,y=e.clientY-r.top-r.height*.5;
@@ -255,7 +232,7 @@ canvas.onpointerup=e=>{
 canvas.onpointercancel=canvas.onlostpointercapture=e=>touches.delete(e.pointerId);
 canvas.onwheel=e=>{zoom=clamp(zoom+e.deltaY*.008,4.6,11);e.preventDefault()};
 addEventListener('keydown',e=>{
- if(classic.active||doorMotion||panel.open||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(studio||classic.active||doorMotion||panel.open||e.altKey||e.ctrlKey||e.metaKey)return;
  const k=e.key.toLowerCase();
  if([' ','e','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
  keys.add(k);
@@ -263,6 +240,8 @@ addEventListener('keydown',e=>{
  if(k===' ')jump();
  if(k==='e')useNearby();
  if(k==='b')bagPanel();
+ if(k==='g')openStudio();
+ if(k==='m')trailPanel();
  if(k==='c')centerView();
  if(k==='escape')helpPanel()
 });
@@ -427,6 +406,7 @@ function view(dt){
    if(Math.abs(mix(pos.x,camera.position.x,t)-x)<w&&Math.abs(mix(pos.z,camera.position.z,t)-z)<d){o.visible=false;break}
   }
  }
+ showUpgrades();
  targetRing.visible=!!destination;
  if(destination)targetRing.position.set(destination.x,.066+ground(destination.x,destination.z),destination.z)
 }
@@ -445,7 +425,7 @@ for(let sign of [-1,1]){
 function breeze(t){
  smoke.forEach((puff,i)=>{
   const u=(t*.223+i*.2)%1;
-  puff.position.set(chimney.x+1.46*u*u,5.22+2.53*u,chimney.z+.16*Math.sin(u*9));
+  puff.position.set(homeSite.x-1.95+1.46*u*u,5.22+2.53*u,homeSite.z-.8+.16*Math.sin(u*9));
   puff.scale.setScalar(.82+u*.98);puff.material.opacity=.46*(1-u)
  });
  butterfly.visible=farm.minutes<1090;
@@ -453,11 +433,15 @@ function breeze(t){
  butterfly.rotation.y=t*.52;
  butterfly.children.forEach((wing,i)=>wing.rotation.z=(i?1:-1)*(.51+.71*Math.sin(t*20)))
 }
-for(let [x,y,z] of [...streetLights.map(p=>[p.x,3.315,p.z]),...shops.flatMap(shop=>[1,-1].map(s=>[29.73,1.545,doors[shop.id].z+s*1.81])),...[1,-1].flatMap(s=>[[homeSite.x+s*1.79,1.71,homeSite.z+2.55],[barnSite.x+s*1.9,1.72,barnSite.z+2.65]])]){
+for(let [x,y,z] of [...streetLights.map(p=>[p.x,3.315,p.z]),...shops.flatMap(shop=>[1,-1].map(s=>[29.73,1.545,doors[shop.id].z+s*1.81]))]){
  const glow=new T.Sprite(new T.SpriteMaterial({map:soft,color:0xffb545,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));
  glow.position.set(x,y,z);glow.scale.set(2.9,2.7,1);scene.add(glow);windows.push(glow)
 }
 streetGlow();
+for(const side of [-1,1]){
+ glowAtSite('home',side*1.79,1.71,2.55,2.9,2.7);
+ glowAtSite('barn',side*1.9,1.72,2.65,2.9,2.7)
+}
 function light(){
  surface.time.value=clock;surface.dusk.value=0;
  if(room){
@@ -515,6 +499,7 @@ function markers(){
   if(work?.s===s)visible=false;
   if(!room&&inTown()&&s.x<17)visible=false;
   if(!room&&pos.x<10&&s.x>17)visible=false;
+  if(s.kind==='trail')visible=visible&&d<11;
   if(visible&&!room&&pinObscured(s))visible=false;
   if(visible&&s.model&&!s.model.visible)visible=false;
   if(visible){
@@ -541,7 +526,7 @@ function update(dt){
  for(let c of clouds)c.position.x+=dt*.12*Math.cos(clock*.042);
  if(room)room.tick?.(clock);
  else{
-  animateAnimals(clock);breeze(clock);
+  animateAnimals(clock);breeze(clock);trailMotion(clock);
   sprays.forEach((o,i)=>o.position.y=.776+.238*Math.abs(Math.sin(clock*5.45+i)))
  }
  animatePeople(dt);light();view(dt);markers();showGesture();refresh(active,clock);
@@ -551,6 +536,7 @@ let lastFrame=0,dirty=true;
 function frame(now){
  const dt=clamp((now-(lastFrame||now-16))/1000,.001,.09);lastFrame=now;
  if(!document.hidden){
+  if(studio){paintStudio();requestAnimationFrame(frame);return}
   if(classic.active)classic.tick(dt);
   else if(!panel.open)update(dt);
   if(!classic.active&&(!panel.open||dirty)){renderer.render(scene,camera);dirty=false}
@@ -561,11 +547,12 @@ function frame(now){
 world=group(scene);
 const persistent=new Set([world,sun,sun.target,ambient,hero.root,dog.root,footShade,pawShade,drops,targetRing]);
 for(const o of [...scene.children])if(!persistent.has(o))world.add(o);
+installYard();
 if(doors[farm.room])selectRoom(farm.room);else selectSurface(null,blockers);
 const valid=canWalk(farm.x,farm.z);
 warp(valid?farm.x:room?0:farmX,valid?farm.z:room?2.348:5.65,farm.angle,room?0:farm.yaw);
 resize();
-addEventListener('resize',()=>{resize();view(.001);dirty=true});
+addEventListener('resize',()=>{resize();if(studio)studio.redraw=true;else view(.001);dirty=true});
 view(.016);light();
 for(const o of occluders)o.o.visible=true;
 if(room)renderer.shadowMap.needsUpdate=false;
