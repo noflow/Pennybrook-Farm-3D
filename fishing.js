@@ -59,44 +59,53 @@ function skillNote(){
  note('Farm skills  ·  Level '+(1+Math.floor(xp/100))+'  ·  '+xp%100+'/100 XP  ·  10 coins per level');
  option('heart',farm.gentle?'Gentle pace  ✓':'Standard pace',farm.gentle?'Switch to regular timing':'Try slower timing and longer egg reveals',()=>{
   farm.gentle=!farm.gentle;saveFarm();
-  if(['Willow Bend','Lily Lake'].includes($('#title').textContent))fishPanel();else carePanel(room?.id!=='barn')
+  if(['Willow Bend','Lily Lake','Pearl Pier'].includes($('#title').textContent))fishPanel();else carePanel(room?.id!=='barn')
  })
 }
 function fishCount(){
  return classic.ids.filter(id=>farm.catches[classic.fish[id].name]).length+' of '+classic.ids.length+' species caught'
 }
-function fishBook(){
+function fishBook(ocean=onOceanPier()){
  dialog('Fish journal','fish');
  note(fishCount()+'  ·  '+dateOf(farm.day)+'  ·  '+formatTime());
- option('fish','Walk to Willow Bend','Downstream from the water landing',()=>goTo('fish'));
+ option(ocean?'fish':'seaRod',ocean?'Freshwater fish':'Ocean fish  ·  '+seaCount()+' / 12',ocean?'View the river and lake journal':'Pearl Pier  ·  Includes the Megalodon',()=>fishBook(!ocean));
+ if(ocean){
+  option('seaRod',onOceanPier()?'Fish from Pearl Pier':'Walk to Pearl Pier','Shell Beach  ·  South of Honey Meadow',()=>onOceanPier()?fishPanel():goTo('pier'));
+  note('Green casts improve your chances of rare fish. The Megalodon needs the Star rod and three different ocean catches. Try The Trench after 7 PM.')
+ }else option('fish','Walk to Willow Bend','Downstream from the water landing',()=>goTo('fish'));
  note('Legends need a green cast. Each legend can be caught once a year. Copper Tools sells rod upgrades.');
  const list=document.createElement('div');list.className='fishCards';
  for(const id of classic.ids){
   const f=classic.fish[id],n=farm.catches[f.name]||0,best=farm.fishBest[id];
+  if(!!f.ocean!==ocean)continue;
   const here=f.spot==null?'':classic.spots[f.spot]+' · ';
   const active=classic.spots.some((_,i)=>classic.available(id,i));
   const row=document.createElement('article');
-  row.innerHTML='<img alt="" style="'+(n&&f.tint?'filter:'+f.tint:'')+'" src="'+valleyArt[id][2]+'"><div><b>'+(f.legend?'★ ':'')+f.name+'</b><small>'+here+f.where+'</small><small>'+(n?n+' caught'+(best?' · Best '+best+' cm':''):'Undiscovered')+(active?' · Biting now':'')+'</small></div>';
+  row.innerHTML='<img alt="" style="'+(n&&f.tint?'filter:'+f.tint:'')+'" src="'+valleyArt[id][2]+'"><div><b>'+(f.legend?'★ ':f.rare?'Rare · ':'')+f.name+'</b><small>'+here+f.where+'</small><small>'+(n?n+' caught'+(best?' · Best '+best+' cm':''):'Undiscovered')+(active?' · Biting now':'')+'</small></div>';
   if(!n)row.className='unknown';list.append(row)
  }
  content.append(list)
 }
-function fishingPlace(){return !room&&dist(pos,landmarks[3])<4?'Lily Lake':'Willow Bend'}
+function fishingPlace(){return onOceanPier()?'Pearl Pier':!room&&dist(pos,landmarks[3])<4?'Lily Lake':'Willow Bend'}
 function fishPanel(){
  dialog(fishingPlace(),'fish');
- const remaining=catchLimit();
+ const remaining=catchLimit(),ocean=onOceanPier();
  note(rodNames[farm.rod]+'  ·  '+dateOf(farm.day)+'  ·  '+skies[forecast(farm.day)]+'  ·  '+formatTime());
  note(remaining?remaining+' catches left. Cast in green, hook at the bite, then reel in short bursts. Release before the line turns red!':'That’s your catch for today. Come back tomorrow!');
  if(classic.line){
-  option('fish','Resume at '+classic.spots[classic.line.spot],'Pick up where you left off',()=>classic.startLake(classic.line.spot));
+  const atSea=classic.line.spot>=3;
+  if(ocean!==atSea)option('compass',atSea?'Go to Pearl Pier':'Go to Willow Bend','Your other line is still out',()=>goTo(atSea?'pier':'fish'));
+  else option('fish','Resume at '+classic.spots[classic.line.spot],'Pick up where you left off',()=>classic.startLake(classic.line.spot));
   option('exit','Let this fish go','Choose another spot without using a catch',()=>{farm.line=null;saveFarm();fishPanel()})
  }else if(remaining)classic.spots.forEach((spot,i)=>{
+  if(ocean!==(i>=3))return;
   const id=classic.legend(i);
-  const button=option('fish',spot,id?'★ '+classic.fish[id].name+' · Cast in green!':['Look beside the lily pads','Cast beyond the shallows','Try the shady bank'][i],()=>classic.startLake(i));
-  const img=document.createElement('img');img.alt='';img.className='lakeThumb';img.src=valleyArt[id||['koi','trout','bass'][i]][2];
+  const button=option('fish',spot,id?'★ '+classic.fish[id].name+' · Cast in green!':['Look beside the lily pads','Cast beyond the shallows','Try the shady bank','Clownfish, tangs and rare parrotfish','Snapper, mackerel and rare swordfish','Tuna, mahi-mahi and rare hammerheads'][i],()=>classic.startLake(i));
+  const img=document.createElement('img');img.alt='';img.className='lakeThumb';img.src=valleyArt[id||['koi','trout','bass','clown','sword','hammer'][i]][2];
   if(id&&classic.fish[id].tint)img.style.filter=classic.fish[id].tint;
   button.firstChild.replaceWith(img)
  });
+ if(ocean)note('Megalodon  ·  The Trench, 7–10 PM. Star rod '+(farm.rod===2?'✓':'needed')+'  ·  Ocean species '+Math.min(3,seaCount())+'/3. Cast in green and release during its powerful pulls.');
  option('basket','Fish journal',fishCount(),fishBook);
  option('can','Visit Copper Tools','Upgrade your rod in town',()=>goTo('tools'));
  skillNote()

@@ -192,6 +192,11 @@ function goal(){
    const critter=inWilds()&&watchableAnimal();
    if(critter)return ['pawPrint','Spot '+wildName(critter.id).toLowerCase(),{kind:'sighting',animal:critter}]
   }
+  if(pos.z>32){
+   if(pos.z>46)return ['fish','Ocean fishing',pierStop];
+   const shell=nextShell();
+   return shell?['shell','Find a shell',shell]:['fish','Ocean fishing',pierStop]
+  }
   const hive=nearestHive();
   if(hive&&dist(hive,pos)<2.1&&hiveReady(hive.anchor))return ['honeyJar','Collect honey',hive];
   const v=farm.visit;
@@ -223,7 +228,7 @@ function morning(){
   b.wet=wetDay(farm.day+1)&&!ready(b);drawBed(i)
  }
  farm.line=null;farm.fishTime=0;farm.rounds={};
- farm.day++;farm.minutes=420;planToday();morningPerks();refreshGather();advanceOrchard();decorateSquare();
+ farm.day++;refreshShore();farm.minutes=420;planToday();morningPerks();refreshGather();advanceOrchard();decorateSquare();
  closePanel();if(room)selectRoom(null);warp(homeSite.x+.07,homeSite.z+3.9,0,pi);syncPeople();
  const bars=finishSmelt(true);saveFarm();
  tell(dateOf(farm.day)+'  ·  '+skies[forecast(farm.day)]+(bars?'  ·  +'+bars:'')+(farm.houseTier>1?'  ·  +'+(farm.houseTier===3?3:1)+(farm.houseTier===3?' seeds':' seed'):'')+(farm.beds.some(ready)?'  ·  Harvest time!':''),weatherIcon(farm.day))
@@ -257,6 +262,10 @@ function workBed(s){
 }
 function chore(s){
  if(s.kind==='stable')return stablePanel();
+ if(s.kind==='derby')return derbyPanel();
+ if(s.kind==='beach')return beachPanel();
+ if(s.kind==='shell')return takeShell(s);
+ if(s.kind==='pier'){dismount();heading=0;autoYaw=pi;pitch=.23;return fishPanel()}
  dismount();
  if(s.kind==='farmVisit')return farmBoard(s.index);
  if(s.kind==='helpFarm'||s.kind==='jobTable')return farmBoard(s.index,s);

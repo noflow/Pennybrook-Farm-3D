@@ -45,6 +45,7 @@ function tell(msg,id){
  clearTimeout(toastId);toastId=setTimeout(()=>messageBox.classList.remove('show'),2300)
 }
 function closePanel(){
+ if(race)endRace();
  if(panel.classList.contains('atlas'))leaveValleyMap();
  if(panel.open)panel.close();
  requiredSleep=false;content.replaceChildren();$('#close').hidden=false;panel.className=''
@@ -75,6 +76,7 @@ function riverPanel(){
  dialog('Watering can','can');note(farm.water+' of '+capacity()+' pours left. Water each plant once a day.');
  option('drop','Walk to the river','Refill at the wooden landing',()=>goTo('water'));
  option('fish','Go fishing','Walk to Willow Bend',()=>goTo('fish'));
+ option('fish','Ocean fishing','Walk out to the end of Pearl Pier',()=>goTo('pier'));
  option('basket','Fish journal',fishCount(),fishBook);
  if(farm.level<2)option('coin','Walk to Copper Tools','Shop for watering upgrades',()=>goTo('tools'))
 }

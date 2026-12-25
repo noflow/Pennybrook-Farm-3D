@@ -1,6 +1,6 @@
 'use strict';
 const env=landscape();buildings();const animateAnimals=livestock();
-makeGarden();town();flowerBeds();fishingPier();farmProjects();fairGround();buildFarmsteads();makerLand();
+makeGarden();town();flowerBeds();fishingPier();farmProjects();fairGround();buildFarmsteads();makerLand();buildShore();raceBooth();
 let hero=farmer(farm.look);
 const dog=puppy(),dogPos=dog.root.position,pos=V(),crumbs=[];
 const footShade=contact(scene,0,0,1.62,1.3),pawShade=contact(scene,0,0,1.15,1);
@@ -46,7 +46,7 @@ function canWalk(x,z,vault=false){
  return clearOfObjects(blockers,x,z,vault)
 }
 function valleyWalkable(x,z,vault=false){
- if(x<westLimit||x>60.68||z< -38.9||z>31.9)return false;
+ if(x<westLimit||x>60.68||z< -38.9||z>31.9&&!coastWalkable(x,z))return false;
  if(x>=17){
   if(!insideFarmGates(x,z))return false
  }else if(x>riverX(z)&&(z< -13||z>13))return false;
@@ -60,6 +60,7 @@ function clearOfObjects(objects,x,z,vault){
 }
 function ground(x,z){
  if(room)return .069;
+ if(z>31.9)return coastHeight(x,z);
  if(Math.abs(x+68)<1.22&&z>=-20.1&&z<=-16.5)return .216;
  if(Math.abs(x-31.263)<.765&&z>13.61&&z<15.42)return .315;
  if(x>=20.85&&x<35&&Math.abs(z-townZ)<9.01)return .062;
@@ -191,7 +192,7 @@ function tapWorld(x,y){
   if(Math.abs(x-a.x)<Math.max(21,Math.abs(b.y-a.y)*.4)&&y>a.y-8&&y<b.y+4)
    return travel(places.find(s=>s.kind==='mineLift'),true)
  }
- if(!room&&(spotAnimal(x,y)||tapOuting(x,y)))return;
+ if(!room&&(tapCoast(x,y)||spotAnimal(x,y)||tapOuting(x,y)))return;
  if(tapGather(x,y))return;
  if(!room&&pos.x<-13&&tapTree(x,y))return;
  if(!room){
@@ -232,7 +233,7 @@ function tapWorld(x,y){
   if(s.kind==='friend'||s.kind==='host'&&s.away)continue;
   if(room?.id==='home'&&s.anchor)continue;
   if(s.kind==='gather'||s.kind==='tree'||s.kind==='plot'||s.livestock||s.kind==='festival'&&!fairDay())continue;
-  if(s.kind==='hive'||s.kind==='stable'||s.kind==='trail')continue;
+  if(s.kind==='shell'||s.kind==='hive'||s.kind==='stable'||s.kind==='trail')continue;
   if(s.kind==='keeper'){
    const npc=activePeople.find(n=>n.s===s),v=npc.a.root.position;
    let face=project(v.x,1.43,v.z);
@@ -247,7 +248,7 @@ function tapWorld(x,y){
  if(!p)return;
  if(room){p.x=clamp(p.x,-4.7,4.7);p.z=clamp(p.z,-3.6,3.9);travel(p);return}
  if(Math.abs(p.x-riverX(p.z))<1.95&&Math.abs(p.z-bridgeZ)>1.3&&p.z>0&&p.z<4.7){goTo('water');return}
- p.x=clamp(p.x,westLimit+.02,60.65);p.z=clamp(p.z,-38.88,31.88);travel(p)
+ p.x=clamp(p.x,westLimit+.02,60.65);p.z=clamp(p.z,-38.88,62.24);travel(p)
 }
 function steer(e){
  const r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width*.5,y=e.clientY-r.top-r.height*.5;
@@ -415,6 +416,7 @@ function walk(dt){
   let best=Infinity;active=null;
   for(let s of places){
    if((s.kind==='friend'||s.kind==='host')&&s.away)continue;
+   if(s.kind==='shell'&&!s.model.visible)continue;
    if(s.kind==='gather'&&picked(s))continue;
    if(s.kind==='tree'&&!treeAvailable(s.index))continue;
    if(s.kind==='festival'&&!fairDay())continue;
@@ -563,6 +565,8 @@ function markers(){
    visible=visible&&!picked(s)&&s.root.visible&&d<(room?8:7.95);
    if(work?.type==='gather')visible=false
   }
+  if(s.kind==='shell')visible=visible&&s===focus&&d<7;
+  if(s.kind==='derby')visible=visible&&d<9;
   if(s.kind==='hive')visible=visible&&s===hive&&d<6;
   if(s.kind==='stable')visible=visible&&d<10;
   if(s.kind==='mineLift')visible=false;
@@ -613,7 +617,7 @@ function update(dt){
  for(let c of clouds)c.position.x+=dt*.12*Math.cos(clock*.042);
  if(room)room.tick?.(clock);
  else{
-  roamWildlife(dt);westernMotion(clock);animateAnimals(clock);breeze(clock);trailMotion(clock);apiaryMotion(clock);farmLife(clock);
+  roamWildlife(dt);westernMotion(clock);animateAnimals(clock);breeze(clock);trailMotion(clock);apiaryMotion(clock);shoreMotion(clock);farmLife(clock);
   sprays.forEach((o,i)=>o.position.y=.776+.238*Math.abs(Math.sin(clock*5.45+i)))
  }
  light();view(dt);markers();showGesture();refresh(active,clock);
@@ -623,6 +627,7 @@ let lastFrame=0,dirty=true;
 function frame(now){
  const dt=clamp((now-(lastFrame||now-16))/1000,.001,.09);lastFrame=now;
  if(!document.hidden){
+  if(race){raceFrame(dt);requestAnimationFrame(frame);return}
   if(interiorEdit){paintInterior();requestAnimationFrame(frame);return}
   if(studio){paintStudio();requestAnimationFrame(frame);return}
   if(classic.active)classic.tick(dt);

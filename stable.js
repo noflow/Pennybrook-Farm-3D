@@ -8,6 +8,9 @@ const mounts=[
  {name:'Sunny',coat:'Golden palomino',hide:0xe7a652,mane:0xffe4a1,trim:0xffcea3,rug:0x4273a9}
 ];
 const myHorse=()=>mounts.find(m=>m.name===farm.horse);
+const pony=farm.pony??={bond:0,wins:0};
+pony.name=safeName(pony.name);
+const horseName=()=>pony.name||farm.horse;
 art.stable='<path fill="#d88c43" d="M5 14 16 6l11 8v15H5Z"/><path fill="#26877b" d="M1 13 16 2l15 11-3 4-12-9L4 17Z"/><path fill="#583834" d="M10 16h12v13H10Z"/><path stroke="#fff4b8" d="M7 23h18m-18 5h18"/>';
 for(const m of mounts){
  art[m.name]='<path fill="#'+m.mane.toString(16)+'" d="M13 7Q27 4 30 25l-5-2v6H10Z"/>'+
@@ -77,9 +80,9 @@ function syncStable(){
 }
 function stableLink(){
  const m=myHorse();
- option(m?.name||'stable',m?m.name+' the horse':'Stable & horses',m?'Call your horse or visit the stable':stableSite()?'Choose a horse at Copper Tools':'Build for 8 wood and 4 stone',stablePanel)
+ option(m?.name||'stable',m?horseName()+' the horse':'Stable & horses',m?'Care, friendship and races':stableSite()?'Choose a horse at Copper Tools':'Build for 8 wood and 4 stone',stablePanel)
 }
-function stablePanel(){
+function stablePanel(status=''){
  const m=myHorse();
  dialog('Your stable','stable','kit outing');
  if(!stableSite()){
@@ -89,10 +92,7 @@ function stablePanel(){
   option('build','Choose a spot','Design  ·  Buildings  ·  Stable',()=>designNew('stable'),!canMake(stableCost));
   for(const k of Object.keys(stableCost))if(owned(k)<stableCost[k])option(k,k==='wood'?'Find wood':'Find stone','Walk to a gathering spot',()=>findMaterial(k))
  }else if(m){
-  fieldBanner(m.name,m.name,m.coat);
-  note('Call your horse anywhere outdoors. Use the stick or choose a map destination. The boot switches between a trot and a gallop.');
-  if(!room)option(m.name,riding?'Hop off':'Ride '+m.name,riding?'Send '+m.name+' back to the stable':'Tap the horse button to hop off',()=>{closePanel();toggleRide()});
-  if(room||!nearby(stableStop))option('stable','Visit the stable','Follow the path home',()=>goTo('stable'))
+  horseCare(m,status)
  }else fieldBanner('stable','Ready for a horse','Stable built');
  if(!m)option('horse',room?.id==='tools'?'Meet the horses':'Visit Copper Tools',horsePrice+' coins per horse  ·  Choose one of three',()=>room?.id==='tools'?horseShop():goTo('tools'));
  if(stableSite())option('build','Move the stable','Choose a blue square in Design',()=>designNew('stable'))
@@ -119,14 +119,15 @@ function horseSale(m){
   fieldBanner(m.name,'Ready to ride!','Your new horse');
   note('Use the horse button outside to hop on or off. Your horse rests at the stable while you work.');
   option(m.name,'Go for a ride','Leave the shop together',()=>{closePanel();leaveRoom();toggleRide()});
+  option('heart','Choose a name','Give your new horse a nickname',nameHorse);
   option('stable','Meet at the stable','Walk home',()=>goTo('stable'))
  });
  option('horse','See all three horses','Back to the paddock',horseShop)
 }
 
 // Local +Z points toward the nose, just like the farmer's forward direction.
-function makeHorse(m){
- const root=group(world),chest=group(root),shade=contact(world,0,0,2.54,2.54);
+function makeHorse(m,parent=world){
+ const root=group(parent),chest=group(root),shade=contact(parent,0,0,2.54,2.54);
  const {hide,mane,trim,rug}=m,cream=0xfff2d6,leather=0x643324,brass=0xffbd41,ink=0x281e29;
  const pinto=m.name==='Pepper';
  oval(chest,hide,0,1.118,0,.925,.874,1.9,16);
@@ -205,7 +206,7 @@ function rideButton(){
  const label=riding?'Hop off':'Ride';
  rideKey.innerHTML=icon(m.name)+'<span>'+label+'</span>';
  rideKey.setAttribute('aria-pressed',String(riding));
- rideKey.setAttribute('aria-label',label+' '+m.name);rideKey.title=label+' '+m.name+' (H)'
+ rideKey.setAttribute('aria-label',label+' '+horseName());rideKey.title=label+' '+horseName()+' (H)'
 }
 function dismount(){
  if(!riding)return;
@@ -215,10 +216,10 @@ function toggleRide(){
  if(!horseRig||room||doorMotion||panel.open||studio||classic.active)return;
  if(lift||rise)return tell('Wait until you land.',farm.horse);
  if(work||fetchGame)return tell('Finish your activity before riding.',farm.horse);
- if(riding){dismount();tell(myHorse().name+' is resting at the stable.','stable')}
+ if(riding){dismount();tell(horseName()+' is resting at the stable.','stable')}
  else{
   riding=true;helpUntil=0;rideButton();
-  tell('Riding '+myHorse().name+'  ·  Tap the boot to gallop',farm.horse)
+  tell('Riding '+horseName()+'  ·  Tap the boot to gallop',farm.horse)
  }
 }
 rideKey.onclick=toggleRide;
@@ -230,11 +231,18 @@ function horseMotion(dt,pose,fast){
  footShade.visible=!riding;
  if(!h.root.visible)return;
  const air=riding?pose.air:0,pace=riding?clamp(moveSpeed/4,0,1)*(1-air):0;
+ const bob=animateMount(h,dt,clock,pace,air,fast,riding);
+ if(!riding)return;
+ h.root.position.copy(pos);h.root.rotation.y=heading;
+ h.shade.position.copy(footShade.position);
+ pose.riding=true;pose.saddleY=1.72+bob;pose.saddleLean=.08+pace*(fast?.227:.106)+.31*air
+}
+function animateMount(h,dt,clock,pace,air,fast,mounted){
  h.phase+=dt*(fast?16:12)*pace;
  const bob=(.038-.051*Math.cos(2*h.phase))*pace+.009*Math.sin(clock*3);
  h.chest.position.y=bob;
  h.chest.rotation.x=.024*pace*Math.sin(h.phase)-air*.108;
- h.neck.rotation.x=.058*Math.sin(h.phase*2)*pace+.048*Math.sin(clock*2.4)+(riding?0:.175*(1+Math.sin(clock*1.56)));
+ h.neck.rotation.x=.058*Math.sin(h.phase*2)*pace+.048*Math.sin(clock*2.4)+(mounted?0:.175*(1+Math.sin(clock*1.56)));
  h.neck.rotation.y=.095*Math.sin(clock*1.98)*(1-pace);
  h.tail.rotation.z=.246*Math.sin(clock*3.63);
  h.tail.rotation.x=pace*.446+.125*Math.sin(clock*3.14);
@@ -244,8 +252,5 @@ function horseMotion(dt,pose,fast){
   leg.rotation.x=-(fast?.67:.52)*swing-.31*fold*front-air*(front>0?.91:-.43);
   shin.rotation.x=front*(fold*.82+air*(front>0?1.36:.65))
  }
- if(!riding)return;
- h.root.position.copy(pos);h.root.rotation.y=heading;
- h.shade.position.copy(footShade.position);
- pose.riding=true;pose.saddleY=1.72+bob;pose.saddleLean=.08+pace*(fast?.227:.106)+.31*air
+ return bob
 }

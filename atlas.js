@@ -2,7 +2,7 @@
 // North is -Z. Roads, trees, crops, doors and routines all use world coordinates.
 let openValleyMap,leaveValleyMap,updateMiniMap;
 (()=>{
-const bounds={x:-98,z:-45,w:166,h:84};
+const bounds={x:-98,z:-45,w:166,h:116};
 const paint=n=>'#'+n.toString(16).padStart(6,'0');
 function valleyDrawing(){
  const season=seasonIndex(),snow=season===3;
@@ -40,6 +40,15 @@ function valleyDrawing(){
  for(const d of farm.yard.items)if(pathTile(d.type))rect(d.x-.5,d.z-.5,1.01,1.01,'#d0a672',.06);
  const river='M'+Array.from({length:225},(_,i)=>riverX(i-112).toFixed(2)+' '+(i-112)).join('L');
  for(const [color,w] of [['#f9dc92',5.35],['#7cdddb',4.24],['#39b0c8',3.22],['url(#vWave)',2.6]])line(river,color,w);
+ rect(-240,44,480,170,'#47abc5');
+ rect(-240,44,480,170,'url(#vWave)');
+ rect(-40,30,43,15,'#f6d58b',2);
+ for(const [offset,color,w] of [[1.6,'#65d9d4',3],[0,'#d7ffff',1.4]]){
+  line('M'+Array.from({length:45},(_,i)=>[i-40,tideLine(i-40)+offset].join(' ')).join('L'),color,w)
+ }
+ for(const [x,z] of [[-35,37],[-28,34],[-6,38],[-2,34]])stamp('Oak',x,z,1.04);
+ rect(-19.75,43,3.5,19.8,'#994d30',.18);rect(-21.11,57,6.22,5.92,'#994d30',.16);
+ for(let i=0;i<23;i++)rect(-18-(i<17?1.44:2.77),43.15+i*.84,i<17?2.88:5.54,.703,'#f7c177',.1);
  lake(-68,-25,9,5.5);lake(-21,-36.1,3.21,3.15);lake(31.26,16.84,2.5,2.43);
  const roads=valleyRoads.map(({points,width})=>{
   const curve=new T.CatmullRomCurve3(points.map(([x,z])=>V(x,0,z)));
@@ -55,6 +64,7 @@ function valleyDrawing(){
   const x=-99+4.5*i;
   if(Math.abs(x-10.5)>6){
    stamp('Peak',x,-45+Math.sin(i*2.3)*2,1.6+Math.cos(i*5)*.53);
+   if(x> -41&&x<5)continue;
    stamp('Fir',x,39.4+Math.sin(i*9)*1.4,1.39);
    stamp('Oak',x+1.4,43.7+Math.cos(i*3.3)*1.3,1.6);
    stamp('Fir',x-1,48+Math.cos(i*3.8)*1.4,1.7)
@@ -65,6 +75,7 @@ function valleyDrawing(){
   stamp('Peak',x,-40+Math.sin(i*6.09)*1.59,.71+(i%4)*.102);
   for(let j=0;j<2;j++){
    stamp('Fir',x+2*j,-39.7+Math.sin(i*7+j)*.49,.82+(i%4)*.127);
+   if(x+2*j> -41&&x+2*j<5)continue;
    stamp(j?'Oak':'Fir',x+2*j,35+Math.sin(i*7+j)*1.36,1.13+(i%3)*.18)
   }
  }
@@ -122,6 +133,9 @@ function directory(){
  add('farm','Your farm','home',{x:farmX,z:4.95},'Farm',undefined,0);
  add('square','Town square','town',townCentre,'Town',undefined,0);
  landmarks.forEach((s,i)=>add('trail'+i,s.title,trailIcons[i],s,'Trails',undefined,0));
+ add('derby','Pennybrook Derby','raceFlag',derbyStop,'Town');
+ add('beach','Shell Beach','shell',beachStop,'Trails',undefined,0);
+ add('pier','Pearl Pier','seaRod',pierStop,'Trails',undefined,0);
  add('mine','Starfall Mine','mine',doors.mine,'Trails');
  add('woods','Cedar Woods','wood',spot('woods'),'Trails',undefined,2);
  for(const f of friendFarms)add(f.house,f.name,f.icon,{x:f.x,z:f.z+3.49*f.dir},'Farms',()=>visitFarm(f));
@@ -214,7 +228,7 @@ openValleyMap=(region='all')=>{
   pin.dataset.point=item.key;pin.tabIndex=-1
  }
  showList('people');
- const views={all:['Valley',-15,-3.5,166,84],west:['Woods',-61,-3,76,57],farm:['Farm',-10,-1,49,42],town:['Town',26,-4,28,24],east:['Farms',39,-4,52,55]};
+ const views={all:['Valley',-15,13,166,116],west:['Woods',-61,-3,76,57],farm:['Farm',-10,-1,49,42],town:['Town',26,-4,28,24],east:['Farms',39,-4,52,55]};
  let W,H,sx,sy,zoom=1,cx,cz,baseX,baseZ;
  let selected=views[region]?region:'all';
  const projectPoint=p=>({x:W/2+(p.x-cx)*sx,y:H/2+(p.z-cz)*sy});

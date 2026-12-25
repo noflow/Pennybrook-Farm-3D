@@ -9,6 +9,7 @@ farm.discoveries??=[];
 const foundCount=()=>landmarks.filter((_,i)=>farm.discoveries.includes(i)).length;
 const inWilds=()=>!room&&(pos.x<-32||pos.z< -24.5||pos.z>19.5);
 function areaName(){
+ if(pos.z>31.9)return pos.z>46?'Pearl Pier':'Shell Beach';
  if(Math.hypot(pos.x+34,pos.z+31)<5)return 'Starfall Mine';
  if(pos.x<=-52)return landmarks.slice(3).find(s=>dist(pos,s)<11)?.title||'Bramble Wood';
  if(pos.x< -31&&pos.z>2&&pos.z<19)return 'Cedar Woods';
@@ -21,6 +22,7 @@ function areaName(){
 function trailPanel(){
  dialog('Explore the valley','compass','trailBook');
  note(foundCount()+' of '+landmarks.length+' stamps  ·  Visit each place to unlock a farm decoration.');
+ shoreLink();
  option('atlas','Valley map','See all paths and neighbours',openValleyMap);
  option('pawPrint','Wildlife journal',sightCount()+' of '+wildNotes.length+' species spotted  ·  Tap animals in the wild',wildJournal);
  for(const [i,s] of landmarks.entries()){
