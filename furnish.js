@@ -181,7 +181,7 @@ function dragPosition(ev){
 }
 roomGlass.onpointermove=ev=>{
  const e=interiorEdit,a=e?.drag;
- if(!a||a.id!==ev.pointerId||(!e.pending&&e.selected<0)||Math.hypot(ev.clientX-a.x,ev.clientY-a.y)<6)return;
+ if(!a||a.id!==ev.pointerId||(!e.pending&&e.selected<0)||!a.moved&&Math.hypot(ev.clientX-a.x,ev.clientY-a.y)<easyTap.slop(ev,6))return;
  const p=dragPosition(ev);a.moved=true;
  let model=e.layer.children[e.selected];
  if(e.pending){
@@ -197,7 +197,10 @@ roomGlass.onpointermove=ev=>{
 };
 roomGlass.onpointerup=ev=>{
  const e=interiorEdit,a=e?.drag;if(a?.id!==ev.pointerId)return;
- if((e.pending||e.selected>=0)&&(a.hit===undefined||a.moved))putPiece(dragPosition(ev));
+ if((e.pending||e.selected>=0)&&(a.hit===undefined||a.moved)){
+  const tap=easyTap.assisted(ev)&&!a.moved;
+  putPiece(dragPosition(tap?{clientX:a.x,clientY:a.y}:ev))
+ }
  else if(e.selected<0)roomHint('Pick furniture below, then tap the floor.');
  e.drag=null;e.tint.material.color.setHex(0xffba38)
 };

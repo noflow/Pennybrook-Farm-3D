@@ -212,8 +212,9 @@ function tapWorld(x,y){
   for(const {s} of activePeople){
    if(s.away||pinObscured(s))continue;
    const top=project(s.x,1.96,s.z),foot=project(s.x,.08,s.z);
-   const w=Math.max(18,Math.abs(top.y-foot.y)*.264),dx=Math.abs(top.x-x);
-   if(!top.visible||dx>w||y<top.y-6||y>foot.y+4)continue;
+   const w=Math.max(easyTap.on?29:18,Math.abs(top.y-foot.y)*.264),dx=Math.abs(top.x-x);
+   const pad=easyTap.on?14:0;
+   if(!top.visible||dx>w||y<top.y-6-pad||y>foot.y+4+pad)continue;
    const d=dx+.1*Math.abs(y-(top.y+foot.y)/2);
    if(d<score){best=s;score=d}
   }
@@ -227,18 +228,27 @@ function tapWorld(x,y){
    }
   }
  }
+ let animal=null,nearest=Infinity;
  for(const s of places)if(s.livestock&&!s.away){
   const a=project(s.anchor.x,s.h*.57,s.anchor.z),b=project(s.anchor.x,.03,s.anchor.z);
-  const size=Math.max(24,Math.abs(a.y-b.y)*1.03);
-  if(a.visible&&Math.hypot(x-a.x,y-a.y)<size&&(!room?!pinObscured(s):true)){travel(s,true);return}
+  const size=Math.max(easyTap.on?32:24,Math.abs(a.y-b.y)*1.03);
+  const delta=Math.hypot(x-a.x,y-a.y);
+  if(a.visible&&delta<size&&delta<nearest&&(room||!pinObscured(s))){nearest=delta;animal=s}
  }
+ if(animal)return travel(animal,true);
  let p=rayToGround(x,y,.18);
  const tile=!room&&p&&plots.find(s=>Math.abs(s.x-p.x)<.75&&Math.abs(s.z-p.z)<.78);
  if(tile){travel(tile);return}
- if(!room)for(let s of plots){
-  if(!farm.beds[s.index]?.age)continue;
-  const a=project(s.x,s.h*.54,s.z);
-  if(a.visible&&Math.hypot(a.x-x,a.y-y)<26){travel(s);return}
+ if(!room){
+  // Keep the precise ground hit first. A miss beside a tiny plus or growing
+  // plant goes to the closest visible centre, independent of planting order.
+  let best=null,radius=easyTap.on?30:26;
+  for(const s of plots){
+   if(!farm.beds[s.index]?.age&&(!easyTap.on||dist(pos,s)>13))continue;
+   const a=project(s.x,s.h*.54,s.z),d=Math.hypot(a.x-x,a.y-y);
+   if(a.visible&&d<radius&&!pinObscured(s)){best=s;radius=d}
+  }
+  if(best)return travel(best)
  }
  for(const s of places){
   if(s.kind==='friend'||s.kind==='host'&&s.away)continue;
@@ -253,7 +263,7 @@ function tapWorld(x,y){
    if(top&&Math.abs(top.x)<2.02&&Math.abs(top.z+1.33)<1.04){travel(s,true);return}
   }
   let a=project(s.x,s.h,s.z),b=project(s.x,0,s.z);
-  if(a.visible&&Math.abs(x-a.x)<Math.max(23,Math.abs(b.y-a.y)*.63)&&y>=a.y-25&&y<=b.y+10){travel(s,true);return}
+  if(a.visible&&Math.abs(x-a.x)<Math.max(easyTap.on?29:23,Math.abs(b.y-a.y)*.63)&&y>=a.y-25&&y<=b.y+10){travel(s,true);return}
  }
  p=rayToGround(x,y);
  if(!p)return;
@@ -283,7 +293,7 @@ canvas.onpointerdown=e=>{
 canvas.onpointermove=e=>{
  const a=touches.get(e.pointerId);if(!a)return;
  const x=e.clientX,y=e.clientY;
- if(Math.hypot(x-a.X,y-a.Y)>6)a.drag=true;
+ if(Math.hypot(x-a.X,y-a.Y)>easyTap.slop(e,6))a.drag=true;
  if(touches.size===2){
   const b=Array.from(touches.values()).find(p=>p!==a);
   zoom=clamp(zoom*Math.hypot(a.x-b.x,a.y-b.y)/Math.max(1,Math.hypot(x-b.x,y-b.y)),4.6,11)
@@ -294,7 +304,9 @@ canvas.onpointermove=e=>{
 };
 canvas.onpointerup=e=>{
  const a=touches.get(e.pointerId);touches.delete(e.pointerId);
- if(a&&!a.drag)tapWorld(e.clientX,e.clientY)
+ if(!a||a.drag||Math.hypot(e.clientX-a.X,e.clientY-a.Y)>easyTap.slop(e,6))return;
+ if(easyTap.assisted(e)){easyTap.pulse(a.X,a.Y);tapWorld(a.X,a.Y)}
+ else tapWorld(e.clientX,e.clientY)
 };
 canvas.onpointercancel=canvas.onlostpointercapture=e=>touches.delete(e.pointerId);
 canvas.onwheel=e=>{zoom=clamp(zoom+e.deltaY*.008,4.6,11);e.preventDefault()};
@@ -577,15 +589,18 @@ let travelBounds;
 const travelSizer=new ResizeObserver(()=>{travelBounds=travelStrip.getBoundingClientRect()});
 travelSizer.observe(travelStrip);travelSizer.observe($('#hud'));
 function markers(){
+ easyTap.begin();
  const focus=goal()[2],used=[],hive=room?null:nearestHive();
  for(let s of places){
   if(!s.pin){
    const pin=document.createElement('button');
    pin.className='marker';pin.onclick=()=>travel(s,true);$('#markers').append(pin);s.pin=pin
   }
-  const a=project((s.anchor||s).x,s.h+.42+.047*Math.sin(clock*2),(s.anchor||s).z);
+  const a=project((s.anchor||s).x,s.h+.42+(easyTap.on?0:.047*Math.sin(clock*2)),(s.anchor||s).z);
   const d=dist(pos,s),plot=s.kind==='plot';
-  let visible=a.visible&&a.y>innerHeight*.145&&a.y<innerHeight*.79&&d<15&&d>.72;
+  // Use the same eligibility rules for the shortcut, even behind the camera.
+  const onScreen=a.visible&&a.y>innerHeight*.145&&a.y<innerHeight*.79&&d>.72;
+  let visible=d<15&&(onScreen||easyTap.on&&!room&&(d<10||!!doors[s.kind]));
   if(s.kind==='gather'){
    if(s.timber)visible=visible&&(d<4.15||s===focus||s===active);
    visible=visible&&!picked(s)&&s.root.visible&&d<(room?8:7.95);
@@ -610,18 +625,20 @@ function markers(){
   if(s.kind==='tree')visible=visible&&treeAvailable(s.index)&&(s===active||d<4.9&&fruitReady(farm.orchard[s.index]));
   if(s.livestock)visible=visible&&!s.away&&(room||d<8.65);
   if(plot)visible=visible&&!!farm.beds[s.index]&&(s===focus||s===active);
-  if(visible&&Math.abs(a.x-innerWidth*.5)<innerHeight*.093&&a.y>innerHeight*.457&&a.y<innerHeight*.79)visible=false;
   if(work?.s===s||s.kind==='tree'&&work?.s?.orchardIndex===s.index)visible=false;
   if(!room&&inTown()&&s.x<17)visible=false;
   if(!room&&pos.x<10&&s.x>17)visible=false;
   if(s.kind==='trail'||s.kind==='woods'||s.kind==='site')visible=visible&&d<11;
+  if(visible&&easyTap.on&&!room)easyTap.include(s,d);
+  if(!onScreen||Math.abs(a.x-innerWidth*.5)<innerHeight*.093&&a.y>innerHeight*.457&&a.y<innerHeight*.79)visible=false;
   if(visible&&!room&&pinObscured(s))visible=false;
   if(visible&&s.model&&!s.model.visible)visible=false;
   if(visible){
-   const margin=s.livestock||s.kind==='friend'||s.kind==='host'||s.kind==='keeper'?43:20;
+   const margin=s.livestock||s.kind==='friend'||s.kind==='host'||s.kind==='keeper'?43:easyTap.on?29:20;
    a.x=clamp(a.x,margin,innerWidth-margin);
    if(!room&&travelBounds&&a.y<travelBounds.bottom+22&&a.x>travelBounds.left-21)visible=false;
-   if(used.some(pt=>Math.hypot(pt.x-a.x,pt.y-a.y)<40))visible=false
+   if(easyTap.on&&easyTap.blocked(a))visible=false;
+   if(used.some(pt=>Math.hypot(pt.x-a.x,pt.y-a.y)<(easyTap.on?58:40)))visible=false
   }
   if(visible)used.push(a);
   const pin=s.pin;pin.hidden=!visible;
@@ -632,7 +649,7 @@ function markers(){
   pin.classList.toggle('focus',s===focus);
   pin.style.transform='translate('+Math.round(a.x)+'px,'+Math.round(a.y)+'px) translate(-50%,-50%)'
  }
- showTownChat();
+ easyTap.end();showTownChat();
 }
 function update(dt){
  clock+=dt;animateBuildings(dt);sound.update(dt);

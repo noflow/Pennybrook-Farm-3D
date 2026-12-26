@@ -1694,7 +1694,7 @@ const machinery=(()=>{
   const v=area.view,points=v.points,p=points.get(e.pointerId);
   if(!p)return;
   const x=e.clientX,y=e.clientY;
-  if(!v.drag&&Math.hypot(x-p.x,y-p.y)<8)return;
+  if(!v.drag&&Math.hypot(x-p.x,y-p.y)<easyTap.slop(e,8))return;
   v.tap=false;v.drag=true;
   if(points.size===2){
    const q=[...points.values()].find(point=>point!==p);
@@ -1716,9 +1716,16 @@ const machinery=(()=>{
   if(v?.points.delete(e.pointerId))v.tap=false
  };
  ui.onpointerup=e=>{
-  const v=area?.view;
-  if(!v||!v.points.delete(e.pointerId)||v.points.size||!v.tap)return;
-  v.tap=false;v.ready=true
+  const v=area?.view,p=v?.points.get(e.pointerId);
+  if(!p||!v.points.delete(e.pointerId)||v.points.size||!v.tap)return;
+  v.tap=false;
+  if(Math.hypot(e.clientX-p.x,e.clientY-p.y)>easyTap.slop(e,8))return;
+  // Mobile browsers can suppress click after a small finger wobble.
+  if(easyTap.assisted(e)){
+   if(!area.job&&!area.trip&&!area.unloading&&!area.stick&&!panel.open){
+    easyTap.pulse(p.x,p.y);groundTap({clientX:p.x,clientY:p.y,assist:true})
+   }
+  }else v.ready=true
  };
  // Opening a menu during pointerup can let the subsequent touch click
  // activate its first option. Consume that click on the ground itself.
@@ -1752,7 +1759,7 @@ const machinery=(()=>{
   const sign=ray.intersectObjects(area.signs,false)[0];
   if(sign)return target(sign.object.userData.field);
   ray.far=area.view.cab?4:Infinity;
-  const hit=farmstead.hit(area,ray);
+  const hit=farmstead.hit(area,ray,e.assist?e:null);
   if(hit){
    if(hit==='barn'&&area.tow&&fleet.count())return atGrainBay(area)?tipGrain():haulGrain();
    if(hit==='barn'&&!area.tow&&atLoft(area)&&hay.load())return unload();
@@ -1760,6 +1767,17 @@ const machinery=(()=>{
    if(hit==='compost'||hit==='silo'){halt();return hit==='silo'?silos.open():soilCare.bin()}
    if(hit==='trough'){halt();return ranch.book('care')}
    if(!nighttime()){halt();sound.motor(null);return ranch.animal(hit)}
+  }
+  if(e.assist&&!area.view.cab){
+   let closest=null,r=27;
+   for(const sign of area.signs){
+    if(!sign.visible||sign.position.distanceTo(area.camera.position)>42)continue;
+    const p=sign.position.clone().project(area.camera);
+    if(p.z<=0||p.z>=1||Math.abs(p.x)>1||Math.abs(p.y)>1)continue;
+    const d=Math.hypot((1+p.x)*innerWidth/2-e.clientX,(1-p.y)*innerHeight/2-e.clientY);
+    if(d<r){closest=sign.userData.field;r=d}
+   }
+   if(closest)return target(closest)
   }
   const point=ray.ray.intersectPlane(new T.Plane(up,0),V());if(!point)return;
   halt();const f=sections.find(f=>Math.abs(point.x-f.x)<f.half+.43&&point.z>=f.north&&point.z<=f.south);

@@ -29,15 +29,6 @@ const art={
 };
 function icon(id){return '<svg class="ico" aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="#623e25" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">'+art[id]+'</svg>'}
 for(const el of document.querySelectorAll('[data-icon]'))el.innerHTML=icon(el.dataset.icon);
-// Touch screens may suppress a click while another finger is steering.
-// Resolve HUD taps on release and consume the corresponding compatibility click.
-$('#hud').addEventListener('touchend',e=>{
- const button=e.target.closest('button');
- if(!button||button.id==='jump'||!e.cancelable)return;
- e.preventDefault();
- const t=e.changedTouches[0],r=button.getBoundingClientRect();
- if(t&&t.clientX>=r.left-8&&t.clientX<=r.right+8&&t.clientY>=r.top-8&&t.clientY<=r.bottom+8)button.click()
-},{passive:false});
 const panel=$('#panel'),content=$('#content'),messageBox=$('#messages');
 let requiredSleep=false,toastId,helpUntil=8;
 function tell(msg,id){
@@ -92,8 +83,10 @@ function items(){
 }
 function helpPanel(){
  dialog('Pennybrook Farm 3D','home');
+ easyTap.setting(helpPanel);
  horizon.link();horizon.settingsLink();
  option(sound.label()==='Off'?'mute':'speaker','Valley sounds  ·  '+sound.label(),'Change volume or mute',sound.show);
+ if(easyTap.on)note('Tap Nearby to choose a plot, animal, shop or chore. Your farmer will walk over to it.');
  note('Tap a spot to walk there or use the stick. Drag the view to turn. Pinch to zoom. Tap the boot to run. Use the yellow arrow to jump.');
  note('Tap the little round map to see the whole valley. Your arrow points the way you face. Pink dots show neighbours and gold stars mark places to explore. Follow the blue trail to your stop.');
  note('Build a stable in Design, then buy a horse at Copper Tools. Tap the horse to ride and the boot to gallop. Find Honey Meadow to unlock farm hives.');

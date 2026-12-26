@@ -280,7 +280,7 @@ openValleyMap=(region='all')=>{
    busy.every(b=>Math.abs(b.x-x)>=(w+b.w)/2+gap||Math.abs(b.y-y)>=(h+b.h)/2+gap);
   avatar.hidden=player.x<0||player.x>W||player.y<0||player.y>H;
   if(!avatar.hidden){
-   anchor(avatar,player.x,player.y);busy.push({...player,w:23,h:23});
+   anchor(avatar,player.x,player.y);busy.push({...player,w:easyTap.on?40:23,h:easyTap.on?40:23});
    shown.push({x:player.x,y:player.y,r:13,tag:avatar.lastChild,label:'You'})
   }
   let lines='';
@@ -298,7 +298,7 @@ openValleyMap=(region='all')=>{
    // At phone scale leave room for regional landmarks and all five portraits.
    if(!it.person&&compact&&zoom<1.25&&it.rank>0&&listing==='people'&&it.key!=='mine')continue;
    if(!it.person&&it.rank===2&&zoom<1.45&&listing==='people')continue;
-   const d=compact?(it.person?33:30):(it.person?40:35);
+   const d=easyTap.on?(compact?44:50):compact?(it.person?33:30):(it.person?40:35);
    // Leaders keep crowded friends and shops separate while marking exact positions.
    let nearest=null,best=Infinity;
    const max=it.person?d*3.4:it.rank===0||priority(it)===0?d*1.64:it.rank===1?d*1.1:d*.72;
@@ -317,6 +317,7 @@ openValleyMap=(region='all')=>{
     const color=it.person?'#934338':'#714823';
     lines+='<path d="M'+x+' '+y+'L'+p.x+' '+p.y+'" stroke="'+color+'" stroke-width="2"/><circle cx="'+p.x+'" cy="'+p.y+'" r="3.25" fill="'+color+'" stroke="#fff6d6" stroke-width="1.35"/>'
    }
+   it.screen={x,y,r:d/2};
    anchor(el,x,y);el.style.width=el.style.height=d+'px';el.hidden=false;
    busy.push({x,y,w:d,h:d});
    const short=compact&&zoom<1.25?({square:'Town',farm:'Farm'})[it.key]:null;
@@ -337,7 +338,16 @@ openValleyMap=(region='all')=>{
  function pickGround(x,y){
   const p=groundPoint(x,y);
   const pin=projectPoint(here);
-  if(Math.hypot(x-pin.x,y-pin.y)<13)return locate.click();
+  if(!avatar.hidden&&Math.hypot(x-pin.x,y-pin.y)<(easyTap.on?23:13))return locate.click();
+  if(easyTap.on){
+   let best=null,miss=7;
+   for(const item of items){
+    if(item.pin.hidden||!item.screen)continue;
+    const p=item.screen,d=Math.hypot(x-p.x,y-p.y)-p.r;
+    if(d<miss){best=item;miss=d}
+   }
+   if(best)return walk(best)
+  }
   // The illustrated roofs stay tappable even if their labels don't fit.
   const roof=[
    ['aquarium',{x:19.23,z:-10.43}],['home',sites.home],['barn',sites.barn],...(stableStop?[['stable',stableStop.anchor]]:[]),
@@ -365,6 +375,7 @@ openValleyMap=(region='all')=>{
   const [a,b]=contacts.values(),x=(a.x+b.x)/2,y=(a.y+b.y)/2;
   return {x,y,zoom,length:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),lock:groundPoint(x,y)}
  }
+ easyTap.consumeClick(board);
  board.onpointerdown=e=>{
   if(e.button!==0)return;
   const p=local(e);
@@ -381,7 +392,7 @@ openValleyMap=(region='all')=>{
    const now=pair();magnify(spread.zoom*now.length/spread.length,now.x,now.y,spread.lock);return
   }
   const dx=p.x-start.x,dz=p.y-start.y;
-  if(!drag&&Math.hypot(dx,dz)<7)return;
+  if(!drag&&Math.hypot(dx,dz)<easyTap.slop(e,7))return;
   drag=true;if(zoom===1)return;
   selected='';cx=start.cx-dx/sx;cz=start.cz-dz/sy;draw()
  };
@@ -392,9 +403,9 @@ openValleyMap=(region='all')=>{
    if(contacts.size>1)spread=pair();return
   }
   if(e.type!=='pointerup'||drag)return;
-  const p=local(e);if(Math.hypot(start.x-p.x,start.y-p.y)>9)return;
+  const p=local(e);if(Math.hypot(start.x-p.x,start.y-p.y)>easyTap.slop(e,9))return;
   const it=items.find(i=>i.key===start.key);
-  if(it)walk(it);else pickGround(p.x,p.y)
+  if(it)walk(it);else if(easyTap.assisted(e))pickGround(start.x,start.y);else pickGround(p.x,p.y)
  };
  board.onwheel=e=>{e.preventDefault();const p=local(e);magnify(zoom*Math.exp(-e.deltaY*.002),p.x,p.y)};
  const resize=new ResizeObserver(layout);resize.observe(board);

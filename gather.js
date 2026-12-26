@@ -213,8 +213,8 @@ function tapGather(x,y){
   }
   const a=project(u,s.h+.176,v),b=project(u,.04,v);
   const d=Math.hypot(camera.position.x-u,camera.position.z-v,camera.position.y-s.h*.5);
-  const width=s.timber?19:Math.max(22,Math.abs(b.y-a.y)*.45);
-  if(d<closest&&a.visible&&Math.abs(x-a.x)<width&&y>=a.y-12&&y<=b.y+9){
+  const width=Math.max(easyTap.on?28:0,s.timber?19:Math.max(22,Math.abs(b.y-a.y)*.45));
+  if(d<closest&&a.visible&&Math.abs(x-a.x)<width&&y>=a.y-(easyTap.on?19:12)&&y<=b.y+(easyTap.on?17:9)){
    target=s;closest=d
   }
  }

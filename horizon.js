@@ -16,7 +16,7 @@ const horizon=(()=>{
   add(Math.max(0,farm.harvest-h.last)*4);h.last=farm.harvest;
   h.peak=Math.max(h.peak||0,farm.coins)
  }
- const settingsLink=()=>option('build','Display & saves','Graphics, farm slots and sandbox',()=>settings());
+ const settingsLink=()=>option('build','Display & saves','Easy taps, graphics and farm slots',()=>settings());
  const link=()=>option('compass','County guide',ranks[rank()-1]+' · '+h.xp+' XP · '+outlook(farm.day),()=>guide()).classList.add('hzLink');
  const back=()=>option('exit','County guide','',()=>guide());
  const iconBox=(id,name,sub,fn)=>[id,name,sub,fn];
@@ -71,7 +71,7 @@ const horizon=(()=>{
    h.rails=n+1;if(h.rails===3){h.fixed=true;add(12);farm.coins+=10}
    saveFarm();if(h.fixed){county.repair();career('Fence restored! +12 XP and 10 coins')}else repair()
   });
-  option('sprout','Start farming','Tap a garden plot to plant. You can finish the fence in Career.',closePanel);
+  option('sprout','Start farming',easyTap.on?'Tap Nearby to pick a plot. You can finish the fence in Career.':'Tap a garden plot to plant. You can finish the fence in Career.',closePanel);
   settingsLink()
  }
  function welcome(){
@@ -87,6 +87,7 @@ const horizon=(()=>{
  }
  function settings(msg=''){
   head('Display & saves','hat','Farm '+(activeSlot+1)+' · '+farm.journeyMode+' · Saved on this device',msg);
+  easyTap.setting(settings);
   farmworks.tabs(['Battery','Balanced','Detail'].map((s,i)=>[s,()=>{
    h.quality=i;saveFarm();quality();resize();dirty=true;settings('Display updated')
   },i===h.quality]));

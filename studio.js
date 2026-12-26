@@ -244,8 +244,9 @@ glass.onpointerdown=e=>{
 };
 function yardMove(e,up){
  const s=studio,a=s?.stroke;if(!a||a.id!==e.pointerId)return;
- const x=e.clientX-a.px,y=e.clientY-a.py,p=pointerSpot(e);
- if(Math.hypot(x,y)>5)a.drag=true;
+ const x=e.clientX-a.px,y=e.clientY-a.py;
+ if(Math.hypot(x,y)>easyTap.slop(e,5))a.drag=true;
+ const p=easyTap.assisted(e)&&!a.drag?a.start:pointerSpot(e);
  if(s.tool==='pan'||a.drag&&!a.dragBuilding&&(sites[s.tool]||s.tool==='stable'||sections.Decor.includes(s.tool))){
   s.x=clamp(a.startX-x/s.rate,-30,5);s.z=clamp(a.startZ-y/(s.rate*.929),-23,18);s.redraw=true;return
  }

@@ -93,8 +93,8 @@ function overviewField(i){
  const f=fields[i];closePanel();if(room)leaveRoom();
  travel({x:f.x+.37,z:f.z+2.318,overview:true,view:0},true)
 }
-function fieldPanel(message='',selected=null){
- dialog('Crop fields','sprout','farmBook gardenBook');
+function fieldPanel(message='',selected=null,nearbyList=null){
+ dialog(nearbyList?'Nearby':'Crop fields','sprout','farmBook gardenBook');
  const n=plots.length/6;
  // Start at the nearest owned field. Picking a tab never moves the player.
  let current=selected??0;
@@ -139,6 +139,7 @@ function fieldPanel(message='',selected=null){
   content.append(tabs)
  }
  content.append(map);show(current);
+ if(nearbyList){nearbyList();return}
  if(message)note(message);
  machinery.fieldLink();
  note(farm.coins+' coins  ·  '+plots.length+' of '+fields.length*6+' garden plots  ·  '+(machinery.plotCount()-plots.length)+' more at Broad Acres');

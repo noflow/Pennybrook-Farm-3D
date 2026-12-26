@@ -1,0 +1,196 @@
+/* Finger-sized controls, scoped to Easy taps. Keep the stage clear between them. */
+.bigTap #hud{--btn:56px;--tool:52px;--pad:144px;--row:calc(var(--gap) + var(--btn) + 12px)}
+.bigTap #hud #goal,.bigTap #hud #town,.bigTap #hud:not(.hasMap) #showMap,
+.bigTap #hud #center,.bigTap #hud #design,.bigTap #hud :is(#furnish,#ride,#kilnHud,#mineLift){
+ height:var(--tool);min-width:var(--tool)
+}
+.bigTap #hud #goal,.bigTap #hud #travelStrip{top:var(--row)}
+.bigTap #hud:not(.hasMap) #travelStrip{right:calc(var(--gap) + var(--tool) + 10px)}
+.bigTap #hud:not(.hasMap) #center{top:var(--row);margin:0;width:var(--tool)}
+.bigTap #hud:not(.hasMap) :is(#furnish,#kilnHud,#mineLift,#design){
+ top:calc(var(--row) + var(--tool) + 10px);margin:0
+}
+.bigTap #hud:not(.hasMap) #goal{max-width:calc(100% - 2 * var(--gap) - var(--tool) * 2 - 118px)}
+.bigTap #goal{padding-inline:9px}
+.bigTap #nearbyList{
+ position:absolute;z-index:2;top:calc(var(--row) + var(--tool) + 10px);left:var(--gap);height:var(--tool);
+ border-radius:28px;border:2px solid #ffefbf;background:linear-gradient(#ffffef,#ffe7ab);box-shadow:var(--edge);
+ padding:0 13px 0 10px;font-size:.98rem;gap:6px
+}
+#hud.voyaging #nearbyList,html:not(.bigTap) #nearbyList{display:none}
+.bigTap #hud :is(#action,#jump,#stick,#run){z-index:2}
+.bigTap #jump{bottom:calc(var(--base) + max(var(--pad)*.56, var(--btn)*1.14 + 13px));right:calc(var(--inset) + var(--pad)*.78)}
+.bigTap #run{right:calc(var(--inset) + var(--pad)*.78 + 12px)}
+.bigTap .marker{width:48px;height:48px;box-shadow:0 0 0 1.5px #72431ee0,0 4px 6px #37211754}
+.bigTap .marker:after{inset:-5px}
+.bigTap .marker.focus{box-shadow:0 0 0 2px #85501c,0 0 0 6px #fff6b46b,0 4px 6px #37211754}
+.bigTap .marker span{pointer-events:none}
+.bigTap #hud button:active,.bigTap #acres button:active,.bigTap .choice:active,.bigTap .fieldMap button:active{
+ filter:brightness(1.12);outline:3px solid #ffdd62;outline-offset:1px
+}
+#touchPulse{position:fixed;pointer-events:none;z-index:5;width:54px;height:54px;margin:-27px 0 0 -27px;opacity:0;
+ border-radius:50%;border:4px solid #fffbd4;box-shadow:0 0 0 2px #087462,inset 0 0 0 2px #087462}
+@media(max-width:740px),(max-height:540px){
+ .bigTap #hud{--btn:48px;--tool:46px;--pad:112px;--row:calc(var(--gap) + var(--btn) + 10px);--dial:100px}
+ .bigTap .marker{width:44px;height:44px}
+ .bigTap #hud #goal{font-size:13px;gap:3px;padding-inline:6px}
+ .bigTap .hasMap #goal .ico:last-child{display:none}
+ .bigTap .right{padding:0}
+ .bigTap #hud #time{padding-inline:6px}
+ .bigTap #hud #can,.bigTap #hud #wallet{padding-inline:5px}
+ .bigTap #hud header{gap:5px}
+ .bigTap #messages{top:calc(var(--row) + 2 * var(--tool) + 18px)}
+ .bigTap #hint{pointer-events:none}
+}
+@media(max-width:425px){
+ .bigTap #time .ico{display:none}
+ .bigTap #hud{--dial:93px}
+ .bigTap #goal{white-space:normal;text-align:left;line-height:1.07}
+ .bigTap #goal span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+ .bigTap #hud:not(.hasMap) #town{padding-inline:5px}
+ .bigTap #hud:not(.hasMap) #town .ico{display:none}
+}
+@media(max-width:389px){
+ .bigTap #hud{--btn:46px;--dial:87px}
+ .bigTap #hud #can .ico{display:none}
+ .bigTap #hud #wallet .ico{width:15px}
+ .bigTap #hud header{font-size:13px}
+}
+@media(max-width:359px){
+ .bigTap #hud{--btn:44px;--tool:44px;--dial:80px;--inset:10px}
+ .bigTap #hud #time{padding-inline:3px;font-size:11.5px}
+ .bigTap #hud #can,.bigTap #hud #wallet{padding-inline:3px}
+ .bigTap #hud #wallet .ico{display:none}
+ .bigTap #hud #goal{font-size:12px}
+ .bigTap #hud #goal .ico{display:none}
+ .bigTap #hud #nearbyList{font-size:12px;gap:4px;padding-inline:7px}
+}
+@media(max-height:480px){
+ .bigTap #hud{--btn:46px;--tool:44px;--gap:8px;--pad:101px;--dial:92px}
+ .bigTap #hud #messages{top:var(--row);left:46%;max-width:calc(100% - 428px);font-size:12px;padding:6px}
+ .bigTap #hint{max-width:calc(100% - 300px);bottom:8px}
+ .bigTap #hud:has(#ride:not([hidden])) #hint{display:none}
+}
+@media(max-height:350px){
+ .bigTap #hud{--btn:44px;--gap:6px;--base:10px;--pad:96px;--inset:12px}
+ .bigTap #hud #messages{top:32%;max-width:175px}
+}
+
+/* Sheets still scroll normally. Give close, options and small tabs separate hit areas. */
+.bigTap #panel .titlebar{padding:7px 10px 8px 16px;flex:none;z-index:4}
+.bigTap #panel #close{flex:none;width:49px;min-width:49px;height:49px;font-size:0}
+.bigTap #close:before{font-size:27px;line-height:1}
+.bigTap #panel .choice{min-height:58px;gap:10px;font-size:max(15px,1rem)}
+.bigTap #panel .choice small{font-size:max(13px,.82rem);line-height:1.25}
+.bigTap #panel :is(.swatches,.soundSamples,.eoTabs,.herdTabs,.gardenTabs,.kitTabs,.scTabs,.siTabs,.pantryRow) button,
+.bigTap #panel :is(.lookTurn,.gardenHead,.atlasStop){min-height:46px}
+.bigTap #panel .swatches{flex-wrap:wrap;gap:9px}
+.bigTap #panel .swatches button{min-width:45px}
+.bigTap #panel .gardenHead{white-space:normal;text-align:left;line-height:1.2}
+.bigTap #panel .gardenHead small{max-width:46%;text-align:right}
+.bigTap #panel .fieldMap button{min-height:62px}
+.bigTap .hzRoad{height:474px;flex:none}
+.bigTap .hzRoad button{height:48px;min-height:48px;font-size:13px;white-space:normal}
+.bigTap #designer :is(.tabs,.toolbar) button,.bigTap #roomTabs button,.bigTap #roomEditor button{min-height:44px}
+@media(max-height:480px){
+ .bigTap #panel .titlebar{padding:4px 8px 5px 13px}
+ .bigTap #panel #close{width:45px;height:45px;min-width:45px}
+ .bigTap #panel .fieldMap button{min-height:56px}
+ .bigTap #panel.gardenBook{width:min(94vw,540px)}
+}
+@media(max-width:480px){
+ .bigTap #panel .fieldMap button{min-height:82px;font-size:13px}
+ .bigTap #panel .fieldMap small{font-size:12px}
+ .bigTap #panel .swatches b{flex-basis:100%}
+}
+/* The valley map has its own pan surface, beside a native scrolling list. */
+.bigTap #panel.atlas :is(.atlasBar,.atlasTabs) button{height:46px;min-width:44px}
+.bigTap .atlasZoom button{width:46px;padding:0}
+.bigTap .atlasZones button{padding-inline:7px}
+.bigTap .atlasHere{width:30px;height:30px}
+.bigTap .atlasRow{min-height:54px;flex-shrink:0}
+.bigTap .atlasZones{flex:1;justify-content:space-around}
+.bigTap .atlasZones button{flex:1}
+.bigTap .atlasTabs button{padding-inline:5px}
+@media(max-width:800px),(max-height:550px){
+ .bigTap #panel.atlas .atlasBar button,.bigTap #panel.atlas .atlasTabs button{height:44px;padding-inline:2px}
+ .bigTap #panel.atlas .atlasZoom button{width:44px;flex:none}
+ .bigTap .atlasTabs button{font-size:12px}
+ .bigTap .atlasBar{gap:4px}
+ .bigTap .atlasZoom{gap:4px}
+ .bigTap .atlasZones button{font-size:11.5px}
+}
+@media(max-width:415px) and (min-height:500px){
+ .bigTap .atlasBar{flex-direction:column;align-items:stretch}
+ .bigTap .atlasZoom{justify-content:center;gap:10px}
+ .bigTap #panel.atlas .atlasZoom button{flex:1}
+ .bigTap .atlasZones button{font-size:13px}
+}
+@media(max-width:540px) and (min-height:481px){
+ .bigTap #panel.atlas #content{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.7fr) minmax(0,1fr)}
+ .bigTap .atlasRows{display:flex}
+}
+@media(max-height:480px){
+ .bigTap .atlasTip .atlasLocation{display:none}
+ .bigTap .atlasTip{font-size:11px}
+ .bigTap #panel.atlas #content{grid-template-columns:minmax(0,1fr) clamp(145px,25vw,215px)}
+ .bigTap #panel.atlas .atlasTabs button{font-size:11.5px}
+}
+@media(max-height:480px) and (max-width:610px){
+ .bigTap #panel.atlas{width:calc(100vw - 8px - env(safe-area-inset-left) - env(safe-area-inset-right))}
+ .bigTap #panel.atlas #content{padding:4px;gap:4px}
+ .bigTap .atlasZones{padding:1px;gap:0}
+ .bigTap .atlasZones button{font-size:11px}
+}
+/* Broad Acres */
+.bigTap #acres button,.bigTap #acres #acMode button,.bigTap #acres #hzDrive button{min-height:48px}
+.bigTap #acres #hzDrive button{min-width:48px}
+.bigTap #acres #acMode{gap:5px}
+.bigTap #acres :is(#acSide,#acBar,#acTools,.acLeft,.acNav){pointer-events:none}
+.bigTap #acres button{pointer-events:auto}
+@media(max-height:490px),(max-width:740px){
+ .bigTap #acres button,.bigTap #acres #acMode button,.bigTap #acres #hzDrive button{min-height:44px;min-width:44px}
+ .bigTap #acres #acMode button{min-width:51px}
+ .bigTap #acres #acMode{gap:3px}
+}
+
+.bigTap #panel #close{touch-action:none}
+.bigTap #designer #yardZoom button,.bigTap #designer .toolbar button,.bigTap #roomEditor .roomTools button{min-height:44px;min-width:44px}
+.bigTap #acres #acTools button{min-width:48px}
+.bigTap #acres :is(#acCab,#acYard,#acBack,#acGuide){min-width:46px}
+@media(max-width:590px){
+ .bigTap #acres #acTools button{min-width:44px}
+}
+@media(max-width:360px){
+ .bigTap #designer .toolbar{gap:3px;padding:4px}
+ .bigTap #designer .toolbar button{padding-inline:3px}
+ .bigTap #roomEditor .roomTools button{padding-inline:4px}
+ .bigTap #acres #acNotice{font-size:11px;padding:6px 8px}
+ .bigTap #acres #hzDrive{top:calc(var(--acT) + 137px)}
+}
+@media(max-height:480px) and (min-width:560px){
+ .bigTap #acres #acNotice{padding:5px 8px;font-size:11.5px;max-width:31vw}
+}
+@media(max-height:342px) and (min-width:560px){
+ .bigTap #acres #hzDrive button:nth-child(2){max-width:none}
+ .bigTap #acres #hzDrive{max-width:266px;top:calc(var(--acT) + 102px)}
+}
+@media(max-width:389px) and (min-width:350px){
+ .bigTap #hud #can .ico{display:block;width:18px}
+}
+@media(max-width:349px){
+ .bigTap #hud #wallet .ico{display:block;width:14px}
+}
+
+/* Leave the left slot for Nearby inside the cottage and mine. */
+.bigTap #hud:not(.hasMap) #furnish{left:auto;right:calc(var(--gap) + var(--tool) + 10px)}
+@media(min-width:600px) and (min-height:522px){
+ .bigTap #hud:not(.hasMap) #furnish{right:calc(var(--gap) + 136px)}
+}
+.bigTap #hud:not(.hasMap) :is(#mineLift,#kilnHud){left:auto;right:var(--gap)}
+.bigTap #roomEditor #roomTabs button{min-width:44px}
+.bigTap #roomEditor #roomTabs{gap:4px}
+@media(max-width:359px){
+ .bigTap #hud:not(.hasMap) #design{width:var(--tool)}
+ .bigTap #hud:not(.hasMap) #furnish{padding-inline:5px}
+}

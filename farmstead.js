@@ -469,7 +469,7 @@ const farmstead=(()=>{
   }
   return [x,z]
  }
- function hit(a,ray){
+ function hit(a,ray,tap){
   // Ground seen through a cutaway should also be reachable by tapping it.
   const focus=subject.value;
   const sight=V(focus.x,focus.y,focus.z).sub(ray.ray.origin).normalize();
@@ -488,14 +488,20 @@ const farmstead=(()=>{
   }
   if(a.p.z< -17&&hits(new T.Box3().setFromCenterAndSize(V(-6.53,.883,-34),V(3.19,1.86,2.58))))return 'compost';
   if(herdGroup.visible&&a.p.z< -17){
-   let first=Infinity,found;
+   let first=Infinity,found,near,margin=30;
    for(const [id,{rig,radius}] of Object.entries(a.ranch.animals)){
     const c=rig.root.position.clone();c.y+=radius*.961;
     const hit=ray.ray.intersectSphere(new T.Sphere(c,radius*1.082),V());
     if(hit&&hit.distanceTo(ray.ray.origin)<first){first=hit.distanceTo(ray.ray.origin);found=id}
+    if(tap&&rig.root.visible&&c.distanceTo(a.camera.position)<32){
+     const p=c.project(a.camera);
+     const d=Math.hypot((1+p.x)*innerWidth/2-tap.clientX,(1-p.y)*innerHeight/2-tap.clientY);
+     if(p.z>0&&p.z<1&&Math.abs(p.x)<1&&Math.abs(p.y)<1&&d<margin){margin=d;near=id}
+    }
    }
    if(found)return found;
    for(const water of a.ranch.troughs)if(ray.ray.intersectsBox(new T.Box3().setFromCenterAndSize(water.position,V(1.37,1.87,3.28))))return 'trough'
+   if(near)return near
   }
   // A steep sightline can pass above the entrance before it hits a tool.
   if(a.p.z< -13&&(hits(shedBounds)||ray.ray.intersectsBox(bayNumbers)))return 'shed';
