@@ -1,0 +1,48 @@
+.siBook #content{gap:10px;padding:13px 14px 16px}
+.siBook #content>*{flex-shrink:0}
+.siBook #content button{height:auto;min-height:44px;white-space:normal;line-height:1.2}
+.siBook .ico{flex:none}
+.siTabs,.siActions,.siPick{display:flex;gap:7px;align-items:center}
+.siTabs button,.siActions button,.siPick button{flex:1;border:1.5px solid #d8ab6d;box-shadow:0 2px #b57a3e;color:#673f22;padding:6px 5px;font-size:14px;border-radius:13px}
+.siTabs .ico{width:26px;height:26px}
+.siTabs button.selected,.siActions .siSell,.siBook .siConfirm{background:linear-gradient(#258b74,#16685c);box-shadow:0 2px #0f5049;color:#fffce8;border:1.5px solid #155249}
+.siBook .siConfirm{min-height:49px;padding:8px 12px}
+.siMessage{background:#e0f6d1;border:1.5px solid #82bd84;border-radius:14px;padding:10px;color:#175945;font-size:14px;line-height:1.35}
+.siSummary,.siChart{border-radius:16px;padding:13px;background:linear-gradient(145deg,#126459,#164951);color:#fffbe1}
+.siSummary>div:first-child,.siDate,.siChart>div:first-child,.siFoot,.siLot>div:first-child{display:flex;align-items:center;gap:9px}
+.siSummary .ico{width:42px;height:42px}
+.siSummary strong{display:block;font-size:1.1rem}
+.siSummary span:last-child{margin-left:auto;text-align:right;color:#ffe395}
+.siBook small{display:block;font-size:12px;font-weight:700;margin-top:3px}
+.siMeter{height:12px;margin-top:10px;border-radius:12px;background:#0e353d;border:1px solid #9acbbb;overflow:hidden}
+.siMeter i{display:block;height:100%;background:repeating-linear-gradient(-55deg,#ffbe42,#ffbe42 8px,#ffda71 8px,#ffda71 14px)}
+.siRows{display:grid;gap:7px}
+.siRows .siRow,.siLot{display:flex;align-items:center;width:100%;border:1px solid #e0b776;border-radius:14px;background:#fffaf0;box-shadow:0 2px #e3bb83;text-align:left;gap:8px;font-size:15px;padding:10px;justify-content:start}
+.siRows .siRow .ico,.siLot .ico{width:32px;height:32px}
+.siRows .siRow .ico:last-child{width:13px;height:16px}
+.siRow span+span{text-align:right;margin-left:auto}
+.siRow small,.siLot small{color:#785334}
+.siDate,.siFoot,.siChart>div:first-child{justify-content:space-between}
+.siDate{font-size:14px;margin:4px 2px 0}
+.siRows .siQuote,.siLabels{display:grid;grid-template-columns:32px 1fr 44px 62px 13px;gap:5px}
+.siLabels{font-size:12px;text-align:center;color:#815731;padding:2px 11px}
+.siLabels span:first-child{text-align:left;grid-column:span 2}
+.siQuote b,.siChart span{text-align:center}
+.siBook .up,.siBook .down,.siBook .even{border-radius:10px;padding:6px;font-size:13px}
+.siBook .up{color:#0b5644;background:#d0f3c7}
+.siBook .down{color:#85331e;background:#ffe1bb}
+.siBook .even{color:#67523f;background:#fbebc8}
+.siChart .siFoot{font-weight:700;font-size:12px;color:#ffeab7;margin-top:12px}
+.siBars{display:flex;align-items:end;gap:5px;height:118px;justify-content:center;margin-top:6px;background:linear-gradient(transparent 30%,#dbede52f 30%,#dbede52f 31%,transparent 31%)}
+.siBars>div{display:flex;height:100%;align-items:center;justify-content:end;flex-direction:column;flex:1;gap:4px;font-size:13px;max-width:48px}
+.siBars i{width:70%;background:linear-gradient(#b9e1c4,#4ca49a);border-radius:6px 6px 2px 2px}
+.siBars .today i{background:linear-gradient(#ffe78a,#ffaf30)}
+.siBars .today{color:#ffe07a}
+.siBars small{font-size:11px}
+.siLot{display:block}
+.siLot .siActions:not(:empty){margin-top:9px}
+.siLot .siActions{display:grid;grid-template-columns:repeat(auto-fit,minmax(94px,1fr))}
+.siPick strong{flex:2;text-align:center;font-size:25px}
+.siPick button{font-size:23px}
+.siAmounts button{min-width:0}
+@media(max-width:380px){.siBook #content{padding:10px}.siRows .siQuote,.siLabels{grid-template-columns:28px 1fr 36px 55px 11px;padding-left:7px;padding-right:7px}.siRows .siRow{font-size:14px}.siBook .siRow small{font-size:11px}.siSummary strong{font-size:15px}}

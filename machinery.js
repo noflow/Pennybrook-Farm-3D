@@ -19,7 +19,7 @@ function createFleet(kit){
  const keys={tractor:'tractorTier',header:'headerTier',wagon:'wagon'};
  const level=k=>kit[k]?kit[keys[k]]||1:0;
  const current=k=>catalog[k][level(k)];
- const grain=[2,7,9],grainName='corn, wheat and sunflowers';
+ const grain=silos.grain,grainName='corn, wheat and sunflowers';
  const count=()=>Object.values(kit.grain||{}).reduce((a,b)=>a+b,0);
  const capacity=()=>current('wagon')?.[3]||0;
  const fee=()=>count()*3;
@@ -54,7 +54,7 @@ function createFleet(kit){
   function details(k,q){
    const {old,next,tier,credit,due,need}=q;
    dialog(next[0],badge(k),'farmBook');preview(k,tier);
-   note(next[2]+'. '+(k==='tractor'?'All attachments fit. A combine has its own engine.':k==='header'?'Cuts every ripe crop. Grain bonuses apply to '+grainName+'.':'Loads '+grainName+' as you harvest. Haul to Sunny Barn for 3 extra coins per grain.'));
+   note(next[2]+'. '+(k==='tractor'?'All attachments fit. A combine has its own engine.':k==='header'?'Cuts every ripe crop. Grain bonuses apply to '+grainName+'.':'Loads '+grainName+' as you harvest. Haul to the silos or Sunny Barn for 3 extra coins per grain.'));
    const receipt=document.createElement('div');receipt.className='fleetBill';
    receipt.innerHTML='<span>Price</span><b>'+next[1]+'</b>'+
     (old?'<span>Trade in '+old[0]+'</span><b>−'+credit+'</b>':'')+
@@ -98,7 +98,8 @@ function createFleet(kit){
  function stacks(){
   return grain.flatMap(id=>soilCare.stacks(id).map(([bin,key,name])=>({bin,key,name,n:kit.grain?.[name]||0,id}))).filter(x=>x.n)
  }
- function unload(){
+ function unload(toSilo=false){
+  if(toSilo)return silos.receive(stacks());
   const items=stacks(),pay=fee();
   if(!pay)return '';
   const saved=kit.grain;

@@ -219,7 +219,7 @@ const soilCare=(()=>{
    const left=seeds[b.id].days-b.age;
    note(left+' watered '+(left===1?'night':'nights')+' to harvest'+(husbandry.bonus(i,b.id)?' · Rotation +1':''))
   }
-  const gradeText=b?(seeds[b.id].price+3+prices[g])+' coins each':g?'+'+prices[g]+' coins each':'Base price';
+  const gradeText=b?silos.price(b.id,g)+' coins today':g?'+'+prices[g]+' coins each':'Base price';
   elm(content,'div','scCard g'+g,'<strong>Nutrients <b>'+s.n+' / 100</b></strong>'+meter(s.n)+'<strong>'+names[g]+' <b>'+gradeText+'</b></strong><small>'+(g===2?'Extra crop at harvest!':s.weed?'Clear the weeds for your best yield.':s.n<60?'Reach 60 for silver, 85 for gold.':'Reach 85 for an extra crop.')+'</small>');
   if(s.weed)btn(content,'grainBtn gold',icon('weed')+'Pull weeds',()=>commit(()=>clear(i),()=>again('All clear! This plot will stay weed-free until harvest.')));
   if(b&&ready(b))note('Ready to pick. Feed the soil after harvesting.');
@@ -265,5 +265,5 @@ const soilCare=(()=>{
   tell('Weeds pulled! · '+names[grade(i)]+' crop · Tap again to '+(ready(bed(i))?'harvest':dry(bed(i))?'water':'inspect'),'weed')
  }
  function premium(){return data.gold>0}
- return {tier,grade,sow,harvest,overnight,canFeed,feed,stock,kind,bin,binReady,weeds,pull,decorate,book,inspect,seedLink,link,compostLink,buyLink,summary,stacks,count,use,premium}
+ return {prices,tier,grade,sow,harvest,overnight,canFeed,feed,stock,kind,bin,binReady,weeds,pull,decorate,book,inspect,seedLink,link,compostLink,buyLink,summary,stacks,count,use,premium}
 })();

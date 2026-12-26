@@ -32,7 +32,6 @@ function townOffer(s){
 }
 const who=i=>farm.friends[i]?villagers[i].name:'New neighbour';
 const stockText=()=>seeds.map((s,i)=>availableSeed(i)?farm.stock[i]+' '+s.name.toLowerCase():'').filter(Boolean).join('  ·  ');
-const countGoods=()=>farm.goods.reduce((a,b)=>a+b,0)+produce.reduce((n,id)=>n+farm.pals[id].count,0)+extraCount();
 function goTo(kind){
  if(voyage)endVoyage();
  if(typeof kind==='number')return visitNeighbour(kind);
@@ -91,6 +90,7 @@ function bagPanel(){
  option('atlas','Valley map','Walk to a place or find a neighbour',openValleyMap);
  option('sprout','Crop fields',(farm.beds.length+farm.machinery.long.length)+' plots  ·  '+(husbandry.gift()?'Free seed pack waiting':husbandry.millStatus()),fieldPanel);
  soilCare.link();
+ silos.marketLink();
  option('cheese','Farm production',production.status(),production.open);
  deliveries.link();
  option('barn','Farmstead',farm.machinery.parked?'Tractor parked  ·  Barn and pastures':'Sunny Barn, pastures and equipment shed',()=>machinery.visit('barn'));
@@ -107,7 +107,7 @@ function bagPanel(){
  option('compass','Explore the valley',foundCount()+' of '+landmarks.length+' landmarks  ·  Wildlife and farms',trailPanel);
  option('home','Farm projects','Upgrade your house and barn or expand your land',projectPanel);
  option('town','Town guide','Shops and neighbours  ·  '+Object.keys(farm.friends).length+' of 5 met',townPanel);
- option('basket','Harvest Market','Walk to town  ·  '+(treasures.some(k=>owned(k))?'Sell harvest and minerals':'Sell for '+(value()+countGoods()*3)+' coins'),()=>goTo('produce'));
+ option('basket','Harvest Market','Walk to town  ·  '+(treasures.some(k=>owned(k))?'Sell harvest and minerals':'Sell for '+silos.basket()+' coins'),()=>goTo('produce'));
  option('sprout','Walk to the garden',farm.harvest+' crops harvested',()=>goTo('garden'));
  option('barn','Visit the barn',farm.feed===farm.day?'Milk, eggs and wool':'Feed the animals',()=>goTo('barn'));
  option('dog','My animals',farm.pals.dog.name+' and friends  ·  '+ranch.choreText()+' done',()=>carePanel(true));
@@ -145,38 +145,30 @@ function supplyPanel(status='',bulk=1){
 function marketPanel(status=''){
  if(room?.id!=='produce')return goTo('produce');
  dialog('Harvest Market','basket');
- const bonus=3,total=value()+countGoods()*bonus;
+ const bonus=3,total=silos.basket();
  note(counterName(3)+'  ·  '+farm.coins+' coins'+(status?'  ·  '+status:''));
+ silos.marketLink();
  deliveries.customerLinks('produce');
  husbandry.marketLink();
  ranch.link();
  counterLink(3);
  if(aquarium.ready().length)aquarium.link();
- function sell(i){
-  const amount=i<0?value()+countGoods()*bonus:seeds[i].price+bonus;
-  if(!amount||(i>=0&&!farm.goods[i]))return;
-  if(i<0){farm.crate={};farm.goods.fill(0);for(const id of produce)farm.pals[id].count=0}
-  else farm.goods[i]--;
-  farm.coins+=amount;saveFarm();marketPanel('Earned '+amount+' coins')
- }
- option('coin',total?'Sell all  ·  '+total+' coins':'Your basket is empty',total?items():'Bring crops, farm goods, animal products or fish.',()=>sell(-1),!total);
+ option('coin',total?'Sell all in bag  ·  '+total+' coins':'Your basket is empty',total?items():'Bring crops, farm goods, animal products or fish.',()=>silos.sellBag(),!total);
  const stones=treasures.reduce((n,k)=>n+owned(k),0);
  option('diamond','Mineral counter',stones?stones+' to sell  ·  Kept separate from your harvest':'Buyers for gemstones, silver and platinum',()=>mineralCounter());
  for(const id of produce){
   const p=farm.pals[id],type=animalTypes[id],price=type.price+bonus;
   if(p.count)option(type.product,id==='cow'?'Sell 1 jug of milk':id==='hen'?'Sell 1 egg':'Sell 1 fleece',price+' coins  ·  '+p.count+' in bag',()=>{
-   if(!p.count)return;
-   p.count--;farm.coins+=price;saveFarm();marketPanel('Earned '+price+' coins')
+   silos.sellBag(p,'count',price)
   })
  }
  for(const name of packed()){
-  const {price,icon}=extras[name];
-  option(icon,'Sell 1 '+name,(price+bonus)+' coins  ·  '+farm.crate[name]+' in bag',()=>{
-   if(!farm.crate[name])return;
-   farm.crate[name]--;farm.coins+=price+bonus;saveFarm();marketPanel('Earned '+(price+bonus)+' coins')
+  const {icon}=extras[name],price=silos.packedPrice(name);
+  option(icon,'Sell 1 '+name,price+' coins  ·  '+farm.crate[name]+' in bag',()=>{
+   silos.sellBag(farm.crate,name,price)
   })
  }
- seeds.forEach((s,i)=>{if(farm.goods[i])option(s.icon,'Sell 1 '+s.name.toLowerCase(),(s.price+bonus)+' coins  ·  '+farm.goods[i]+' in bag',()=>sell(i))});
+ seeds.forEach((s,i)=>{if(farm.goods[i])option(s.icon,'Sell 1 '+s.name.toLowerCase(),silos.price(i)+' coins  ·  '+farm.goods[i]+' in bag',()=>silos.sellBag(farm.goods,i,silos.price(i)))});
  option('exit','Back to the square','',()=>{closePanel();leaveRoom()})
 }
 function toolsPanel(status=''){

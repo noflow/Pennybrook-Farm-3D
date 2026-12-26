@@ -5,8 +5,73 @@ const farmstead=(()=>{
  const red=0xc73826,scarlet=0xec5534,trim=0xffefbf,wood=0x985135,pale=0xd89650,slate=0x304b60,
   jade=0x147668,gold=0xffbe38,iron=0x759199;
  const bay={plow:7,tractor:14,drill:21,header:28,mower:35,baler:42,trailer:49,spreader:56};
- const stops={barn:[-11,-29],shed:[14,-32],cow:[-25,-29],sheep:[-25,-42],hen:[0,-29.8]};
+ const stops={silo:[-42,-24],barn:[-11,-29],shed:[14,-32],cow:[-25,-29],sheep:[-25,-42],hen:[0,-29.8]};
  const animalYard={cow:[-25,-34.1,4.59,4.06],sheep:[-25,-46.1,4.66,4.12],hen:[0,-34.9,2.42,3.21]};
+ // A separate grain yard at the west end of the loading lane. All three
+ // tanks share one intake, with working level gauges on their front walls.
+ function grainYard(a){
+  const complex=group(a.scene,-42,0,-34.8),base=group(complex);
+  const sea=0x177d91,blue=0x26b9d6,bright=0xffdc68;
+  const slab=(p,c,x,y,z,w,h,d)=>box(p,c,x,y,z,w,h,d);
+  slab(base,0xcda46f,0,.021,2.24,19.5,.035,14.27);
+  slab(base,0x9d8262,0,.076,0,17.1,.092,6.18);
+  for(const z of [8.63,12.95])for(let i=0;i<8;i++){
+   slab(base,blue,-6.52+i*1.87,.076,z,1.61,.062,.245)
+  }
+  for(const x of [-6.91,6.91])for(const s of [-1,1])slab(base,blue,x,.078,10.8+s*.45,.29,.055,1.38).rotation.y=s*Math.sign(x)*.66;
+  slab(base,slate,-3.22,.08,10.8,3.24,.08,3.28);
+  for(let i=-5;i<=5;i++)slab(base,iron,-3.22+i*.284,.131,10.8,.123,.059,3.12);
+  // Intake elevator and overhead conveyor.
+  for(let s of [-1,1]){
+   slab(base,sea,-3.18+s*.43,4.51,4.04,.23,8.99,.35);
+   slab(base,trim,-3.18+s*.43,1.01,4.04,.318,.382,.49)
+  }
+  for(let i=0;i<9;i++)slab(base,iron,-3.18,i+.615,4.04,.923,.132,.197).rotation.z=i%2?.74:-.74;
+  slab(base,sea,-3.18,9.21,4.04,1.52,1.38,1.38);
+  slab(base,gold,-3.18,9.99,4.04,1.71,.224,1.57);
+  slab(base,trim,-3.18,9.18,4.762,.97,.67,.089);
+  slab(base,sea,-3.18,.663,4.716,1.83,1.29,1.49);
+  slab(base,bright,-3.18,1.339,4.716,1.988,.13,1.54);
+  rod(base,sea,[-3.18,9.6,4.06],[0,8.51,0],.171,10);
+  slab(base,sea,.16,.912,5.11,3.63,1.53,.33);
+  slab(base,trim,.16,1.757,5.11,3.761,.155,.436);
+  for(let i=0;i<3;i++){
+   const x=.16+(i-1)*.91;
+   slab(base,gold,x,.952,5.318,.087,1.063,.094);
+   for(let j=0;j<3;j++)for(const s of [-1,1])gem(base,bright,x+s*.157,.776+j*.226,5.37,.23,.33,.128).rotation.z=-s*.68
+  }
+  bake(base,false);a.batched.push(base);
+  return [0,5.5,-5.5].map((x,k)=>{
+   const root=group(complex,x,0,0),b=group(root);
+   const h=[6.85,7.48,8.16][k],c=[sea,jade,0xc45533][k];
+   tube(b,slate,0,.326,0,2.45,2.5,.516,24);
+   tube(b,0xcad9d5,0,h*.5+.319,0,2.27,2.27,h,24);
+   for(let j=0;j<12;j++)tube(b,j%4?0x90a8af:c,0,.55+j*h/12,0,2.302,2.302,j%4?.077:.212,24);
+   tube(b,c,0,h+1.113,0,.369,2.571,1.635,24);
+   tube(b,trim,0,h+.33,0,2.586,2.586,.18,24);
+   tube(b,slate,0,h+2.036,0,.418,.451,.385,12);
+   tube(b,gold,0,h+2.262,0,.53,.53,.139,12);
+   for(const s of [-1,1])slab(b,slate,1.28+s*.355,h/2+.48,2.092,.088,h+.39,.088);
+   for(let j=0;j<h*2;j++)slab(b,slate,1.28,.578+j*.47,2.105,.816,.072,.096);
+   slab(b,c,-.392,h*.51,2.284,1.52,h*.712,.167);
+   slab(b,slate,-.392,h*.51,2.379,1.164,h*.651,.118);
+   for(let j=0;j<=5;j++)slab(b,trim,.167,h*(.19+.128*j),2.477,.31,.063,.065);
+   for(let j=0;j<=k;j++)oval(b,c,-.39+(j-k/2)*.395,h-.218,2.276,.339,.355,.139);
+   if(k)rod(b,iron,[0,h+1.98,0],[-x,8.99,0],.144,9);
+   bake(b,false);a.batched.push(b);
+   const gauge=slab(root,bright,-.45,.19*h,2.475,.842,1,.09);
+   return {root,gauge,h}
+  })
+ }
+ function syncSilos(a){
+  let n=silos.used();
+  a.ranch.silos.forEach(({root,gauge,h},i)=>{
+   root.visible=i<farm.silos.level;
+   const max=silos.units(i),fraction=clamp(n/max,0,1);n-=max;
+   gauge.visible=fraction>0;
+   gauge.scale.y=h*.64*fraction;gauge.position.y=h*.19+gauge.scale.y/2
+  })
+ }
  function buildRanch(a,model){
   const g=group(a.scene),roof=group(a.scene),rng=brushSeed(6603);
   const strip=(p,c,x,y,z,w,h,d,tilt=0)=>{
@@ -208,7 +273,7 @@ const farmstead=(()=>{
    for(let j=0;j<3;j++)tube(g,[0x226355,0x32825c,0x66a654][j],x,2.1+j*1.97,-56,.07,2.76-.55*j,5.7,8)
   }
   bake(g,false);bake(roof,false);a.batched.push(g,roof);
-  return {gates,racks,roof,troughs,pile,animals:herd(a)}
+  return {gates,racks,roof,troughs,pile,animals:herd(a),silos:grainYard(a)}
  }
  // Reuse the actual animals and gait rigs, without registering a second set
  // of touch targets or producing a second daily supply of milk, eggs or wool.
@@ -306,10 +371,12 @@ const farmstead=(()=>{
   graze(a,dt)
  }
  function sync(a){
+  syncSilos(a);
   for(const [id,mesh] of Object.entries(a.ranch.racks))mesh.visible=!!farm.machinery[id]&&(id!==farm.machinery.tool||farm.machinery.parked||a.tow||!!a.trip?.grain||!!a.unloading?.grain)
  }
  function site(p){
-  if(p.z> -21||p.x< -32.1)return '';
+  if(p.z> -21)return '';
+  if(p.x< -32.1)return p.x< -34?'silo':'';
   if(p.x< -17.9)return p.z< -40?'sheep':'cow';
   if(p.x>4.04)return 'shed';
   return p.x> -4.04?'hen':'barn'
@@ -345,6 +412,12 @@ const farmstead=(()=>{
   return [x,z]
  }
  function hit(a,ray){
+  if(a.p.z< -13&&a.p.x< -24){
+   for(const {root,h} of a.ranch.silos){
+    if(root.visible&&ray.ray.intersectsBox(new T.Box3().setFromCenterAndSize(V(root.position.x-42,h/2,-34.8),V(4.62,h+3,4.62))))return 'silo'
+   }
+   if(ray.ray.intersectsBox(new T.Box3().setFromCenterAndSize(V(-43,.94,-30),V(6,2,2))))return 'silo'
+  }
   if(a.p.z< -17&&ray.ray.intersectsBox(new T.Box3().setFromCenterAndSize(V(-6.53,.883,-34),V(3.19,1.86,2.58))))return 'compost';
   if(herdGroup.visible&&a.p.z< -17){
    let first=Infinity,found;

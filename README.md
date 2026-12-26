@@ -39,7 +39,7 @@ Open **Backpack → Neighbours** or use the town guide. Tap a portrait to see th
 | Shop | What to do |
 | --- | --- |
 | Clover Seeds | Buy carrot, tomato, corn and wheat seeds year-round, plus two seasonal varieties. Hazel gives you a carrot seed if you run out of both seeds and money. |
-| Harvest Market | Visit Rosie to sell individual items or a whole basket. She buys vegetables, fruit, eggs, milk, wool, fish, shells, pearls and finished farm goods. |
+| Harvest Market | Visit Rosie to check daily crop prices and sell from your bag or silos. She buys vegetables, fruit, eggs, milk, wool, fish, shells, pearls and finished farm goods. |
 | Copper Tools | Buy a tractor and seven attachments, or trade up to larger tractors, combines and grain trailers. Choose a horse for 90 coins or a fishing boat for 150. Buy boots to run faster and jump higher. Upgrade your watering can to eight pours, then add automatic irrigation. |
 
 ## Deliveries and contracts
@@ -160,7 +160,7 @@ Open **Farm bag → Soil health** or use **Inspect soil** in the seed picker. In
 
 Tap **Backpack → Crop fields** or a **+** on a plot. Claim the free seed pack once per farm for two wheat seeds and one of the new seasonal seeds. The crop guide tracks each kind you harvest starting with this update. Your existing crop totals, inventory and growing plants carry over.
 
-| Crop | When Clover Seeds sells it | Watered nights | Market price | Try it in |
+| Crop | When Clover Seeds sells it | Watered nights | Usual market price | Try it in |
 | --- | --- | ---: | ---: | --- |
 | Wheat | All year | 4 | 20 | Flour |
 | Peas | Spring | 4 | 26 | Garden pea soup |
@@ -217,6 +217,15 @@ Open **Copper Tools → Machinery & trade-ins** in town. Tap the next model to p
 - Buy a tractor first. You can buy the Amber combine outright or trade in the original harvester. Choose **Combine** in Broad Acres to drive it. It uses its own engine and picks all ripe crops, including vegetables. Pick another tool to return to the tractor.
 - Buy a grain trailer once you have a harvester or combine. Wheat, corn and sunflowers load automatically, including harvest bonuses. Other crops and any overflow go straight to your bag. Tap **Grain → Send new grain to bag** to skip loading.
 - Tap **Grain → Haul to Sunny Barn** for a guided trip or choose **Tow it myself**, steer to the yellow marks in front of the barn and tap **Unload**. Your grain goes into the bag with its original quality and you earn 3 extra coins per unit. Use it in recipes, orders or the market. Stopping early keeps your load. The hay trailer still carries bales separately.
+
+## Grain silos and daily prices
+
+Every farm starts with a free **48-unit silo** at the west end of Broad Acres. Wheat, corn and sunflowers share the space. Build a second silo for 240 coins to hold 120 units in total, then a third for 480 coins to hold 240. Stored grain keeps its grade overnight.
+
+- **Unload a trailer.** Tap **Grain → Haul to grain silos** for a guided delivery. To drive yourself, choose **Tow it myself**, steer onto the blue marks by the silos and tap **Store**. You earn 3 coins per unit unloaded. If the silos fill up, the rest stays on the trailer. Sunny Barn's yellow marks still deliver to your bag.
+- **Manage your harvest.** Open **Farm bag → Crop prices & silos → Storage**. Pick a crop, grade and quantity to store or take out. Take grain out for cooking, milling or filling orders.
+- **Pick a day to sell.** Prices for all 12 field crops change each morning. Tap a crop to compare today's price with its usual price and see up to seven days of history. Silver adds 4 coins and gold adds 9 per unit. Contract rewards stay fixed.
+- **Sell in town.** At **Harvest Market**, open **Crop prices & silos** to sell a specific lot or review a sale of all stored grain. **Sell all in bag** leaves your silo stock untouched.
 
 ## Making hay
 

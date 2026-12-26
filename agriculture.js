@@ -300,10 +300,10 @@ const husbandry=(()=>{
    const grid=el(content,'div','grainGuide','');
    for(const id of list){
     const s=seeds[id],picked=data.picked[id]||0;
-    el(grid,'div','grainEntry','<div>'+icon(s.icon)+'<strong>'+s.name+'</strong>'+(picked?'<b title="Harvested">✓</b>':'')+'</div><p>'+family[id]+'</p><small>'+s.days+' nights · '+(s.price+3)+' coins</small><small>'+uses[id]+'</small>')
+    el(grid,'div','grainEntry','<div>'+icon(s.icon)+'<strong>'+s.name+'</strong>'+(picked?'<b title="Harvested">✓</b>':'')+'</div><p>'+family[id]+'</p><small>'+s.days+' nights · '+silos.price(id)+' coins today</small><small>'+uses[id]+'</small>')
    }
   }
-  note('Prices are for regular crops. Silver earns 4 extra coins and gold earns 9 extra coins per item.');
+  note('Prices change every morning and show regular crops. Silver earns 4 extra coins and gold earns 9 extra coins per item.');
   option('town','Clover Seeds','Buy seeds in town',()=>goTo('seeds'))
  }
  return {family,millArt,approach,blockedMill,tapMill,products,bakedIcon,drawCrop,rotationFlag,bonus,collect,dressMill,attachMill,positionMill,refreshMill,millReady,millPanel,millStatus,gift,marketLink,fieldLinks,seedChoices,guide}
