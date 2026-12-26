@@ -183,6 +183,7 @@ function stepThrough(dt){
  if(t>=1){
   swingDoor(id,0);doorMotion=null;enterRoom(id,m.homeTask?.mineLevel);
   $('#hud').inert=false;$('#markers').hidden=false;
+  if(m.homeTask?.ticket)deliveries.toCounter(m.homeTask.ticket);
   if(m.id==='tools'&&m.homeTask?.tractor)machinery.showroom();
   if(m.id==='produce'&&m.homeTask?.ranch)ranch.market();
   if(m.id==='produce'&&m.homeTask?.production)production.counter();

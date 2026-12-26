@@ -1,0 +1,75 @@
+/* Delivery tickets use the same paper and ink as the field notebook. */
+#panel.delivery{width:min(94vw,450px)}
+.delivery #content{gap:11px}
+.delivery p{margin:1px 0}
+.delivery button{height:auto;min-height:45px}
+.delivery .grainBtn{width:100%;padding:10px;line-height:1.15}
+.dlTabs,.dlRank,.dlBanner,.dlIngredient,.dlTier,.dlRow,.dlGoods,.dlPay,.dlGoods span,.dlBreakdown div{display:flex;gap:8px;align-items:center}
+.dlRank span,.dlRow div,.dlIngredient span,.dlTier div,.dlBanner div{flex:1;min-width:0}
+.dlRank,.dlBanner,.dlTier,.dlIngredient,.dlBreakdown,.dlTicket,.dlBack,.dlReceipt{background:#fffdf5;border:1.5px solid #dbb475;border-radius:16px;box-shadow:0 2px #c1965955;padding:11px 13px;line-height:1.2}
+.dlRank{background:linear-gradient(125deg,#164e4d,#217e67);text-align:left;color:#fffcec;gap:11px;border-color:#1b604c}
+.dlRank span b{color:#ffe485;font-size:1.05rem}
+.dlRank strong{text-align:center}
+.dlRank small{font-size:.78rem;color:#efffdb}
+.dlRank .ico:first-child,.dlReceipt .ico{width:42px;height:42px;filter:drop-shadow(0 2px 1px #0b2d3650)}
+.dlRank .ico:last-child{width:15px;height:20px;stroke:#fff2af}
+.dlRank i,.dlRank u{display:block;border-radius:5px;height:7px}
+.dlRank i{margin-top:7px;background:#0c4742}
+.dlRank u{background:linear-gradient(90deg,#ffb641,#ffe999)}
+.dlTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.dlTabs button,.dlBack{background:linear-gradient(#fffdf3,#ffe9b7);border:1px solid #d49851;box-shadow:0 2px #b68245;color:#673e20}
+.dlTabs button{padding:5px 3px;border-radius:12px;font-size:.9rem;min-width:0}
+.dlTabs button[aria-pressed="true"]{color:#fff;box-shadow:0 2px #15533e;background:#187759;border-color:#187759}
+.dlTicket{display:grid;gap:8px;justify-content:stretch;text-align:left;position:relative;padding:10px 12px;overflow:hidden}
+.delivery .berry{--accent:#bb5a61;--paper:#ffe6d8}
+.delivery .amber{--accent:#ae5d20;--paper:#ffedbd}
+.delivery .teal{--accent:#1a7162;--paper:#dcf1e2}
+.dlRow,.dlBanner{background:linear-gradient(106deg,var(--paper,#d2f1dc),#fff9e9);border-color:#d2b887}
+.dlRow{margin:-10px -12px 0;padding:9px 11px 8px;border-bottom:1px dashed #ceac77}
+.dlAvatar{border-radius:50%;width:38px;height:38px;display:grid;place-items:center;background:#fffaf1;border:1px solid #debd85}
+.dlAvatar .ico{width:29px;height:29px}
+.dlRow small,.dlBanner small{color:var(--accent,#186355);font-size:.8rem;margin-top:2px}
+.dlTime{font-size:.76rem;background:#fffcf1;border:1px solid #dabb8e;border-radius:14px;padding:6px 9px;color:#72512b}
+.dlTime.today{background:#ac452f;border-color:#96371f;color:white}
+.dlGoods{flex-wrap:wrap;font-size:.93rem;gap:5px 14px}
+.dlGoods span{gap:4px}
+.dlGoods .ico{width:26px;height:26px}
+.dlPay{font-size:.88rem;color:#185947;gap:6px}
+.dlPay b{font-size:.78rem;background:#ffefb2;color:#794512;padding:4px 7px;border-radius:9px}
+.dlPay span{margin-left:auto;color:#345b86}
+.dlPay .ico{width:21px;height:21px}
+.dlPay .ico:last-child{width:13px}
+.dlTier,.dlIngredient{font-size:.92rem;gap:11px}
+.dlTier .ico,.dlIngredient .ico{width:33px;height:33px}
+.dlTier div small,.dlIngredient small{font-size:.81rem}
+.dlTier strong{text-align:right;font-size:.84rem;color:#7d4c29}
+.dlTier.earned,.dlIngredient.enough,.dlHint{color:#155747;border-color:#88bc8b;background:#e7f6dc}
+.dlTier.earned strong{color:#1d6655}
+.dlHint{border-radius:13px;padding:10px 12px;font-size:.9rem;line-height:1.28}
+.dlBanner .ico{width:43px;height:43px}
+.dlBanner b{font-size:1.11rem}
+.dlBreakdown{font-size:.88rem;display:grid;gap:6px;color:#654421;background:#fff5d7}
+.dlBreakdown div{justify-content:space-between}
+.dlBreakdown b{text-align:right}
+.dlBreakdown div:last-child{border-top:1px dashed #c4a672;padding-top:8px;color:#105946;font-size:.95rem}
+.dlReceipt{display:grid;place-items:center;gap:7px;background:radial-gradient(ellipse at top,#218875,#134e4b);color:#fffae0;text-align:center;padding:19px 10px}
+.dlReceipt strong{font-size:1.65rem;color:#ffdc79}
+.dlReceipt b{font-size:.9rem;color:#c8ffd4}
+.dlReceipt .ico{width:63px;height:63px}
+.delivery .dlCancel{border:0;box-shadow:none;color:#8e402a;background:none;font-size:.9rem;text-decoration:underline}
+@media(max-width:380px){
+ .dlRank{gap:6px;padding:10px 9px}
+ .dlRank span b,.dlRow strong{font-size:.94rem}
+ .dlRank small,.dlRow small,.dlTime,.dlPay b{font-size:.73rem}
+ .dlRank .ico:first-child{width:34px;height:34px}
+ .dlRow{gap:6px}
+ .dlTime,.dlPay b{padding:5px 6px}
+ .dlPay{font-size:.81rem;gap:4px}
+ .dlTabs button{font-size:.82rem}
+ .dlBreakdown,.dlBreakdown div:last-child{font-size:.84rem}
+ .dlGoods{font-size:.85rem}
+}
+@media(prefers-reduced-motion:no-preference){
+ .dlReceipt .ico{animation:deliveryAward .53s ease-out both}
+ @keyframes deliveryAward{from{transform:scale(.3) rotate(-26deg)}65%{transform:scale(1.12) rotate(8deg)}to{transform:scale(1)}}
+}

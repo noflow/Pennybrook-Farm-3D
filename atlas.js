@@ -134,6 +134,7 @@ function directory(){
  add('farm','Your farm','home',{x:farmX,z:4.95},'Farm',undefined,0);
  add('square','Town square','town',townCentre,'Town',undefined,0);
  landmarks.forEach((s,i)=>add('trail'+i,s.title,trailIcons[i],s,'Trails',undefined,0));
+ for(const p of deliveries.placesInfo)add(p.id,p.name,p.icon,p.stop,'Town',undefined,2);
  add('aquarium','Pennybrook Aquarium','aquarium',doors.aquarium,'Town');
  add('derby','Pennybrook Derby','raceFlag',derbyStop,'Town');
  add('beach','Shell Beach','shell',beachStop,'Trails',undefined,0);

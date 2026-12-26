@@ -238,9 +238,10 @@ function morning(){
  }
  machinery.morning();
  farm.line=null;farm.fishTime=0;farm.rounds={};
- farm.day++;const news=ranch.morning();husbandry.refreshMill();refreshShore();farm.minutes=420;planToday();morningPerks();refreshGather();advanceOrchard();decorateSquare();
+ farm.day++;const expired=deliveries.refresh(),news=ranch.morning();husbandry.refreshMill();refreshShore();farm.minutes=420;planToday();morningPerks();refreshGather();advanceOrchard();decorateSquare();
  closePanel();if(room)selectRoom(null);warp(homeSite.x+.07,homeSite.z+3.9,0,pi);syncPeople();
  const bars=finishSmelt(true);saveFarm();
+ if(expired)return tell((news?news+' · ':'')+expired+(expired===1?' order expired':' orders expired')+' · Packed goods returned','parcel');
  if(news)return tell(news,'heart');
  tell(dateOf(farm.day)+'  ·  '+skies[forecast(farm.day)]+(bars?'  ·  +'+bars:'')+(farm.houseTier>1?'  ·  +'+(farm.houseTier===3?3:1)+(farm.houseTier===3?' seeds':' seed'):'')+(husbandry.millReady()?'  ·  Farm goods ready!':farm.beds.some(ready)?'  ·  Harvest time!':''),weatherIcon(farm.day))
 }
@@ -297,6 +298,7 @@ function chore(s){
  if(s.kind==='chest')return pantryPanel();
  if(s.kind==='dining')return mealsPanel();
  if(s.kind==='wardrobe')return dressPanel();
+ if(s.kind==='keeper'&&s.ticket)return deliveries.arrival(s.ticket);
  if(s.kind==='friend'||s.kind==='keeper')return s.away&&s.kind==='keeper'?openShop(s.index):talk(s.index,s.visitId!=null);
  if(s.kind==='hive')return hivePanel(s);
  if(s.kind==='trail')return visitLandmark(s.index);
@@ -304,6 +306,7 @@ function chore(s){
   if(farm.water===capacity()){tell('Your can is full','can');return}
   perform(s,'refill')
  }
+ if(s.delivery)return s.ticket?deliveries.arrival(s.ticket):deliveries.visit(s.kind);
  if(s.kind==='fish')return fishPanel();
  if(s.kind==='orchard'){autoYaw=pi/2;pitch=.45;return orchardPanel()}
  if(s.kind==='tree')return visitTree(s.index);

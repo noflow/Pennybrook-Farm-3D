@@ -271,6 +271,7 @@ const production=(()=>{
   dialog('Farm goods','basket','farmBook prodBook');
   const total=worth();
   add(content,'div','prodIntro','<b>Harvest Market</b><span>'+farm.coins+' coins</span>');say(msg);
+  deliveries.customerLinks('produce');
   if(total){
    button(content,'grainBtn gold',icon('coin')+'Sell finished goods · '+total+' coins',()=>sell(null,true));
    note('Keep your raw ingredients, meals, fish and other treasures.');
@@ -312,5 +313,5 @@ const production=(()=>{
    for(let i=-1;i<=1;i++)oval(g,0xffefd5,x+.036*i,y,z,.029,.287,.297).rotation.z=-.526
   }
  }
- return {book,open,activeCount,readyCount,status,marketLink,display,counter}
+ return {book,open,stacks,activeCount,readyCount,status,marketLink,display,counter}
 })();

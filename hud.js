@@ -69,6 +69,8 @@ function sleepPanel(forced=false){
  const thirsty=farm.beds.filter(dry).length;
  note((forced?'It’s 10 PM. Time to rest. ':'')+(thirsty?thirsty+' dry '+(thirsty===1?'plot':'plots')+' will wait until you water again.':'Watered crops grow one stage while you sleep.'));
  note('Tomorrow  ·  '+dateOf(farm.day+1)+'  ·  '+skies[forecast(farm.day+1)]);
+ deliveries.bedtime();
+ if(!forced&&deliveries.due())option('orders','Review deliveries','Check orders due tonight',()=>deliveries.boardPage('active'));
  option('sun','Sleep until morning','Day '+(farm.day+1)+'  ·  7 AM',morning);
  if(forced)option(sound.label()==='Off'?'mute':'speaker','Valley sounds  ·  '+sound.label(),'Listen or change volume',sound.show)
 }

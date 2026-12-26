@@ -32,8 +32,8 @@ Open **Backpack → Neighbours** or use the town guide. Tap a portrait to see th
 
 - Chat on a new day for half a heart. Bring a favourite gift once a day for another half. Birthdays and seasonal requests still count. At five hearts you become best friends.
 - Each neighbour has three personal quests. Accept one in person and check **Neighbours → Quests** for progress. A star on your bag means you can finish a quest. Visit your friend again to hand it in.
-- Deliveries use items from your bag when you give them. Take stored ingredients out of the pantry first. Fishing, harvesting and cooking tasks count new activities after you accept and let you keep the results.
-- Quests have no deadline. The next chapter opens on a later day at two hearts, then four hearts. Old carrot and tomato gifts to Pip and Finn count as their first quests.
+- Quest handovers use items from your bag when you give them. Take stored ingredients out of the pantry first. Fishing, harvesting and cooking tasks count new activities after you accept and let you keep the results.
+- Personal quests have no deadline. The next chapter opens on a later day at two hearts, then four hearts. Old carrot and tomato gifts to Pip and Finn count as their first quests.
 - Finish all three chapters for a new farmhouse decoration from Pip, Finn or Gus, or a recipe from Hazel or Rosie.
 
 | Shop | What to do |
@@ -41,6 +41,25 @@ Open **Backpack → Neighbours** or use the town guide. Tap a portrait to see th
 | Clover Seeds | Buy carrot, tomato, corn and wheat seeds year-round, plus two seasonal varieties. Hazel gives you a carrot seed if you run out of both seeds and money. |
 | Harvest Market | Visit Rosie to sell individual items or a whole basket. She buys vegetables, fruit, eggs, milk, wool, fish, shells, pearls and finished farm goods. |
 | Copper Tools | Buy the Rowan tractor and six separate attachments. Choose a horse for 90 coins or a fishing boat for 150. Buy boots to run faster and jump higher. Upgrade your watering can to eight pours, then add automatic irrigation. |
+
+## Deliveries and contracts
+
+Check **Farm bag → Deliveries** or walk to the **Delivery board** near the town bridge. Each morning a neighbour, a restaurant and a shop post one offer each. Accept the ones you want before bed. Each ticket shows the goods, due date, coins and reputation you can earn.
+
+1. Tap **Accept order**. On the first morning, try gathering two eggs for Pip. Early delivery pays 50 coins, including a 10-coin bonus.
+2. Bring loose items in your bag or tap **Pack available goods** as you collect them. Packed goods are safe from cooking and **Sell all**. Take ingredients out of the pantry first. You can mix grades of animal products, flavours of preserves or varieties of orchard fruit. The ticket shows exactly which items will go.
+3. Open the **Active** tab, tap your ticket and follow the customer button. Meet neighbours wherever they are, visit a shop counter, or take food to **Clover Café** by the north gate or **Willow Bistro** by the south gate. For a neighbour, choose **Deliver** in the conversation. Tap **Hand over** to finish.
+4. Deliver before the due date for **25% extra coins**, rounded up. On the due date you can earn the full base payment and reputation until bedtime at 10 PM. A neighbour also gains half a friendship heart, up to five hearts.
+5. Check **History** for your last 12 results. Cancelling or sleeping past a deadline returns the packed goods with their original grades and flavours. You keep your reputation.
+
+| Supplier rank | Reputation needed | Active orders | Extra coins per new order |
+| --- | ---: | ---: | ---: |
+| New supplier | 0 | 2 | 0 |
+| Trusted supplier | 10 | 3 | 5 |
+| Town favourite | 25 | 4 | 10 |
+| Valley star | 50 | 5 | 20 |
+
+New slots open immediately. Tomorrow’s offers use your new prices. From Town favourite onward, restaurants and shops request larger batches and offer one extra reputation point. Look for seasonal crop requests, honey cakes and special orders when you have fruit trees or an adult pig.
 
 ## Horses and stables
 

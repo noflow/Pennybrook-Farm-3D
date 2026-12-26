@@ -152,8 +152,9 @@ function friendshipPanel(id,title){
 }
 function updateQuestBadge(){
  const ready=villagers.some((v,id)=>storyReady(id)),bag=$('#bag');
- bag.classList.toggle('hasQuest',ready);
- bag.setAttribute('aria-label',ready?'Backpack, quest ready':'Backpack')
+ const orders=deliveries.badge();
+ bag.classList.toggle('hasQuest',ready||orders);
+ bag.setAttribute('aria-label',orders?'Backpack, check deliveries':ready?'Backpack, quest ready':'Backpack')
 }
 function friendsLink(){
  const count=Object.values(farm.friends).filter(f=>f.quest).length;
@@ -281,6 +282,7 @@ function conversation(id,line='',first=false){
  friendshipPanel(id,first?'Meet '+who(id):who(id));
  const lines=story.chats;
  note('“'+(line||(f.hearts>=4&&farm.day%2?lines[3]:lines[(farm.day+id+f.chapter)%3]))+'”');
+ deliveries.customerLinks('pal'+id);
  visitorActions(id);
  option('talk','Small talk','Pick a question or share a story',()=>startChat(id));
  if(id>=2&&roomType(room?.id)){

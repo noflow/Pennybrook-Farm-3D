@@ -1,6 +1,6 @@
 'use strict';
 const env=landscape();buildings();const animateAnimals=livestock();
-makeGarden();town();flowerBeds();fishingPier();farmProjects();fairGround();buildFarmsteads();makerLand();buildShore();raceBooth();aquarium.outside();
+makeGarden();town();flowerBeds();fishingPier();farmProjects();fairGround();buildFarmsteads();makerLand();buildShore();deliveries.build();raceBooth();aquarium.outside();
 let hero=farmer(farm.look);
 const dog=puppy(),dogPos=dog.root.position,pos=V(),crumbs=[];
 const footShade=contact(scene,0,0,1.62,1.3),pawShade=contact(scene,0,0,1.15,1);
@@ -214,7 +214,7 @@ function tapWorld(x,y){
    if(d<score){best=s;score=d}
   }
   if(best)return travel(best,true);
-  if(pos.x>14&&tapFriendFarm(x,y))return;
+  if(pos.x>14&&(tapFriendFarm(x,y)||deliveries.tap(x,y)))return;
   if(pos.x>14)for(const shop of shops){
    const door=doors[shop.id],a=project(29.84,3.65,door.z);
    const left=project(29.84,3.65,door.z-1.69);
@@ -583,6 +583,7 @@ function markers(){
    if(work?.type==='gather')visible=false
   }
   if(s.kind==='shell')visible=visible&&s===focus&&d<7;
+  if(s.delivery)visible=visible&&d<6.5;
   if(s.kind==='derby')visible=visible&&d<9;
   if(s.kind==='hive')visible=visible&&s===hive&&d<6;
   if(s.kind==='mill')visible=visible&&d<10;
