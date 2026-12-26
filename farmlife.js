@@ -9,13 +9,13 @@ const farmlife=(()=>{
  const graze=()=>seasonIndex()!==3&&d.yards[d.paddock]>=ranch.ids().length*3;
  const winter=()=>seasonIndex()===3;
  function night(){
-  const n=ranch.ids().length,grazing=graze(),fed=farm.feed===farm.day;
+  const n=ranch.ids().length,grazing=graze()&&farm.croft?.shelter!==farm.day,fed=farm.feed===farm.day;
   if(grazing)d.yards[d.paddock]=Math.max(0,d.yards[d.paddock]-n*3);
   for(let i=0;i<3;i++)if(i!==d.paddock&&!winter())d.yards[i]=Math.min(100,d.yards[i]+(rains(farm.day)?24:17));
   for(const id of ranch.ids()){
    const p=care(id);
    p.food=clamp(p.food+(fed||grazing?19:-22),0,100);
-   p.clean=Math.max(0,p.clean-(d.bedding===farm.day?3:12));
+   p.clean=Math.max(0,p.clean-(d.bedding===farm.day||farm.croft?.shelter===farm.day?3:12));
    p.health=clamp(p.health+(p.food<30||p.clean<30||!ranch.watered()?-11:6),15,100)
   }
   if(fed||grazing)d.slurry+=Math.ceil(n/3);
@@ -31,6 +31,7 @@ const farmlife=(()=>{
   head('Animal health','heart',ranch.space()+' · '+farm.hay.loft+' hay · '+d.strawStock+' straw',msg);
   option('milk','Dairy & feed','Feed mixer, milking station and nursery',()=>homelands.barn());
   option('cow','Daily care','Troughs, free hay and nursery',()=>ranch.book('care'));
+  option('pawPrint','Working dog','Herd, practise or bring animals indoors',()=>farmPlay.dogMenu());
   option('hay','Rotate pasture',names[d.paddock]+' · '+d.yards[d.paddock]+'% grass · '+(winter()?'Winter rest':graze()?'Grazing':'Needs rest'),()=>pasture());
   option('star','Breed championships',d.awards.length+' wins · Show one adult per breed per season',()=>contest());
   option('wagon','Milk collections','Arrange a pickup or drive your own truck',()=>farmroutes.dairy());

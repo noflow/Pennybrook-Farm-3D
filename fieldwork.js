@@ -9,7 +9,7 @@ const fieldwork=(()=>{
  function power(a){
   const i=nearCell(a);
   const snow=d.snow&&i!=null&&!d.cleared.includes(i)&&a.utility!=='snow';
-  return south.traction(a.p)*(!d.fuel ? .32 : 1)*(1-.003*d.wear)*(1-.0016*d.dirt)*(mud()&&i!=null&&!south.drained(i)?.78:1)*(snow?1-.11*d.snow:1)
+  return (i!=null&&farm.croft?.marks[i]&&play.mode()? .86:1)*south.traction(a.p)*(!d.fuel ? .32 : 1)*(1-.003*d.wear)*(1-.0016*d.dirt)*(mud()&&i!=null&&!south.drained(i)?.78:1)*(snow?1-.11*d.snow:1)
  }
  function nearCell(a){
   const f=plot(a,a.p);
@@ -223,6 +223,7 @@ const fieldwork=(()=>{
   if(a.distance>.78){
    a.distance=0;
    const mark=[p.x,plot(a,p) ? .208 : p.z>206 ? (p.z>269&&p.z<279?.201:.11) : .067,p.z,a.yaw].map(v=>+v.toFixed(3));
+   if(mud()&&a.driving)yards.track(a,nearCell(a));
    trace(a,mark);d.tracks.push(mark);if(d.tracks.length>160)d.tracks.shift()
   }
   if(u!=='snow'&&u!=='spray')return;

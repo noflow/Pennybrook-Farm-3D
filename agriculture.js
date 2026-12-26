@@ -49,7 +49,7 @@ const husbandry=(()=>{
   data.picked[id]=(data.picked[id]||0)+1;
   const result=soilCare.harvest(i,id,amount,fleet);
   if(b.sizeCare>=2&&result.loaded<amount)fairgrounds.record(b,soilCare.grade(i));
-  farm.harvest++;guidebook.event('pick');beds[slot]=null;farmworks.residue(i,id,fleet);
+  croft.record(i,id,amount,result.quality);farm.harvest++;guidebook.event('pick');beds[slot]=null;farmworks.residue(i,id,fleet);
   return {amount,meal,extra,grain,...result}
  }
  function rotationFlag(root){

@@ -147,7 +147,7 @@ const farmworks=(()=>{
   if(!have)return option(ic,'Get '+name.toLowerCase(),'Rent for '+Math.ceil(price*.09)+' or buy for '+price,()=>deal(id,cat<6?0:cat<12?1:2));
   option(ic,label,need||desc,go,!!need)
  }
- const extra=b=>Number(b.strain==='abundant');
+ const extra=b=>Number(b.strain==='abundant')+Number(!!b.prolific);
  function residue(i,id,fleet){
   if([7,13,14].includes(id))(d.stubble??={})[i]=true;
   else if(d.stubble)delete d.stubble[i];

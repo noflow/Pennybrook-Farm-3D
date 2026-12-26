@@ -79,17 +79,17 @@ const machinery=(()=>{
   f.ids.forEach(i=>kit.extra[i]??=null);sections.push(f);cropFields.push(f)
  }
  surveySouth();
- function sow(i,id){
-  if(plantAt(i)||!(farm.stock[id]>0))return;
-  farmworks.mulch(i);farm.stock[id]--;delete kit.plowed[i];soilCare.sow(i,id);
-  beds(i)[slot(i)]={id,age:0,wet:horizon.wet(i,farm.day),strain:farm.country?.variety||'standard'}
+ function sow(i,id,drill=false){
+  if(plantAt(i)||(drill?!croft.feedDrill(id):!(farm.stock[id]>0)))return false;
+  farmworks.mulch(i);if(!drill)farm.stock[id]--;delete kit.plowed[i];soilCare.sow(i,id);
+  beds(i)[slot(i)]={id,age:0,wet:horizon.wet(i,farm.day),strain:farm.country?.variety||'standard',early:!!croft.d.cross[id],prolific:croft.d.cross[id]===2};return true
  }
  function morning(){
   for(const f of ownedFields())for(const i of f.ids){
    if(i<gardenSize)continue;
    const b=plantAt(i);
    if(!b)continue;
-   if(b.wet&&!ready(b)&&!b.stress)b.age++;
+   if(b.wet&&!ready(b)&&!b.stress)b.age+=b.early&&b.age===seeds[b.id].days-2?2:1;
    b.wet=horizon.wet(i,farm.day+1)&&!ready(b)
   }
  }
@@ -651,12 +651,12 @@ const machinery=(()=>{
   }
  }
  function redraw(i){
-  const a=area,b=plantAt(i),wet=b?.wet,prepared=tilled(i);
+  const a=area,b=plantAt(i),wet=b?.wet||rains(farm.day),prepared=tilled(i);
   const cut=!b&&!prepared&&!!farmworks.d.stubble?.[i];
-  const key=(b?b.id+'-'+b.age+'-'+wet+'-'+b.stress:(prepared?'rows':cut?'stubble':'empty')+(i%3))+'-'+soilCare.tier(i)+'-'+soilCare.weeds(i);
+  const key=(b?b.id+'-'+b.age+'-'+wet+'-'+b.stress:(prepared?'rows':cut?'stubble':'empty')+(i%3))+'-'+soilCare.tier(i)+'-'+soilCare.weeds(i)+'/'+(i%3)+'/'+Number(!!croft.d.marks[i])+'/'+Number(!!south.drained(i));
   if(!a.tiles.has(key)){
    const p=group(null);
-   bedSurface(p,wet,b||prepared,i);
+   bedSurface(p,wet,b||prepared,i);yards.terrain(p,i,wet,b||prepared);
    if(b||cut)fieldCrop(p,b,i);
    if(b){
     if(ready(b))for(const s of [-1,1])for(const t of [-1,1]){
@@ -1175,15 +1175,15 @@ const machinery=(()=>{
  }
  // Manual and guided passes share the same field, stock and rewards.
  // Limited supplies cap the count, never which end you can start from.
- function eligible(f,id){
+ function eligible(f,id,zone=area?.routeZone){
   if(f.hay)return hay.available(f,id);
   if(id==='spreader')return f.ids.filter(soilCare.canFeed);
-  return f.ids.filter(i=>id==='plow'?!plantAt(i)&&!tilled(i):id==='drill'?tilled(i):id==='header'&&ready(plantAt(i)))
+  return f.ids.filter(i=>(!zone||!f.custom||croft.section(i)===zone)&&(id==='plow'?!plantAt(i)&&!tilled(i):id==='drill'?tilled(i):id==='header'&&ready(plantAt(i))))
  }
  function available(f,id){
   const ids=eligible(f,id);
   if(f.hay)return ids;
-  const stock=id==='drill'?farm.stock[kit.seed]:id==='spreader'?soilCare.stock(kit.mix):ids.length;
+  const stock=id==='drill'?croft.supply(kit.seed):id==='spreader'?soilCare.stock(kit.mix):ids.length;
   return ids.slice(0,stock||0)
  }
  const canSteer=a=>!a.transfer&&a.utility!=='wash'&&(!a.job||a.job.manual&&a.job.working)&&!a.trip&&!a.unloading;
@@ -1269,7 +1269,7 @@ const machinery=(()=>{
   const f=a.field,handingOver=j.manual&&j.working;
   // Re-evaluate remaining plots on handover, retaining the original supply
   // limit and every hit. The width is locked until this job ends.
-  j.ids=eligible(f,j.id).filter(i=>!j.hit.has(i));
+  j.ids=eligible(f,j.id,j.zone).filter(i=>!j.hit.has(i));
   j.manual=!f.hay&&!kit.autoPass;
   if(!j.manual){a.gearbox.raised=false;a.gearbox.down=true}
   j.working=j.manual;j.turn=null;
@@ -1425,7 +1425,7 @@ const machinery=(()=>{
    el.hidden=!toolbar(f).includes(k);
    el.setAttribute('aria-pressed',k===id);
    if(k==='header'&&fleet.combined()&&!el.dataset.combine){el.querySelector('.ico').outerHTML=icon('combine');el.dataset.combine='yes'}
-   el.querySelector('span').textContent=k==='header'&&fleet.combined()?'Combine':k==='drill'&&k===id?seeds[kit.seed].name+' ×'+farm.stock[kit.seed]:k==='spreader'&&k===id?(kit.mix==='compost'?'Compost':kit.mix?'Fertilizer':'Spreader'):equipment(k)[0];
+   el.querySelector('span').textContent=k==='header'&&fleet.combined()?'Combine':k==='drill'&&k===id?seeds[kit.seed].name+' ×'+croft.supply(kit.seed):k==='spreader'&&k===id?(kit.mix==='compost'?'Compost':kit.mix?'Fertilizer':'Spreader'):equipment(k)[0];
    el.setAttribute('aria-label',equipment(k)[0]+(owned(k)?'':' at Copper Tools'));
    el.classList.toggle('unowned',!owned(k))
   }
@@ -1434,7 +1434,7 @@ const machinery=(()=>{
   btn.classList.toggle('idle',!locked&&driving&&!!id&&!count);
   btn.innerHTML=locked?'Stop':!kit.tractor||!id?icon('tractor')+' Shop':!driving?'Fields & land':
     count?({plow:'Plow',drill:'Plant',header:'Harvest',spreader:'Spread'})[id]+' '+count:
-    id==='drill'&&!farm.stock[kit.seed]?'Pick seeds':({plow:'No bare soil',drill:'No furrows',header:'None ripe',spreader:'Load'})[id];
+    id==='drill'&&!croft.supply(kit.seed)?'Fill drill':({plow:'No bare soil',drill:'No furrows',header:'None ripe',spreader:'Load'})[id];
   if(kit.tractor){
    model.attach(id,hauling(area)||!!kit.parked);
    if(model.combine){
@@ -1492,12 +1492,13 @@ const machinery=(()=>{
   const ids=area.field.hay?[]:area.field.ids.filter(tilled);
   note(ids.length?ids.length+' plowed plots. One seed per plot.':'Plow empty soil first. Choose a seed for your next pass.');
   seeds.forEach(({name,days,icon},id)=>{
-   const count=farm.stock[id];if(!count)return;
+   const count=farm.stock[id]+(croft.d.bins[id]||0)+(croft.d.hopper[id]||0);if(!count)return;
    const bonus=ids.slice(0,count).filter(i=>husbandry.bonus(i,id)).length;
    option(icon,name+'  × '+count,days+' nights'+(bonus?'  ·  +'+bonus+' rotation bonus':''),()=>{
-    kit.seed=id;closePanel();saveFarm();paint();notice('Seed drill loaded with '+name.toLowerCase()+'.')
+    kit.seed=id;croft.fill(id);closePanel();saveFarm();paint();notice('Seed drill loaded with '+name.toLowerCase()+'.')
    })
   });
+  option('drill','Seed shed','Bulk sacks, storage and new varieties',()=>croft.seedList());
   option('town','Get more seeds','Leave Broad Acres for Clover Seeds',()=>{leave();goTo('seeds')})
  }
  function run(){
@@ -1530,10 +1531,10 @@ const machinery=(()=>{
   const ids=available(f,id);
   if(!ids.length){
    if(id==='spreader')return loadSpreader();
-   if(id==='drill'&&!farm.stock[kit.seed])return choose('drill');
+   if(id==='drill'&&!croft.supply(kit.seed))return choose('drill');
    return notice({plow:'Choose the seed drill to plant or the harvester to pick ripe crops.',drill:'Plow some empty plots first.',header:'No ripe crops here yet. Water and sleep to grow them.'}[id])
   }
-  startPass(a,{id,span:f.hay?1:toolSpan(),total:ids.length,hay:!!f.hay,done:0,saved:0,items:0,hit:new Set(),seed:kit.seed})
+  startPass(a,{id,zone:a.routeZone,span:f.hay?1:toolSpan(),total:ids.length,hay:!!f.hay,done:0,saved:0,items:0,hit:new Set(),seed:kit.seed})
  }
  // Width is measured across the implement. Test plot centres against
  // the strip swept this frame, even when the tractor crosses at an angle.
@@ -1560,14 +1561,16 @@ const machinery=(()=>{
    }else if(!j.hay&&passOf(i,j.span)!==j.lane)continue;
    else if((a.p.z+j.direction*reach-(j.hay?hay.center(i):center(a.field,i)))*j.direction<0)continue;
    j.hit.add(i);
+   if(!j.hay&&(j.id==='plow'&&(plantAt(i)||tilled(i))||j.id==='drill'&&!tilled(i)||j.id==='header'&&!ready(plantAt(i)))){j.total--;continue}
    if(j.hay){
     if(hay.change(i,j.id)){hay.drawRow(a,i);j.done++}
     continue
    }
-   if(j.id==='plow'){kit.plowed[i]=true;farmworks.mulch(i)}
-   else if(j.id==='drill')sow(i,j.seed);
+   if(j.id==='plow'){delete croft.d.marks[i];kit.plowed[i]=true;farmworks.mulch(i)}
+   else if(j.id==='drill'){if(!sow(i,j.seed,true))continue}
    else if(j.id==='spreader'){if(!soilCare.feed(i,kit.mix))continue}
    else{
+    if(!ready(plantAt(i)))continue;
     const isGrain=fleet.isGrain(plantAt(i).id);
     if(!harvest.fits(i,fleet,true)){
      finish(true);return notice('Tank full · Tap Tank to unload, then resume harvesting.',6)
@@ -1594,7 +1597,7 @@ const machinery=(()=>{
   }
   const reward=j.id==='spreader'?'Fed '+j.done+' plots · '+soilCare.stock(kit.mix)+' '+kit.mix+' left':
    j.id==='header'?'Picked '+j.items+' crops'+(j.grain?' (+'+j.grain+' bonus)':'')+(j.loaded?' · '+j.loaded+' loaded':'')+(j.Gold?' · '+j.Gold+' gold':'')+(j.Silver?' · '+j.Silver+' silver':''):j.id==='plow'?'Plowed '+j.done+' plots':'Planted '+j.done+' × '+seeds[j.seed].name;
-  const out=j.id==='drill'&&!farm.stock[j.seed]&&a.field.ids.some(tilled);
+  const out=j.id==='drill'&&!croft.supply(j.seed)&&a.field.ids.some(tilled);
   const next=j.done<j.total?'':out?' · Out of seeds':j.loaded?(fleet.combined()?' · Tap Tank to unload':' · Tap Grain to haul'):j.id==='plow'&&kit.drill?' · Choose Seed drill':j.id==='drill'?horizon.wet(a.field.first,farm.day)?' · Sleep to grow':' · Tap Water':'';
   notice((stop?'Stopped · ':'')+reward+(canSave?stop?'':next:' · Save unavailable'))
  }
@@ -2141,7 +2144,7 @@ const machinery=(()=>{
   if(!a.nextMotor||a.time>=a.nextMotor){
    sound.motor(a.driving?speed:null,!!a.job?.working,motor.voice(a));a.nextMotor=a.time+.09
   }
-  a.time+=dt;farmstead.animate(a,dt);updateSite(a);workers.tick(dt,a);
+  a.time+=dt;croft.worldTick(dt,a);farmstead.animate(a,dt);updateSite(a);workers.tick(dt,a);
   surface.windClock.value=quietMotion.matches?0:a.time*horizon.wind(farm.day);
   a.mill.rotation.z=-a.time*.48*horizon.wind(farm.day);
   fieldwork.tick(a,model,dt,speed);if(a!==area)return;
@@ -2205,7 +2208,7 @@ const machinery=(()=>{
   const s=Math.sin(a.yaw),c=Math.cos(a.yaw);
   for(let i=0;i<a.dust.length;i++){
    const d=a.dust[i],u=(a.time*1.67+i*.379)%1;
-   d.visible=!!a.job?.working&&!a.gearbox.raised&&speed>0&&!quietMotion.matches;
+   d.visible=!!a.job?.working&&!a.gearbox.raised&&speed>0&&!quietMotion.matches&&(!rains(farm.day)||i%4===0||job.id==='header');
    if(d.visible){
     const spreading=job.id==='spreader';
     const across=spreading?(i%2?1:-1)*(1.38+u*Math.cos(i*3.73)*1.47):Math.sin(i*7)*(job.hay?2.58:passWidth(a.field,job.lane,job.span)*3-.42);
@@ -2333,7 +2336,7 @@ const machinery=(()=>{
   for(let i=0;i<18;i++)a.dust.push(gem(sky,i%2?0xebaf64:0xad6237,0,0,0,.1));
   a.shadow=contact(sky,0,0,1.9,1.39);
   sky.add(hero.root);$('#hud').hidden=true;ui.hidden=false;
-  greenroads.mount(a,kit.tractor?model:null,destination,moveKeys);
+  greenroads.mount(a,kit.tractor?model:null,destination,moveKeys);yards.mount(a);
   paint();tick(.016);
   if(destination==='gate'){notice('');saveFarm();return}
   if(destination==='haul')return haul();
@@ -2345,7 +2348,7 @@ const machinery=(()=>{
  }
  function leave(){
   const a=area;if(!a||a.job)return;
-  greenroads.unmount(a);halt();closePanel();sound.motor(null);
+  yards.clear(a);greenroads.unmount(a);halt();closePanel();sound.motor(null);
   scene.add(hero.root);hero.root.position.copy(pos);hero.root.rotation.y=heading;
   hero.animate(.09,clock,0,false,{});
   if(a.walkingView)model.root.traverse(m=>{if(m.material===farmstead.scenery)m.material=solid});

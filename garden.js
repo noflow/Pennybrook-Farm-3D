@@ -267,17 +267,17 @@ function goal(){
 function morning(){
  play.snapshot();
  tickVisit(true);
- const wages=workers.finishDay();
+ farmTeam.dawn();const wages=workers.finishDay();
  horizon.night();farmworks.night();estate.overnight();farmworks.protect();
  soilCare.overnight();
  for(let i=0;i<plots.length;i++){
   let b=farm.beds[i];if(!b)continue
-  if(!ready(b)&&b.wet&&!b.stress)b.age++;
+  if(!ready(b)&&b.wet&&!b.stress)b.age+=b.early&&b.age===seeds[b.id].days-2?2:1;
   b.wet=horizon.wet(i,farm.day+1)&&!ready(b);drawBed(i)
  }
  machinery.morning();
  farm.line=null;farm.fishTime=0;farm.rounds={};
- farm.day++;const expired=deliveries.refresh(),news=ranch.morning();farmworks.dawn();horizon.dawn();estate.dawn();husbandry.refreshMill();refreshShore();farm.minutes=420;planToday();morningPerks();refreshGather();advanceOrchard();decorateSquare();
+ farm.day++;const expired=deliveries.refresh(),news=ranch.morning();farmworks.dawn();croft.dawn();horizon.dawn();estate.dawn();husbandry.refreshMill();refreshShore();farm.minutes=420;planToday();morningPerks();refreshGather();advanceOrchard();decorateSquare();
  closePanel();if(room)selectRoom(null);warp(homeSite.x+.07,homeSite.z+3.9,0,pi);syncPeople();
  const bars=finishSmelt(true);saveFarm();
  guidebook.morning(news,expired);

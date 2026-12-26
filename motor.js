@@ -37,7 +37,7 @@ const motor=(()=>{
     option('tractor',b.reverse?'Drive forward':'Reverse gear','Push the stick up to '+(b.reverse?'drive forward':'back up')+'. Steer left and right.',go(()=>b.reverse=!b.reverse));
     if(k.tool){
      const id=k.tool;
-     if(['drill','plow','header'].includes(id)&&b.fleet.widest(id)>1)option('build',b.folded?'Unfold wings':'Fold for travel','Narrow transport width',go(()=>{b.folded=!b.folded;b.raised=b.folded;b.down=false}));
+     if(['drill','plow','header'].includes(id)&&(b.fleet.widest(id)>1||id==='header'&&b.m.combine))option('build',b.folded?'Unfold wings':'Fold for travel',id==='header'&&b.m.combine?'Move cutter between combine and transport trailer':'Narrow transport width',go(()=>{b.folded=!b.folded;b.raised=b.folded;b.down=false}));
      option(id,'Unhitch here',d?'The previous tool will go to the shed':'Leave the attachment beside its hitch marks',go(()=>{
       k.dropped={id,x:a.p.x,z:a.p.z,yaw:a.yaw};k.tool=null;equip(a);a.ops.paint();showDrop(a)
      }))

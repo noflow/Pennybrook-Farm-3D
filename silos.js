@@ -147,6 +147,7 @@ const silos=(()=>{
   top('storage',msg);
   const n=used(),cap=capacity();
   el(content,'div','siSummary','<div>'+icon('silo')+'<span><strong>'+n+' / '+cap+' stored</strong><small>'+data.level+(data.level===1?' silo':' silos')+' · '+free()+' free</small></span><span><strong>'+worth()+'</strong><small>coins today</small></span></div><div class="siMeter"><i style="width:'+100*n/cap+'%"></i></div>');
+  option('silo','Grain yard','Test moisture or send grain to the dryer',()=>croft.grain());
   if(!n)note('Store grain from your bag or unload a trailer in Broad Acres. Stored grain keeps its grade and stays safe when you sell your bag.');
   if(machinery.active)machinery.siloLink();
   else if(farm.machinery.wagon&&Object.values(farm.machinery.grain||{}).some(n=>n>0))option('wagon','Go to loaded trailer','Choose where to deliver your grain',()=>machinery.visit('load'));

@@ -98,6 +98,7 @@ const estate=(()=>{
   else if(rains(farm.day)||farm.day>1&&rains(farm.day-1))note('Muddy fields · Reduced traction and more dirt on your machines.');
   if(d.dirt>=70||d.fuel<=15||d.wear>=70)note('Service recommended · Check the Garage.');
   horizon.link();
+  option('sprout','Farm hub','Drivers, new workshops and field tools',()=>croft.hub());
   const tiles=[
    ['combine','Harvest crew',harvest.status(),harvesting],
    ['drop','Field care',n?n+' need care':a.name+' · '+moisture(a)+'% watered',()=>crops(a)],

@@ -176,7 +176,7 @@ const greenroads=(()=>{
  }
  function remember(a,j,unfinished){
   if(j.hay)return;
-  if(unfinished)d.resume={field:a.field.index,id:j.id,seed:j.seed,manual:j.manual,day:farm.day};
+  if(unfinished)d.resume={field:a.field.index,id:j.id,zone:j.zone,seed:j.seed,manual:j.manual,day:farm.day};
   else if(d.resume?.field===a.field.index&&d.resume?.id===j.id)delete d.resume
  }
  function mount(a,m,dest,keys){
@@ -241,7 +241,7 @@ const greenroads=(()=>{
   dialog('Farm roads','atlas','roadBook');
   simpleUI.returnTo(()=>machinery.active?$('#driveMenu').click():simpleUI.menu());
   const a=machinery.zone;
-  if(!a){links();if(tractor&&!room&&!driving)option('tractor','Drive tractor','Return to the driver’s seat',()=>{closePanel();ride()})}
+  if(!a){links();option('sprout','Farm hub','Drivers, drone, dog and workshops',()=>croft.hub());if(tractor&&!room&&!driving)option('tractor','Drive tractor','Return to the driver’s seat',()=>{closePanel();ride()})}
   else{
    option('home','Return home','Park here and go back on foot',()=>home());
    option('tractor','Take the home road','Through the east gate with your vehicle',()=>returnLane());

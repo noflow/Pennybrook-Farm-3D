@@ -674,7 +674,7 @@ function update(dt){
  if(doorMotion){stepThrough(dt);light();view(dt);return}
  farm.minutes=Math.min(1320,farm.minutes+dt*3*play.clockRate);
  if(farm.minutes>=1320){if(voyage)endVoyage();saveFarm();sleepPanel(true);return}
- finishSmelt();tickVisit();workers.tick(dt);
+ finishSmelt();tickVisit();workers.tick(dt);croft.worldTick(dt,null);
  if(voyage){guidebook.hide();sailFrame(dt);if((saveIn-=dt)<=0)saveFarm();return}
  syncPeople(dt);followNeighbour();
  walk(dt);
@@ -693,6 +693,7 @@ let lastFrame=0,dirty=true;
 function frame(now){
  const dt=clamp((now-(lastFrame||now-16))/1000,.001,.09);lastFrame=now;
  if(!document.hidden&&!play.paused){
+  if(farmPlay.active){farmPlay.tick(dt);requestAnimationFrame(frame);return}
   if(machinery.active){if(classic.active)classic.tick(dt);else machinery.tick(dt);requestAnimationFrame(frame);return}
   if(race){raceFrame(dt);requestAnimationFrame(frame);return}
   if(interiorEdit){paintInterior();requestAnimationFrame(frame);return}

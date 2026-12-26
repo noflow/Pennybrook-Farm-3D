@@ -30,10 +30,10 @@ const inspections=(()=>{
   dialog(title,art,'roadBook');content.append(pic)
  }
  function crop(i,f,x,y,s){
-  const b=machinery.plantAt(i),seed=b&&seeds[b.id],n=seed&&Math.max(0,seed.days-b.age);
+  const b=machinery.plantAt(i),seed=b&&seeds[b.id],n=seed&&Math.max(0,seed.days-b.age-Number(!!b.early));
   peek(x,y,seed?.name||(machinery.tilled(i)?'Plowed plot':'Empty plot'),seed?.icon||'sprout',170);
   const grade=soilCare.grade(i);
-  if(b)note(ready(b)?'Ready to pick!':b.age+' of '+seed.days+' nights · '+(dry(b)?'Needs water':'Watered')+' · Earliest harvest '+dateOf(farm.day+n));
+  if(b)note(ready(b)?'Ready to pick!':b.age+' of '+(seed.days-Number(!!b.early))+' nights · '+(dry(b)?'Needs water':'Watered')+' · Earliest harvest '+dateOf(farm.day+n));
   note(f.name+' · '+farm.soil.plots[i].n+'% nutrients · '+['Regular','Silver','Gold'][grade]+(soilCare.weeds(i)?' · Pull weeds':'')+(b?.stress?' · Needs care':''));
   if(s){const [ic,title]=offer(s);option(ic,title,'Walk to this plot',()=>{closePanel();travel(s,true)})}
   else option('sprout','Field details',fieldDesk.summary(f),()=>fieldDesk.detail(f));
@@ -136,6 +136,7 @@ const inspections=(()=>{
  function acres(x,y,hold=false){
   const a=machinery.zone;if(!a||panel.open||greenroads.busy(a)||a.view.cab)return false;
   const ray=rayAt(x,y,a.camera),hit=(...args)=>bounds(ray,...args);
+  if(yards.hit(a,ray))return true;
   const point=ray.ray.intersectPlane(new T.Plane(V(0,1,0),-.17),V()),r=a.road,m=r.root;
   if(m&&(!a.driving||hold)){
    const p=m.position;
@@ -156,7 +157,7 @@ const inspections=(()=>{
    }
   }
   const live=[];
-  if(a.p.z< -12&&farm.minutes<1140)for(const [id,v] of Object.entries(a.ranch.animals)){
+  if(a.p.z< -12&&farm.minutes<1140&&farm.croft?.shelter!==farm.day)for(const [id,v] of Object.entries(a.ranch.animals)){
    const p=v.rig.root.position.clone();p.y+=v.radius;
    const t=screen(p,a.camera);if(!t)continue;
    const diff=Math.hypot(t.x-x,t.y-y);

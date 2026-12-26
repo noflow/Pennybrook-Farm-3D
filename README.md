@@ -4,6 +4,19 @@
 
 A third-person farm for touch screens and desktop browsers. Start with six garden plots, a small watering can, a few seed packets and Biscuit the puppy. Tap **Menu → Outfit** to design your farmer.
 
+## Farm hub
+
+Open **Menu → Farmstead → Farm hub** in the valley, or **Field map → Farm office → Farm hub** in Broad Acres. The new tools stay inside these menus. In a full-screen activity, tap the score to pause and change difficulty, or × to leave. The clock and crew pause while an activity or menu is open.
+
+- **Shape land** lets you buy land in South Plains. Tap or drag across squares to draw A, B or C, build roads or leave turning space. Each crop square holds three plots. Review the price and tap **Apply**. Collect crops and straw before removing a field. **Work across fields** joins matching letters for a crew job. You can also drive on just one letter in a chosen parcel.
+- **Machine crew** pays a driver once per job. The crew brings its own machine and uses loose seeds. Hire a combine operator and add a cart driver to bring grain to the silos. Overflow goes to your bag. Return to play to let the crews work. Sleep ends shifts and keeps all completed work.
+- **Seed shed** stores bulk seeds. Load a drill by hand or use automatic filling. A mobile tender follows the drill. Trade crops for seeds or breed early and prolific varieties for future plantings.
+- **Grain yard** tests grain in your trailer, tank or bag. Build a drying tower, dry a batch overnight and unload to a silo for a premium. A conveyor automates delivery. Any grain that does not fit stays in the dryer. Fold the combine for transport to see the header on its cart.
+- **Scout fields** shows nutrients, water, recent yields and muddy wheel ruts. Drive on drained ground, wait for ruts to fade, loosen them here or plow. Fly a survey by dragging over the field or tapping **Survey**. Feed hungry plots and run a GPS route with automatic turns.
+- **Herding** sends Biscuit behind the herd. Open the gate and tap the grass or whistle. Move between pastures, put the animals in the barn for the day, rescue a stray or try the timed cup.
+- **Local jobs** offers five daily 3D challenges. Bring your own machine or borrow one. Follow the gold markers to plow, harvest, bale and transport hay, clear land or sow. Finishing quickly earns a bonus. Take as long as you need for base pay. Both herding and jobs have an optional **Auto** button.
+- **Workshops** opens six South Plains businesses. Make maple syrup, bouquets, mushroom baskets, milled rice, beet sugar or potted fruit trees. Sell at Harvest Market for full price or arrange a truck pickup. An order pays after 15 seconds of play or at bedtime. The truck keeps two coins per item.
+
 ## Connected farm roads
 
 - Take the gravel gate south of the garden on foot or tap **Menu → Farmstead**. The east gate at Broad Acres leads back home. **Take the home road** drives through it. **Return home** leaves equipment parked. Tap the parked tractor to drive it.

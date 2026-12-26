@@ -28,7 +28,7 @@ const south=(()=>{
   const lane=p.z<135?124:p.z<150?142.5:166;
   return [V(p.x,0,lane),V(10,0,lane),V(10,0,124),V(x,0,124)]
  }
- const traction=p=>d.roads?.some(n=>Math.abs(p.x-pos(n).x)<=7.5&&Math.abs(p.z-(pos(n).z+6))<=2.5)?1.32:1;
+ const traction=p=>machinery.sections.some(f=>f.custom&&p.z>=f.north&&p.z<f.south&&Math.abs(p.x-f.x)<15&&d.lots[f.index]?.paths?.[4*Math.floor((p.x-f.start+3)/6)+Math.floor((f.south-p.z)/4.8)]==='road')?1.28:d.roads?.some(n=>Math.abs(p.x-pos(n).x)<=7.5&&Math.abs(p.z-(pos(n).z+6))<=2.5)?1.32:1;
  function grid(cols){
   const e=document.createElement('div');e.className='fwMap';e.style.setProperty('--n',cols);content.append(e);return e
  }
@@ -42,6 +42,7 @@ const south=(()=>{
   head('South Plains','build',machinery.plotCount()+' plots farmed · '+Object.keys(d.sites).length+' buildings',msg);
   tabs([...[10,11,12].map(i=>[info(i).name,()=>plan(i),!tool&&i===id]),['Buildings',()=>plan(id,'','glass'),!!tool]]);
   if(tool)return buildings(id,tool);
+  option('atlas','Draw field boundaries','Paint plots, roads and turning space',()=>croft.design(id));
   if(!lot){
    pay('sprout','Buy '+f.name,350+(id-10)*150,'Clear your own land · Up to 60 plots',()=>{
     d.lots[id]={field:[],cover:Array.from({length:20},(_,k)=>['grass','tree','rock','grass','stump'][(k+id)%5])};return f.name+' purchased'
@@ -68,7 +69,7 @@ const south=(()=>{
   const busy=ids.some(i=>machinery.plantAt(i)||d.straw[i])||Object.values(d.loose).some(b=>b.field===f.name);
   pay(clear?'sprout':'build',msg,clear?9:0,field?'Retire these empty plots':clear?'Make this section part of your field':v==='tree'?'Cut the trunk and leave a stump':'Clear the land to grass',()=>{
    if(field){lot.field=lot.field.filter(n=>n!==k);for(const i of ids)delete farm.machinery.plowed[i]}
-   else if(clear){lot.field.push(k);lot.field.sort((a,b)=>a-b)}
+   else if(clear){if(lot.paths)delete lot.paths[k];if(lot.zones)delete lot.zones[k];lot.field.push(k);lot.field.sort((a,b)=>a-b)}
    else lot.cover[k]=v==='tree'?'stump':'grass';
    return msg+' · Done'
   },rebuild(m=>plan(id,m)),field&&busy?'Collect crops, straw and bales before reshaping':'');
@@ -165,6 +166,7 @@ const south=(()=>{
     }
     if(kind==='rock')gem(g,steel,x,.55,z,2.64,1.95,2.34,1)
    }
+   if(lot)yards.roads(g,f,lot);
    if(lot?.drain)for(let s of [-1,1])box(g,0x4f99be,f.x+s*15.28,.06,105.6,.36,.1,19.3)
   }
   for(const [key,lot] of Object.entries(d.sites))house(a,key,lot.slot);
@@ -190,6 +192,7 @@ const south=(()=>{
   return false
  }
  function blocked(a,x,z){
+  if(z>174&&z<180&&Object.keys(farm.croft?.lab||{}).some(i=>Math.abs(x-croft.site(+i))<4.9))return true;
   if(z>196&&z<=205&&[-33,-11,33,55].some(t=>Math.abs(x-t)<6.4))return true;
   if(z>205)return county.blocked(x,z);
   if(z<129||z>156)return false;

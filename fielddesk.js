@@ -63,6 +63,7 @@ const fieldDesk=(()=>{
  function detail(f){
   page(f.name,'sprout',open);
   chart(content,f);note(summary(f));
+  const more=el('div','rdButtons');choice(more,'Scout field',()=>farmPlay.scout(f));choice(more,'Machine crew',()=>farmTeam.menu(f));
   const live=f.ids.filter(i=>bed(i)),soil=f.ids.reduce((v,i)=>v+farm.soil.plots[i].n,0);
   const yieldEst=live.reduce((n,i)=>n+1+farmworks.extra(bed(i))+Number(husbandry.bonus(i,bed(i).id))+Number(soilCare.grade(i)===2),0);
   note('Field '+(f.index+1)+' · '+f.count+' plots · '+Math.round(soil/f.count)+'% nutrients · About '+yieldEst+' crops at harvest');
@@ -105,16 +106,16 @@ const fieldDesk=(()=>{
   dates(day,farm.day+6,t=>plan(f,t));
   note('Estimated profit uses regular market prices on harvest day and includes seed costs. Allow extra time for dry days. Wages and fuel are separate.');
   const list=seeds.map((s,id)=>{
-   const bonus=slots.filter(i=>husbandry.bonus(i,id)).length,harvest=day+s.days,qty=slots.length;
+   const bonus=slots.filter(i=>husbandry.bonus(i,id)).length+(croft.d.cross[id]===2?slots.length:0),harvest=day+s.days-Number(!!croft.d.cross[id]),qty=slots.length;
    const cost=qty*s.cost,profit=(qty+bonus)*silos.price(id,0,harvest)-cost;
    return {id,s,bonus,cost,profit,harvest,qty}
-  }).filter(p=>sale(p.id,day)||farm.stock[p.id]).sort((a,b)=>b.profit-a.profit);
+  }).filter(p=>sale(p.id,day)||croft.supply(p.id)).sort((a,b)=>b.profit-a.profit);
   for(const {id,s,bonus,cost,profit,harvest,qty} of list){
    option(s.icon,s.name+' · '+(profit>=0?'+':'')+profit+' coins',dateOf(harvest)+' · Seeds '+cost+' coins · '+(bonus?'Rotation +'+bonus:'No rotation bonus')+' · '+(sale(id,day)?'In season':'Stored seeds only')+(seasonIndex(day)!==seasonIndex(harvest)?' · Next season':''),()=>{
     page(s.name,s.icon,()=>plan(f,day));
-    note(f.name+' · '+dateOf(day)+' to '+dateOf(harvest)+' · '+s.days+' watered nights');
-    note(husbandry.family[id]+' · '+(qty+bonus)+' estimated crops. '+farm.stock[id]+' of '+qty+' seeds in your bag.');
-    if(!sale(id,day)&&farm.stock[id]<qty)note('The shop will be out of season. Only stored seeds can be used.');
+    note(f.name+' · '+dateOf(day)+' to '+dateOf(harvest)+' · '+(s.days-Number(!!croft.d.cross[id]))+' watered nights');
+    note(husbandry.family[id]+' · '+(qty+bonus)+' estimated crops. '+croft.supply(id)+' of '+qty+' seeds for the drill.');
+    if(!sale(id,day)&&croft.supply(id)<qty)note('The shop will be out of season. Only stored seeds can be used.');
     option('drill','Plan planting',dateOf(day)+' · '+qty+' seeds needed',()=>schedule(f,id,day,'drill'));
     option('header','Plan harvest',dateOf(harvest)+' · Check readiness first',()=>schedule(f,id,harvest,'header'));
     option('workers','Choose planter','Set a shift this season',()=>crew(f,id))
@@ -128,7 +129,7 @@ const fieldDesk=(()=>{
   for(const [id,label] of Object.entries(tools))choice(row,label,()=>schedule(f,seed,day,id),tool===id);
   if(tool==='drill'){
    const input=el('select','rdInput');input.setAttribute('aria-label','Crop');
-   seeds.forEach((s,i)=>{const o=el('option','',input,s.name+' · '+farm.stock[i]+' seeds');o.value=i;o.selected=i===seed});
+   seeds.forEach((s,i)=>{const o=el('option','',input,s.name+' · '+croft.supply(i)+' ready');o.value=i;o.selected=i===seed});
    input.onchange=()=>schedule(f,Number(input.value),day,tool)
   }
   dates(day,Math.max(day,farm.day+6),t=>schedule(f,seed,t,tool));
@@ -163,14 +164,14 @@ const fieldDesk=(()=>{
   function wait(msg){
    page('Job check',p.id,agenda);note(msg);
    if(!kit.tractor||!kit[id])option('tractor','Copper Tools','Shop for equipment',()=>machinery.dealer());
-   if(id==='drill'&&!farm.stock[p.seed])option('sprout','Buy seeds','Walk to Clover Seeds',()=>{if(machinery.active)machinery.leave();goTo('seeds')});
+   if(id==='drill'&&!croft.supply(p.seed))option('sprout','Seed shed','Load your drill or buy seeds',()=>croft.seed(p.seed));
    option('atlas','Field map','Review your crops',open);
    if(resuming)option('exit','Clear reminder','Keep all completed plots',()=>{delete d.resume;saveFarm();agenda()})
   }
   if(!all().includes(f)||greenroads.busy(machinery.zone))return wait('The field or machine is busy.');
   if(!kit.tractor||!kit[id])return wait('You need a tractor and the matching attachment.');
-  if(id==='drill'&&!farm.stock[p.seed])return wait('You need '+seeds[p.seed].name+' seeds.');
-  const left=f.ids.filter(i=>id==='plow'?!bed(i)&&!machinery.tilled(i):id==='header'?ready(bed(i)):id==='drill'?machinery.tilled(i):soilCare.canFeed(i));
+  if(id==='drill'&&!croft.supply(p.seed))return wait('Load the drill with '+seeds[p.seed].name+' seeds.');
+  const left=f.ids.filter(i=>!p.zone||croft.section(i)===p.zone).filter(i=>id==='plow'?!bed(i)&&!machinery.tilled(i):id==='header'?ready(bed(i)):id==='drill'?machinery.tilled(i):soilCare.canFeed(i));
   if(!left.length)return wait(id==='header'?'No ripe crops yet.':id==='drill'?'Plow some ground first.':'No eligible plots left.');
   closePanel();
   if(!machinery.active){if(voyage)endVoyage();if(room)leaveRoom();kit.field=f.index;machinery.enter(resuming?'resume':'fields')}
@@ -182,11 +183,13 @@ const fieldDesk=(()=>{
   if(!motor.allow(a,id))return;
   a.tow=false;kit.tool=id;motor.equip(a,id);kit.seed=p.seed;
   if(resuming)kit.autoPass=!p.manual;
-  a.ops.select(f);
-  a.ops.target(f);
+  a.routeZone=p.zone;
+  try{a.ops.select(f);a.ops.target(f)}finally{delete a.routeZone}
   const arrival=a.trip.done;
   a.trip.done=()=>{
-   arrival();a.site=null;a.ops.run();
+   arrival();a.site=null;const old=kit.autoPass;if(p.auto!=null)kit.autoPass=p.auto;
+   a.routeZone=p.zone;
+   try{a.ops.run()}finally{delete a.routeZone;if(p.auto!=null)kit.autoPass=old}
    if(a.job){if(resuming)delete d.resume;else d.plans=d.plans.filter(plan=>plan!==p);saveFarm()}
   }
  }
@@ -196,6 +199,7 @@ const fieldDesk=(()=>{
   note('Level '+d.office+' · '+farm.coins+' coins · '+all().length+(all().length===1?' field':' fields'));
   if(typeof msg==='string'&&msg)note(msg);
   const buttons=el('div','rdButtons');choice(buttons,'Field map',open);choice(buttons,'Job board',agenda);
+  option('sprout','Farm hub','Drone, crew, dog, seed shed and workshops',()=>croft.hub());
   option('build','Yard design','Choose where to lay gravel and fences',()=>design());
   option('workers','Workers','Set shifts and review wages',()=>workers.board());
   option('tractor','Workshop and wash','Fuel, repairs, paint and cleaning',()=>estate.garage());

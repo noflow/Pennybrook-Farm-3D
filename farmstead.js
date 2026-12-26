@@ -137,11 +137,7 @@ const farmstead=(()=>{
   for(let side of [-1,1]){
    strip(b,trim,side*6.13,3.39,5.93,.24,6.8,.27);
    strip(b,0x8f3525,side*1.56,2,5.99,3.08,4,.16);
-   for(let j=0;j<6;j++)strip(b,red,side*(.27+j*.51),2,6.095,.46,3.95,.073);
-   for(let y of [.16,3.89])strip(b,trim,side*1.55,y,6.18,3.04,.151,.12);
-   for(let x of [.06,3.02])strip(b,trim,side*x,2,6.16,.15,4.03,.14);
-   for(let d of [-1,1])rod(b,trim,[side*.15,2+d*1.8,6.225],[side*2.93,2-d*1.8,6.225],.081,6);
-   for(let y of [.68,3.37])strip(b,slate,side*2.83,y,6.282,.5,.096,.078);
+   strip(b,0x4c3028,side*1.55,1.96,6.09,3.08,3.94,.032);
    strip(b,trim,side*3.31,2.17,6.01,.225,4.4,.26);
    strip(b,slate,side*2.41,8.78,0,5.14,.29,12.6,-side*.33);
    strip(b,slate,side*5.68,7.12,0,3.19,.29,12.6,-side*.95);
@@ -445,7 +441,7 @@ const farmstead=(()=>{
  function animate(a,dt){
   const {gates,roof,pile}=a.ranch;
   pile.scale.y=soilCare.binReady()?1.08:farm.soil.batch ? .92 : .44;
-  herdGroup.visible=farm.minutes<1140;
+  herdGroup.visible=farm.minutes<1140&&farm.croft?.shelter!==farm.day;
   for(const food of a.ranch.rations)food.visible=farm.feed===farm.day;
   for(const water of a.ranch.troughs)water.visible=ranch.watered();
   for(let gate of gates){

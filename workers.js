@@ -26,13 +26,14 @@ const workers=(()=>{
  const hired=()=>keys.filter(roster);
  const driverPaid=()=>farm.estate?.dispatch?.day===farm.day;
  const driverRow=()=>({i:-1,job:'Combine',pay:24,detail:'Daily operator'});
- const paid=()=>keys.reduce((n,i)=>n+(shift(i)?.pay||0),driverPaid()?24:0);
+ const machineRows=()=> (farm.croft?.crewLog||[]).filter(x=>x.day===farm.day&&people[x.i]).map(x=>({i:x.i,job:x.job,pay:x.fee,detail:x.result}));
+ const paid=()=>keys.reduce((n,i)=>n+(shift(i)?.pay||0),driverPaid()?24:0)+machineRows().reduce((n,r)=>n+r.pay,0);
  const label=p=>p.job==='plant'?'Plant '+seeds[p.seed].name.toLowerCase():jobs[p.job][1];
  const fieldsOpen=machinery.ownedFields;
  const fieldName=p=>p.job==='care'?'Whole herd':p.field===-1?'All fields':machinery.sections[p.field].name;
  const {beds,slot,plantAt:bed}=machinery;
  const current=i=>shift(i)||roster(i);
- const due=i=>!shift(i)?.done&&!!current(i)?.job&&current(i).from<=farm.day;
+ const due=i=>!farm.croft?.ops?.some(o=>o.who===i)&&!shift(i)?.done&&!!current(i)?.job&&current(i).from<=farm.day;
  const nextPlan=i=>{const p=roster(i);return p?.job&&(p.repeat||p.from>farm.day)?p:null};
  const sumPay=ids=>ids.reduce((n,i)=>n+wage(i),0);
  const forecastPay=()=>end()===farm.day?0:sumPay(hired().filter(i=>nextPlan(i)?.from<=farm.day+1));
@@ -122,6 +123,7 @@ const workers=(()=>{
     machinery.sow(k,p.seed);effect=seeds[p.seed].icon
    }else{
     const id=bed(k).id;
+    if(farm.croft){remember(farm.croft,'years');remember(farm.croft,'stream');remember(farm.croft,'credits')}
     remember(farm,'harvest');remember(farm.soil,'gold');remember(farm.soil.plots,k);
     remember(farm.agriculture.plots,k);remember(farm.agriculture.picked,id);
     for(const [bin,key] of soilCare.stacks(id))remember(bin,key);
@@ -157,7 +159,7 @@ const workers=(()=>{
    const p=current(i),s=shift(i);
    return {i,job:label(p),pay:s?.pay||0,detail:s?result(s):blocked?'Save unavailable':status(i),goods:s?.goods}
   });
-  if(driverPaid())rows.push(driverRow());
+  if(driverPaid())rows.push(driverRow());rows.push(...machineRows());
   if(rows.length){
    crew.log.unshift({day:farm.day,rows,total:paid()});crew.log.length=Math.min(7,crew.log.length)
   }
@@ -334,7 +336,7 @@ const workers=(()=>{
   tabs(true);
   el(content,'div','wkHead wkLine','<strong>All wages paid</strong><b>'+icon('coin')+crew.spent+' coins</b>');
   const today=keys.filter(i=>shift(i)||roster(i)?.job).map(i=>({i,job:label(current(i)),pay:shift(i)?.pay||0,detail:status(i),goods:shift(i)?.goods}));
-  if(driverPaid())today.push(driverRow());
+  if(driverPaid())today.push(driverRow());today.push(...machineRows());
   const rows=[{day:farm.day,total:paid(),rows:today},...crew.log];
   for(const log of rows){
    const card=el(content,'div','wkReport');
