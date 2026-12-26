@@ -260,3 +260,15 @@
  #acres #acMap[data-work]{max-width:calc(100vw - 137px)}
  #acres #acNext{min-width:90px;font-size:14px}
 }
+
+/* Working width shares the driving controls and stays out of the crop view. */
+#acres #acMode #acWidth{background:#e3fae8;color:#14534b;gap:5px}
+#acWidth:after{content:"";border:4px solid transparent;border-top-color:currentColor;transform:translateY(2px)}
+.acDemo{display:flex;gap:4px;margin:0 0 6px;border-radius:13px;background:#775034;padding:5px}
+.acDemo b{flex:1;text-align:center;color:#fff;padding:8px 0;border-radius:8px;background:repeating-linear-gradient(90deg,#19726a 0 26%,#125b53 26% 33.333%);text-shadow:0 1px 2px #352310}
+.acDemo [data-pass="2"]{background:repeating-linear-gradient(90deg,#b35924 0 26%,#9d4717 26% 33.333%)}
+.acDemo [data-pass="3"]{background:repeating-linear-gradient(90deg,#386694 0 26%,#24517e 26% 33.333%)}
+@media(max-width:350px){
+ #acres #acMode button{min-width:50px;font-size:12px;padding-inline:4px}
+ #acres #acMode #acWidth{gap:2px}
+}

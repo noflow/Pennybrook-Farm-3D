@@ -30,6 +30,72 @@ function createFleet(kit){
   combine:'<path fill="#ffbc30" d="M2 8h13V4h10v15H4z"/><path fill="#90dceb" d="M15 6h8l2 8H15z"/><path fill="#d9432b" d="M21 17h8l2 7H18z"/><path d="M3 11h8M1 5h13" stroke-width="2"/><circle fill="#304556" cx="7" cy="23" r="4.5"/><circle fill="#304556" cx="18" cy="22" r="7.5"/><circle fill="#ffdf72" cx="18" cy="22" r="3.7"/><path d="M22 19h7m-4-3v7"/>',
   wagon:'<path fill="#ffc444" d="M3 10q4-9 11-5 7-4 12 5Z"/><path fill="#239e91" d="M2 10h25l-3 11H4z"/><path stroke="#d4ffca" d="M8 12v7m6-7v7m6-7v7"/><path d="M4 22h26" stroke-width="3"/><circle cx="8" cy="25" r="5" fill="#28415a"/><circle cx="19" cy="25" r="5" fill="#28415a"/><path stroke="#ffdc85" d="M7 25h2m9 0h2" stroke-width="3"/>'
  });
+ // A bigger chassis unlocks a choice of tools. Ownership and the selected
+ // working width are separate, so you can return to a smaller setup for free.
+ const fittings={
+  plow:{name:'plow',prices:[0,0,90,175]},
+  drill:{name:'seed drill',prices:[0,0,120,230]},
+  header:{name:'header',prices:[0,0,160,310]}
+ };
+ const power=id=>level(id==='header'?'header':'tractor');
+ const widest=id=>fittings[id]&&kit[id]?Math.max(1,Math.min(power(id),kit.extensions?.[id]||1)):1;
+ const width=id=>Math.min(widest(id),kit.widths?.[id]||1);
+ const label=(id,n)=>n*3+'-row '+fittings[id].name;
+ function required(id,n){
+  if(power(id)<n)return 'Needs '+(id==='header'?n===2?'Amber or Summit combine':'Summit combine':n===2?'Spruce or Cedar tractor':'Cedar tractor');
+  if(!kit[id])return 'Buy the standard '+fittings[id].name+' first';
+  return ''
+ }
+ const price=(id,n)=>Math.max(0,fittings[id].prices[n]-fittings[id].prices[widest(id)]);
+ function fit(id,n,buy=false){
+  if(!fittings[id]||![1,2,3].includes(n)||required(id,n))return false;
+  const cost=buy?price(id,n):0;
+  if(buy?(room?.id!=='tools'||n<=widest(id)||cost>farm.coins):n>widest(id))return false;
+  const old={extensions:kit.extensions,widths:kit.widths};
+  if(buy)kit.extensions={...kit.extensions,[id]:n};
+  kit.widths={...kit.widths,[id]:n};
+  farm.coins-=cost;saveFarm();
+  if(canSave)return true;
+  farm.coins+=cost;Object.assign(kit,old);return false
+ }
+ function wideShop(preview,msg=''){
+  if(room?.id!=='tools')return;
+  const again=text=>wideShop(preview,text);
+  dialog('Wide attachments','plow','farmBook acDealer');
+  note(farm.coins+' coins · '+(msg||'One strip is 3 rows. Choose a tool to see it on your machine.'));
+  for(const id of Object.keys(fittings)){
+   for(const n of [2,3]){
+    const need=required(id,n),have=n<=widest(id),due=price(id,n);
+    const detail=need||(have?(width(id)===n?'Fitted':'In the shed'):'Covers '+n+' strips per pass');
+    const row=option(id==='header'?'combine':id,label(id,n)+(have?'':' · '+due+' coins'),detail,()=>inspect(id,n),!!need);
+    row.dataset.fitting=id+n
+   }
+  }
+  note('Changing widths is free in Broad Acres. A 9-row tool includes the 6-row setting. You get full credit for a 6-row upgrade.');
+  option('tractor','Machinery & trade-ins','Upgrade tractors and combines',()=>machinery.tradeIn());
+  option('plow','Tractors & attachments','Buy a standard tool',()=>machinery.showroom());
+  option('exit','Back to Copper Tools','',()=>toolsPanel());
+  function inspect(id,n){
+   const have=n<=widest(id),due=have?0:price(id,n),balance=farm.coins-due;
+   dialog(label(id,n),id==='header'?'combine':id,'farmBook acDealer');
+   preview(id,undefined,n);
+   const machine=current(id==='header'?'header':'tractor')[0];
+   note(machine+' · '+n*3+' rows across. A 15-row field takes '+Math.ceil(5/n)+' passes. The wings retract for a narrower finish.');
+   const bars=document.createElement('div');bars.className='acDemo';
+   for(let j=0;j<5;j++){
+    const tile=document.createElement('b');tile.dataset.pass=Math.floor(j/n)+1;tile.textContent='Pass '+tile.dataset.pass;
+    if(j%n===0){tile.style.flex=Math.min(n,5-j);bars.append(tile)}
+   }
+   bars.setAttribute('aria-label','Pass number for each of five strips');content.append(bars);
+   const credit=fittings[id].prices[widest(id)];
+   if(!have&&credit)note(fittings[id].prices[n]+' coins − '+credit+' already paid = '+due+' coins');
+   option(have?id:'coin',have?'Fit '+label(id,n):'Buy for '+due+' coins',balance<0?'Save '+(-balance)+' more coins':have?'Switch widths for free':balance+' coins left · Fits automatically',()=>{
+    if(!fit(id,n,!have))return again('No change made. Your coins are safe.');
+    again(label(id,n)+' fitted!')
+   },balance<0).classList.add('acresLink');
+   option('exit','Back to wide attachments','',()=>again())
+  }
+ }
  function quote(k){
   const old=current(k),tier=k==='header'?Math.max(2,level(k)+1):level(k)+1;
   const next=catalog[k][tier],credit=old?Math.floor(old[1]*.6):0;
@@ -49,12 +115,13 @@ function createFleet(kit){
    const tag=document.createElement('b');tag.className='fleetTag';tag.textContent=categories[k];row.querySelector('span').prepend(tag)
   }
   if(kit.wagon)note('Grain trailer · '+count()+' / '+capacity()+' loaded. Upgrades keep your whole load.');
+  option('plow','Wide attachments','Plows, seed drills and combine headers',()=>wideShop(preview));
   option('plow','Tractors & attachments','Rowan, plow, seed drill, harvester and more',back);
   option('sprout','Go to Broad Acres','Try your machines in the fields',()=>machinery.visit()).classList.add('acresLink');
   function details(k,q){
    const {old,next,tier,credit,due,need}=q;
    dialog(next[0],badge(k),'farmBook');preview(k,tier);
-   note(next[2]+'. '+(k==='tractor'?'All attachments fit. A combine has its own engine.':k==='header'?'Cuts every ripe crop. Grain bonuses apply to '+grainName+'.':'Loads '+grainName+' as you harvest. Haul to the silos or Sunny Barn for 3 extra coins per grain.'));
+   note(next[2]+'. '+(k==='tractor'?'Supports plows and drills up to '+tier*3+' rows wide. Wide tools sold separately.':k==='header'?'Fits headers up to '+tier*3+' rows wide, sold separately. Grain bonuses apply to '+grainName+'.':'Loads '+grainName+' as you harvest. Haul to the silos or Sunny Barn for 3 extra coins per grain.'));
    const receipt=document.createElement('div');receipt.className='fleetBill';
    receipt.innerHTML='<span>Price</span><b>'+next[1]+'</b>'+
     (old?'<span>Trade in '+old[0]+'</span><b>−'+credit+'</b>':'')+
@@ -206,6 +273,69 @@ function createFleet(kit){
   }
   frame.scale.set(heavy?1.23:1.13,heavy?1.17:1.09,heavy?1.158:1.081)
  }
+ // Telescoping pairs add three metres per side. The central three-row
+ // frame stays on the machine, including when it is parked in a shed bay.
+ function extensions(parent,id,paint,trim){
+  const pairs=[];
+  for(let stage=1;stage<=2;stage++){
+   for(const s of [-1,1]){
+    const wing=group(parent,s*3*stage,0,0),frame=group(wing),cutter=id==='header';
+    const mid=s*1.5,end=s*2.94;
+    const rotor=cutter?group(wing,0,.863,3.006):null;
+    if(cutter){
+     box(frame,trim,mid,.589,2.376,3,.745,.328);
+     box(frame,ink,mid,.243,2.853,3,.184,1.069);
+     box(frame,paint,end,.682,2.882,.14,.96,1.27);
+     rod(frame,paint,[end,.317,3.27],[end,.162,3.856],.19,6,.02);
+     for(let i=0;i<13;i++)box(frame,cream,s*(.1+i*.231),.228,3.428,.101,.075,.416);
+     rod(rotor,ink,[0,0,0],[s*3,0,0],.159,12);
+     for(let i=0;i<6;i++){
+      const bar=group(rotor);bar.rotation.x=i*tau/6;
+      box(bar,paint,mid,.482,0,2.94,.086,.083);
+      for(let x of [.15,1.5,2.82])box(bar,ink,x*s,.239,0,.078,.49,.073);
+      for(let j=0;j<8;j++)box(bar,ink,s*(.26+j*.354),.534,0,.032,.146,.038)
+     }
+     box(frame,amber,end,1.21,2.556,.156,.115,.46)
+    }else{
+     box(frame,ink,mid,.56,0,3.04,.187,.26);
+     box(frame,paint,mid,.721,0,3,.201,.406);
+     rod(frame,silver,[s*.064,.68,.063],[s*.844,.89,.04],.069);
+     box(frame,amber,s*.115,.729,0,.197,.318,.471);
+     if(id==='plow'){
+      for(let i=0;i<6;i++){
+       const x=s*(.24+i*.503);
+       box(frame,ink,x,.433,0,.084,.58,.139);
+       const disc=group(frame,x,.29,-.069);disc.rotation.y=.53*s;
+       rod(disc,silver,[-.055,0,0],[.055,0,0],.273,10);
+       rod(disc,ink,[-.076,0,0],[.076,0,0],.102,10)
+      }
+     }else{
+      for(const x of [.795,2.196]){
+       box(frame,trim,s*x,.981,0,1.324,.526,.695);
+       box(frame,amber,s*x,1.24,0,1.36,.106,.752);
+       box(frame,cream,s*x,.959,-.361,.444,.173,.041);
+       for(let j=-1;j<=1;j++)tube(frame,ink,s*(x+j*.439),.366,0,.099,.06,.542)
+      }
+     }
+     box(frame,ruby,end,.735,-.26,.201,.234,.139);
+     box(frame,cream,end,.754,-.339,.106,.118,.025)
+    }
+    bake(frame,false);if(rotor)bake(rotor,false);
+    wing.visible=false;pairs.push({wing,rotor,stage})
+   }
+  }
+  let deployed=1;
+  return (n,phase=0,dt=0)=>{
+   // Retract outer sections first. Previews and shed racks set the width immediately.
+   const travel=dt&&!quietMotion.matches?dt*6:2;
+   deployed+=clamp(n-deployed,-travel,travel);
+   for(const {wing,rotor,stage} of pairs){
+    wing.scale.x=clamp(deployed-stage,0,1);
+    wing.visible=wing.scale.x>.001;
+    if(rotor)rotor.rotation.x=phase
+   }
+  }
+ }
  function makeCombine(tier){
   const root=group(null),p=group(root),wheels=[],large=tier===3;
   const c=large?0xc73638:0xffb128,trim=large?0xffbf33:0x16867a;
@@ -266,7 +396,12 @@ function createFleet(kit){
    gem(harvest,n%3?0xffdb74:0xf59a26,r*Math.sin(a),.515-r*r*.168,r*Math.cos(a),.142,.082,.15)
   }
   bake(harvest,false);harvest.visible=false;
-  return {root,wheels,reel,harvest,dash}
+  let setWings;
+  function extend(n,dt){
+   if(n>1)setWings??=extensions(root,'header',c,trim);
+   setWings?.(n,reel.rotation.x,dt)
+  }
+  return {root,wheels,reel,harvest,dash,extend}
  }
  function makeWagon(tier){
   const root=group(null),base=group(root),wheels=[],large=tier===2,c=large?0x21588e:teal;
@@ -324,5 +459,5 @@ function createFleet(kit){
   if(!tier)return;
   return models[key+tier]??=key==='wagon'?makeWagon(tier):makeCombine(tier)
  }
- return {level,current,combined,isGrain:id=>grain.includes(id),catalogScreen,extra,store,unload,count,fee,capacity,stacks,speed,tractorTrim,machine,cockpit}
+ return {level,current,combined,widest,width,wideShop,fit,label,isGrain:id=>grain.includes(id),catalogScreen,extra,store,unload,count,fee,capacity,stacks,speed,tractorTrim,machine,cockpit,extensions}
 }

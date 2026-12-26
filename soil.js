@@ -196,7 +196,7 @@ const soilCare=(()=>{
   if(msg)hint(msg);
   elm(content,'div','scStocks',icon('compost')+'<strong>'+data.compost+' compost</strong>'+icon('fertilizer')+'<strong>'+data.fertilizer+' fertilizer</strong>');
   const passes=elm(content,'div','scTabs scPasses','');
-  for(let l=0;l<f.passes;l++)btn(passes,l===lane?'chosen':'','Pass '+(l+1),()=>book(f,'',l)).setAttribute('aria-pressed',String(l===lane));
+  for(let l=0;l<f.passes;l++)btn(passes,l===lane?'chosen':'','Strip '+(l+1),()=>book(f,'',l)).setAttribute('aria-pressed',String(l===lane));
   const grid=elm(content,'div','scGrid','');
   for(const i of ids.slice(lane*f.size,(lane+1)*f.size).reverse()){
    const b=bed(i),s=state(i),name=b?seeds[b.id].name:machinery.tilled(i)?'Plowed':'Empty';

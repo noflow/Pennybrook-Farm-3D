@@ -181,6 +181,7 @@ function toolsPanel(status=''){
  deliveries.customerLinks('tools');
  machinery.shopLink();
  machinery.tradeLink();
+ machinery.wideLink();
  boatLink();
  option('horse',myHorse()?'Your horse':'Horses  ·  '+horsePrice+' coins',myHorse()?horseName()+'  ·  Your stable':'Meet Maple, Pepper and Sunny',horseShop);
  const cost=farm.level?150:60;
