@@ -48,6 +48,7 @@ const machinery=(()=>{
   }
  }
  Object.assign(art,{
+  cabWheel:'<circle cx="16" cy="16" r="13" fill="#fff2cb"/><circle cx="16" cy="16" r="10" fill="#9bd6d2"/><path fill="#495367" d="M5 13h22v3l-7 3-2 8h-4l-2-8-7-3Z"/><circle cx="16" cy="16" r="4" fill="#ffb535"/>',
   acresCamera:'<path d="M3 9h6l3-4h8l3 4h6v18H3Z" fill="#f9aa44"/><path d="M3 13h26v10H3z" fill="#187766"/><circle cx="16" cy="18" r="7" fill="#fff3c7"/><circle cx="16" cy="18" r="4" fill="#328ba5"/><path d="M15 17l1-1" stroke="#fff"/>',
   tractor:'<g fill="#d84a32"><path d="M4 5h13v3H4zM6 8v8h11l-2-8z" fill="#b3eceb"/><path d="M14 14h13l2 7-3 3H5v-9H15L13 8H4V5h13v3h-1l2 6Z"/><path d="M23 14V8h-2" stroke-width="2.6"/></g><path d="M20 17h6" stroke="#ffdf66"/><g fill="#384653"><circle cx="9" cy="22" r="7.8"/><circle cx="24.5" cy="25" r="5.2"/></g><g fill="#ffc95b"><circle cx="9" cy="22" r="4"/><circle cx="24.5" cy="25" r="2.5"/></g>',
   plow:'<path d="M3 8h26v5H3z" fill="#df5933"/><path d="M8 13v7m8-7v7m8-7v7" stroke-width="3"/><path fill="#93b6c6" d="M9 17 2 26h8l2-9zm8 0-7 9h8l2-9zm8 0-7 9h8l2-9z"/>',
@@ -164,12 +165,19 @@ const machinery=(()=>{
   }
   metal(0,2.904,-1.077,1.546,.125,.149,ink);
   metal(0,2.995,-1.077,1.739,.098,.341,red);
-  tube(body,ink,-.45,2.048,1.041,.071,.086,.86);
-  tube(body,black,-.45,2.46,1.041,.124,.095,.095);
+  const top=tier===1?1.637:1.699;
+  for(const s of [-1,1]){
+   metal(s*.356,top+.003,1.003,.047,.009,1.41,brass);
+   metal(s*.4,top+.003,1.003,.012,.009,1.41,cream)
+  }
+  metal(0,top+.006,.982,.286,.018,1.51,red);
+  for(let i=0;i<5;i++)metal(0,top+.018,.815+i*.122,.199,.009,.044,ink);
+  tube(body,ink,-.554,2.048,.582,.061,.072,.86);
+  tube(body,black,-.554,2.46,.582,.099,.081,.079);
+  tube(body,steel,-.554,2.396,.582,.072,.074,.044);
   tube(body,ink,.638,3.087,-1.078,.13,.152,.099);
   tube(body,gold,.638,3.212,-1.078,.094,.126,.164);
-  rod(body,black,[0,1.07,.205],[0,1.582,-.045],.048);
-  ring(body,ink,0,1.575,-.01,.232,.037).rotation.x=.89;
+  const dash=fleet.cockpit(frame,1.62,-.012,red);
   fleet.tractorTrim(body,wheels,frame,tier);
   bake(body,false);
   contact(frame,0,.1,4.5,5.9,.17);
@@ -231,7 +239,7 @@ const machinery=(()=>{
   const rig=hay.machines(root,implementsById);
   // Only the active vehicle and hitch are drawn. Workshop previews share
   // the same geometry but never touch saved equipment or inventory.
-  const m={root,frame,wheels,implementsById,reel,spinners,hay:rig};
+  const m={root,frame,dash,wheels,implementsById,reel,spinners,hay:rig};
   m.attach=(id,tow=false)=>{
    m.usingCombine=!!m.combine&&id==='header'&&!tow;
    frame.visible=!m.usingCombine;
@@ -395,7 +403,7 @@ const machinery=(()=>{
  const ui=document.createElement('section');
  ui.id='acres';ui.hidden=true;
  ui.innerHTML='<div class="acTop"><div class="acLeft"><button id="acBack">'+icon('exit')+' Farm</button><button id="acView">'+icon('acresCamera')+'<span>Auto</span></button></div>'+
-  '<button id="acMap"><span></span><small></small></button><div class="acNav"><button id="acYard" aria-label="Farmstead">'+icon('barn')+'<span>Farmstead</span></button><button id="acGuide" aria-label="How to play">?</button></div></div>'+
+  '<button id="acMap"><span></span><small></small></button><div class="acNav"><button id="acCab" hidden>'+icon('cabWheel')+'<span>Cab</span></button><button id="acYard" aria-label="Farmstead">'+icon('barn')+'<span>Farmstead</span></button><button id="acGuide" aria-label="How to play">?</button></div></div>'+
   '<div id="acNotice" role="status"></div>'+
   '<div id="acStick" aria-label="Steer"><i></i></div>'+
   '<div id="acSide"><button id="acGrain"></button><button id="acHaul"></button><button id="acRide"></button><button id="acWater"></button></div>'+
@@ -763,7 +771,9 @@ const machinery=(()=>{
   halt();dialog('Driving at Broad Acres','tractor','farmBook');
   note('Tap the barn icon to visit the farmstead. Park at the shed, or tap a pasture animal for daily care.');
   note('Tap the ground to move, drag the stick or use the arrow keys. Tap the field name to travel between fields or buy more land.');
-  note('Drag left or right to look all the way around. Drag up or down to tilt. Pinch or scroll to zoom. The stick and arrow keys follow your view.');
+  note('Tap Cab or press V to sit behind the wheel. Tap Outside or press V again to switch back, even during a pass.');
+  note('In the cab, push up to drive, down to reverse and left or right to steer. Drag to look around. Tap Centre or press C to look ahead.');
+  note('Outside, drag left or right to look all the way around. Drag up or down to tilt. Pinch or scroll to zoom. The stick and arrow keys follow your view.');
   note('Tap Reset or press C to face north again. Tap the camera to switch between Auto, High and Near.');
   note('Select a tool, then tap the green button to start a guided pass. Each row saves as you go. Stop anytime.');
   note('Tap Grain to haul corn, wheat and sunflowers. Blue marks at the west silos store grain. Yellow marks at Sunny Barn put it in your bag.');
@@ -787,6 +797,8 @@ const machinery=(()=>{
   $('#acMap span').textContent=f.name+' ▾';
   $('#acMap small').textContent=job?(job.working?'Working':'Lining up')+' · '+job.done+' / '+job.ids.length:status(f);
   for(let k of ['Map','Guide','Back','Yard'])button(k).disabled=locked;
+  if(!driving&&area.view.cab)setCab(false);
+  button('Cab').hidden=!driving;
   button('Ride').hidden=!kit.tractor||locked;
   button('Ride').innerHTML=driving?icon('boot')+' Walk':icon('tractor')+' Drive';
   const watering=!f.hay&&f.ids.some(i=>dry(plantAt(i)));
@@ -993,24 +1005,46 @@ const machinery=(()=>{
  };
  button('Stick').onpointermove=e=>{if(area?.stick?.id===e.pointerId)steer(e)};
  button('Stick').onlostpointercapture=e=>{if(area?.stick?.id===e.pointerId)halt()};
- // Wait for a completed tap. A camera drag or pinch must never send
- // the tractor to the first finger's location or open a dialog underneath it.
  const views=['Auto','High','Near'];
+ // Keep the exterior framing intact for the return trip out of the cab.
+ function centreCab(v){
+  v.cab={look:0,tilt:0,zoom:1}
+ }
+ function setCab(on){
+  const v=area.view,el=button('Cab');
+  if(on)centreCab(v);
+  else{v.cab=null;v.focus=null}
+  v.ready=v.tap=false;
+  el.querySelector('span').textContent=on?'Outside':'Cab';
+  el.title=(on?'Switch to outside view':'Drive from inside the cab')+' (V)';
+  el.setAttribute('aria-label',el.title);
+  el.setAttribute('aria-pressed',String(on));
+  viewLabel()
+ }
+ button('Cab').onclick=()=>{
+  if(area?.driving&&!panel.open)setCab(!area.view.cab)
+ };
  function viewLabel(){
   const v=area.view,el=button('View');
-  const name=v.custom?'Reset':views[v.mode],next=v.custom?0:(v.mode+1)%views.length;
+  const name=v.cab?'Centre':v.custom?'Reset':views[v.mode],next=v.custom?0:(v.mode+1)%views.length;
   el.querySelector('span').textContent=name;
-  el.title=(v.custom?'Reset camera':'Camera · '+name+' → '+views[next])+' (C)';
+  el.title=(v.cab?'Look straight ahead':v.custom?'Reset camera':'Camera · '+name+' → '+views[next])+' (C)';
   el.setAttribute('aria-label',el.title)
  }
  button('View').onclick=()=>{
   if(!area||panel.open)return;
   const v=area.view;
+  if(v.cab)return centreCab(v);
   v.mode=v.custom?0:(v.mode+1)%views.length;
   v.custom=false;v.orbit=false;v.tilt=0;v.zoom=1;
   viewLabel()
  };
  function adjust(v,scale,tilt){
+  if(v.cab){
+   v.cab.zoom=clamp(v.cab.zoom*scale,.69,1.18);
+   v.cab.tilt=clamp(v.cab.tilt+tilt,-33,26);
+   return
+  }
   v.zoom=clamp(v.zoom*scale,.74,1.53);
   const base=v.pitch??45;
   v.tilt=clamp(v.tilt+tilt,25-base,79-base);
@@ -1020,6 +1054,7 @@ const machinery=(()=>{
   if(!area||panel.open||e.target!==ui)return;
   e.preventDefault();adjust(area.view,Math.exp(clamp(e.deltaY*(e.deltaMode?.04:.001),-.22,.22)),0)
  },{passive:false});
+ // Wait for a completed tap so a camera drag cannot start a journey.
  ui.onpointerdown=e=>{
   if(!area||panel.open||e.target!==ui||e.button!==0)return;
   const v=area.view,points=v.points;
@@ -1041,7 +1076,8 @@ const machinery=(()=>{
    adjust(v,span(p.x,p.y)/span(x,y),0)
   }else if(!v.pinching&&points.size===1){
    // Use the same horizontal drag distance and direction as the valley.
-   if(x!==p.x){
+   if(v.cab)v.cab.look=clamp(v.cab.look-(x-p.x)*.0068,-2.48,2.48);
+   else if(x!==p.x){
     v.orbit=true;
     v.yaw=T.MathUtils.euclideanModulo(v.yaw-(x-p.x)*.0068+pi,tau)-pi
    }
@@ -1068,6 +1104,11 @@ const machinery=(()=>{
  function groundTap(e){
   const ray=new T.Raycaster();
   ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-2*e.clientY/innerHeight},area.camera);
+  if(area.view.cab){
+   // A tap on a dial, window post or bonnet is not a destination.
+   ray.far=4;
+   if(ray.intersectObject(model.usingCombine?model.combine.root:model.frame,true).length)return
+  }
   const hit=farmstead.hit(area,ray);
   if(hit){
    if(hit==='barn'&&area.tow&&fleet.count())return atGrainBay(area)?tipGrain():haulGrain();
@@ -1103,6 +1144,7 @@ const machinery=(()=>{
  addEventListener('keydown',e=>{
   if(!area||panel.open||classic.active||e.metaKey||e.altKey||e.ctrlKey)return;
   const k=e.key.toLowerCase();
+  if(k==='v'){if(!e.repeat)button('Cab').click();return}
   if(k==='c'){if(!e.repeat)button('View').click();return}
   if(area.unloading)return;
   if(['arrowup','arrowdown','arrowleft','arrowright','a','d','w','s'].includes(k)){
@@ -1125,14 +1167,22 @@ const machinery=(()=>{
   if(a.stick)({x:dx,z:dz}=a.stick);
   // Only rotate manual input. Tapped destinations and guided passes
   // already have world coordinates, including while backing into a bay.
-  if(!a.goal&&(dx||dz)){
+  const manualCab=!a.goal&&!!a.view.cab;
+  const backing=manualCab&&dz>=.08;
+  a.backing=backing;
+  if(manualCab){
+   // Steer the machine, even when the driver is looking out a side window.
+   const throttle=Math.abs(dz)<.08?0:-dz;
+   if(Math.abs(dx)>.06)a.yaw+=dx*(backing?1:-1)*dt*2.12;
+   dx=Math.sin(a.yaw)*throttle;dz=Math.cos(a.yaw)*throttle
+  }else if(!a.goal&&(dx||dz)){
    const c=Math.cos(a.view.yaw),s=Math.sin(a.view.yaw);
    const right=dx;
    dx=right*c+dz*s;dz=dz*c-right*s
   }
   const reversing=a.trip?.parking&&a.goal?.z===-42;
   const power=fleet.speed(hauling(a)?null:kit.tool);
-  const speed=reversing?3.69:j?.working?4.25*power:a.driving?8.7*power:5.15;
+  const speed=reversing?3.69:backing?5:j?.working?4.25*power:a.driving?8.7*power:5.15;
   if(a.goal){
    dx=a.goal.x-p.x;dz=a.goal.z-p.z;
    if(Math.hypot(dx,dz)<.035){
@@ -1154,7 +1204,7 @@ const machinery=(()=>{
   }
   const length=Math.hypot(dx,dz);
   if(length<.03)return 0;
-  const angle=Math.atan2(dx,dz)+(reversing?pi:0);
+  const angle=Math.atan2(dx,dz)+(reversing||backing?pi:0);
   a.yaw=nearAngle(a.yaw,angle,1-Math.exp(-dt*(a.driving?7.5:16)));
   const step=Math.min(dt*speed*(a.goal?1:Math.min(1,length)),length);
   if(!a.driving||Math.cos(a.yaw-angle)>.56){
@@ -1169,11 +1219,30 @@ const machinery=(()=>{
   }
   return p.distanceTo(old)/dt
  }
- // The camera bearing is independent of the farmer and the steering wheel.
+ // Both machines face local +Z. Mount the lens just behind the steering
+ // column, below the roof. Use the same projection for drawing and taps.
+ function frameCab(a,aspect){
+  const lens=a.camera,c=a.view.cab,combo=model.usingCombine;
+  const size=model.frame.scale;
+  const eye=combo?3.32:2.46*size.y,seat=combo ? .994 : -.699*size.z;
+  const yaw=a.yaw+c.look,down=((combo?19:14)+c.tilt)*pi/180;
+  // Limit the base angle before zooming so pinching still works on a tall phone.
+  const span=clamp(1.058/aspect,.794,1.245);
+  const fov=2*Math.atan(span*c.zoom)*180/pi;
+  if(lens.aspect!==aspect||lens.fov!==fov){
+   lens.aspect=aspect;lens.fov=fov;lens.updateProjectionMatrix()
+  }
+  lens.position.set(a.p.x+Math.sin(a.yaw)*seat,model.root.position.y+eye,a.p.z+Math.cos(a.yaw)*seat);
+  lens.rotation.set(-down,yaw+pi,0,'YXZ');
+  lens.updateMatrixWorld();
+  a.scene.fog.near=28;a.scene.fog.far=82;
+  return lens
+ }
  function frameAcres(a,dt){
   const lens=a.camera,v=a.view,p=a.p,f=a.field,aspect=innerWidth/innerHeight;
-  const first=!v.focus,resize=lens.aspect!==aspect;
-  if(resize){lens.aspect=aspect;lens.updateProjectionMatrix()}
+  if(v.cab)return frameCab(a,aspect);
+  const first=!v.focus,resize=lens.aspect!==aspect||lens.fov!==51;
+  if(resize){lens.aspect=aspect;lens.fov=51;lens.updateProjectionMatrix()}
   const smooth=T.MathUtils.smoothstep;
   const high=v.mode===1,near=v.mode===2,driving=a.driving,grain=hauling(a);
   const towing=driving&&(grain||kit.tool==='trailer'||kit.tool==='baler');
@@ -1265,6 +1334,7 @@ const machinery=(()=>{
   const a=area;
   if(!a||panel.open){sound.motor(null);if(a)a.dialogWasOpen=true;return}
   if(a.dialogWasOpen){paint();a.dialogWasOpen=false}
+  const lastYaw=a.yaw;
   const speed=a.unloading?0:drive(a,dt),p=a.p;
   sound.update(dt);
   if(!a.nextMotor||a.time>=a.nextMotor){
@@ -1279,8 +1349,12 @@ const machinery=(()=>{
   if(a.driving){
    const m=model;
    m.root.position.set(p.x,height+.014+speed*.0016*Math.sin(16*a.time),p.z);m.root.rotation.y=a.yaw;
-   const reverse=a.trip?.parking&&a.goal?.z===-42;
+   const reverse=a.backing||(a.trip?.parking&&a.goal?.z===-42);
    const combo=m.usingCombine;
+   const dash=combo?m.combine.dash:m.dash;
+   const turn=clamp((a.yaw-lastYaw)/Math.max(dt,.001),-2.2,2.2);
+   dash.wheel.rotation.z=mix(dash.wheel.rotation.z,(reverse?1:-1)*turn*.76,1-Math.exp(-dt*10));
+   dash.dial.rotation.z=-2+3.98*clamp(speed/15,0,1);
    for(const {hub,r} of combo?m.combine.wheels:m.wheels)hub.rotation.x+=(reverse?-1:1)*dt*speed/r;
    if(kit.tool&&!hauling(a)){
     const tool=m.implementsById[kit.tool];
@@ -1332,7 +1406,11 @@ const machinery=(()=>{
    // onto shared materials. Restore it immediately after this render.
    const previous=surface.contactMap.value;
    surface.contactMap.value=null;
-   try{renderer.render(a.scene,lens)}finally{surface.contactMap.value=previous}
+   const visible=hero.root.visible;
+   if(a.view.cab)hero.root.visible=false;
+   try{renderer.render(a.scene,lens)}finally{
+    hero.root.visible=visible;surface.contactMap.value=previous
+   }
   }
  }
  function enter(destination='fields'){
@@ -1344,7 +1422,7 @@ const machinery=(()=>{
   if(where)p.set(farmstead.stops[where][0],0,farmstead.stops[where][1]);
   const a=area={scene:sky,field:f,site:where,driving:!!kit.tractor&&!where,cells:[],fieldOf:[],frames:new Map(),tiles:new Map(),dust:[],
    camera:new T.PerspectiveCamera(51,1,.1,132),p,view:{points:new Map(),mode:0,zoom:1,tilt:0,yaw:0,orbit:false},yaw:pi,time:0};
-  viewLabel();
+  setCab(false);
   sky.background=new T.Color(forecast(farm.day)?0xb6d4e3:0x98ddff).lerp(new T.Color(0x363d76),night);
   sky.fog=new T.Fog(sky.background,23,75);
   const sun=new T.DirectionalLight(0xffebc1,2.28-night*1.41);sun.position.set(-15,27,9);

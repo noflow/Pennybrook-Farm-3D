@@ -103,7 +103,7 @@ const farmstead=(()=>{
  };
  function sightline(a){
   const v=a.view;
-  subject.value.set(a.p.x,a.driving?1.34:1,a.p.z,v.orbit||v.yaw?(a.driving?2.85:1.29):0)
+  subject.value.set(a.p.x,a.driving?1.34:1,a.p.z,!v.cab&&(v.orbit||v.yaw)?(a.driving?2.85:1.29):0)
  }
  // Only one farmstead is rendered at a time. Keep the fading canopy
  // independent from the shared opaque material used for the rest of the farm.

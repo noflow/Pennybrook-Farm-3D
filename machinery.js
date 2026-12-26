@@ -145,6 +145,47 @@ function createFleet(kit){
   tube(p,ink,x-w*.76,y+2.09,z-d*.55,.126,.14,.16);
   tube(p,amber,x-w*.76,y+2.26,z-d*.55,.091,.126,.224)
  }
+ // Work in the vehicle's local frame. The wheel, gauges and bonnet stay
+ // fixed to the chassis when the driver glances out of a side window.
+ function cockpit(parent,y,z,trim){
+  const panel=group(parent,0,y,z),base=group(panel);
+  const col=0x344658,face=0x132738;
+  box(base,ink,0,-.137,.186,1.24,.278,.243);
+  box(base,col,0,-.021,.171,1.21,.072,.238);
+  box(base,trim,0,-.086,.061,1.23,.036,.02);
+  rod(base,black,[0,-.24,.136],[0,.07,0],.052,12);
+  const gauge=group(base,0,.091,.087);
+  gauge.rotation.x=.66;
+  for(const side of [-1,1]){
+   const x=.395*side;
+   rod(gauge,silver,[x,0,.023],[x,0,-.036],.12,32);
+   rod(gauge,face,[x,0,-.036],[x,0,-.043],.108,32);
+   for(let j=-5;j<=5;j++){
+    const a=j*.418;
+    box(gauge,j< -3?0xff7342:j>1?0x65edbf:cream,x+Math.sin(a)*.087,Math.cos(a)*.087,-.045,.008,j%2?.017:.028,.004).rotation.z=-a
+   }
+   if(side>0)rod(gauge,amber,[x,0,-.049],[x-.042,.059,-.049],.007,8,.003);
+   rod(gauge,silver,[x,0,-.05],[x,0,-.057],.015,12);
+   for(let j=0;j<3;j++)box(gauge,[0x75dcd6,amber,0xff7850][j],side*(.143+j*.038),.012,-.028,.029,.033,.042)
+  }
+  const needle=group(panel,-.395,.091,.087);needle.rotation.x=.66;
+  const dial=group(needle);
+  rod(dial,0xff7546,[0,0,-.05],[0,.078,-.05],.008,8,.003);
+  const shaft=group(panel,0,.07,0);shaft.rotation.x=.68;
+  const wheel=group(shaft);
+  shape(wheel,geo('rim',()=>new T.TorusGeometry(.244,.026,10,48)),black,0,0,0);
+  for(const a of [pi/2,-pi/2,pi]){
+   const spoke=group(wheel);spoke.rotation.z=a;
+   box(spoke,col,0,.131,.002,.051,.214,.033);
+   box(spoke,silver,0,.151,-.016,.023,.113,.006)
+  }
+  rod(wheel,ink,[0,0,.024],[0,0,-.034],.078,24);
+  rod(wheel,trim,[0,0,-.034],[0,0,-.044],.057,24);
+  box(wheel,amber,0,.245,0,.025,.051,.053);
+  for(const s of [-1,1])oval(wheel,cream,.012*s,0,-.046,.016,.036,.006).rotation.z=s*.56;
+  bake(base,false);bake(wheel,false);bake(dial,false);
+  return {wheel,dial}
+ }
  function tractorTrim(body,wheels,frame,tier){
   if(tier===1)return;
   const heavy=tier===3,c=heavy?0x2755b3:teal;
@@ -152,16 +193,16 @@ function createFleet(kit){
   for(let s of [-1,1]){
    box(body,c,s*.977,1.53,-.79,heavy?1.35:.81,.164,1.5);
    box(body,cream,s*.665,1.393,.977,.079,.098,1.48);
-   box(body,ink,s*.687,1.776,.508,.183,.61,.235);
+   box(body,ink,s*.687,1.659,.508,.153,.51,.235);
    box(body,ink,s*.77,.675,.142,.438,.074,.342)
   }
-  box(body,c,0,1.62,.963,1.367,.22,1.69);
+  box(body,c,0,1.604,.963,1.367,.19,1.69);
   box(body,ink,0,.597,2.028,1.343,.41,.45);
   for(let i=-3;i<4;i++)box(body,silver,.154*i,.62,2.241,.078,.329,.104);
   if(heavy){
    tires(frame,wheels,1.638,-.789,.672,.477,amber);
-   tube(body,ink,.49,2.09,.88,.083,.094,1.03);
-   tube(body,silver,.49,2.673,.88,.109,.134,.108)
+   tube(body,ink,.592,2.09,.55,.065,.077,1.03);
+   tube(body,silver,.592,2.658,.55,.092,.1,.118)
   }
   frame.scale.set(heavy?1.23:1.13,heavy?1.17:1.09,heavy?1.158:1.081)
  }
@@ -188,8 +229,7 @@ function createFleet(kit){
   block(c,0,1.921,1.37,2.411,.278,1.514);
   block(black,0,2.14,1.127,.699,.156,.622);
   block(ink,0,2.399,.823,.685,.617,.138);
-  rod(p,ink,[0,2,1.943],[0,2.57,1.701],.064);
-  ring(p,ink,0,2.59,1.68,.219,.043).rotation.x=.866;
+  const dash=cockpit(root,2.53,1.624,c);
   cab(p,c,0,2.05,1.273,1.068,.803);
   for(let x of [-1.54,-.947])rod(p,ink,[x,.42,-.27],[x,2.39,-.27],.047);
   for(let j=0;j<5;j++)block(amber,-1.29,.522+j*.329,-.27,.735,.078,.148);
@@ -226,7 +266,7 @@ function createFleet(kit){
    gem(harvest,n%3?0xffdb74:0xf59a26,r*Math.sin(a),.515-r*r*.168,r*Math.cos(a),.142,.082,.15)
   }
   bake(harvest,false);harvest.visible=false;
-  return {root,wheels,reel,harvest}
+  return {root,wheels,reel,harvest,dash}
  }
  function makeWagon(tier){
   const root=group(null),base=group(root),wheels=[],large=tier===2,c=large?0x21588e:teal;
@@ -284,5 +324,5 @@ function createFleet(kit){
   if(!tier)return;
   return models[key+tier]??=key==='wagon'?makeWagon(tier):makeCombine(tier)
  }
- return {level,current,combined,isGrain:id=>grain.includes(id),catalogScreen,extra,store,unload,count,fee,capacity,stacks,speed,tractorTrim,machine}
+ return {level,current,combined,isGrain:id=>grain.includes(id),catalogScreen,extra,store,unload,count,fee,capacity,stacks,speed,tractorTrim,machine,cockpit}
 }
