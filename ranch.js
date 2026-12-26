@@ -47,7 +47,7 @@ const ranch=(()=>{
  const ids=()=>[...produce,...data.ids],pals=farm.pals;
  const breed=id=>pals[id].breed||id,kind=id=>kinds[breed(id)];
  const adult=id=>!pals[id].grown||pals[id].grown<=farm.day;
- const capacity=()=>[0,6,10,15][farm.barnTier];
+ const capacity=()=>Math.min(15,[0,6,10,15][farm.barnTier]+(farm.country?.sites?.barn?3:0));
  const free=()=>Math.max(0,capacity()-ids().length-data.pairs.length-Number(!!farm.estate?.cargo));
  const watered=()=>data.water===farm.day,fed=()=>farm.feed===farm.day;
  const rich=()=>data.meal===farm.day,done=id=>pals[id].collected===farm.day;
@@ -59,12 +59,12 @@ const ranch=(()=>{
  const label=id=>adult(id)?kind(id).name:kind(id).young;
  const mood=id=>!fed()?'Hungry':!watered()?'Thirsty':grade(id)===2?'Delighted':grade(id)===1?'Happy':'Content';
  const grade=id=>{
-  if(!fed()||!watered())return 0;
+  if(!fed()||!watered()||!farmlife.healthy(id))return 0;
   const love=pals[id].petted===farm.day;
   return love&&(rich()||pals[id].bond>=6||pals[id].traits?.includes('Silky'))?2:love||rich()||pals[id].bond>=2?1:0
  };
  const quality=id=>['Regular','Silver','Gold'][grade(id)];
- const yieldFor=id=>(kind(id).family==='hen'?3:kind(id).family==='duck'?2:1)+estate.yieldBonus(id)+(farm.barnTier>=2?1:0)+(haymaking.served()&&watered()?1:0)+(pals[id].bond>=(kind(id).family==='cow'?10:6)?1:0);
+ const yieldFor=id=>(kind(id).family==='hen'?3:kind(id).family==='duck'?2:1)+farmlife.bonus(id)+estate.yieldBonus(id)+(farm.barnTier>=2?1:0)+(haymaking.served()&&watered()?1:0)+(pals[id].bond>=(kind(id).family==='cow'?10:6)?1:0);
  const areaName={cow:'Clover pasture',sheep:'Cloud pasture',hen:'Hen run'};
  // Spread particularly large flocks into spare paddocks, keeping the original residents in place.
  function pens(){
@@ -193,6 +193,7 @@ const ranch=(()=>{
    b.onclick=()=>book(key);tabs.append(b)
   }
   content.append(tabs);
+  option('heart','Animal health','Individual care, pasture rotation and shows',()=>farmlife.herd());
   option('cow','Ranch office','Traits, feed, dairy and livestock auctions',estate.livestock);
   if(msg)note(msg);
   if(tab==='care')return care();

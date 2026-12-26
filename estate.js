@@ -5,7 +5,7 @@ const estate=(()=>{
  const kit=farm.machinery;
  const fields=()=>machinery.ownedFields();
  const selected=()=>machinery.currentField()||fields()[0];
- const wet=(i,day)=>wetDay(day)||fields().some(f=>d.pivots[f.index]&&f.ids.includes(i));
+ const wet=(i,day)=>wetDay(day)||south.water(i)||fields().some(f=>d.pivots[f.index]&&f.ids.includes(i));
  const drought=day=>seasonIndex(day)===1&&((day-1)%7>=4);
  const climate=day=>drought(day)?'Drought':skies[forecast(day)];
  const plants=f=>f.ids.map(machinery.plantAt).filter(Boolean);
@@ -17,7 +17,7 @@ const estate=(()=>{
    for(const i of f.ids){
     const b=machinery.plantAt(i);
     if(!b||ready(b))continue;
-    if(d.pivots[f.index])b.wet=true;
+    if(d.pivots[f.index]||south.water(i))b.wet=true;
     if(!b.stress&&!b.wet&&drought(farm.day)&&!d.pivots[f.index])b.stress='Wilt';
     if(!b.stress&&b.age>0&&((i+farm.day)%4===0)){
      if(forecast(farm.day)===2)b.stress='Storm damage';
@@ -104,7 +104,8 @@ const estate=(()=>{
    ['build','Land & factories',(Object.keys(d.works).length+Object.keys(d.plants).length)+' new buildings',business],
    ['sun','Crop calendar',climate(farm.day+1)+' tomorrow',calendar],
    ['workers','Staff',Object.keys(farm.crew.roster).length+' hired · Manage shifts',()=>workers.board()],
-   ['star','Farm show',d.badges.length+' ribbons won',show]
+   ['star','Farm show',d.badges.length+' ribbons won',show],
+   ...farmworks.tiles()
   ];
   const grid=document.createElement('div');grid.className='eoTiles';content.append(grid);
   for(const [id,name,sub,go] of tiles)grid.append(option(id,name,sub,go));
@@ -141,6 +142,7 @@ const estate=(()=>{
  }
  function crops(f=selected(),msg=''){
   head('Field care','drop',f.name+' · '+condition(f),msg);
+  option('sprout','Specialty crops','Varieties, harvesters, vines and glasshouses',()=>farmlife.growing(f));
   const tabs=document.createElement('div');tabs.className='eoTabs';content.append(tabs);
   for(const k of fields()){
    const b=document.createElement('button');b.textContent=k.name;b.setAttribute('aria-pressed',String(k===f));b.onclick=()=>crops(k);tabs.append(b)
@@ -224,6 +226,7 @@ const estate=(()=>{
  function livestock(msg=''){
   if(d.milkhouse&&farm.feed===farm.day&&ranch.watered())milk();
   head('Ranch office','cow',ranch.space()+' · '+d.silage+' silage · '+d.feed+' mixed meals',msg);
+  option('heart','Animal health','Grazing, bedding, vet visits and championships',()=>farmlife.herd());
   option('wagon','Livestock auction',d.cargo?'Bring your animal home':'New animal every day',auction);
   option('heart','Breeding & genetics','Choose parents and see inherited traits',genetics);
   option('cow','Herd care','Feed and water animals',()=>ranch.book('care'));
@@ -290,7 +293,8 @@ const estate=(()=>{
  ];
  for(const f of factories)for(const [id,name,price] of f.items)extras[name]={icon:seeds[id].icon,price:price-3};
  function business(msg=''){
-  head('Land & factories','build',machinery.plotCount()+' / 360 plots · '+Object.keys(d.works).length+' satellite farmsteads',msg);
+  head('Land & factories','build',machinery.plotCount()+' / 540 plots · '+Object.keys(d.works).length+' satellite farmsteads',msg);
+  option('build','South Plains','Clear land and place buildings',()=>south.plan());
   for(const fac of factories){
    const id=fac.id,f=machinery.sections[id],flag=kit.deeds?.[id];
    if(!flag){

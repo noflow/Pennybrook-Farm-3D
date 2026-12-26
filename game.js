@@ -11,6 +11,7 @@ const keys=new Set(),touches=new Map(),stick=$('#stick');
 let yaw=0,pitch=.34,zoom=7.6,heading=pi,running=false,autoYaw=null,axisX=0,axisY=0,joyId=-1;
 let route=[],destination=null,active=null,clock=0,moveSpeed=0,petUntil=0,work=null,saveIn=4;
 function saveFarm(){
+ farmworks.record();
  if(voyage)recordVoyage();
  const point=voyage?pierStop:doorMotion?.origin||pos;
  Object.assign(farm,{x:point.x,z:point.z,yaw:voyage?pi:yaw,angle:voyage?0:heading});

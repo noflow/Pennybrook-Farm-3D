@@ -144,7 +144,7 @@ function supplyPanel(status='',bulk=1){
    farm.coins-=cost;farm.stock[i]+=qty;saveFarm();supplyPanel('+'+qty+' '+s.name.toLowerCase()+(qty===1?' seed':' seeds'),bulk)
   },farm.coins<cost)
  });
- option('wheat','Crop guide','All 16 crops and when to buy them',()=>husbandry.guide());
+ option('wheat','Crop guide','All 21 crops and when to buy them',()=>husbandry.guide());
  counterLink(2);
  option('home','Walk home','Return to the farm',()=>goTo('farm'))
 }
@@ -184,6 +184,7 @@ function toolsPanel(status=''){
  machinery.shopLink();
  machinery.tradeLink();
  machinery.wideLink();
+ option('tractor','Country equipment','Used machinery, rentals and financing',()=>farmworks.dealer());
  option('tractor','Farm services','Sprayer, pivot, snowplow and garage',estate.office);
  boatLink();
  option('horse',myHorse()?'Your horse':'Horses  ·  '+horsePrice+' coins',myHorse()?horseName()+'  ·  Your stable':'Meet Maple, Pepper and Sunny',horseShop);

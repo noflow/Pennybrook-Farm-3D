@@ -6,7 +6,7 @@ const fields=[
  {name:'Meadow field',x:-14.409,z:3.43,price:95},
  {name:'West field',x:-14.409,z:-1.347,price:160}
 ];
-const fieldPaint=['#137865','#ad5837','#38669c','#84538c','#a84461','#99621c','#487953','#a69040','#207691','#975260'];
+const fieldPaint=['#137865','#ad5837','#38669c','#84538c','#a84461','#99621c','#487953','#a69040','#207691','#975260','#7e6b27','#427278','#985047'];
 function fieldLabel(id){
   const color=fieldPaint[id];
   const panel=document.createElement('canvas');panel.width=128;panel.height=112;

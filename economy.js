@@ -3,7 +3,7 @@
 // bulletin all use the same event boundaries and the same rounded amounts.
 const trading=(()=>{
  const favourites=[
-  [0,3,8,14], [1,4,9,15], [2,5,10,12], [7,6,11,13]
+  [0,3,8,14,17], [1,4,9,15,20], [2,5,10,12,16], [7,6,11,13,18,19]
  ];
  const reasons=[
   'The picnic baskets at Clover Café need fresh spring vegetables.',

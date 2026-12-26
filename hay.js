@@ -32,6 +32,7 @@ const haymaking=(()=>{
  const words=n=>n+(n===1?' bale':' bales');
  function available(f,id){
   const stage=tools.indexOf(id);
+  if(stage===2&&farm.country?.cargo.length)return [];
   return f.ids.filter(i=>ready(i)===stage).slice(0,stage===2?4-data.load:4)
  }
  const next=f=>data.load===4?'':tools.find(id=>available(f,id).length);
@@ -48,13 +49,14 @@ const haymaking=(()=>{
   const stage=tools.indexOf(id);
   if(stage<0||ready(i)!==stage||stage===2&&data.load>=4)return false;
   r.stage=stage+1;
+  if(stage===0){delete r.tedded;delete r.raked}
   if(stage===0)r.due=farm.day+3;
-  if(stage===2)data.load++;
+  if(stage===2){data.load++;if(r.raked)data.bonus=(data.bonus||0)+1}
   return true
  }
  function unload(){
   const n=data.load;
-  data.loft+=n;data.load=0;saveFarm();return n
+  data.loft+=n+(data.bonus||0);data.bonus=0;data.load=0;saveFarm();return n
  }
  function feed(back){
   option('hay',served()?'Meadow hay served':'Serve a hay bale',words(data.loft)+' in loft · +1 item per adult with water today',()=>{
@@ -175,7 +177,7 @@ const haymaking=(()=>{
   return {cargo,discs,reel,press,wheels}
  }
  // Meadow visuals are built once per stage and shared between rows.
- function patch(stage,age){
+ function patch(stage,age,form){
   const g=group(null),rng=brushSeed(824+stage);
   const fresh=stage===0,sprouts=stage===3&&age>0;
   const h=fresh?.876:sprouts?.214*age:.113;
@@ -196,7 +198,11 @@ const haymaking=(()=>{
   if(stage===1){
    for(let i=0;i<20;i++){
     const z=-2.27+i*.24;
-    oval(g,i%3?0xf2bf38:0xedac24,0,.266,z,1.34+rng()*.33,.61,.594,7);
+    if(form===1){
+     for(let j=-2;j<=2;j++)oval(g,0xffe586,j*.85+rng()*.3,.18,z,.94,.37,.49,6);
+     continue
+    }
+    oval(g,form===2?0xffdd68:i%3?0xc3b736:0xb1aa24,0,.266,z,(form?1.68:1.18)+rng()*.33,form?.8:.5,.594,7);
     for(let j=0;j<5;j++){
      const x=(rng()-.5)*1.229;
      const straw=shape(g,cube,j%2?0xffda54:0xffe989,x,.585-.41*x*x,z,.068,.079,.584);
@@ -208,8 +214,8 @@ const haymaking=(()=>{
   bake(g,false);return g.children[0]
  }
  function drawRow(a,i){
-  const stage=ready(i),age=stage===3?Math.max(0,3+farm.day-data.rows[i].due):0,key='hay'+stage+'-'+age;
-  if(!a.tiles.has(key))a.tiles.set(key,patch(stage,age));
+  const stage=ready(i),age=stage===3?Math.max(0,3+farm.day-data.rows[i].due):0,form=stage===1?(data.rows[i].raked?2:data.rows[i].tedded?1:0):0,key='hay'+stage+'-'+age+'-'+form;
+  if(!a.tiles.has(key))a.tiles.set(key,patch(stage,age,form));
   a.hay.rows[i]?.removeFromParent();
   const mesh=a.hay.rows[i]=a.tiles.get(key).clone();
   mesh.position.set(meadows[Math.floor(i/4)].x,0,center(i));

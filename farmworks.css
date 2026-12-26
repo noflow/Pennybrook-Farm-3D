@@ -1,0 +1,15 @@
+.fwMap{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:5px;padding:9px;background:#dbebc9;border:2px solid #adc994;border-radius:18px;margin:8px 0 14px}
+.fwMap button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:53px;padding:4px 1px;color:#234c42;font:800 clamp(10px,2.45vw,12px)/1.1 system-ui;background:#ecf6da;border:1px solid #b8d396;border-bottom-width:3px;border-radius:11px;cursor:pointer}
+.fwMap span{max-width:100%;overflow-wrap:anywhere}
+.fwMap[style*="--n: 3"] button:nth-child(9){margin-bottom:5px}
+.fwMap[style*="--n: 3"] button:nth-child(n+10){border-color:#91bbb3}
+.fwMap .ico{width:26px;height:26px;margin:0}
+.fwMap .tree{background:#b1d598}.fwMap .field,.fwMap .stump{background:#f7d1a0;border-color:#cba26d}.fwMap .rock,.fwMap .taken{background:#dce9e9;border-color:#a8bcc6}
+.fwMap .selected,.fwMap button:active{background:#ffe69a;border-color:#dfab40}
+.fwMap button:focus-visible{outline:3px solid #036f63}
+.fwBill,.fwStat{margin:8px 0;padding:12px;background:#fff9e6;border:1px solid #dfd7b1;border-radius:13px;font-size:14px;color:#28453c}
+.fwBill{display:grid;grid-template-columns:1fr auto;gap:7px}
+.fwBill b{text-align:right;font-variant-numeric:tabular-nums}
+.fwStat>div{height:10px;border-radius:9px;background:#e6e7d6;margin-top:5px;overflow:hidden}
+.fwStat i{display:block;border-radius:9px;height:100%}
+@media(max-width:480px){.fwMap{gap:3px;padding:4px}}

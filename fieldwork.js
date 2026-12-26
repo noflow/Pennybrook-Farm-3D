@@ -9,7 +9,7 @@ const fieldwork=(()=>{
  function power(a){
   const i=nearCell(a);
   const snow=d.snow&&i!=null&&!d.cleared.includes(i)&&a.utility!=='snow';
-  return (!d.fuel ? .32 : 1)*(1-.003*d.wear)*(1-.0016*d.dirt)*(mud()&&i!=null?.78:1)*(snow?1-.11*d.snow:1)
+  return south.traction(a.p)*(!d.fuel ? .32 : 1)*(1-.003*d.wear)*(1-.0016*d.dirt)*(mud()&&i!=null&&!south.drained(i)?.78:1)*(snow?1-.11*d.snow:1)
  }
  function nearCell(a){
   const f=plot(a,a.p);
@@ -51,6 +51,7 @@ const fieldwork=(()=>{
   return a.holdings.some(h=>ray.intersectObject(h.mesh,false).length)
  }
  function blocked(a,x,z){
+  if(south.blocked(a,x,z))return true;
   if(z<52||!a.holdings.length)return false;
   const margin=a.driving?1.4:.47;
   return a.holdings.some(b=>Math.abs(x-b.x)<b.half+margin&&Math.abs(z-b.z)<3.2+margin)
@@ -153,7 +154,7 @@ const fieldwork=(()=>{
    if(d.works[id])a.features['h'+id]??=farmsteadModel(a,id,false);
    if(d.plants[id])a.features['f'+id]??=farmsteadModel(a,id,true)
   }
-  if(blocked(a,a.p.x,a.p.z))a.p.z=a.p.z<66?51.6:80.8;
+  if(a.p.z<81&&blocked(a,a.p.x,a.p.z))a.p.z=a.p.z<66?51.6:80.8;
   if(!a.gear)return;
   a.gear.visible=!m.usingCombine;
   a.lights.visible=!!kit.lights&&!kit.dark;
@@ -171,6 +172,7 @@ const fieldwork=(()=>{
   a.ops.halt();a.utility=null;a.ops.paint();saveFarm();a.ops.notice(msg,4)
  }
  function action(a){
+  if(a.utility==='country')return farmroutes.action(a);
   const f=a.serviceField,kind=a.utility;
   if(kind==='wash')return;
   if(kind==='stock')return a.ops.trip([V(10,0,a.p.z),V(10,0,-24),V(-11,0,-24)],'Sunny Barn',()=>unload(a));
@@ -236,7 +238,7 @@ const fieldwork=(()=>{
   }
  }
  function consume(distance){
-  d.fuel=Math.max(0,d.fuel-distance*.079);d.wear=Math.min(100,d.wear+distance*.024);
+  d.fuel=Math.max(0,d.fuel-distance*.079);d.wear=Math.min(100,d.wear+distance*(farmworks.d.sites.shed?.018:.024));
   d.dirt=Math.min(100,d.dirt+distance*(mud()?.27:.072))
  }
  return {sync,mount,clear,action,power,tick,consume,buildingHit,blocked}

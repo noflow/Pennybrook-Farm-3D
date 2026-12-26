@@ -3,9 +3,10 @@
 // The market reads the bag and silos separately. Contracts keep their own quotes.
 const silos=(()=>{
  const data=farm.silos??={level:1,grain:{}};
- const grain=[7,2,9,12,13,14,15],sizes=[48,120,240],costs=[240,480];
+ const grain=[7,2,9,12,13,14,15,17],sizes=[48,120,240],costs=[240,480];
  const units=i=>sizes[i]-(sizes[i-1]||0);
- const capacity=()=>sizes[data.level-1];
+ const extraSpace=()=>farm.country?.sites.silo?80:0;
+ const capacity=()=>sizes[data.level-1]+extraSpace();
  const used=()=>Object.values(data.grain).reduce((n,v)=>n+v,0);
  const free=()=>capacity()-used();
  const summary=()=>used()+' / '+capacity()+' stored';
@@ -154,7 +155,7 @@ const silos=(()=>{
   }
   if(inTown()&&n)option('coin','Sell all stored grain','Review '+n+' grain · '+worth()+' coins',reviewAll).classList.add('acresLink');
   returnLink();
-  if(data.level<3)option('build','Build silo '+(data.level+1)+' · '+costs[data.level-1]+' coins','Increase total storage to '+sizes[data.level]+' grain',upgrade);
+  if(data.level<3)option('build','Build silo '+(data.level+1)+' · '+costs[data.level-1]+' coins','Increase total storage to '+(sizes[data.level]+extraSpace())+' grain',upgrade);
   if(!machinery.active)option('tractor','Visit grain silos','Walk to the west end of Broad Acres',()=>machinery.visit('silo'));
   else if(!machinery.atSilo())option('tractor','Visit grain silos','Go to the west end of the farmstead',()=>machinery.journey('silo'));
   else option('sprout','Back to fields','Return to your selected field',machinery.backToField)
@@ -163,7 +164,7 @@ const silos=(()=>{
   const level=data.level,cost=costs[level-1];
   if(!cost)return;
   dialog('Build silo '+(level+1),'silo','farmBook siBook');
-  note('Add '+(sizes[level]-capacity())+' spaces at Broad Acres. The new total will be '+sizes[level]+'. All your grain stays in storage.');
+  note('Add '+(sizes[level]-sizes[level-1])+' spaces at Broad Acres. The new total will be '+(sizes[level]+extraSpace())+'. All your grain stays in storage.');
   option('coin','Build for '+cost+' coins',farm.coins+' coins in your bag',()=>{
    if(level!==data.level||farm.coins<cost)return;
    if(!commit([[data,'level',1]],-cost))return open(failed);

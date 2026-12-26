@@ -211,6 +211,17 @@ Open **Farm bag → Farm office** in the valley or tap the field name in Broad A
 - **Land & factories** sells Willow Bank and Alder Vale. Build a second farmstead for a fuel discount at Willow or a water tower at Alder. Add the oil press for soy or canola oil and the mill for barley malt or rolled oats. Four crops make three packs overnight. Collect them here and sell them at Harvest Market.
 - **Staff** manages paid chores across all holdings. The Wages page includes Rowan. **Farm show** accepts one animal or one crop per season. Friendship, care and crop quality improve your chances. Showing an animal keeps it in your herd. A crop entry uses one item.
 
+## South Plains and the country equipment update
+
+Use **Farm bag → Farm office** to reach six new pages. In Broad Acres, tap the field name and choose the office. You can steer each driving job with the stick or use **Auto work** or **Auto drive**. Tap **Stop** to take over. Tap the job name and **Finish job** to keep your progress. The farm clock runs again when you return to the valley.
+
+- **Forage yard**. Mow a meadow, turn grass with a tedder, then rake for double feed. Use a square or round baler. Wrap round hay for silage. The Amber and Summit combines leave straw after harvesting wheat, barley or oats. Plowing puts straw back into the soil. To save it for bedding, bale it first. Use **Load & stack bales** with a loader and hay trailer to pick up four at a time. Haul to Sunny Barn or a hay shed. Wrapped bales ferment overnight.
+- **Specialty crops**. Choose hardy or high-yield seeds before planting. Try a potato or beet harvester, chop ripe corn for silage, grow perennial grapes on trellises, or plant spare seeds in a greenhouse throughout winter. A power station adds four beds. Adding water and power together gives an extra greenhouse growth stage every second night.
+- **Animal health**. Check animals individually, feed, brush and treat them. Rotate the herd so grazed grass can grow back. Stock seven hay portions and turn on winter feeding for a full season. Lay straw bedding and use manure or slurry on fields. Each breed can enter one championship per season.
+- **Transport**. Load four crates of a crop or one finished product per pallet. Move warehouse stock with a forklift or loader forks. A pickup carries two pallets and a box truck carries six. Drive to the south town gate to sell. The Willow oil press accepts soybeans and canola. The Alder grain mill accepts barley and oats. Milk, fuel and equipment each have dedicated routes. A bigger tractor and a combine unlock heavier low-bed deliveries.
+- **South Plains**. Buy land, cut trees, dig stumps and remove rocks. Tap grass to add three plots. Restore empty plots to grass to change the outline. Drainage protects a parcel from storms. The building planner has 18 lots along two roads. Place one of each building and move it for free. Gravel makes driving faster.
+- **Farm business**. Compare the rotating used inventory with new machines, one-day rentals, seven-day leases and financing. Bank loans have a fixed 8% fee. Payments wait if you run out of coins. Storm insurance pays for new storm damage. Acquire three neighbouring businesses for daily income. Reports cover seven-day months. The million-coin challenge counts cash after debt.
+
 ## Tractors and Broad Acres
 
 - Visit **Copper Tools → Tractors & attachments** in town. The Rowan tractor costs 180 coins. The plow costs 25, seed drill 45, harvester 75 and spreader 55. Each purchase stays with your farm.
@@ -235,7 +246,7 @@ Tap the green field name in Broad Acres and choose **Buy land**. Pick a field to
 | Home, Cottage, Meadow and West | 18 each | 90 coins | 150 coins | 30 each |
 | Foxglove Flat and Sunset Ridge | 36 each | 180 coins | 300 coins | 60 each |
 
-With a tractor, plow, seed drill, harvester and irrigation, you can open **Foxglove Flat** for 240 coins, then **Sunset Ridge** for 360. The original six fields expand to 240 plots. Willow Bank and Alder Vale add up to 120 more plots, for a maximum of 360. At Clover Seeds, tap **Buying** to cycle through seed packs, including quantities that match your field sizes.
+With a tractor, plow, seed drill, harvester and irrigation, you can open **Foxglove Flat** for 240 coins, then **Sunset Ridge** for 360. The original six fields expand to 240 plots. Willow Bank and Alder Vale add up to 120 more plots, and the South Plains add 180 for a maximum of 540. At Clover Seeds, tap **Buying** to cycle through seed packs, including quantities that match your field sizes.
 
 ### Wide attachments
 
@@ -272,7 +283,7 @@ Open **Copper Tools → Machinery & trade-ins** in town. Tap the next model to p
 
 ## Grain silos and daily prices
 
-Every farm starts with a free **48-unit silo** at the west end of Broad Acres. Wheat, corn, sunflowers, soybeans, canola, oats and barley share the space. Build a second silo for 240 coins to hold 120 units in total, then a third for 480 coins to hold 240. Stored grain keeps its grade overnight.
+Every farm starts with a free **48-unit silo** at the west end of Broad Acres. Wheat, corn, sunflowers, soybeans, canola, oats, rice and barley share the space. Build a second silo for 240 coins to hold 120 units in total, then a third for 480 coins to hold 240. Stored grain keeps its grade overnight.
 
 - **Unload a trailer.** Tap **Grain → Haul to grain silos** for a guided delivery. To drive yourself, choose **Tow it myself**, steer onto the blue marks by the silos and tap **Store**. You earn 3 coins per unit unloaded. If the silos fill up, the rest stays on the trailer. Sunny Barn's yellow marks still deliver to your bag.
 - **Manage your harvest.** Open **Farm bag → Crop prices & silos → Storage**. Pick a crop, grade and quantity to store or take out. Take grain out for cooking, milling or filling regular orders. Harvest contracts can use grain straight from storage.
@@ -462,7 +473,7 @@ Tap a pasture animal or choose **Backpack → Visit the barn → Animal care**. 
 
 ## A year in the valley
 
-Tap the clock for weather and the village calendar. Each season lasts seven days. Clover Seeds offers spring radishes, peas, oats and canola, summer strawberries, sunflowers and soybeans, autumn pumpkins, potatoes and barley, and winter cabbages and leeks alongside carrots, tomatoes, corn and wheat. You keep unused seeds. Rain and storms water crops automatically. Snow still needs watering.
+Tap the clock for weather and the village calendar. Each season lasts seven days. Clover Seeds offers spring radishes, peas, oats, canola, rice and grapes, summer strawberries, sunflowers, soybeans, cotton and sugarcane, autumn pumpkins, potatoes, sugar beets and barley, and winter cabbages and leeks alongside carrots, tomatoes, corn and wheat. You keep unused seeds. Rain and storms water crops automatically. Snow still needs watering.
 
 - **Fishing** — Choose **Backpack → Willow Bend**. Pick Lily Cove, Deep Water or The Reeds. Cast in green, hook when the float dips, then hold to reel and release before the line goes red. Return to the same waters to resume an unfinished catch that day.
 - **Fish portraits** — Tap a fish in either journal to see it swim. Use the arrows to browse the other species. Previewing a fish leaves your catch record untouched. The Megalodon casts a shadow before it bites, then breaches and lunges with its three pulls. Reduced motion keeps the artwork still.

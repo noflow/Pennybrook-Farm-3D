@@ -21,7 +21,7 @@ function createFleet(kit){
  const keys={tractor:'tractorTier',header:'headerTier',wagon:'wagon'};
  const level=k=>kit[k]?kit[keys[k]]||1:0;
  const current=k=>catalog[k][level(k)];
- const grain=silos.grain,grainName='all seven grain crops';
+ const grain=silos.grain,grainName='all eight grain crops';
  const count=()=>Object.values(kit.grain||{}).reduce((a,b)=>a+b,0);
  const capacity=()=>current('wagon')?.[3]||0;
  const fee=()=>count()*3;

@@ -199,7 +199,7 @@ const soilCare=(()=>{
   const passes=elm(content,'div','scTabs scPasses','');
   for(let l=0;l<f.passes;l++)btn(passes,l===lane?'chosen':'','Strip '+(l+1),()=>book(f,'',l)).setAttribute('aria-pressed',String(l===lane));
   const grid=elm(content,'div','scGrid','');
-  for(const i of ids.slice(lane*f.size,(lane+1)*f.size).reverse()){
+  for(const i of machinery.strip(f,lane).reverse()){
    const b=bed(i),s=state(i),name=b?seeds[b.id].name:machinery.tilled(i)?'Plowed':'Empty';
    const tile=btn(grid,'scTile g'+grade(i)+(weeds(i)?' scWeeds':''),'<span><b>#'+(i+1)+'</b>'+icon(weeds(i)?'weed':b?artwork(b.id,grade(i)):'earth')+'</span><strong>'+name+'</strong><small>'+moisture(b)+' · '+s.n+'</small>'+meter(s.n)+'<em>'+flag(i)+'</em>',()=>inspect(i));
    tile.dataset.soil=i;tile.setAttribute('aria-label','Inspect plot '+(i+1)+', '+name+', '+moisture(b)+', '+s.n+' nutrients, '+flag(i))
@@ -215,7 +215,7 @@ const soilCare=(()=>{
   const s=state(i),b=bed(i),g=grade(i),f=fieldFor(i);
   const name=b?seeds[b.id].name:machinery.tilled(i)?'Plowed soil':'Empty soil';
   dialog('Plot '+(i+1),'earth','farmBook soilBook');
-  const back=()=>book(f,'',Math.floor(f.ids.indexOf(i)/f.size)),again=m=>{if(plotsAtHome(i))drawBed(i);machinery.soilChanged(i);inspect(i,seed,m)};
+  const back=()=>book(f,'',machinery.laneOf(i)),again=m=>{if(plotsAtHome(i))drawBed(i);machinery.soilChanged(i);inspect(i,seed,m)};
   elm(content,'div','scHead',icon(b?artwork(b.id,g):'earth')+'<div><strong>'+name+'</strong><small>'+f.name+' · '+moisture(b)+(b&&!ready(b)?' · '+b.age+'/'+seeds[b.id].days+' nights':'')+'</small></div>');
   if(msg)hint(msg);
   if(b&&!ready(b)){

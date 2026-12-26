@@ -103,7 +103,7 @@ const farmstead=(()=>{
  };
  function sightline(a){
   const v=a.view;
-  subject.value.set(a.p.x,a.driving?1.34:1,a.p.z,!v.cab&&(v.orbit||v.yaw)?(a.driving?2.85:1.29):0)
+  subject.value.set(a.p.x,a.driving?1.34:1,a.p.z,!v.cab&&(v.orbit||v.yaw||a.p.z>124)?(a.driving?2.85:1.29):0)
  }
  // Only one farmstead is rendered at a time. Keep the fading canopy
  // independent from the shared opaque material used for the rest of the farm.
@@ -371,7 +371,7 @@ const farmstead=(()=>{
     const length=dist(p,target);
     if(length<.08){
      if(animal.step++)animal.wait=1.8+3.2*rng();
-     target.set(x+w*(rng()*1.84-.92),.035,z+(pen==='hen'?.61:0)+d*(rng()*1.74-.87));
+     target.set(x+w*(farmlife.pastureSide(pen)+rng()*.84-.42),.035,z+(pen==='hen'?.61:0)+d*(rng()*1.74-.87));
     }else{
      const angle=Math.atan2(target.x-p.x,target.z-p.z);
      root.rotation.y=nearAngle(root.rotation.y,angle,1-Math.exp(-dt*(hen?6:3.8)));
@@ -435,7 +435,7 @@ const farmstead=(()=>{
   return p.x> -4.04?'hen':'barn'
  }
  function limit(p,x,z,driving,parking){
-  x=clamp(x,-49.8,89);z=clamp(z,-51.6,89);
+  x=clamp(x,-49.8,89);z=clamp(z,-51.6,205);
   if(z< -26.85&&x>56){
    if(p.z>=-26.85)return [x,-26.85];
    x=56

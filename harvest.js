@@ -12,7 +12,7 @@ const harvest=(()=>{
  function fits(i,fleet,manual){
   const id=machinery.plantAt(i).id;
   if(!fleet.combined()||kit.directGrain||!fleet.isGrain(id))return true;
-  const amount=1+Number(kit.headerTier===3||!!kit.halfGrain)+Number(manual&&farm.fullHarvests>0)+Number(husbandry.bonus(i,id))+Number(soilCare.grade(i)===2);
+  const amount=1+farmworks.extra(machinery.plantAt(i))+Number(kit.headerTier===3||!!kit.halfGrain)+Number(manual&&farm.fullHarvests>0)+Number(husbandry.bonus(i,id))+Number(soilCare.grade(i)===2);
   return count()+amount<=size()
  }
  function move(fleet,amount,bag=false){
