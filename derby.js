@@ -90,7 +90,7 @@ function careHorse(job){
 }
 let race=null,course=null,derbyStop;
 function raceBooth(){
- const g=group(scene,19.21,0,1.12);
+ const g=group(scene,19.21,0,7.4);
  const hut=group(g);
  for(const s of [-1,1]){
   box(hut,timber,s*1.07,1.5,0,.125,3,.125);
@@ -105,9 +105,9 @@ function raceBooth(){
  tube(hut,0xffc32a,0,1.668,0,.264,.101,.444);tube(hut,0xe98724,0,1.38,0,.063,.221,.23);
  for(const s of [-1,1])ring(hut,0xffcb41,.235*s,1.69,0,.115,.029);
  bake(hut);board(g,'DERBY',0,.687,0,1.99,.68,0x196b68,'DERBY',.85);
- block(19.21,1.12,2.36,.8);
- derbyStop=spot('derby',19.23,-.04,1.61,2.71);derbyStop.placeName='Pennybrook Derby';
- derbyStop.anchor={x:19.21,z:1.12};derbyStop.model=g;hideable(g,19.21,1.12,2.46,1.08,3.02)
+ block(19.21,7.4,2.36,.8);
+ derbyStop=spot('derby',19.23,6.24,1.61,2.71);derbyStop.placeName='Pennybrook Derby';
+ derbyStop.anchor={x:19.21,z:7.4};derbyStop.model=g;hideable(g,19.21,7.4,2.46,1.08,3.02)
 }
 function derbyPanel(){
  dialog('Pennybrook Derby','raceFlag','kit outing');

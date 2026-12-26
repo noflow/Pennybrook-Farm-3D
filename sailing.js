@@ -270,6 +270,7 @@ function seaView(dt){
 function sailFrame(dt){
  steerBoat(dt);
  if(!voyage)return;
+ districts.focus(pos);
  const walking=voyage.isle,t=quietMotion.matches?0:clock;
  shoreMotion(clock);
  hero.root.rotation.set(0,heading,0);

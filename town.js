@@ -17,7 +17,7 @@ const townCentre=townPoint(0,5.65);
 const exterior={places,blockers,people:[]};
 const doors={},sprays=[],streetLights=[],hands=[];
 let room=null,world,activePeople=exterior.people;
-const inTown=()=>!room&&pos.x>17;
+const inTown=()=>!room&&pos.x>=riverX(pos.z);
 function boardPaint(text,paint){
  const c=document.createElement('canvas');c.width=512;c.height=128;
  const ctx=c.getContext('2d');ctx.fillStyle='#'+paint.toString(16).padStart(6,'0');ctx.fillRect(0,0,512,128);
@@ -79,8 +79,8 @@ function awning(g,width,y,z,color){
  }
 }
 function storeFront(data,i){
- const x=(i-1)*6.18,{paint,light,wall}=data;
- const pt=townPoint(x,-6.3),house=group(scene,pt.x,0,pt.z),p=group(house);
+ const x=(i-1)*9.65,{paint,light,wall}=data;
+ const pt=townPoint(x,-11),house=group(scene,pt.x,0,pt.z),p=group(house);
  house.rotation.y=-pi/2;
  const top=i===1?4.92:4.04;
  box(p,wall,0,top/2,0,5.73,top,4.3);box(p,paint,0,.287,0,5.79,.574,4.37);
@@ -133,7 +133,7 @@ function storeFront(data,i){
  }
  bake(p);hangDoors(house,data.id,2.419,paint,light);board(house,data.name.toUpperCase(),0,3.653,2.462,3.28,.863,paint);
  hideable(house,pt.x,pt.z,4.51,5.9,top+1.32);block(pt.x,pt.z,4.57,5.82);
- const door=townPoint(x,-3.21);
+ const door=townPoint(x,-7.91);
  doors[data.id]=spot(data.id,door.x,door.z,1.57,1.45)
 }
 function signpost(x,z,angle,label){
@@ -233,14 +233,14 @@ function town(){
  }
  bake(g);
  // Move the orchard tree behind the shops and preserve its regrowth timer.
- tree(36.16,-10.33,1.31);
- const oak=forest.find(t=>t.anchor.x===36.16&&t.anchor.z===-10.33);
+ tree(42.16,-10.33,1.31);
+ const oak=forest.find(t=>t.anchor.x===42.16&&t.anchor.z===-10.33);
  if(oak)oak.key='tree:18.950,-11.000';
  for(let [x,z,s] of [[18.88,3.6,1.41],[23.1,-12.79,1.13],[23.37,4.85,1.11],[15.182,-.28,.847]])tree(x,z,s);
  const rim=group(scene);
  for(let i=0;i<23;i++){
   let x=between(17,38),z=i%2?between(-30.9,-14.47):between(7,23);
-  x=x<26?15.236:63.4;
+  x=x<26?15.236:74.4;
   for(let j=0;j<3;j++)tube(rim,[0x418658,0x53a465,0x76b858][j],x,1.213+j*1.29,z,.045,1.977-.28*j,3.008,8)
  }
  bake(rim,false,backdrop);

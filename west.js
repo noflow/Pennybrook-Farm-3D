@@ -1,6 +1,6 @@
 'use strict';
 // The new loop joins the original valley on both sides of the campsite.
-const westLimit=-91.5;
+const westLimit=-106.5;
 const westDecor=['lilyBowl','glowCap','windFlower'];
 const trailIcons=['frog','tent','bee','fish','glowCap','windFlower'];
 const trailViews=[[-21,-35.4,2.1],[-46.36,-4.3,2.41],[-19,28.65,2.41],[-68,-20.8,1.46],[-83,-5.6,3.84],[-65,22.4,3.38]];

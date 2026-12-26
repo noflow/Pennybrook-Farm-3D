@@ -4,6 +4,17 @@
 
 A third-person farm for touch screens and desktop browsers. Start with six garden plots, a small watering can, a few seed packets and Biscuit the puppy. Tap **Menu → Outfit** to design your farmer.
 
+## Connected valley maps
+
+Walk east over the river bridge to reach Pennybrook Town. You can see the clock tower from the farm and the barn on your way home. Keep steering or let a map route take you across. The local map changes at the crest of the bridge without stopping you.
+
+- Walk between the shops and follow the East Farms sign to Oak Forge. The north gate leads to Clover Hill and Sunseed. The south gate leads to Minnow Pond and Berrybank.
+- Explore the garden pavilion behind the shops, the woodland shelter west of Bramble Wood and the sandy cove west of Shell Beach. There are thirteen shells to find each day.
+- Tap the mini-map to see the local area. Pick **Valley** for the full map. Tap a pin, a place in the list or an open path to travel.
+- The Farmstead gate shows the other side of the road. Keep moving under the arch to switch to the larger machinery scale at Broad Acres.
+
+Outdoor district roots share world coordinates. Terrain tiles, roads and scenery are attached ahead of the player and retired beyond the fog. A single clock, walker and save stay active across the valley. Broad Acres keeps its own camera and a small, throttled view through its gate. Interiors and sea voyages retain their own entrance actions.
+
 ## Farm hub
 
 Open **Menu → Farmstead → Farm hub** in the valley, or **Field map → Farm office → Farm hub** in Broad Acres. The new tools stay inside these menus. In a full-screen activity, tap the score to pause and change difficulty, or × to leave. The clock and crew pause while an activity or menu is open.
@@ -180,7 +191,7 @@ The boat, pier and freshwater spots share a daily limit. If you leave a line out
 
 ## Visit friends’ farms
 
-Choose **Farms** on the valley map or open **Menu → Town → Neighbours → Farms**. Tap a farm to walk there. The roads from the north and south town gates join the eastern lane. Tap a cottage door to enter. Use the doormat or **Exit** to leave.
+Choose **Farms** on the valley map or open **Menu → Town → Neighbours → Farms**. Tap a farm to walk there. All three town gates join the eastern lane. Tap a cottage door to enter. Use the doormat or **Exit** to leave.
 
 | Neighbour | Farm | Jobs in the yard | Jobs at the cottage table |
 | --- | --- | --- | --- |

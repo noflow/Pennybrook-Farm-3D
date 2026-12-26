@@ -122,7 +122,7 @@ const inspections=(()=>{
    if(dist(pos,s)>22)continue;
    const shop=['seeds','tools','produce'].includes(id);
    const home=id==='home',barn=id==='barn',site=home?homeSite:barn?barnSite:null;
-   const X=site?.x??(shop?32.26:s.x),z=site?.z??(shop?s.z:s.z-(s.face||1)*2.64);
+   const X=site?.x??(shop?s.x+3.09:s.x),z=site?.z??(shop?s.z:s.z-(s.face||1)*2.64);
    const p=hit(X,barn?3:2.56,z,shop?4.74:6.1,barn?6:5.12,shop?5.91:4.84);
    if(!p)continue;
    const cover=occluders.find(o=>Math.abs(o.x-X)<.38&&Math.abs(o.z-z)<.38);

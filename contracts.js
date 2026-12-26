@@ -10,8 +10,8 @@ const deliveries=(()=>{
  const rank=()=>ranks.filter(([n])=>book.rep>=n).at(-1);
  const placesInfo=[
   {id:'orderBoard',name:'Delivery board',icon:'orders',x:18.58,z:-1.47,dir:-1,paint:0x247864},
-  {id:'cafe',name:'Clover Café',icon:'cafe',x:28.47,z:-12.46,dir:1,paint:0xb94943},
-  {id:'bistro',name:'Willow Bistro',icon:'bistro',x:28.49,z:5.22,dir:-1,paint:0x216f73}
+  {id:'cafe',name:'Clover Café',icon:'cafe',x:29.7,z:-16.8,dir:1,paint:0xb94943},
+  {id:'bistro',name:'Willow Bistro',icon:'bistro',x:30.1,z:9.1,dir:-1,paint:0x216f73}
  ];
  const customers=[...villagers.map((v,i)=>({id:'pal'+i,name:v.name,icon:portraitKey(i),type:'Neighbour',pal:i})),
   ...placesInfo.slice(1).map(v=>({...v,type:'Restaurant'})),

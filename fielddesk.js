@@ -244,8 +244,8 @@ const fieldDesk=(()=>{
   })
  }
  const locations=[72,62,50,25];
- function refreshYard(){
-  const a=machinery.zone;if(!a?.road)return;
+ function refreshYard(a=machinery.zone){
+  if(!a?.road)return;
   const old=a.road.yard;
   if(old){old.removeFromParent();a.batched=a.batched.filter(o=>o!==old);old.children[0]?.geometry.dispose()}
   const g=a.road.yard=group(a.scene),wall=0x247f71,roof=0x355264,trim=0xffedc3;
@@ -316,5 +316,5 @@ const fieldDesk=(()=>{
    door.scale.y=mix(door.scale.y,near?.015:1,1-Math.exp(-dt*6));door.visible=door.scale.y>.035
   }
  }
- return {open,detail,office,names,plan,agenda,today,schedule,launch,crew,design,yard,shutters,summary,rename}
+ return {open,detail,office,names,plan,agenda,today,schedule,launch,crew,design,refreshYard,yard,shutters,summary,rename}
 })();

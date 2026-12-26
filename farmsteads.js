@@ -4,7 +4,7 @@ function farmRoads(){
  const oldSeed=randomSeed;
  for(const f of friendFarms){
   const {x,z,dir,gate,accent}=f;
-  const entry=f.id<2?gate-dir*2:f.id===4?3.7:f.id===2?-14.75:7.37;
+  const entry=f.id<2?gate-dir*2.4:f.id===4?3.7:f.id===2?-21.4:13.4;
   trail([[x,entry],[x,z+dir*5],[x,z+2*dir],[x,z-2.1*dir]],1.96,.027);
   for(const side of [-1,1]){
    trail([[x,z+dir*2],[x+side*1.79,z+dir*2],[x+side*3.162,z+dir*1.34]],1.29,.031);
@@ -17,17 +17,16 @@ function farmRoads(){
   }
   if(f.id<2){
    fence([17,gate],[17,z-7.94*dir],11,honey,true);
-   fence([37.5,gate-3.68*dir],[37.5,z-7.94*dir],9,honey,true);
-   fence([17,z-7.94*dir],[61,z-7.94*dir],28,honey,true)
+   fence([46,gate-4.2*dir],[46,z-7.94*dir],9,honey,true);
+   fence([17,z-7.94*dir],[72,z-7.94*dir],36,honey,true)
   }
  }
- for(const z of [-14.75,7.37])trail([[26,z],[37.5,z],[40.65,z],[51,z]],1.88,.018);
- trail([[40.65,-14.75],[40.65,-5.6],[40.65,7.37]],1.92,.021);
- trail([[40.65,3.7],[45,3.7],[51,3.7]],1.79,.023);
- fence([61,-30.94],[61,23.84],35,honey,true);
- block(37.5,-3.65,.14,20.45);
- for(const z of [-13.51,5.93])fence([43,z],[61,z],12,honey,true);
- for(let i=0;i<27;i++)tree(41+i%11*2.1,i<11?-33.4: i<22?27:30,between(.99,1.57),i%3!==1,false);
+ for(const z of [-21.4,13.4])trail([[26,z],[46,z],[49,z],[61,z]],2.24,.018);
+ trail([[49,-21.4],[49,-5.6],[49,13.4]],2.21,.021);
+ trail([[49,3.7],[55,3.7],[61,3.7]],2.04,.023);
+ fence([72,-37.94],[72,30.94],44,honey,true);
+ for(const z of [-19,11])fence([53,z],[72,z],12,honey,true);
+ for(let i=0;i<27;i++)tree(51+i%11*2.1,i<11?-41.4: i<22?34:37,between(.99,1.57),i%3!==1,false);
  randomSeed=oldSeed
 }
 function farmCottage(f){
@@ -193,7 +192,7 @@ function buildFarmsteads(){
   f.help.anchor={x:bedX,z:bedZ-dir*1.097};f.help.placeName=f.name;
   f.extra=spot('helpFarm',x+4.78*dir,z+(id===1?2.49:1.33)*dir,.91,1.14,id);
   f.extra.anchor={x:x+4.78*dir,z:z+(id===1?1.44:.17)*dir};f.extra.placeName=f.name;
-  const root=group(scene,x,0,z);root.rotation.y=dir<0?pi:0;
+  const root=group(scene,x,0,z);root.rotation.y=dir<0?pi:0;root.userData.street=true;
   const p=group(root);
   box(p,timber,1.88,.85,1.561,.129,1.651,.144);
   board(root,f.name.toUpperCase(),1.88,1.494,1.561,2.458,.714,f.paint);
@@ -213,10 +212,16 @@ function buildFarmsteads(){
   jobDetails(f,root);
 
   for(const [dx,dz] of [[-7.71,-5.963],[7.546,-5.33],[-8.21,id<2?6.7:5.55],[8.45,id<2?7.4:5.61]]){
-   tree(x+dx,z+dz*dir,1.167,dx>0)
+   const before=forest.length;
+   tree(x+dx,z+dz*dir,1.167,dx>0);
+   // Keep the original regrowth key when a cottage and its trees move.
+   if(forest.length>before){
+    const prevX=x+dx-(id>=2?10:0),prevZ=z+dz*dir+(id===4?0:dir===1?7:-7.1);
+    forest.at(-1).key='tree:'+prevX.toFixed(3)+','+prevZ.toFixed(3)
+   }
   }
  }
- signpost(29.68,-16.27,-pi/2,'EAST FARMS');
+ signpost(43.86,-5.74,-pi/2,'EAST FARMS');
  randomSeed=oldSeed
 }
 function farmLanterns(){

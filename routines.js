@@ -2,9 +2,9 @@
 // Town paths use the same clock as crops and bedtime. Rejoining a save
 // partway through a walk gives the same position, even from inside a shop.
 const townStops={
- cafe:[21.09,1.24,'Garden café',.66],patio:[22.25,1.24,'Garden café',-.61],
- fair:[24.17,1.66,'Seasonal fair',.65],booth:[26.23,2.22,'Seasonal fair',-1.11],
- blooms:[24.76,-23.58,'Clover Hill',-1.52],pond:[27.24,16.48,'Minnow Pond',1.64],
+ cafe:[19.54,2.43,'Garden café',.66],patio:[20.7,2.43,'Garden café',-.61],
+ fair:[22.08,6.97,'Seasonal fair',.65],booth:[24.18,7.61,'Seasonal fair',-1.11],
+ blooms:[24.76,-30.58,'Clover Hill',-1.52],pond:[27.24,23.58,'Minnow Pond',1.64],
  bridge:[20.1,-3.95,'Bridge path',-1.56],gate:[22.7,-4.94,'Square gate',-1.9],
  daisies:[23.17,-10.36,'North garden',-1.62],bench:[23.05,1.72,'South bench',-1.57],
  lilies:[24.46,3.78,'South garden',.22],pots:[25.04,-11.34,'Seed planters',3.14],
@@ -12,7 +12,7 @@ const townStops={
  market:[28.55,-5.4,'Market steps',.55],lane:[28.57,-2.35,'Market lane',2.25],
  water:[25.78,-6.44,'North fountain',0],coins:[25.8,-1.32,'South fountain',3.14],
  steps:[23.44,-3.04,'Fountain steps',1.85],
- seeds:[29.21,-10.08,'Clover Seeds',1.57],produce:[29.21,-3.9,'Harvest Market',1.57],tools:[29.21,2.28,'Copper Tools',1.57],
+ seeds:[33.91,-13.55,'Clover Seeds',1.57],produce:[33.91,-3.9,'Harvest Market',1.57],tools:[33.91,5.75,'Copper Tools',1.57],
  nw:[23.55,-6.42],ne:[28.38,-6.42],sw:[23.55,-1.38],se:[28.38,-1.38]
 };
 // Each entry is a departure, the next stop, and what the neighbour does there.
@@ -25,15 +25,15 @@ const dayPlans=[
 ];
 for(const f of friendFarms)townStops[f.house]=[f.x,f.z-1.39*f.dir,f.name+' cottage',f.dir===1?0:pi];
 function cottageWalk(f,other){
- const north=f.id===0||f.id===2,z=north?-14.75:7.37;
+ const north=f.id===0||f.id===2,z=north?-21.4:13.4;
  if(other==='blooms'||other==='pond')return [];
  const path=[[f.x,f.z+f.dir*2]];
- if(f.id===4)path.push([51,3.7],[40.65,3.7]);
+ if(f.id===4)path.push([61,3.7],[49,3.7]);
  if(f.id>=2){
-  if(f.id!==4)path.push([51,z]);
-  path.push([40.65,z],[26,z])
+  if(f.id!==4)path.push([61,z]);
+  path.push([49,z],[26,z])
  }
- path.push([26,north?-13.4:6.1]);
+ path.push([26,north?-19:11]);
  if(f.id===0&&other==='gate')path.push([25,-11.36],[23.52,-9.25]);
  if(f.id===3)path.push([28.56,3.84]);
  return path
@@ -56,7 +56,7 @@ function compilePlans(plans){
   const outward=from===visit.house,way=cottageWalk(visit,outward?key:from);
   path.push(...(outward?way:way.reverse()))
  }else if(excursion){
-  const route=excursion==='blooms'?[[26,-13.4],[26,-20.85]]:[[26,6.1],[26,13.75]];
+  const route=excursion==='blooms'?[[26,-19],[26,-27.85]]:[[26,11],[26,20.85]];
   path.push(...(from===excursion?route.reverse():route))
  }else if(from!==key&&!(r&&s===r)){
   if(west!==east){
@@ -69,12 +69,31 @@ function compilePlans(plans){
   }
  }
  path.push(b);
+ // Schedules run even indoors. Check each street against the outdoor
+ // collision grid, including shop corners and player-built fences.
+ if(districts.ready)for(let j=path.length-1;j>0;j--){
+  const [x0,z0]=path[j-1],[x1,z1]=path[j];
+  const a={x:x0,z:z0},b={x:x1,z:z1};
+  if(!clearPath(a,b,valleyWalkable)){
+   const detour=walkingLeg(a,b,.26,true,valleyWalkable);
+   path.splice(j,0,...detour.map(p=>[p.x,p.z]))
+  }
+ }
  const legs=[];let time=at;
  for(let j=1;j<path.length;j++){
   const [x0,z0]=path[j-1],[x1,z1]=path[j],length=Math.hypot(x1-x0,z1-z0);
   if(length<.001)continue;
   const duration=length*3/(from==='myFarm'||key==='myFarm'||at===690&&key==='gate'?2.12:1.64+.085*id);
   legs.push({x0,z0,x1,z1,turn:Math.atan2(x1-x0,z1-z0),start:time,end:time+duration});time+=duration
+ }
+ const until=plan[i+1]?.[0]??1320;
+ if(time>until&&until>at){
+  const rate=(until-at)/(time-at);
+  for(const leg of legs){
+   leg.start=at+(leg.start-at)*rate;
+   leg.end=at+(leg.end-at)*rate
+  }
+  time=until
  }
  return {at,arrive:time,key,label,activity,face,x,z,inside,home:!!cottageAt(key),legs}
 }));

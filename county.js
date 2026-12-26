@@ -176,12 +176,12 @@ const county=(()=>{
   }
  }
  function buildVillage(){
-  const lanes=[[26,-14.75],[40.65,-14.75],[40.65,7.37],[26,7.37],[40.65,7.37],[40.65,-14.75]];
+  const lanes=[[26,-21.4],[49,-21.4],[49,13.4],[26,13.4],[49,13.4],[49,-21.4]];
   for(const [i,type] of ['post','car','bus'].entries()){
    const g=vehicle(world,type,[red,blue,gold][i]);g.scale.setScalar(.49);
    traffic.push({g,run:loop(g,lanes,2.28,28*i),type})
   }
-  const g=cafeteria=group(world,21.65,0,2.41);
+  const g=cafeteria=group(world,20.1,0,3.6);
   for(let i=0;i<7;i++)box(g,i%2?cream:red,(i-3)*.315,2.03,0,.315,.15,1.58);
   for(const s of [-1,1])box(g,wood,s*.92,.99,0,.081,1.99,.081);
   box(g,wood,0,.74,0,2.1,.15,1.1);box(g,green,0,.41,0,1.85,.66,.83);

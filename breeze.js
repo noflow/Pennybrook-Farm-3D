@@ -101,7 +101,7 @@ function streetGlow(){
  }
  for(let d of shops)for(let s of [-1,1]){
   const door=doors[d.id];
-  windows.push(lightSprite(scene,29.816,1.718,door.z+1.802*s,2.179,2.539,0xffcf71))
+  windows.push(lightSprite(scene,door.x+.606,1.718,door.z+1.802*s,2.179,2.539,0xffcf71))
  }
 }
 const pollen=particles();

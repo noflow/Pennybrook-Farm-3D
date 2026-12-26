@@ -2,7 +2,7 @@
 // North is -Z. Roads, trees, crops, doors and routines all use world coordinates.
 let openValleyMap,leaveValleyMap,updateMiniMap;
 (()=>{
-const bounds={x:-98,z:-45,w:166,h:116};
+const bounds={x:-112,z:-45,w:191,h:116};
 const paint=n=>'#'+n.toString(16).padStart(6,'0');
 function valleyDrawing(){
  const season=seasonIndex(),snow=season===3;
@@ -30,9 +30,9 @@ function valleyDrawing(){
    '<path fill="'+color+'" d="M-.62 1.9V.13H.62V1.9Z"/><path stroke="#54a7bb" stroke-width=".97" d="M-1.6.14v.87M1.6.14v.87"/></g>'
  };
  rect(-250,-160,500,320,moss);
- rect(-91.5,-38.9,104,70.8,land,4);
+ rect(-106.5,-38.9,119,70.8,land,4);
  rect(10,-13,12,26,land);
- rect(17,-30.54,43.68,53.96,land,2);
+ rect(17,-37.54,54.68,68.08,land,2);
  for(const [x,z,w,h] of [[-82,-28,6,8],[-74,7,8,5],[-53,-2,7,7],[-41,7,4,8],[-28,-12,7,9],[-51,27,10,4],[-13,18,6,4],[-3,-28,4,6]])disc(x,z,w,h,moss);
  for(const f of friendFarms)rect(f.x-8.2,f.z-7.45,16.4,14.9,snow?'#ebfaf4':'#d1e58a',2.4);
  rect(-31.1,-23.75,36.65,42.26,snow?'#eef9ee':'#cee888',2);
@@ -42,21 +42,21 @@ function valleyDrawing(){
  for(const [color,w] of [['#f9dc92',5.35],['#7cdddb',4.24],['#39b0c8',3.22],['url(#vWave)',2.6]])line(river,color,w);
  rect(-240,44,480,170,'#47abc5');
  rect(-240,44,480,170,'url(#vWave)');
- rect(-40,30,43,15,'#f6d58b',2);
+ rect(-53,30,56,15,'#f6d58b',2);
  for(const [offset,color,w] of [[1.6,'#65d9d4',3],[0,'#d7ffff',1.4]]){
-  line('M'+Array.from({length:45},(_,i)=>[i-40,tideLine(i-40)+offset].join(' ')).join('L'),color,w)
+  line('M'+Array.from({length:58},(_,i)=>[i-53,tideLine(i-53)+offset].join(' ')).join('L'),color,w)
  }
- for(const [x,z] of [[-35,37],[-28,34],[-6,38],[-2,34]])stamp('Oak',x,z,1.04);
+ for(const [x,z] of [[-49,35],[-41,34.43],[-35,37],[-28,34],[-6,38],[-2,34]])stamp('Oak',x,z,1.04);
  rect(-19.75,43,3.5,19.8,'#994d30',.18);rect(-21.11,57,6.22,5.92,'#994d30',.16);
  for(let i=0;i<23;i++)rect(-18-(i<17?1.44:2.77),43.15+i*.84,i<17?2.88:5.54,.703,'#f7c177',.1);
- lake(-68,-25,9,5.5);lake(-21,-36.1,3.21,3.15);lake(31.26,16.84,2.5,2.43);
+ lake(-68,-25,9,5.5);lake(-21,-36.1,3.21,3.15);lake(31.26,friendFarms[1].z+.934,2.5,2.43);
  const roads=valleyRoads.map(({points,width})=>{
   const curve=new T.CatmullRomCurve3(points.map(([x,z])=>V(x,0,z)));
   return {width,d:'M'+curve.getPoints(points.length*4).map(p=>p.x.toFixed(2)+' '+p.z.toFixed(2)).join('L')}
  });
  for(const {d,width} of roads)line(d,'#c8a464',width+.39);
  for(const {d,width} of roads)line(d,'#ffe4a6',width);
- for(const [x,z,w] of [[10.65,bridgeZ,6.2],[-68,-18.65,2.24],[8.94,2.21,3.1]]){
+ for(const [x,z,w] of [[riverX(bridgeZ),bridgeZ,5.04],[-68,-18.65,2.24],[8.94,2.21,3.1]]){
   rect(x-w/2,z-1.33,w,2.66,'#875338',.22);
   for(let i=.2;i<w-.4;i+=.68)rect(x-w/2+i,z-1.08,.53,2.16,'#f3b563',.14)
  }
@@ -64,7 +64,7 @@ function valleyDrawing(){
   const x=-99+4.5*i;
   if(Math.abs(x-10.5)>6){
    stamp('Peak',x,-45+Math.sin(i*2.3)*2,1.6+Math.cos(i*5)*.53);
-   if(x> -41&&x<5)continue;
+   if(x> -54&&x<5)continue;
    stamp('Fir',x,39.4+Math.sin(i*9)*1.4,1.39);
    stamp('Oak',x+1.4,43.7+Math.cos(i*3.3)*1.3,1.6);
    stamp('Fir',x-1,48+Math.cos(i*3.8)*1.4,1.7)
@@ -75,18 +75,18 @@ function valleyDrawing(){
   stamp('Peak',x,-40+Math.sin(i*6.09)*1.59,.71+(i%4)*.102);
   for(let j=0;j<2;j++){
    stamp('Fir',x+2*j,-39.7+Math.sin(i*7+j)*.49,.82+(i%4)*.127);
-   if(x+2*j> -41&&x+2*j<5)continue;
+   if(x+2*j> -54&&x+2*j<5)continue;
    stamp(j?'Oak':'Fir',x+2*j,35+Math.sin(i*7+j)*1.36,1.13+(i%3)*.18)
   }
  }
- for(let i=0;i<25;i++)for(const x of [-93.4,62.8])stamp('Fir',x+Math.sin(i*9)*1.08,i*3-36,1.4);
+ for(let i=0;i<25;i++)for(const x of [-109,74])stamp('Fir',x+Math.sin(i*9)*1.08,i*3-36,1.4);
  for(const t of gathered){
   if(!t.timber)continue;
   const {x,z}=t.anchor;
   if(t.age===0)disc(x,z,.54,.42,'#9b673d');
   else stamp(t.pine?'Fir':'Oak',x,z,(.59+t.size*.28)*(.25+.1875*(t.age??4)))
  }
- for(const [x,z] of [[-16,22],[-20,24],[-23,27],[-67,21],[-60,20],[-62,22],[-68,17],[-71,22],[22,-22],[30,-23],[55,16]]){
+ for(const [x,z] of [[-16,22],[-20,24],[-23,27],[-67,21],[-60,20],[-62,22],[-68,17],[-71,22],[22,-29],[30,-30],[65,23]]){
   for(let j=0;j<5;j++)disc(x+.72*Math.cos(j*tau/5),z+.72*Math.sin(j*tau/5),.55,.55,'#fff3c1');
   disc(x,z,.54,.54,'#ee992d')
  }
@@ -112,7 +112,8 @@ function valleyDrawing(){
  for(const s of hiveSpots)rect(s.anchor.x-.44,s.anchor.z-.48,.88,.96,'#e29b17',.16);
  for(const p of plots)rect(p.x-.73,p.z-.73,1.46,1.46,'#b87b43',.28);
  for(const f of friendFarms)cabin(f.x,f.z-4.67*f.dir,paint(f.paint),1.12);
- for(const shop of shops)cabin(33,doors[shop.id].z,paint(shop.paint),.95);
+ for(const shop of shops)cabin(doors[shop.id].x+3.09,doors[shop.id].z,paint(shop.paint),.95);
+ cabin(42.62,6.51,'#28817d',.65);cabin(-99,-7,'#b64c3a',.65);
  cabin(19.23,-10.43,'#0f8ea3',.77);
  lake(26,townZ,1.94,1.94);
  cabin(sites.home.x,sites.home.z,'#da5548',1.31);
@@ -133,6 +134,9 @@ function directory(){
  const spot=k=>exterior.places.find(s=>s.kind===k);
  add('farm','Your farm','home',{x:farmX,z:4.95},'Farm',undefined,0);
  add('square','Town square','town',townCentre,'Town',undefined,0);
+ for(const [key,name,art,x,z,group] of [['garden','Garden pavilion','town',42.62,6.51,'Town'],['rest','Woodland shelter','axe',-99,-7,'Trails'],['cove','West cove','shell',-45,38,'Trails']]){
+  add(key,name,art,{x,z},group,()=>{closePanel();if(room)leaveRoom();travel({x,z},true)},2)
+ }
  landmarks.forEach((s,i)=>add('trail'+i,s.title,trailIcons[i],s,'Trails',undefined,0));
  for(const p of deliveries.placesInfo)add(p.id,p.name,p.icon,p.stop,'Town',undefined,2);
  add('aquarium','Pennybrook Aquarium','aquarium',doors.aquarium,'Town');
@@ -182,7 +186,7 @@ openValleyMap=(region='all')=>{
  const defaultHint=simpleUI.on?'Tap a pin or a path to '+(riding?'ride':'walk')+' there.':'Tap a place, neighbour or path to '+(riding?'ride':'walk')+' there.';
  const way=riding?'Ride to ':'Walk to ';
  const here=room?doors[room.id]:pos;
- const location=room?roomTitle(room.id):localFarm()?.name||(inTown()?'Town square':areaName()||'Your farm');
+ const location=room?roomTitle(room.id):districts.at(pos.x,pos.z).name;
  const stops=directory(),friends=neighbours(),items=[...friends,...stops];
  dialog('Valley map','atlas','atlas');
  make($('#title'),'small','atlasTime',formatTime());
@@ -210,12 +214,14 @@ openValleyMap=(region='all')=>{
   it.go();
   if(destination&&!panel.open)tell((riding?'Riding to ':'Walking to ')+it.name,it.art)
  }
- let listing;
+ const localGroup={farm:'Farm',town:'Town',east:'Farms',west:'Trails',coast:'Trails'};
+ let listing,selected=region;
  function showList(group){
   listing=group;
   rows.replaceChildren();rows.scrollTop=0;
   for(const b of tabs.children)b.setAttribute('aria-pressed',b.dataset.tab===group);
   const groups=group==='people'?['Neighbours']:['Farm','Town','Trails','Farms'];
+  if(group==='places'&&localGroup[selected])groups.unshift(...groups.splice(groups.indexOf(localGroup[selected]),1));
   for(const g of groups){
    if(group!=='people')make(rows,'div','atlasGroup',g);
    for(const item of items.filter(p=>p.group===g)){
@@ -240,18 +246,22 @@ openValleyMap=(region='all')=>{
  }
  const simple=simpleUI.on;
  showList(simple?'places':'people');
- const views={all:['Valley',-15,13,166,116],west:['Woods',-61,-3,76,57],farm:['Farm',-10,-1,49,42],town:['Town',26,-4,28,24],east:['Farms',39,-4,52,55],coast:['Coast',-12,44,65,34]};
+ const views={all:['Valley',-16.5,13,191,116],west:['Woods',-68,-3,88,77],farm:['Farm',-11,-2,50,70],town:['Town',29,-4,43,36],east:['Farms',44,-4,65,76],coast:['Coast',-24,46,65,40]};
  let W,H,sx,sy,zoom=1,cx,cz,baseX,baseZ;
- let selected=views[region]?region:'all';
+ selected=views[region]?region:'all';
  const projectPoint=p=>({x:W/2+(p.x-cx)*sx,y:H/2+(p.z-cz)*sy});
  const groundPoint=(x,y)=>({x:cx+(x-W/2)/sx,z:cz+(y-H/2)/sy});
  const anchor=(el,x,y)=>{el.style.left=x+'px';el.style.top=y+'px'};
  const jumpTo=k=>{
-  const [,x,z,w,h]=views[k];selected=k;
+  const [,x,z,w,h]=views[k];
+  if(k!==selected){selected=k;if(listing==='places')showList(listing)}
   cx=x;cz=z;zoom=k==='all'?1:Math.max(1,Math.min(W/(baseX*w),H/(baseZ*h)));
-  if(k==='west'||k==='east'||k==='coast')zoom=Math.max(1.57,zoom);
-  if(k==='farm')zoom=Math.max(2.37,zoom);
-  if(k==='town')zoom=Math.max(3.73,zoom);
+  if(k!=='all'&&districts.at(here.x,here.z).view===k){
+   // Allow for the player marker near the edge, including a narrow phone.
+   const halfX=Math.max(0,W/2-24)/(baseX*zoom),halfZ=Math.max(0,H/2-24)/(baseZ*zoom);
+   cx=clamp(cx,here.x-halfX,here.x+halfX);cz=clamp(cz,here.z-halfZ,here.z+halfZ)
+  }
+  
   draw()
  };
  const zones=make(toolbar,simple?'select':'div',simple?'regionPick':'atlasZones');
@@ -310,6 +320,8 @@ openValleyMap=(region='all')=>{
    el.hidden=true;
    if(p.x<0||p.x>W||p.y<0||p.y>H)continue;
    // Match the visible pins to the chosen tab. The list still offers every stop.
+   if(simple&&!it.person&&selected==='town'&&it.group!=='Town')continue;
+   if(simple&&selected==='town'&&compact&&H<260&&['square','orderBoard','showTent','stall','garden'].includes(it.key))continue;
    if(simple&&!!it.person!==(listing==='people'))continue;
    if(simple&&!it.person&&zoom<1.25&&!['square','farm','beach','mine','fish','trail0','trail1'].includes(it.key))continue;
    // At phone scale leave room for regional landmarks and all five portraits.
@@ -367,9 +379,9 @@ openValleyMap=(region='all')=>{
   }
   // The illustrated roofs stay tappable even if their labels don't fit.
   const roof=[
-   ['aquarium',{x:19.23,z:-10.43}],['home',sites.home],['barn',sites.barn],...(stableStop?[['stable',stableStop.anchor]]:[]),
+   ['garden',{x:42.62,z:6.51}],['rest',{x:-99,z:-7}],['aquarium',{x:19.23,z:-10.43}],['home',sites.home],['barn',sites.barn],...(stableStop?[['stable',stableStop.anchor]]:[]),
    ...friendFarms.map(f=>[f.house,{x:f.x,z:f.z-4.67*f.dir}]),
-   ...shops.map(d=>[d.id,{x:33,z:doors[d.id].z}]),
+   ...shops.map(d=>[d.id,{x:doors[d.id].x+3.09,z:doors[d.id].z}]),
    ...(craft.built?[['workshop',shedAt]]:[])
   ].find(([,at])=>Math.abs(p.x-at.x)<3.12&&Math.abs(p.z-at.z+.75)<2.87);
   if(roof)return walk(stops.find(it=>it.key===roof[0]));
@@ -432,5 +444,5 @@ openValleyMap=(region='all')=>{
  layout()
 };
 updateMiniMap=createMiniMap(valleyDrawing,bounds);
-$('#showMap').onclick=()=>openValleyMap()
+$('#showMap').onclick=()=>openValleyMap(room||voyage?'all':districts.at(pos.x,pos.z).view)
 })();

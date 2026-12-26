@@ -2234,6 +2234,7 @@ const machinery=(()=>{
   const night=clamp((farm.minutes-990)/212,0,1);
   if(night&&a.lamp)a.lamp.position.set(p.x,4,p.z);
   if(draw){
+   greenroads.preview(a);
    // The garden contact atlas projects the valley's buildings and paths
    // onto shared materials. Restore it immediately after this render.
    const previous=surface.contactMap.value;
@@ -2248,7 +2249,7 @@ const machinery=(()=>{
  // Prepare the expensive terrain atlas and shaders while the player is still
  // in the valley. Consume this scene once, keeping live crops and actors fresh.
  let prepared=null,queued=false;
- const groundKey=()=>[seasonIndex(),...ownedFields().map(f=>f.index+'-'+f.passes+'-'+f.count)].join('/');
+ const groundKey=()=>[seasonIndex(),farm.roads.office,JSON.stringify(farm.roads.parcels),...ownedFields().map(f=>f.index+'-'+f.passes+'-'+f.count)].join('/');
  function dropTerrain(a){
   for(const g of a.batched)g.children[0].geometry.dispose();
   for(const material of a.fieldMaterials){material.map.dispose();material.dispose()}
@@ -2263,6 +2264,8 @@ const machinery=(()=>{
    const a=prepared={scene:new T.Scene(),key:groundKey(),fieldMaterials:[],signs:[]};
    const sky=a.scene;sky.fog=new T.Fog(0x98ddff,23,75);
    landscapeHere(a);
+   // The live view through the farm gate uses this same prepared terrain.
+   a.road={};fieldDesk.refreshYard(a);
    const direct=new T.DirectionalLight(),hemi=new T.HemisphereLight();
    sky.add(direct,hemi);
    const lens=new T.PerspectiveCamera(51,1,.1,132);
@@ -2273,7 +2276,7 @@ const machinery=(()=>{
     if(renderer.compileAsync)renderer.compileAsync(sky,lens).catch(()=>{});
     else renderer.compile(sky,lens)
    }catch(e){/* The normal draw path can compile on older WebGL drivers. */}
-   sky.remove(direct,hemi)
+   a.previewLights=[direct,hemi]
   },{timeout:950})
  }
  function enter(destination='fields'){
@@ -2296,6 +2299,10 @@ const machinery=(()=>{
   sky.add(sun,new T.HemisphereLight(0xfff8ff,0xffe8d8,2-night*.62));
   if(night){a.lamp=new T.PointLight(0xffdb89,night*29,10);a.lamp.position.set(p.x,4,p.z);sky.add(a.lamp)}
   if(prepared&&prepared.key===groundKey()){
+   prepared.scene.remove(...prepared.previewLights);
+   const yard=prepared.road.yard;
+   yard.removeFromParent();yard.children[0].geometry.dispose();
+   prepared.batched=prepared.batched.filter(g=>g!==yard);
    for(const name of ['mill','fieldMaterials','signs','batched'])a[name]=prepared[name];
    for(const child of [...prepared.scene.children])sky.add(child)
   }else{if(prepared)dropTerrain(prepared);landscapeHere(a)}
@@ -2399,5 +2406,5 @@ const machinery=(()=>{
   }
   root.scale.multiplyScalar(.6);return root
  }
- return {prepare,roadModel,assist,dealer,get zone(){return area},strip,laneOf,surveySouth,currentField:()=>area&&!area.field.hay?area.field:null,refreshEstate:()=>{if(area)paint()},goField:f=>{kit.field=f.index;saveFarm();if(area){closePanel();target(f)}else visit()},repaint,special,harvestDesk,sections,ownedFields,beds,slot,plantAt,plotCount,allCrops,siloLink,refreshSilos,atSilo,backToField,soilChanged,hayMenu,journey,leave,pet,shopLink,fieldLink,wideLink,tradeIn,showroom,visit,enter,tick,tilled,sow,morning,tradeLink,get active(){return !!area}}
+ return {get preview(){return prepared},prepare,roadModel,assist,dealer,get zone(){return area},strip,laneOf,surveySouth,currentField:()=>area&&!area.field.hay?area.field:null,refreshEstate:()=>{if(area)paint()},goField:f=>{kit.field=f.index;saveFarm();if(area){closePanel();target(f)}else visit()},repaint,special,harvestDesk,sections,ownedFields,beds,slot,plantAt,plotCount,allCrops,siloLink,refreshSilos,atSilo,backToField,soilChanged,hayMenu,journey,leave,pet,shopLink,fieldLink,wideLink,tradeIn,showroom,visit,enter,tick,tilled,sow,morning,tradeLink,get active(){return !!area}}
 })();

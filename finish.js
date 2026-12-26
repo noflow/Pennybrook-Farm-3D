@@ -43,7 +43,7 @@ function selectSurface(id,objects,preview=false){
  const indoor=!!id,key=preview?'designer':id==='mine'?'mine'+mining.level:id||'outside';
  if(!areas.has(key)){
   // Red stores soft contact shade. Green stores the pool of light under each lamp.
-  const w=indoor?12:161,h=indoor?10:80,x=indoor?-6:-96,z=indoor?-5:-43;
+  const w=indoor?12:195,h=indoor?10:98,x=indoor?-6:-116,z=indoor?-5:-55;
   const c=document.createElement('canvas');c.width=indoor?512:1024;c.height=indoor?512:1024;
   const g=c.getContext('2d');g.scale(c.width/w,c.height/h);g.translate(-x,-z);
   g.fillStyle='#000';g.fillRect(x,z,w,h);g.globalCompositeOperation='lighter';
@@ -87,7 +87,7 @@ function selectSurface(id,objects,preview=false){
    for(let k of [-1,1]){
     if(!preview)ovalShade(homeSite.x+k*1.96,homeSite.z+2.6,1.93,.89,.86);
     if(!preview)ovalShade(barnSite.x+k*2.28,barnSite.z+2.68,1.78,.71,.68);
-    for(let s of shops)ovalShade(29.23,doors[s.id].z+k*1.86,1.18,.92,.78)
+    for(let s of shops)ovalShade(doors[s.id].x+.02,doors[s.id].z+k*1.86,1.18,.92,.78)
    }
   }
   const map=new T.CanvasTexture(c);map.flipY=false;map.anisotropy=2;

@@ -5,22 +5,23 @@ const timber=0x895036,honey=0xd18a45,cream=0xffedbe,white=0xfff8db,ink=0x412e32,
 const windThings=[],motes=[],clouds=[];
 const waterMat=new T.MeshPhongMaterial({color:0x86d9ef,shininess:55,specular:0x84efff,side:T.DoubleSide});
 function terrain(){
- const pos=[],rgb=[],indices=[],steps=130,cols=245;
- for(let zi=0;zi<=steps;zi++)for(let xi=0;xi<=cols;xi++){
+ const pos=[],rgb=[],indices=[],steps=130,cols=267;
+ for(let zi=0;zi<=steps;zi++)for(let xi=-22;xi<=cols;xi++){
   let x=(xi-58)*.7-58.8,z=zi*.7-49.7;
-  const idx=zi*(cols+1)+xi;
-  const y=Math.min(1,Math.max(0,Math.max(-x-92.6,x-62,-z-40,x> -44&&x<6?0:z-33)/9))*(1.4+Math.sin(x*.4)*.8+Math.sin(z*.36));
+  const idx=zi*(cols+23)+xi+22;
+  const y=Math.min(1,Math.max(0,Math.max(-x-107.6,x-73,-z-40,x> -54&&x<6?0:z-33)/9))*(1.4+Math.sin(x*.4)*.8+Math.sin(z*.36));
   pos.push(x,y,z);
   const c=new T.Color(0x5eac6a).lerp(new T.Color(0xa2d15f),clamp(.5+.21*Math.sin(x*1.2+z*.75)+.12*Math.sin(z*2.4)+(xi>=58&&xi<=214?between(-.18,.19):.17*Math.sin(71*x+33*z)),0,1));
   if(Math.hypot(x-farmX,z)<10)c.lerp(new T.Color(0xbed770),.25);
   rgb.push(c.r,c.g,c.b);
-  if(xi&&zi)indices.push(idx-cols-2,idx-1,idx,idx-cols-2,idx,idx-cols-1)
+  if(xi> -22&&zi)indices.push(idx-cols-24,idx-1,idx,idx-cols-24,idx,idx-cols-23)
  }
- shape(scene,geometry(pos,indices,rgb),lawn,0,0,0);
+ districts.groundTiles(pos,indices,rgb,lawn);
  for(let band=0;band<2;band++)for(let i=0;i<34;i++){
   let a=i*tau/34,r=(band?between(45,56):between(30,40))+Math.max(0,Math.cos(a))*22+Math.max(0,-Math.cos(a))*15,h=band?between(9,21):between(5,12);
   const m=gem(backHills,band?pick([0x779fc0,0x6f9cb3,0x668eae]):pick([0x78ae6a,0x85bd77,0x67a774]),(r+22+Math.max(0,Math.cos(a))*17)*Math.cos(a)-4,-.85,(r+22)*Math.sin(a),between(18,28),h*1.65,between(18,26),1);
-  if(m.position.x< -34)m.position.x-=40.6;
+  if(m.position.x< -34)m.position.x-=65.6;
+  if(m.position.x>45)m.position.x+=19.8;
   // Keep the southern mountain silhouettes outside the navigable sound.
   if(m.position.z>49&&m.position.x> -79&&m.position.x<43)m.position.x=m.position.x< -17?-82-Math.abs(m.position.x)*.27:46+Math.abs(m.position.x)*.24;
   else if(m.position.z>42&&m.position.x> -43&&m.position.x<11)m.position.x+=m.position.x< -17?-47:46;
@@ -82,7 +83,7 @@ function trail(points,width,y=.01){
    }
   }
  }
- shape(staticLayer,geometry(arr,ix,rgb),0xe5b77e,0,0,0);
+ shape(staticLayer,geometry(arr,ix,rgb),0xe5b77e,0,0,0).userData.centre=curve.getPoint(.5);
  for(const i of [0,1]){
   let v=curve.getPoint(i);tube(staticLayer,0xe5b77e,v.x,y-.01,v.z,width*.5,width*.5,.02,16)
  }
@@ -250,14 +251,14 @@ function meadow(){
  }
   for(let i=0;i<132;i++){
    const x=between(-55,40),z=pick([-41.6,34.7])+between(-1.4,1.4);
-   tree(z>32&&x> -40&&x<3?(x< -18?-43:6)+Math.sin(x)*1.62:x,z,between(1.14,2.09),i%4!==0,false);
-   if(i%3===0)tree(between(-95.6,-93.6),between(-41,34),between(1.15,2.1),true,false)
+   tree(z>32&&x> -53&&x<3?(x< -18?-55:6)+Math.sin(x)*1.62:x,z,between(1.14,2.09),i%4!==0,false);
+   if(i%3===0)tree(between(-112.6,-109.6),between(-41,34),between(1.15,2.1),true,false)
   }
   for(let i=0;i<54;i++){
    let x=between(13,39),z=i%2?between(-28,-17):between(11,24);
    // Keep the scenery behind the new farms. Preserve the random sequence
    // so trees in existing woodland saves stay in their original positions.
-   if(x>17||z< -15||z>15)tree(x,z<0?-35.3+(z+22)*.46:28.6+(z-18)*.39,between(.96,1.72),i%3!==0,false)
+   if(x>17||z< -15||z>15)tree(x,z<0?-42.3+(z+22)*.38:35.6+(z-18)*.39,between(.96,1.72),i%3!==0,false)
   }
   for(const [x,z,s,pine] of [[-15.96,-9,1.24],[-31.9,8.8,1.31,1],[6.7,-12.8,1.32,1],[6.9,8.09,1.27,1],[14.5,-8,1.49,1],[15,4.3,1.14],[14.3,8.6,1.22,1]])tree(x,z,s,pine);
   wildTrails();
@@ -277,13 +278,15 @@ function landscape(){
  for(const x of [-23.2,-27.02])trail([[x,-5.92],[x,1.18],[x,5.06]],.884,.017);
  orchardFences();
  trail([[11.98,-3.9],[14,-3.84],[17.9,-3.9],[21,-3.9]],2.06);
- fence([17,-13.4],[17,-5.43],5,honey);
- fence([17,-2.37],[17,6.1],5,honey);
- for(const z of [-13.4,6.1]){
-  fence([17,z],[24.45,z],5,honey);
-  fence([27.55,z],[37.5,z],6,honey)
- }
- fence([37.5,-13.4],[37.5,6.1],11,honey);
+  fence([17,-19],[17,-5.65],8,honey);
+  fence([17,-2.15],[17,11],8,honey);
+  for(const z of [-19,11]){
+   fence([17,z],[24.25,z],5,honey);
+   fence([27.75,z],[46,z],11,honey)
+  }
+  fence([46,-19],[46,-5.65],8,honey,true);
+  fence([46,-2.15],[46,11],8,honey,true);
+  districts.roads();
 
  for(const z of [-2.96,.86])fence([-3.48,z],[5.16,z],6,cream,true);
  for(const x of [-3.48,5.16])fence([x,-2.96],[x,.86],3,cream,true);

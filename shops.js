@@ -62,7 +62,7 @@ function travelHud(){
   updateText('#mineLift',icon('mineLift')+'Lift · '+(n+1)+icon('next'));
   $('#mineLift').classList.toggle('unlocked',nextFloorReady(n+1))
  }
- const heading=underground?mineFloors[mining.level].name:room?roomTitle(room.id):localFarm()?.name||(inTown()?'Pennybrook Square':areaName());
+ const heading=underground?mineFloors[mining.level].name:room?roomTitle(room.id):districts.current?.name||areaName();
  $('#where').hidden=!heading;
  if(heading)updateText('#where',heading)
 }

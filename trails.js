@@ -7,7 +7,7 @@ const landmarks=[
 ];
 farm.discoveries??=[];
 const foundCount=()=>landmarks.filter((_,i)=>farm.discoveries.includes(i)).length;
-const inWilds=()=>!room&&(pos.x<-32||pos.z< -24.5||pos.z>19.5);
+const inWilds=()=>!room&&!inTown()&&(pos.x<-32||pos.z< -24.5||pos.z>19.5);
 function areaName(){
  if(pos.z>31.9)return pos.z>46?'Pearl Pier':'Shell Beach';
  if(Math.hypot(pos.x+34,pos.z+31)<5)return 'Starfall Mine';
@@ -199,30 +199,22 @@ function findPath(target,radius){
  // the search budget against the riverbank or the closed parts of a fence.
  const from=farmZone(pos),to=farmZone(target);
  if(from===to||dist(pos,target)<7||clearPath(pos,target))return walkingLeg(pos,target,radius);
- // Eastern farms share a lane behind the two old farms. Come through
- // the nearest town gate and stay on the lane between neighbouring yards.
+ // Approach the forge through the new gate between shop rows.
  const east=z=>['seed','berry','forge'].includes(z);
- const north=from==='hill'||to==='hill'||(from!=='pond'&&to!=='pond'&&(from==='seed'||to==='seed'));
- const lane=north?-14.75:7.37;
- function gates(z){
-  const points=[];
-  if(east(z)){
-   if(z==='forge')points.push([51,3.7],[40.65,3.7]);
-   else points.push([51,z==='seed'?-14.75:7.37],[40.65,z==='seed'?-14.75:7.37]);
-   if(!east(from)||!east(to))points.push([40.65,lane],[26,lane])
-  }
-  if(!east(from)||!east(to)){
-   if(z==='valley')points.push([10.6,bridgeZ]);
-   if(z==='hill'||z==='pond'||east(z)){
-    const top=z==='hill'||east(z)&&north;
-    const same=east(from)&&['hill','pond'].includes(to)||east(to)&&['hill','pond'].includes(from);
-    if(!same)points.push([26,top?-13.4:6.1])
-   }
-  }
-  return points
+ const near=z=>z==='hill'||z==='pond';
+ function gates(z,other){
+  if(z==='valley')return [[7.24,bridgeZ],[12.65,bridgeZ],[18.2,bridgeZ]];
+  if(z==='square')return [];
+  const north=z==='hill'||z==='seed',lane=north?-21.4:13.4;
+  if(near(z))return east(other)?[[26,lane]]:[[26,north?-19:11]];
+  const start=z==='forge'?[[61,3.7],[49,3.7]]:[[61,lane],[49,lane]];
+  if(east(other))return start;
+  if(near(other))return [...start,[49,other==='hill'?-21.4:13.4]];
+  if(z==='forge')return [...start,[49,townZ],[43,townZ],[40,.925],[32,.925]];
+  return [...start,[26,lane],[26,north?-19:11]]
  }
  const route=[];let start=pos;
- for(const [x,z] of [...gates(from),...gates(to).reverse()]){
+ for(const [x,z] of [...gates(from,to),...gates(to,from).reverse()]){
   const gate={x,z};
   if(dist(start,gate)<.26)continue;
   const segment=walkingLeg(start,gate,.24);
@@ -231,12 +223,14 @@ function findPath(target,radius){
  }
  return route.concat(walkingLeg(start,target,radius))
 }
-function walkingLeg(origin,target,radius,careful=false){
+function walkingLeg(origin,target,radius,careful=true,walkable=canWalk){
+ const clear=(a,b)=>clearPath(a,b,walkable);
  if(target.r)radius=Math.min(radius,target.r*.85);
- if(clearPath(origin,target)&&canWalk(target.x,target.z)){
+ if(walkable(target.x,target.z)){
   const d=dist(origin,target),t=d?Math.max(.01,1-Math.min(radius*.8,d*.75)/d):1;
   if(d<=radius)return [];
-  return [{x:mix(origin.x,target.x,t),z:mix(origin.z,target.z,t)}]
+  const stop={x:mix(origin.x,target.x,t),z:mix(origin.z,target.z,t)};
+  if(clear(origin,stop)&&clear(stop,target))return [stop]
  }
  const step=.33,open=[],scores=new Map(),closed=new Set();
  function push(p){
@@ -259,7 +253,7 @@ function walkingLeg(origin,target,radius,careful=false){
   const a=pop();if(closed.has(a.k))continue;
   closed.add(a.k);
   const d=dist(a,target);if(d<nearest){nearest=d;best=a}
-  if(d<=radius&&clearPath(a,target)){best=a;break}
+  if(d<=radius&&clear(a,target)){best=a;break}
   // Bound searches against the middle of solid scenery.
   if(closed.size>30000||closed.size>4500&&a.f>best.g+nearest+10)break;
   for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++){
@@ -268,8 +262,8 @@ function walkingLeg(origin,target,radius,careful=false){
    const g=a.g+(di*dj?1.414214:1)*step;
    if((scores.get(k)??Infinity)<=g)continue;
    const x=origin.x+i*step,z=origin.z+j*step;
-   if(!canWalk(x,z)||!canWalk((a.x+x)/2,(a.z+z)/2))continue;
-   if(careful&&!clearPath(a,{x,z}))continue;
+   if(!walkable(x,z)||!walkable((a.x+x)/2,(a.z+z)/2))continue;
+   if(careful&&!clear(a,{x,z}))continue;
    scores.set(k,g);push({x,z,i,j,k,g,f:g+1.08*Math.hypot(target.x-x,target.z-z),parent:a})
   }
  }
@@ -277,7 +271,7 @@ function walkingLeg(origin,target,radius,careful=false){
  while(best.parent){path.push(best);best=best.parent}
  let a=origin;
  while(path.length){
-  let j=0;while(j<path.length-1&&!clearPath(a,path[j]))j++;
+  let j=0;while(j<path.length-1&&!clear(a,path[j]))j++;
   a=path[j];smoothed.push(a);path.length=j
  }
  return smoothed

@@ -5,18 +5,17 @@ art.seaRod='<path fill="#56cdda" d="M1 24q4-4 8 0t8 0 8 0 6 0v5H1Z"/><path fill=
 extras.Seashell={icon:'shell',price:2};extras.Pearl={icon:'pearl',price:82};
 const tideLine=x=>44.9+.88*Math.sin(x*.277)+.36*Math.cos(x*.616);
 const onPier=(x,z)=>z>=43.14&&z<=62.28&&Math.abs(x+18)<(z>57.2?2.64:1.37);
-const coastWalkable=(x,z)=>onPier(x,z)||x>=-38.9&&x<=1.82&&z<tideLine(x)-.41;
+const coastWalkable=(x,z)=>onPier(x,z)||x>=-51.5&&x<=1.82&&z<tideLine(x)-.41;
 const coastHeight=(x,z)=>onPier(x,z)?.391: .04;
 const onOceanPier=()=>!room&&onPier(pos.x,pos.z)&&pos.z>56.8;
 const shellStops=[],surf=[],sails=[];
 let pierStop,beachStop,seaGroup;
 farm.shore??={day:0,found:[],pearls:0};
 function buildShore(){
- const seed=randomSeed,r=brushSeed(991);
+ const r=brushSeed(991);
  seaGroup=group(scene);
- const bank=group(seaGroup),deck=group(seaGroup);
- trail([[-15.6,25.67],[-13.68,29.73],[-14.2,34.6],[-18,38.67],[-18,43.81]],2.08,.078);
- randomSeed=seed;
+ const bank=group(seaGroup),deck=group(seaGroup);deck.userData.beach=true;
+
  // The boardwalk crosses the original south border. Keep the sand flush
  // with the meadow and use the same waterline for terrain and collisions.
  function ribbon(rows,parent){
@@ -70,12 +69,12 @@ function buildShore(){
    }
   }
   for(let j=0;j<17;j++){
-   const x=s===1?2.68+r()*2:-40-r()*1.84,z=32+j*.81;
+   const x=s===1?2.68+r()*2:-53-r()*1.84,z=32+j*.81;
    gem(bank,j%2?0x879290:0x99aaa0,x,.27,z,2.37,1.93+r()*2.84,2.17,1)
   }
  }
- for(const [x,z] of [[-36,35],[-29,34.6],[-5.7,37.6],[-1,34.43]]){
-  const palm=group(seaGroup,x,0,z);
+ for(const [x,z] of [[-49,35],[-41,34.43],[-36,35],[-29,34.6],[-5.7,37.6],[-1,34.43]]){
+  const palm=group(seaGroup,x,0,z);palm.userData.beach=true;
   for(let j=0;j<10;j++)tube(palm,j%2?0xac6538:0xca8950,.44*(j/10)**2,.25+j*.443,0,.203,.273,.49,9);
   for(let i=0;i<9;i++){
    const leaf=group(palm,.44,4.41,0);leaf.rotation.y=i*tau/9;
@@ -130,7 +129,7 @@ function buildShore(){
  buildArchipelago();
  beachStop=spot('beach',-17.9,38.96,1.89,1.09);beachStop.placeName='Shell Beach';
  pierStop=spot('pier',-18,61.32,2.28,1.32);pierStop.placeName='Pearl Pier';
- for(let i=0;i<10;i++){
+ for(let i=0;i<13;i++){
   const g=group(seaGroup),c=[0xf27768,0xffac65,0xc888ba,0xf7de99][i%4];
   for(let j=-3;j<=3;j++){
    const slat=group(g);slat.rotation.y=j*.31;
@@ -146,15 +145,14 @@ function refreshShore(){
  const log=farm.shore,r=brushSeed(farm.day*41389);
  if(log.day!==farm.day){log.day=farm.day;log.found=[]}
  shellStops.forEach((s,i)=>{
-  s.x=(i<5?-37.26:-15.51)+(i%5)*3.41+r()*1.35;
+  s.x=(i>=10?-50.63:i<5?-37.26:-15.51)+(i%5)*3.41+r()*1.35;
   s.z=tideLine(s.x)-1.13-((i+farm.day)%2)*2.41-r()*1.79;
   s.model.visible=!log.found.includes(i);s.model.position.set(s.x,.054,s.z);
   s.model.rotation.y=r()*tau
  })
 }
 function shoreMotion(t){
- seaGroup.visible=!!voyage||pos.z> -31&&pos.x<55&&pos.x> -86;
- if(!seaGroup.visible)return;
+ if(!voyage&&pos.z< -32)return;
  moveHarbour(t);
  if(quietMotion.matches)return;
  surf.forEach((o,i)=>o.position.z=.245*Math.sin(t*1.53+i));
@@ -189,7 +187,7 @@ function takeShell(s){
   fieldBanner('pearl','You found a pearl!','Shell Beach  ·  Rare find',true);
   note('You kept the shell too. A pearl sells for 85 coins at Harvest Market.');
   option('shell','Keep exploring',log.pearls+' pearls found so far',closePanel)
- }else tell('Seashell  ·  '+log.found.length+' of 10 today','shell')
+ }else tell('Seashell  ·  '+log.found.length+' of '+shellStops.length+' today','shell')
 }
 function shoreLink(){
  option('shell','Shell Beach','Hunt for pearls  ·  Fish from Pearl Pier',beachPanel)
@@ -197,7 +195,7 @@ function shoreLink(){
 function beachPanel(){
  dialog('Shell Beach','shell','kit outing');
  const log=farm.shore;
- fieldBanner('shell',10-log.found.length+' shells left today',log.pearls+' pearls found');
+ fieldBanner('shell',shellStops.length-log.found.length+' shells left today',log.pearls+' pearls found');
  note('New shells wash ashore every morning. Each has a 5% chance of hiding a pearl. Sell both at Harvest Market.');
  boatLink();
  option('seaRod','Fish from Pearl Pier','Follow the long dock out to sea',()=>goTo('pier'));

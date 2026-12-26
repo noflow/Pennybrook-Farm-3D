@@ -3,7 +3,7 @@
 // only at the threshold between the home lane and the full-size machinery yard.
 const greenroads=(()=>{
  const kit=farm.machinery,d=farm.roads??={names:{},views:{},plans:[],parcels:{},office:1};
- const X=-9.37,Z=10,edge=88.48,road=-22.7,tiles=[],down=new Set();
+ const X=-9.37,Z=10,edge=88.48,road=-22.7,down=new Set();
  const busy=a=>!!(a&&(a.job||a.utility||a.trip||a.unloading||a.transfer||a.operator));
  let current='',held=null,crossing=null,tractor=null,driving=false,flashTimer,homeGate,arch;
  const chip=document.createElement('div');
@@ -13,54 +13,20 @@ const greenroads=(()=>{
   current=name;chip.textContent=name;chip.hidden=false;
   clearTimeout(flashTimer);flashTimer=setTimeout(()=>chip.hidden=true,1850)
  }
- function zone(x,z){
-  if(z>31.9)return 'Shell Coast';
-  if(x< -31.5||z< -24)return 'Wilderness';
-  if(x>16.8&&x<35&&Math.abs(z-townZ)<11)return 'Pennybrook Town';
-  if(x>9||z>15||z< -13)return 'Countryside';
-  return 'Home Farm'
- }
- // Keep animated actors, collisions and harvest data live. Stream the static
- // district groups as separate cells with a wide shared skirt beyond the fog.
- function bakeDistricts(layer){
-  const districts=new Map();
-  for(const node of [...layer.children]){
-   const {x,z}=node.position,key=zone(x,z);
-   let part=districts.get(key);
-   if(!part){part=group(layer);part.name=key;districts.set(key,part)}
-   part.add(node)
-  }
-  for(const [name,part] of districts){
-   bake(part);
-   const box=new T.Box3().setFromObject(part);
-   if(!box.isEmpty())tiles.push({root:part,box,name})
-  }
- }
+ const zone=(x,z)=>districts.at(x,z).name;
+ const bakeDistricts=layer=>districts.bakeRoads(layer);
  function divide(root){
-  const index=new Map(),movable=new Set([...Object.values(structures).flatMap(o=>o.nodes),...clouds,homeGate]);
-  root.updateMatrixWorld(true);
-  for(const item of [...root.children]){
-   if(!item.isMesh&&!item.isGroup||item===wildLayer||item===staticLayer||movable.has(item))continue;
-   if(item.isGroup&&(!item.children.length||item.children.some(o=>!o.isMesh||o.isSkinnedMesh||o.isSprite)))continue;
-   if(item.isMesh&&!item.geometry?.attributes?.position)continue;
-   const b=new T.Box3().setFromObject(item);
-   if(b.isEmpty()||b.max.x-b.min.x>26||b.max.z-b.min.z>26)continue;
-   const c=b.getCenter(V()),key=zone(c.x,c.z)+'/'+Math.floor(c.x/18)+'/'+Math.floor(c.z/18);
-   let tile=index.get(key);
-   if(!tile){tile={root:group(root),box:new T.Box3()};tile.root.name=key;tiles.push(tile);index.set(key,tile)}
-   tile.root.add(item);tile.box.union(b)
-  }
+  districts.divide(root,new Set([...Object.values(structures).flatMap(o=>o.nodes),...clouds,homeGate]));
   stream(true)
  }
  function stream(init=false){
   if(room||voyage)return;
-  for(const t of tiles)t.root.visible=t.box.distanceToPoint(pos)<(t.root.visible?123:115);
-  const name=zone(pos.x,pos.z);
+  const name=districts.focus(pos,init).name;
   // Keep the gateway from obstructing the camera after crossing it.
   arch.visible=!(Math.abs(pos.x-X)<3.65&&pos.z<Z&&camera.position.z>Z&&pos.z>Z-8);
   if(Math.abs(pos.x-X)<9&&pos.z>2&&pos.z<15)machinery.prepare();
   if(driving&&riding)onFoot();
-  if(init)current=name;else announce(name)
+  if(init){current=name;chip.hidden=true}else announce(name)
  }
  function lane(g){
   const post=0x885133,trim=0xffe7af;
@@ -89,7 +55,69 @@ const greenroads=(()=>{
   for(const s of [-1,1])box(gravel,0xdcb988,s*.76,.039,1,.53,.016,9.6);bake(gravel,false);
   board(arch,'HOME FARM',0,3.15,0,3.37,.72,0x217468,'FARMSTEAD',.34);
   for(const s of [-1,1])block(X+s*1.81,Z,.21,4.12);
-  fieldDesk.names()
+  fieldDesk.names();
+  arch.add(windowToFields)
+ }
+ // Broad Acres has a different world scale. Project the other scene onto
+ // the inside of the gate, using the four edges as the camera frustum.
+ // On a phone this costs one small render only while facing the opening.
+ const doorTarget=new T.WebGLRenderTarget(384,320);
+ const doorLens=new T.PerspectiveCamera(),eye=V(),ray=V();
+ function portal(){
+  const plane=new T.Mesh(new T.PlaneGeometry(3.32,2.7),new T.MeshBasicMaterial({map:doorTarget.texture,side:T.FrontSide,toneMapped:false,fog:false}));
+  plane.position.set(0,1.35,.012);plane.visible=false;
+  // Look through the back of the gate with the texture facing the walker.
+  plane.geometry.scale(-1,1,1);
+  return plane
+ }
+ const windowToFields=portal(),windowToHome=portal();
+ let nextDraw=0,prior=null;
+ function preview(a){
+  const back=!!a,plane=back?windowToHome:windowToFields;
+  plane.visible=false;
+  if(!plane.parent||(!back&&(room||voyage||Math.abs(pos.x-X)>11||pos.z<Z-18||pos.z>Z+.1)))return;
+  if(back&&(a.p.x<edge-28||Math.abs(a.p.z-road)>23))return;
+  const target=back?scene:machinery.preview?.scene;
+  if(!target)return;
+  const lens=back?a.camera:camera,anchor=plane.parent;
+  anchor.updateWorldMatrix(true,false);
+  anchor.worldToLocal(eye.copy(lens.position));
+  if(eye.z>=-.09||Math.abs(eye.x)>-eye.z*1.96+1.65)return;
+  const point=ray.setFromMatrixPosition(anchor.matrixWorld);
+  point.y=back?3.05:1.35;
+  point.project(lens);
+  if(point.z>1||point.z< -1||Math.abs(point.x)>1.56||Math.abs(point.y)>1.62)return;
+  plane.visible=true;
+  const now=performance.now();
+  if(prior===target&&now<nextDraw)return;
+  prior=target;nextDraw=now+(eye.z< -9?108:48);
+  const scale=back?1:2.25,n=-eye.z*scale;
+  if(back){
+   doorLens.position.set(X-eye.x,eye.y,Z-eye.z);
+   doorLens.rotation.set(0,0,0)
+  }else{
+   doorLens.position.set(edge-eye.z*scale,eye.y*scale,road-eye.x*scale);
+   doorLens.rotation.set(0,pi/2,0);
+   const [key,fill]=machinery.preview.previewLights;
+   key.position.set(-15,27,9);key.color.copy(sun.color);key.intensity=sun.intensity*.84;
+   fill.intensity=ambient.intensity;fill.color.copy(ambient.color);
+   target.fog.color.copy(scene.fog.color);target.fog.near=n+17;target.fog.far=n+68;target.background=target.fog.color;
+   machinery.preview.mill.rotation.z=-clock*.48*horizon.wind(farm.day)
+  }
+  doorLens.near=n;doorLens.far=n+95;
+  doorLens.projectionMatrix.makePerspective((eye.x-1.66)*scale,(eye.x+1.66)*scale,(2.7-eye.y)*scale,-eye.y*scale,n,n+95);
+  doorLens.projectionMatrixInverse.copy(doorLens.projectionMatrix).invert();
+  const previous=renderer.getRenderTarget(),map=surface.contactMap.value;
+  const shadow=renderer.shadowMap.needsUpdate;
+  windowToFields.visible=windowToHome.visible=false;
+  try{
+   if(!back)surface.contactMap.value=null;
+   renderer.shadowMap.needsUpdate=false;
+   renderer.setRenderTarget(doorTarget);renderer.render(target,doorLens)
+  }finally{
+   renderer.setRenderTarget(previous);renderer.shadowMap.needsUpdate=shadow;
+   surface.contactMap.value=map;plane.visible=true
+  }
  }
  function fade(from,cam){
   if(quietMotion.matches)return;
@@ -97,7 +125,7 @@ const greenroads=(()=>{
   el.width=Math.min(1080,src.width);el.height=Math.round(src.height*el.width/src.width);
   el.className='roadFade';renderer.render(from,cam);
   el.getContext('2d').drawImage(src,0,0,el.width,el.height);document.body.append(el);
-  requestAnimationFrame(()=>{const tween=el.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.07)'}],{duration:390,easing:'ease-out',fill:'forwards'});tween.onfinish=()=>el.remove()});
+  requestAnimationFrame(()=>{const tween=el.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.025)'}],{duration:245,easing:'ease-out',fill:'forwards'});tween.onfinish=()=>el.remove()});
   setTimeout(()=>el.remove(),1250)
  }
  // A captured pointer can outlive the stick which originally received it.
@@ -185,6 +213,7 @@ const greenroads=(()=>{
   a.road={root:m?.root,model:m,keys,prevX:0};
   const g=group(a.scene,edge,0,road);g.rotation.y=pi/2;g.scale.setScalar(2.25);
   lane(g);county.batch(a,g,farmstead.scenery);
+  g.add(windowToHome);
   const name=county.sign(a,edge,road,'HOME FARM','#215f57',7.2);name.rotation.y=pi/2;
   name.position.y=3.03;
   boxRoad(a);fieldDesk.yard(a);
@@ -207,7 +236,7 @@ const greenroads=(()=>{
   for(const s of [-1,1])box(g,0xe0b681,80,.058,road+s*1.67,15,.026,1);
   county.batch(a,g)
  }
- function unmount(a){checkpoint();a.road=null}
+ function unmount(a){windowToHome.removeFromParent();checkpoint();a.road=null}
  function home(via=false,next){
   const a=machinery.zone;if(!a||a.transfer||a.unloading||a.trip)return;
   if(a.operator||a.utility){closePanel();machinery.leave();warp(X,Z-1.4,pi,0);saveFarm();return}
@@ -310,6 +339,6 @@ const greenroads=(()=>{
   if(!d.turn||!a.ops.pendingLanes(a.job).length)return false;
   a.ops.nextPass();a.cruise=resume;return true
  }
- return {d,build,bakeDistricts,divide,stream,carry,cross,checkpoint,mount,unmount,step,home,toGate,busy,routes,links,zone,assist,remember,guides,turn,ride,onFoot,showMachine,driveHome,
+ return {d,build,preview,bakeDistricts,divide,stream,carry,cross,checkpoint,mount,unmount,step,home,toGate,busy,routes,links,zone,assist,remember,guides,turn,ride,onFoot,showMachine,driveHome,
   get driving(){return driving},get tractor(){return tractor},get reverse(){return d.reverse!==false},get region(){return current}}
 })();
