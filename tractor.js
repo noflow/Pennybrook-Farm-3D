@@ -402,11 +402,12 @@ const machinery=(()=>{
  }
  const ui=document.createElement('section');
  ui.id='acres';ui.hidden=true;
- ui.innerHTML='<div class="acTop"><div class="acLeft"><button id="acBack">'+icon('exit')+' Farm</button><button id="acView">'+icon('acresCamera')+'<span>Auto</span></button></div>'+
+ ui.innerHTML='<div class="acTop"><div class="acLeft"><button id="acBack">'+icon('exit')+' Farm</button><button id="acView">'+icon('acresCamera')+'<span>Follow</span></button></div>'+
   '<button id="acMap"><span></span><small></small></button><div class="acNav"><button id="acCab" hidden>'+icon('cabWheel')+'<span>Cab</span></button><button id="acYard" aria-label="Farmstead">'+icon('barn')+'<span>Farmstead</span></button><button id="acGuide" aria-label="How to play">?</button></div></div>'+
   '<div id="acNotice" role="status"></div>'+
   '<div id="acStick" aria-label="Steer"><i></i></div>'+
-  '<div id="acSide"><button id="acGrain"></button><button id="acHaul"></button><button id="acRide"></button><button id="acWater"></button></div>'+
+  '<div id="acSide"><div id="acMode" hidden role="group" aria-label="Field work (F)"><button id="acManual" title="Steer the tractor yourself (F)">'+icon('cabWheel')+'Manual</button><button id="acAuto" title="Let the tractor drive the pass (F)">Auto</button></div>'+
+  '<button id="acGrain"></button><button id="acHaul"></button><button id="acRide"></button><button id="acWater"></button></div>'+
   '<div id="acBar"><div id="acTools">'+tools.map(k=>'<button id="ac'+k+'">'+icon(k)+'<span>'+equipment(k)[0]+'</span></button>').join('')+'</div>'+
   '<button id="acRun"></button></div>';
  document.body.append(ui);
@@ -774,8 +775,9 @@ const machinery=(()=>{
   note('Tap Cab or press V to sit behind the wheel. Tap Outside or press V again to switch back, even during a pass.');
   note('In the cab, push up to drive, down to reverse and left or right to steer. Drag to look around. Tap Centre or press C to look ahead.');
   note('Outside, drag left or right to look all the way around. Drag up or down to tilt. Pinch or scroll to zoom. The stick and arrow keys follow your view.');
-  note('Tap Reset or press C to face north again. Tap the camera to switch between Auto, High and Near.');
-  note('Select a tool, then tap the green button to start a guided pass. Each row saves as you go. Stop anytime.');
+  note('Tap Reset or press C to face north again. Tap the camera to switch between Follow, High and Near.');
+  note('Manual · Pick a crop tool, tap the green button, then steer over the gold markers. The plow and seed drill work behind you. A combine cuts in front.');
+  note('Auto · The tractor lines up and steers for you. Switch with F or tap either mode during a pass. Stop lifts the tool and keeps your work. Hay meadows use Auto.');
   note('Tap Grain to haul corn, wheat and sunflowers. Blue marks at the west silos store grain. Yellow marks at Sunny Barn put it in your bag.');
   silos.farmLink();
   grainLink();hayLink();
@@ -784,18 +786,101 @@ const machinery=(()=>{
   option('tractor','Visit Copper Tools','Walk to the town showroom',dealer);
   option('sprout','Fields & land','Choose your next field',overview)
  }
- function available(f,id){
+ // Manual and guided passes share the same field, stock and rewards.
+ // Limited supplies cap the count, never which end you can start from.
+ function eligible(f,id){
   if(f.hay)return hay.available(f,id);
-  if(id==='spreader')return f.ids.filter(soilCare.canFeed).slice(0,soilCare.stock(kit.mix)||0);
-  const ok=i=>id==='plow'?!plantAt(i)&&!tilled(i):id==='drill'?tilled(i):id==='header'?ready(plantAt(i)):false;
-  return f.ids.filter(ok).slice(0,id==='drill'?farm.stock[kit.seed]:f.count)
+  if(id==='spreader')return f.ids.filter(soilCare.canFeed);
+  return f.ids.filter(i=>id==='plow'?!plantAt(i)&&!tilled(i):id==='drill'?tilled(i):id==='header'&&ready(plantAt(i)))
+ }
+ function available(f,id){
+  const ids=eligible(f,id);
+  if(f.hay)return ids;
+  const stock=id==='drill'?farm.stock[kit.seed]:id==='spreader'?soilCare.stock(kit.mix):ids.length;
+  return ids.slice(0,stock||0)
+ }
+ const canSteer=a=>(!a.job||a.job.manual)&&!a.trip&&!a.unloading;
+ function setPassMode(auto){
+  const a=area;
+  if(!a||panel.open||button('Mode').hidden||auto===!!kit.autoPass)return;
+  kit.autoPass=auto;
+  if(a.job)startPass(a,a.job);
+  else{
+   paint();
+   notice(auto?'Auto · Start a pass and the tractor will steer.':'Manual · Start a pass, then steer over the markers.')
+  }
+  saveFarm()
+ }
+ button('Manual').onclick=()=>setPassMode(false);
+ button('Auto').onclick=()=>setPassMode(true);
+ function startPass(a,j){
+  const f=a.field;
+  // Retain completed plots and rewards when handing the wheel over.
+  const ids=eligible(f,j.id).filter(i=>!j.hit.has(i));
+  const handingOver=j.manual;
+  j.manual=!f.hay&&!kit.autoPass;
+  j.ids=j.manual?ids:ids.slice(0,j.total-j.done);
+  j.working=j.manual;
+  a.job=j;
+  halt();
+  notice('');
+  if(j.manual){
+   const tool=j.id==='header'&&model.usingCombine?'Front cutter':'Rear tool';
+   notice(tool+' · Steer over the gold markers.',3);
+  }else{
+   // Continue a straight manual pass if nothing was missed behind us.
+   // A missed plot or an angled approach needs a fresh run from the end.
+   const heading=Math.cos(a.yaw),dir=Math.sign(heading);
+   const edge=a.p.z+dir*toolReach(j.id);
+   if(handingOver&&Math.abs(a.p.x-f.x)<.5&&Math.abs(heading)>.99&&
+      j.ids.every(i=>(center(i)-edge)*dir>=0)){
+    j.direction=dir;
+    beginRow(a,j)
+   }else{
+    j.direction=a.p.z>(f.north+4)/2?-1:1;
+    a.goal=V(f.x,0,j.direction===-1?7:f.north-3)
+   }
+  }
+  paint()
+ }
+ function beginRow(a,j){
+  j.working=true;
+  a.goal=V(a.field.x,0,j.direction===-1?a.field.north-3:7)
+ }
+ // One reusable mesh per target. Keep markers on the soil, clear of
+ // the two plants in each plot, and remove them as the tool passes.
+ function markPlots(a){
+  const j=a.job;
+  if(j?.manual&&!a.marks){
+   const marker=group(a.scene);
+   for(const s of [-1,1]){
+    box(marker,0x784822,.58*s,0,0,.64,.028,.241);
+    box(marker,0xffc53f,.58*s,.022,0,.56,.036,.168)
+   }
+   box(marker,0xffee90,0,.042,0,.351,.056,.351).rotation.y=pi/4;
+   bake(marker,false);a.batched.push(marker);
+   const count=Math.max(...sections.map(f=>f.count));
+   a.marks=Array.from({length:count},(_,n)=>n?marker.clone():marker);
+   for(const m of a.marks.slice(1))a.scene.add(m)
+  }
+  if(!a.marks)return;
+  for(let n=0;n<a.marks.length;n++){
+   const m=a.marks[n],i=j?.manual?j.ids[n]:undefined;
+   m.visible=i!==undefined&&!j.hit.has(i);
+   if(m.visible){m.position.copy(a.cells[i].position);m.position.y=.202}
+  }
  }
  function paint(){
   const {field:f,driving,job}=area,id=kit.tool,count=available(f,id).length;
   const {site,trip}=area;
   const locked=!!job||!!trip||!!area.unloading;
   $('#acMap span').textContent=f.name+' ▾';
-  $('#acMap small').textContent=job?(job.working?'Working':'Lining up')+' · '+job.done+' / '+job.ids.length:status(f);
+  const action=job?.manual?(id==='header'&&model.usingCombine?'Combine':gear[id][0]):job?.working?'Working':'Lining up';
+  $('#acMap small').textContent=job?action+' · '+job.done+' / '+job.total:status(f);
+  button('Map').toggleAttribute('data-work',!!job);
+  button('Mode').hidden=!driving||!!site||!!trip||!!area.unloading||!!area.tow||!!f.hay||hay.tools.includes(id);
+  button('Manual').setAttribute('aria-pressed',String(!kit.autoPass));
+  button('Auto').setAttribute('aria-pressed',String(!!kit.autoPass));
   for(let k of ['Map','Guide','Back','Yard'])button(k).disabled=locked;
   if(!driving&&area.view.cab)setCab(false);
   button('Cab').hidden=!driving;
@@ -805,7 +890,7 @@ const machinery=(()=>{
   button('Water').hidden=locked||!watering;
   button('Water').innerHTML=icon('drop')+' Water at farm';
   button('Tools').hidden=!driving||locked;
-  button('Stick').hidden=locked;
+  button('Stick').hidden=!canSteer(area);
   for(let k of tools){
    let el=button(k);
    el.hidden=!toolbar(f).includes(k);
@@ -826,7 +911,7 @@ const machinery=(()=>{
    if(model.combine){
     const grain=model.combine.harvest;
     grain.visible=!!job&&job.id==='header'&&job.grainPicked>0;
-    grain.scale.y=.26+.74*(job?job.done/job.ids.length:0)
+    grain.scale.y=.26+.74*(job?job.done/job.total:0)
    }
   }
   farmstead.sync(area);hay.sync(area,kit.tractor?model:null);
@@ -842,7 +927,7 @@ const machinery=(()=>{
    if(kit.tractor&&!driving)btn.innerHTML='Fields & land';
    else if(!id&&crops.some(owned))btn.innerHTML='Pick tool'
   }
-  paintHay(area,btn,locked);showGrain(area,locked);
+  paintHay(area,btn,locked);showGrain(area,locked);markPlots(area);
   for(const [field,frame] of area.frames)frame.visible=field===f
  }
  function loadSpreader(){
@@ -911,17 +996,30 @@ const machinery=(()=>{
    if(id==='drill'&&!farm.stock[kit.seed])return choose('drill');
    return notice({plow:'Choose the seed drill to plant or the harvester to pick ripe crops.',drill:'Plow some empty plots first.',header:'No ripe crops here yet. Water and sleep to grow them.'}[id])
   }
-  halt();notice('');
-  // Approach from the nearest headland so successive passes alternate direction.
-  const direction=a.p.z>(f.north+4)/2?-1:1;
-  a.job={id,ids,hay:!!f.hay,done:0,items:0,direction,working:false,seed:kit.seed};
-  a.goal=V(f.x,0,direction===-1?7:f.north-3);paint()
+  startPass(a,{id,total:ids.length,hay:!!f.hay,done:0,saved:0,items:0,hit:new Set(),seed:kit.seed})
  }
- function applyRow(){
-  const a=area,j=a.job;
+ // Width is measured across the implement. Test plot centres against
+ // the strip swept this frame, even when the tractor crosses at an angle.
+ function toolReach(id){
+  return id==='header'?(model.usingCombine?3:-2.71):id==='trailer'?-4.48:id==='baler'?-4.85:-2.22
+ }
+ function workedOver(a,i,reach,old,fromYaw){
+  const centre=a.cells[i].position;
+  const x=centre.x-a.p.x,z=centre.z-a.p.z,s=Math.sin(a.yaw),c=Math.cos(a.yaw);
+  const across=x*c-z*s,along=x*s+z*c-reach;
+  const ox=centre.x-old.x,oz=centre.z-old.z,os=Math.sin(fromYaw),oc=Math.cos(fromYaw);
+  const before=ox*os+oz*oc-reach;
+  const t=Math.abs(before-along)<1e-6?1:clamp(before/(before-along),0,1);
+  return Math.abs(mix(before,along,t))<=.36&&Math.abs(mix(ox*oc-oz*os,across,t))<=2.97
+ }
+ function applyRow(old,fromYaw){
+  const a=area,j=a.job,reach=toolReach(j.id);
   for(const i of j.ids){
-   const offset=j.id==='header'&&fleet.combined()?-3:j.id==='trailer'?4.48:j.id==='baler'?4.85:2.22;
-   if(j.hit.has(i)||(a.p.z-j.direction*offset-(j.hay?hay.center(i):center(i)))*j.direction<0)continue;
+   if(j.done>=j.total)break;
+   if(j.hit.has(i))continue;
+   if(j.manual){
+    if(!workedOver(a,i,reach,old,fromYaw))continue
+   }else if((a.p.z+j.direction*reach-(j.hay?hay.center(i):center(i)))*j.direction<0)continue;
    j.hit.add(i);
    if(j.hay){
     if(hay.change(i,j.id)){hay.drawRow(a,i);j.done++}
@@ -941,19 +1039,21 @@ const machinery=(()=>{
    if(i<gardenSize)drawBed(i);
    redraw(i);j.done++
   }
+  if(j.manual&&j.done===j.total)return finish(false);
   if(j.saved!==j.done){j.saved=j.done;saveFarm();paint()}
  }
  function finish(stop){
   const a=area,j=a.job;
   a.job=null;halt();saveFarm();paint();
   if(j.hay){
-   if(stop)return notice('Stopped · '+j.done+' of '+j.ids.length+' rows finished'+(canSave?'':' · Save unavailable'),4);
+   if(stop)return notice('Stopped · '+j.done+' of '+j.total+' rows finished'+(canSave?'':' · Save unavailable'),4);
    const message=j.id==='mower'?'Mowed '+j.done+' · Next, fit the baler':j.id==='baler'?'Tied '+hay.words(j.done)+' · Fit the trailer':'Loaded '+hay.load()+'/4 · Haul to Sunny Barn';
    return notice(message+(canSave?'':' · Save unavailable'),4)
   }
   const reward=j.id==='spreader'?'Fed '+j.done+' plots · '+soilCare.stock(kit.mix)+' '+kit.mix+' left':
    j.id==='header'?'Picked '+j.items+' crops'+(j.grain?' (+'+j.grain+' bonus)':'')+(j.loaded?' · '+j.loaded+' loaded':'')+(j.Gold?' · '+j.Gold+' gold':'')+(j.Silver?' · '+j.Silver+' silver':''):j.id==='plow'?'Plowed '+j.done+' plots':'Planted '+j.done+' × '+seeds[j.seed].name;
-  const next=j.loaded?' · Tap Grain to haul':j.id==='plow'&&kit.drill?' · Choose Seed drill':j.id==='drill'?wetDay(farm.day)?' · Sleep to grow':' · Water at the farm':'';
+  const out=j.id==='drill'&&!farm.stock[j.seed]&&a.field.ids.some(tilled);
+  const next=j.done<j.total?'':out?' · Out of seeds':j.loaded?' · Tap Grain to haul':j.id==='plow'&&kit.drill?' · Choose Seed drill':j.id==='drill'?wetDay(farm.day)?' · Sleep to grow':' · Water at the farm':'';
   notice((stop?'Stopped · ':'')+reward+(canSave?stop?'':next:' · Save unavailable'))
  }
  function stopTrip(){
@@ -1000,12 +1100,12 @@ const machinery=(()=>{
   a.goal=null;a.stick={id:e.pointerId,x,z};$('#acStick i').style.transform='translate('+x*67+'%,'+z*67+'%)'
  }
  button('Stick').onpointerdown=e=>{
-  if(!area||area.job||area.trip||area.unloading)return;
+  if(!area||!canSteer(area))return;
   button('Stick').setPointerCapture(e.pointerId);steer(e)
  };
  button('Stick').onpointermove=e=>{if(area?.stick?.id===e.pointerId)steer(e)};
  button('Stick').onlostpointercapture=e=>{if(area?.stick?.id===e.pointerId)halt()};
- const views=['Auto','High','Near'];
+ const views=['Follow','High','Near'];
  // Keep the exterior framing intact for the return trip out of the cab.
  function centreCab(v){
   v.cab={look:0,tilt:0,zoom:1}
@@ -1144,11 +1244,12 @@ const machinery=(()=>{
  addEventListener('keydown',e=>{
   if(!area||panel.open||classic.active||e.metaKey||e.altKey||e.ctrlKey)return;
   const k=e.key.toLowerCase();
+  if(k==='f'){if(!e.repeat)setPassMode(!kit.autoPass);return}
   if(k==='v'){if(!e.repeat)button('Cab').click();return}
   if(k==='c'){if(!e.repeat)button('View').click();return}
   if(area.unloading)return;
   if(['arrowup','arrowdown','arrowleft','arrowright','a','d','w','s'].includes(k)){
-   e.preventDefault();if(!area.job&&!area.trip){moveKeys.add(k);area.goal=null}
+   e.preventDefault();if(canSteer(area)){moveKeys.add(k);area.goal=null}
    return
   }
   if(k===' '||k==='e'){e.preventDefault();if(!e.repeat)run();return}
@@ -1159,10 +1260,10 @@ const machinery=(()=>{
   if(area.driving&&!area.site&&['1','2','3','4'].includes(k)&&toolbar(area.field)[+k-1])choose(toolbar(area.field)[+k-1])
  });
  addEventListener('keyup',e=>moveKeys.delete(e.key.toLowerCase()));
- addEventListener('blur',()=>{if(area){area.view.points.clear();area.view.ready=false;if(!area.job&&!area.trip)halt()}});
+ addEventListener('blur',()=>{if(area){area.view.points.clear();area.view.ready=false;if(canSteer(area))halt()}});
  function drive(a,dt){
   const pressed=(k,l)=>Number(moveKeys.has(k)||moveKeys.has(l));
-  const j=a.job,p=a.p,old=p.clone();
+  const j=a.job,p=a.p,old=p.clone(),fromYaw=a.yaw;
   let dx=pressed('d','arrowright')-pressed('a','arrowleft'),dz=pressed('s','arrowdown')-pressed('w','arrowup');
   if(a.stick)({x:dx,z:dz}=a.stick);
   // Only rotate manual input. Tapped destinations and guided passes
@@ -1194,10 +1295,7 @@ const machinery=(()=>{
     }
     if(j){
      if(j.working){applyRow();finish(false)}
-     else{
-      j.working=true;j.hit=new Set();j.saved=0;
-      a.goal=V(a.field.x,0,j.direction===-1?a.field.north-3:7);paint()
-     }
+     else{beginRow(a,j);paint()}
     }
     return 0
    }
@@ -1212,7 +1310,10 @@ const machinery=(()=>{
    p.x=x;p.z=z;
    if(a.goal&&!j&&p.distanceTo(old)<.0001){if(a.trip)stopTrip();else halt()}
   }
-  if(j?.working)applyRow();
+  if(j?.manual){
+   if(Math.abs(p.x-a.field.x)>7||p.z< -20.9)finish(true);
+   else if(p.distanceToSquared(old)>1e-10)applyRow(old,fromYaw)
+  }else if(j?.working)applyRow();
   if(!a.job&&!a.goal&&!a.site&&!a.trip){
    const next=sections.find(f=>open(f)&&Math.abs(f.x-p.x)<4.7);
    if(next&&next!==a.field)select(next)
@@ -1380,13 +1481,16 @@ const machinery=(()=>{
   }
   a.shadow.visible=!a.driving;a.shadow.position.set(p.x,height+.046,p.z);
   hero.root.rotation.y=a.yaw;
+  const job=a.job,reach=job?.working?toolReach(job.id):0;
+  const s=Math.sin(a.yaw),c=Math.cos(a.yaw);
   for(let i=0;i<a.dust.length;i++){
    const d=a.dust[i],u=(a.time*1.67+i*.379)%1;
    d.visible=!!a.job?.working&&speed>0&&!quietMotion.matches;
    if(d.visible){
-    const spreading=a.job.id==='spreader';
-    if(spreading)d.position.set(p.x+(i%2?1:-1)*(1.38+u*Math.cos(i*3.73)*1.47),height+.31+Math.sin(u*pi)*.49,p.z-a.job.direction*(2.24+u*1.476));
-    else d.position.set(p.x+Math.sin(i*7)*2.58,height+.16+Math.sin(u*pi)*.7,p.z-a.job.direction*(2.24+u*1.29));
+    const spreading=job.id==='spreader';
+    const across=spreading?(i%2?1:-1)*(1.38+u*Math.cos(i*3.73)*1.47):Math.sin(i*7)*2.58;
+    const along=reach-u*(spreading?1.476:1.29);
+    d.position.set(p.x+across*c+along*s,height+(spreading?.31:.16)+Math.sin(u*pi)*(spreading?.49:.7),p.z-across*s+along*c);
     d.scale.setScalar(spreading?.144:(1-u)*.27)
    }
   }

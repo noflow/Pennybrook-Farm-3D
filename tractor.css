@@ -119,3 +119,18 @@
  .hayCard .ico{width:27px;height:27px}
  .hayCard small{font-size:12px}
 }
+
+/* The driving choice stays beside the action button during a pass. */
+#acMode{display:flex;align-items:center;gap:2px;padding:3px;background:#124e46;border:2px solid #ffe7b3;border-radius:17px;box-shadow:0 3px 0 #0a4638,0 5px 10px #432d1826}
+#acres #acMode button{min-width:68px;min-height:40px;padding:5px 9px;gap:4px;font-size:14px;color:#fffbe9;border:0;border-radius:12px;background:transparent;box-shadow:none}
+#acres #acMode button[aria-pressed=true]{color:#492f1f;background:linear-gradient(#fff0a0,#ffbd4d);box-shadow:0 2px 0 #a56b24}
+#acMode .ico{width:21px;height:21px}
+#acres #acMap[data-work] small{color:#fff3a1}
+@media(max-width:740px),(max-height:490px){
+ #acres #acMode button{font-size:13px;min-height:36px;min-width:58px;padding-inline:6px}
+ #acres #acMode .ico{display:none}
+}
+@media(max-height:460px){
+ #acres #acSide{max-width:calc(100vw - var(--acL) - var(--acR) - 133px);align-items:center}
+ #acMode{order:-1}
+}
