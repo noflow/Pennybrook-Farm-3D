@@ -48,6 +48,7 @@ const machinery=(()=>{
   }
  }
  Object.assign(art,{
+  acresCamera:'<path d="M3 9h6l3-4h8l3 4h6v18H3Z" fill="#f9aa44"/><path d="M3 13h26v10H3z" fill="#187766"/><circle cx="16" cy="18" r="7" fill="#fff3c7"/><circle cx="16" cy="18" r="4" fill="#328ba5"/><path d="M15 17l1-1" stroke="#fff"/>',
   tractor:'<g fill="#d84a32"><path d="M4 5h13v3H4zM6 8v8h11l-2-8z" fill="#b3eceb"/><path d="M14 14h13l2 7-3 3H5v-9H15L13 8H4V5h13v3h-1l2 6Z"/><path d="M23 14V8h-2" stroke-width="2.6"/></g><path d="M20 17h6" stroke="#ffdf66"/><g fill="#384653"><circle cx="9" cy="22" r="7.8"/><circle cx="24.5" cy="25" r="5.2"/></g><g fill="#ffc95b"><circle cx="9" cy="22" r="4"/><circle cx="24.5" cy="25" r="2.5"/></g>',
   plow:'<path d="M3 8h26v5H3z" fill="#df5933"/><path d="M8 13v7m8-7v7m8-7v7" stroke-width="3"/><path fill="#93b6c6" d="M9 17 2 26h8l2-9zm8 0-7 9h8l2-9zm8 0-7 9h8l2-9z"/>',
   drill:'<path d="M3 6h26l-5 13H8Z" fill="#30a192"/><path d="M2 5h28v4H2Z" fill="#ffc842"/><path d="M10 19v4m6-4v4m6-4v4"/><g fill="#ffc842" stroke-width="1.5"><circle cx="10" cy="27" r="2"/><circle cx="16" cy="27" r="2"/><circle cx="22" cy="27" r="2"/></g>',
@@ -374,7 +375,7 @@ const machinery=(()=>{
  }
  const ui=document.createElement('section');
  ui.id='acres';ui.hidden=true;
- ui.innerHTML='<div class="acTop"><button id="acBack">'+icon('exit')+' Farm</button>'+
+ ui.innerHTML='<div class="acTop"><div class="acLeft"><button id="acBack">'+icon('exit')+' Farm</button><button id="acView">'+icon('acresCamera')+'<span>Auto</span></button></div>'+
   '<button id="acMap"><span></span><small></small></button><div class="acNav"><button id="acYard" aria-label="Farmstead">'+icon('barn')+'<span>Farmstead</span></button><button id="acGuide" aria-label="How to play">?</button></div></div>'+
   '<div id="acNotice" role="status"></div>'+
   '<div id="acStick" aria-label="Steer"><i></i></div>'+
@@ -743,6 +744,7 @@ const machinery=(()=>{
   halt();dialog('Driving at Broad Acres','tractor','farmBook');
   note('Tap the barn icon to visit the farmstead. Park at the shed, or tap a pasture animal for daily care.');
   note('Tap the ground to move, drag the stick or use the arrow keys. Tap the field name to travel between fields or buy more land.');
+  note('Tap the camera or press C for Auto, High or Near. Drag up or down to tilt. Pinch or scroll to zoom. Tap Reset to return to Auto.');
   note('Select a tool, then tap the green button to start a guided pass. Each row saves as you go. Stop anytime.');
   note('Tap Grain to haul corn, wheat and sunflowers. Blue marks at the west silos store grain. Yellow marks at Sunny Barn put it in your bag.');
   silos.farmLink();
@@ -971,18 +973,72 @@ const machinery=(()=>{
  };
  button('Stick').onpointermove=e=>{if(area?.stick?.id===e.pointerId)steer(e)};
  button('Stick').onlostpointercapture=e=>{if(area?.stick?.id===e.pointerId)halt()};
- // Finish the tap before showing the bin so a touch cannot also press
- // a button inside the newly opened dialog.
- let binTap=false;
- ui.onclick=e=>{
-  if(!binTap||e.target!==ui||!area||panel.open)return;
-  const tap=binTap;binTap=false;
-  if(tap==='silo')return silos.open();
-  soilCare.bin()
+ // Wait for a completed tap. A camera drag or pinch must never send
+ // the tractor to the first finger's location or open a dialog underneath it.
+ const views=['Auto','High','Near'];
+ function viewLabel(){
+  const v=area.view,el=button('View');
+  const name=v.custom?'Reset':views[v.mode],next=v.custom?0:(v.mode+1)%views.length;
+  el.querySelector('span').textContent=name;
+  el.title=(v.custom?'Reset camera':'Camera · '+name+' → '+views[next])+' (C)';
+  el.setAttribute('aria-label',el.title)
+ }
+ button('View').onclick=()=>{
+  if(!area||panel.open)return;
+  const v=area.view;
+  v.mode=v.custom?0:(v.mode+1)%views.length;
+  v.custom=false;v.tilt=0;v.zoom=1;
+  viewLabel()
  };
+ function adjust(v,scale,tilt){
+  v.zoom=clamp(v.zoom*scale,.74,1.53);
+  const base=v.pitch??45;
+  v.tilt=clamp(v.tilt+tilt,25-base,79-base);
+  if(!v.custom){v.custom=true;viewLabel()}
+ }
+ ui.addEventListener('wheel',e=>{
+  if(!area||panel.open||e.target!==ui)return;
+  e.preventDefault();adjust(area.view,Math.exp(clamp(e.deltaY*(e.deltaMode?.04:.001),-.22,.22)),0)
+ },{passive:false});
  ui.onpointerdown=e=>{
-  binTap=false;
-  if(!area||area.job||area.trip||area.unloading||e.target!==ui||area.stick)return;
+  if(!area||panel.open||e.target!==ui||e.button!==0)return;
+  const v=area.view,points=v.points;
+  ui.setPointerCapture(e.pointerId);
+  v.ready=false;points.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  v.tap=!area.stick&&!area.job&&!area.trip&&!area.unloading&&points.size===1;
+  v.pinching=v.drag=points.size>1
+ };
+ ui.onpointermove=e=>{
+  if(!area)return;
+  const v=area.view,points=v.points,p=points.get(e.pointerId);
+  if(!p)return;
+  const x=e.clientX,y=e.clientY;
+  if(!v.drag&&Math.hypot(x-p.x,y-p.y)<8)return;
+  v.tap=false;v.drag=true;
+  if(points.size===2){
+   const q=[...points.values()].find(point=>point!==p);
+   const span=(x,y)=>Math.max(18,Math.hypot(x-q.x,y-q.y));
+   adjust(v,span(p.x,p.y)/span(x,y),0)
+  }else if(!v.pinching&&points.size===1&&y!==p.y)adjust(v,1,(y-p.y)*100/innerHeight);
+  p.x=x;p.y=y
+ };
+ ui.onpointercancel=ui.onlostpointercapture=e=>{
+  const v=area?.view;
+  if(v?.points.delete(e.pointerId))v.tap=false
+ };
+ ui.onpointerup=e=>{
+  const v=area?.view;
+  if(!v||!v.points.delete(e.pointerId)||v.points.size||!v.tap)return;
+  v.tap=false;v.ready=true
+ };
+ // Opening a menu during pointerup can let the subsequent touch click
+ // activate its first option. Consume that click on the ground itself.
+ ui.onclick=e=>{
+  if(!area||e.target!==ui||!area.view.ready)return;
+  area.view.ready=false;
+  if(!area.job&&!area.trip&&!area.unloading&&!area.stick&&!panel.open)groundTap(e)
+ };
+ function groundTap(e){
   const ray=new T.Raycaster();
   ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-2*e.clientY/innerHeight},area.camera);
   const hit=farmstead.hit(area,ray);
@@ -990,7 +1046,7 @@ const machinery=(()=>{
    if(hit==='barn'&&area.tow&&fleet.count())return atGrainBay(area)?tipGrain():haulGrain();
    if(hit==='barn'&&!area.tow&&atLoft(area)&&hay.load())return unload();
    if(hit==='barn'||hit==='shed')return area.site===hit?siteAction(hit):journey(hit);
-   if(hit==='compost'||hit==='silo'){halt();binTap=hit;return}
+   if(hit==='compost'||hit==='silo'){halt();return hit==='silo'?silos.open():soilCare.bin()}
    if(hit==='trough'){halt();return ranch.book('care')}
    if(!nighttime()){halt();sound.motor(null);return ranch.animal(hit)}
   }
@@ -1018,8 +1074,10 @@ const machinery=(()=>{
  };
  for(let k of tools)button(k).onclick=()=>choose(k);
  addEventListener('keydown',e=>{
-  if(!area||area.unloading||panel.open||classic.active||e.metaKey||e.altKey||e.ctrlKey)return;
+  if(!area||panel.open||classic.active||e.metaKey||e.altKey||e.ctrlKey)return;
   const k=e.key.toLowerCase();
+  if(k==='c'){if(!e.repeat)button('View').click();return}
+  if(area.unloading)return;
   if(['arrowup','arrowdown','arrowleft','arrowright','a','d','w','s'].includes(k)){
    e.preventDefault();if(!area.job&&!area.trip){moveKeys.add(k);area.goal=null}
    return
@@ -1032,7 +1090,7 @@ const machinery=(()=>{
   if(area.driving&&!area.site&&['1','2','3','4'].includes(k)&&toolbar(area.field)[+k-1])choose(toolbar(area.field)[+k-1])
  });
  addEventListener('keyup',e=>moveKeys.delete(e.key.toLowerCase()));
- addEventListener('blur',()=>{if(area&&!area.job&&!area.trip)halt()});
+ addEventListener('blur',()=>{if(area){area.view.points.clear();area.view.ready=false;if(!area.job&&!area.trip)halt()}});
  function drive(a,dt){
   const pressed=(k,l)=>Number(moveKeys.has(k)||moveKeys.has(l));
   const j=a.job,p=a.p,old=p.clone();
@@ -1076,6 +1134,89 @@ const machinery=(()=>{
    if(next&&next!==a.field)select(next)
   }
   return p.distanceTo(old)/dt
+ }
+ // Keep north up so the stick, row lines and ground taps agree in every view.
+ function frameAcres(a,dt){
+  const lens=a.camera,v=a.view,p=a.p,f=a.field,aspect=innerWidth/innerHeight;
+  const first=!v.focus,resize=lens.aspect!==aspect;
+  if(resize){lens.aspect=aspect;lens.updateProjectionMatrix()}
+  const smooth=T.MathUtils.smoothstep;
+  const high=v.mode===1,near=v.mode===2,driving=a.driving,grain=hauling(a);
+  const towing=driving&&(grain||kit.tool==='trailer'||kit.tool==='baler');
+  const combine=driving&&model.usingCombine;
+  const rig=towing?2.61:combine?-.53:0;
+  const yard=smooth(-p.z,18,29);
+  const shed=yard*smooth(p.x,1,7),silo=yard*smooth(-p.x,31,39);
+  const barn=yard*smooth(-p.x,3,8)*(1-smooth(-p.x,14,20));
+  // Ease towards the active rows on the approach from either headland.
+  // Do not swing the camera on every turn of the steering wheel.
+  const row=(1-yard)*(1-smooth(Math.abs(p.x-f.x),3.6,8));
+  const lead=clamp((p.z-(f.north+4)/2)*.34,-2.25,2.35);
+  const along=grain?(a.trailYaw??a.yaw):a.yaw;
+  let x=p.x-rig*Math.sin(along);
+  let z=p.z-rig*Math.cos(along)-mix(driving?0:1.65,lead,row*(towing?.58:1));
+  let y=driving?.58:.38;
+  let pitch=driving?49:42;
+  let range=towing?22.6:combine?21.6:driving?19.5:14.75;
+  let width=towing?15.8:combine?14:driving?12.9:10.6;
+  if(!towing){
+   // Keep the door, the approaching farmer and the back of the bay together.
+   // When the farmer hops down, both endpoints stay in the same frame.
+   const apron=clamp((38+p.z)/6,0,1);
+   const dock=Math.max(shed,barn,silo);
+   const parking=a.trip?.parking||a.trip?.exiting;
+   const bay=parking?mix(p.z,-38.8,smooth(-p.z,29,37)):clamp(-39.35,p.z-(driving?4.6:5.35),p.z-1.85);
+   z=mix(z,bay,shed);
+   z=mix(z,p.z-clamp((p.z+41)*.48,1,5.3),barn);
+   z=mix(z,p.z-4.25,silo);
+   x+=silo*clamp(-42-p.x,-3,3);
+   y+=.42*shed+1.58*barn+1.88*silo;
+   pitch=mix(pitch,39+7*shed-9*silo-9*barn,dock);
+   range=mix(range,Math.max(driving?21.7:0,15.4+4.4*apron)+silo*3.6,dock);
+   width=mix(width,15.4+4.8*silo,dock)
+  }else if(atLoft(a)||a.unloading){
+   z-=2.3;y+=.7;pitch=39
+  }
+  if(high){
+   pitch=69;range=Math.max(range*1.28,24);width=Math.max(width*1.35,19);
+   // Frame both headlands and leave room at either end for the header
+   // and toolbar. Keep the centre steady while crossing the middle rows.
+   const pad=towing?7:driving?4:1.2;
+   const north=Math.min(f.north,p.z-pad),south=Math.max(4,p.z+pad);
+   const fit=clamp(1.13+160/innerHeight,1.29,1.68);
+   range=mix(range,Math.max(range,(south-north)*fit+1.6),row);
+   z=mix(z,(north+south)/2+1.2,row)
+  }else if(near){
+   pitch=Math.min(33,pitch);range*=.78;width*=.79;
+   z=mix(z,p.z,driving?.24:.12)
+  }else if(f.north<-10){
+   // Give long crop strips and hay meadows more room on a headland.
+   const end=row*smooth(Math.abs(p.z-(f.north+4)/2),5,13);
+   range+=end*(towing?3:5.4);
+   z-=end*Math.sign(lead)*(towing?1:1.6)
+  }
+  // The horizontal field of view shrinks in portrait. Enforce a minimum
+  // visible span across the rows independently of the vertical framing.
+  const half=Math.tan(lens.fov*pi/360);
+  const target=Math.min(58,Math.max(range,width/(2*half*aspect))*v.zoom);
+  // Keep close-ups centred even when the player also tilts straight down.
+  if(v.zoom<1||near){
+   const span=driving?Math.max(target*.12,target*.30-3.3):target*.26;
+   z=p.z+clamp(z-p.z,-span,span)
+  }
+  const ease=first||quietMotion.matches?1:1-Math.exp(-dt*6);
+  // Mounting a distant tractor should not pan across unrelated fields.
+  if(first||Math.hypot(v.focus.x-p.x,v.focus.z-p.z)>17)v.focus=V(x,y,z);
+  const at=v.focus,follow=first||quietMotion.matches?1:1-Math.exp(-dt*10);
+  at.x=mix(at.x,x,follow);at.y=mix(at.y,y,ease);at.z=mix(at.z,z,follow);
+  v.distance=mix(v.distance??target,target,resize?1:ease);
+  v.pitch=pitch;v.angle=mix(v.angle??pitch,clamp(pitch+v.tilt,25,79),ease);
+  const angle=v.angle*pi/180;
+  lens.position.set(at.x,at.y+v.distance*Math.sin(angle),at.z+v.distance*Math.cos(angle));
+  lens.lookAt(at);lens.updateMatrixWorld();
+  a.scene.fog.near=Math.max(23,v.distance+6);
+  a.scene.fog.far=a.scene.fog.near+52;
+  return lens
  }
  function tick(dt,draw=true){
   const a=area;
@@ -1132,34 +1273,7 @@ const machinery=(()=>{
     d.scale.setScalar(spreading?.144:(1-u)*.27)
    }
   }
-  const lens=a.camera,aspect=innerWidth/innerHeight;
-  if(lens.aspect!==aspect){
-   lens.aspect=aspect;lens.fov=aspect<.86?64:51;lens.updateProjectionMatrix()
-  }
-  const portrait=aspect<.86,working=!!a.job;
-  const towing=a.driving&&(hauling(a)||kit.tool==='trailer'||kit.tool==='baler');
-  const front=working?(a.job.direction===1 ? 1.89 : towing?-1.91:1.25):towing?-1.46:2.02;
-  const grainTrip=hauling(a);
-  const zoom=grainTrip ? .92 : atLoft(a) ? .777 : kit.tractor&&model.usingCombine ? .747 : .625;
-  const lengthwise=grainTrip?Math.abs(Math.cos(a.yaw)):0;
-  const normal=portrait?clamp(zoom/aspect,1,2.32):grainTrip?1.23+.167*lengthwise:kit.tractor&&model.usingCombine?1.18:1.06;
-  const yard=atSilo()&&!grainTrip,desired=yard?(portrait?clamp(1.13/aspect,1.47,2.95):1.48):normal;
-  const distance=a.distance=mix(a.distance??desired,desired,1-Math.exp(-dt*5));
-  const elevated=hauling(a)?8.55:working&&towing?10.61:towing&&!a.site?8.56:working?9.52:a.site==='shed'?5.26:a.site==='barn'?4.79:6.06;
-  const focus=a.focus;focus.lerp(p,1-Math.exp(-dt*8));
-  const far=a.site==='shed'||a.site==='barn'||atSilo();
-  const delivering=atLoft(a);
-  a.look=mix(a.look??front,grainTrip?2.56*Math.cos(a.yaw):delivering?2.63:far?5.6:front,1-Math.exp(-dt*5));
-  a.aim=mix(a.aim??.52,grainTrip?1.23:atSilo()?2.87:a.site==='shed'?1.32:a.site==='barn'?2.69:.52,1-Math.exp(-dt*5));
-  a.high=mix(a.high,elevated,1-Math.exp(-dt*3.5));
-  a.offset=mix(a.offset||0,grainTrip?-2.33*Math.sin(a.yaw):yard?clamp(-42-p.x,-3.8,3.8):delivering?-2.19:0,1-Math.exp(-dt*6));
-  // Follow the midpoint of the whole convoy, even when tipping north/south.
-  const trailerView=grainTrip?-2.56*Math.cos(a.yaw):0;
-  a.followZ=mix(a.followZ||0,trailerView,1-Math.exp(-dt*5));
-  a.pan=mix(a.pan||0,grainTrip&&a.unloading?lengthwise*.76:0,1-Math.exp(-dt*3.5));
-  const boom=(a.driving?8.87:7.68)*distance;
-  lens.position.set(focus.x+a.offset+(portrait?.18:1.36)+Math.sin(a.pan)*boom,focus.y+a.high*distance,focus.z+a.followZ+Math.cos(a.pan)*boom);
-  lens.lookAt(focus.x+a.offset,a.aim,focus.z-a.look);
+  const lens=frameAcres(a,dt);
   const night=clamp((farm.minutes-990)/212,0,1);
   if(night)a.lamp.position.set(p.x,4,p.z);
   if(draw){
@@ -1177,8 +1291,9 @@ const machinery=(()=>{
   const p=V(f.x,0,8),sky=new T.Scene(),night=clamp((farm.minutes-990)/212,0,1);
   const where=Object.hasOwn(sites,destination)?destination:kit.parked?'shed':null;
   if(where)p.set(farmstead.stops[where][0],0,farmstead.stops[where][1]);
-  const a=area={scene:sky,field:f,site:where,look:where?5.6:2.02,aim:where==='barn'?2.69:where?1.32:.52,driving:!!kit.tractor&&!where,cells:[],fieldOf:[],frames:new Map(),tiles:new Map(),dust:[],
-   camera:new T.PerspectiveCamera(51,1,.1,132),p,focus:p.clone(),high:6.06,yaw:pi,time:0};
+  const a=area={scene:sky,field:f,site:where,driving:!!kit.tractor&&!where,cells:[],fieldOf:[],frames:new Map(),tiles:new Map(),dust:[],
+   camera:new T.PerspectiveCamera(51,1,.1,132),p,view:{points:new Map(),mode:0,zoom:1,tilt:0},yaw:pi,time:0};
+  viewLabel();
   sky.background=new T.Color(forecast(farm.day)?0xb6d4e3:0x98ddff).lerp(new T.Color(0x363d76),night);
   sky.fog=new T.Fog(sky.background,23,75);
   const sun=new T.DirectionalLight(0xffebc1,2.28-night*1.41);sun.position.set(-15,27,9);

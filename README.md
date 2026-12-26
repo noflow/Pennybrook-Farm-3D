@@ -204,6 +204,7 @@ Open **Farm bag → Farm production** to walk to the windmill. The five stations
 
 - Visit **Copper Tools → Tractors & attachments** in town. The Rowan tractor costs 180 coins. The plow costs 25, seed drill 45, harvester 75 and spreader 55. Each purchase stays with your farm.
 - Tap **Farm bag → Crop fields → Enter Broad Acres** or visit the **Fields** sign. Anyone can walk around. Tap the green field name to travel to a field or buy land. The farm clock pauses here. **Farm** takes you back to the sign.
+- Tap the camera beside **Farm** or press **C** to switch between **Auto**, **High** and **Near**. Auto looks down the rows and into the shed. High gives a wider overhead view. Near brings you closer to the action. Drag up or down on open ground to tilt, pinch or use the mouse wheel to zoom, then tap **Reset** to restore Auto. The camera works during guided passes and parking. Up on the stick always means north.
 - Drive with the stick, tap the ground, or use WASD or the arrow keys. Tap **Walk** to hop down and **Drive** to return to the seat. Choose a tool and tap the green action button for a guided pass. **Stop** keeps the rows you have already worked. The keyboard shortcuts are 1–3 for the basic crop or hay tools, 4 for the spreader, E or Space for a pass, M for fields, H to get on or off, and Escape to stop or leave.
 - Plow empty plots, load the drill with seeds from your bag, and plant up to three plots per row. One seed plants one plot. Only ripe crops get harvested. Rotation and meal bonuses still apply.
 - Choose **Spreader**, load compost or fertilizer and tap **Spread**. It uses one portion per eligible plot and skips ripe or rich plots. It parks in bay 8. You can still buy new land with the original three crop tools and irrigation.
@@ -282,6 +283,7 @@ The full daily wage comes out of your coins on the first successful task. Worker
 
 - Open **Farm bag → Farmstead** or tap the barn icon in Broad Acres. The new lane connects the crop fields to Sunny Barn, the shed and three fenced yards. The farm clock pauses outside in Broad Acres. Inside the barn it runs as usual.
 - Walk through the pasture gates to see your cow and sheep graze and your hen explore the run. Tap a friend or **Care** to feed, brush or play a chore. At 7 PM the animals sleep inside. The larger barn has three stalls, a shared feed bin and a side gate to the pastures. The original valley barn still leads to these stalls.
+- The roof fades as you approach the equipment shed. Find the numbered bays on the ground, with the tractor's bay **2** in gold. Tap a bay to open the shed menu when you’re nearby.
 - Choose **Farmstead → Park tractor** for a guided trip back to the shed. Your attachment goes into storage and the tractor backs into bay 2. The plow, seed drill and harvester each have a bay. Tap **Shed** to store or attach a tool, then **Drive out** to head back to the field. Parking and the selected tool are saved. The shed comes with the farm.
 
 ## Expand the farm
