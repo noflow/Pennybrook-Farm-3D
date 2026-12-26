@@ -1,5 +1,7 @@
 'use strict';
-const saveKey='pennybrook.3d.farm.v1';
+const rootSlot='pennybrook.3d.farm.v1',slotName=i=>i?rootSlot+'.'+i:rootSlot;
+const activeSlot=(()=>{try{return [1,2,3].includes(+localStorage.getItem(rootSlot+'.active'))?+localStorage.getItem(rootSlot+'.active'):0}catch{return 0}})();
+const saveKey=slotName(activeSlot);
 const seeds=[
  {name:'Carrot',icon:'carrot',days:3,price:12,cost:1},
  {name:'Tomato',icon:'tomato',days:4,price:21,cost:3},
@@ -25,7 +27,7 @@ const seeds=[
  {name:'Grapes',icon:'grapes',days:6,price:57,cost:9,season:0}
 ];
 function freshStart(){
- return {day:1,minutes:420,coins:15,water:3,level:0,feed:0,goods:[0,0,0],harvest:0,
+ return {journeyMode:'career',day:1,minutes:420,coins:15,water:3,level:0,feed:0,goods:[0,0,0],harvest:0,
   stock:[5,2,1],friends:{},boots:false,room:null,
   beds:Array(6).fill(null),look:{skin:0,shirt:0,hair:0,style:0},layout:3,x:farmX,z:5.65,angle:pi,yaw:0}
 }
@@ -42,7 +44,7 @@ function readFarm(){
    if(data.layout!==3&&!data.room&&data.x<-9&&data.z>6.55){
     data.x=-16.84;data.z=1.1;data.angle=-pi/2;data.yaw=pi/2
    }
-   return {...freshStart(),...data,layout:3}
+   return {...freshStart(),journeyMode:'classic',...data,layout:3}
   }
  }catch(e){canSave=false}
  return freshStart()
@@ -50,6 +52,7 @@ function readFarm(){
 const farm=readFarm(),plots=[];
 for(let i=3;i<seeds.length;i++){farm.stock[i]??=0;farm.goods[i]??=0}
 if(rains(farm.day))for(const b of farm.beds)if(b&&b.age<seeds[b.id].days)b.wet=true;
+farm.look.cap??=0;farm.look.denim??=0;
 const animalTypes={
  cow:{name:'Buttercup',kind:'Cow',product:'milk',price:14},
  hen:{name:'Poppy',kind:'Hen',product:'egg',price:4},
@@ -202,7 +205,7 @@ function drawBed(i){
   tube(p,0x3b6c74,.57,.279,.55,.05,.05,.31);
   tube(p,0xffc343,.57,.454,.55,.108,.058,.065)
  }
- bake(p,false);
+ bake(p,false);if(b)p.children[0].material=horizon.leaves;
  s.h=!b?.age? .32 : .52+(b.id===2?.33*b.age:b.id===9?.286*b.age:b.age*.159)
 }
 function makeGarden(){
@@ -260,16 +263,16 @@ function goal(){
 function morning(){
  tickVisit(true);
  const wages=workers.finishDay();
- farmworks.night();estate.overnight();farmworks.protect();
+ horizon.night();farmworks.night();estate.overnight();farmworks.protect();
  soilCare.overnight();
  for(let i=0;i<plots.length;i++){
   let b=farm.beds[i];if(!b)continue
   if(!ready(b)&&b.wet&&!b.stress)b.age++;
-  b.wet=estate.wet(i,farm.day+1)&&!ready(b);drawBed(i)
+  b.wet=horizon.wet(i,farm.day+1)&&!ready(b);drawBed(i)
  }
  machinery.morning();
  farm.line=null;farm.fishTime=0;farm.rounds={};
- farm.day++;const expired=deliveries.refresh(),news=ranch.morning();farmworks.dawn();estate.dawn();husbandry.refreshMill();refreshShore();farm.minutes=420;planToday();morningPerks();refreshGather();advanceOrchard();decorateSquare();
+ farm.day++;const expired=deliveries.refresh(),news=ranch.morning();farmworks.dawn();horizon.dawn();estate.dawn();husbandry.refreshMill();refreshShore();farm.minutes=420;planToday();morningPerks();refreshGather();advanceOrchard();decorateSquare();
  closePanel();if(room)selectRoom(null);warp(homeSite.x+.07,homeSite.z+3.9,0,pi);syncPeople();
  const bars=finishSmelt(true);saveFarm();
  if(expired)return tell((news?news+' · ':'')+expired+(expired===1?' order expired':' orders expired')+' · Packed goods returned','parcel');

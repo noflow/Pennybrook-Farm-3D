@@ -69,7 +69,7 @@ function sleepPanel(forced=false){
  const thirsty=machinery.allCrops().filter(dry).length;
  note((forced?'It’s 10 PM. Time to rest. ':'')+(thirsty?thirsty+' dry '+(thirsty===1?'plot':'plots')+' right now. Only watered crops grow overnight.':'Watered crops grow one stage while you sleep.'));
  note('Tomorrow  ·  '+dateOf(farm.day+1)+'  ·  '+estate.climate(farm.day+1));
- estate.bedtime();
+ estate.bedtime();horizon.warning();
  workers.bedtime(forced);
  deliveries.bedtime();
  if(!forced&&deliveries.due())option('orders','Review deliveries','Check orders due tonight',()=>deliveries.boardPage('active'));
@@ -92,6 +92,7 @@ function items(){
 }
 function helpPanel(){
  dialog('Pennybrook Farm 3D','home');
+ horizon.link();horizon.settingsLink();
  option(sound.label()==='Off'?'mute':'speaker','Valley sounds  ·  '+sound.label(),'Change volume or mute',sound.show);
  note('Tap a spot to walk there or use the stick. Drag the view to turn. Pinch to zoom. Tap the boot to run. Use the yellow arrow to jump.');
  note('Tap the little round map to see the whole valley. Your arrow points the way you face. Pink dots show neighbours and gold stars mark places to explore. Follow the blue trail to your stop.');
@@ -121,7 +122,7 @@ function dressPanel(turn=0){
  thumb.onclick=rotate;thumb.setAttribute('aria-label','Preview of your farmer');
  photo.append(thumb,spin);
  const rows=document.createElement('div');content.append(rows);
- for(let [prop,title,colors] of [['skin','Skin',skins],['hair','Hair',hairColors],['shirt','Shirt',clothColors],['style','Style',['Short','Braids','Curls']]]){
+ for(let [prop,title,colors] of [['skin','Skin',skins],['hair','Hair',hairColors],['shirt','Shirt',clothColors],['denim','Overalls',[0x235980,0x386351,0xa95335,0x473a64]],['cap','Hat',['Straw','Cap','Knit']],['style','Style',['Short','Braids','Curls']]]){
   let el=document.createElement('div');el.className='swatches';el.innerHTML='<b>'+title+'</b>';rows.append(el);
   colors.forEach((c,i)=>{
    let b=document.createElement('button');el.append(b);

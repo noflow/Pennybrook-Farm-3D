@@ -4,6 +4,20 @@
 
 A third-person farm for touch screens and desktop browsers. Start with six garden plots, a small watering can, a few seed packets and Biscuit the puppy. Tap the portrait in the top left to design your farmer. The bar under the water count shows how much is left in your can.
 
+## County guide
+
+Open **Farm bag → County guide**. The guide also lives in the farm office and help menu.
+
+- **Career** begins with Grandma’s letter and a broken fence on a fresh farm. Repair it, explore, harvest, deliver and claim trophies. Six levels unlock seeds, equipment, orchards, factories, crews and a gold finish. Farms made before this update retain their purchases and have open career gates.
+- **Display & saves** has four local slots. The original key remains slot 1. Start a new career or a sandbox with 50,000 coins and a fleet in an empty slot. Each browser keeps its own saves. Choose Battery, Balanced or Detail and try the new hats and overalls from the portrait.
+- **Town life** has daily parcels, lunch at the café and seasonal gatherings after 4 pm. Look for traffic, shoppers and neighbours working the land. Watch the roadside for wildlife.
+- **County roads** connects the valley's farmstead to Granite Pass, Riverbend and Mariner Bay. Tap GPS for a route or a nearby stop's services. The three regional fields add 108 plots for a maximum of 648. Cut and replant pines, saw boards and deliver them to Union freight or Port Penny.
+- **Machine controls** opens from the speed and fuel gauge. Unhitch a tool and return to the yellow marks to couple it. Manual hookups can be enabled separately. Lift during a manual pass, fold wide implements for the road, switch on the lights, reverse, or use the differential lock to get through mud. Cycle the camera to Road for a trailing view with cab steering.
+- **Forecast** shows the next seven days. Cover fields before frost, hail or a flood. Tend a damaged crop for free or pay to repair the whole field. **Water network** connects pivots to stored rain and spring water. Install storage and a pump first. Each open field draws one unit per six plots on a dry morning. Check valves before a summer drought.
+- **Fruit farms** has six rows. Plant any of six fruits, prune and fertilise before ripening, and use hives for pollination. Pick by hand or drive a harvester past all four trees. Unpack crates or haul them to the mill. Trees fruit again after three nights.
+- **Dairy & feed** opens the mixer, milking station, nursery and auction. Tap the green and blue machines inside Sunny Barn. Mix a diet before the first collection. Look for inherited markings and rare golden coats.
+- **Industry** has seven production lines. Try wheat → flour → bread, cotton → fabric → shirts, or fruit → jam, juice or sweet cider. Start a batch by hand or truck. Collect output the next morning. Hired crews start the next batch for 8 coins if ingredients and wages are available. Choose a brand, sell locally or drive exports to the train or ship. Goods stay in stock until the delivery finishes.
+
 ## Character and landscape art
 
 ![The farmer with Pip, Hazel, Finn, Rosie, Gus and Biscuit in a posed render on the farm](pennybrook-neighbours.webp)

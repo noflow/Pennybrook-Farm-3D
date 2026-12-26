@@ -79,11 +79,19 @@ const herdArt=(()=>{
   for(const node of [body,head,tail])bake(node,false);
   return root
  }
- function make(type,parent){
+ function make(type,parent,id){
   if(!templates.has(type))templates.set(type,model(type));
   const root=templates.get(type).clone();parent.add(root);
   const [body,head,...parts]=root.children,tail=parts.pop(),bird=type==='hen'||type==='duck';
   const feet=bird?[parts[1],parts[3]]:parts,wings=bird?[parts[0],parts[2]]:[];
+  if(id){
+   const p=farm.pals[id];
+   if(!bird&&ranch.waiting(id))body.scale.x=1.17;
+   if(p.coat){const col=[0,0x955533,0x332d39,0xf5bc43][p.coat];
+    for(const s of [-1,1])oval(body,col,s*(bird?.258:.418),bird?.423:.861,-.132,bird?.13:.264,bird?.18:.411,bird?.18:.466);
+    oval(head,col,0,bird?.17:.334,bird?.163:.243,.21,.16,.231)
+   }
+  }
   return {root,head,body,feet,wings,tail,bird,neck:head.position.y}
  }
  function size(id){return (['hen','duck'].includes(ranch.breed(id))?1.33:1.05)*(ranch.adult(id)?1:.49+.105*(farm.day-farm.pals[id].born))}
@@ -156,7 +164,7 @@ const herdArt=(()=>{
    for(const [i,pen] of ['cow','sheep','hen'].entries()){
     const slots=[[-1.54,-4.99],[1.54,-4.99],[-1.54,-2.71],[1.54,-2.71]];
     for(const [j,id] of groups[pen].slice(1).entries()){
-     const rig=make(ranch.breed(id),live),[x,z]=slots[j],s=size(id)*.816;
+     const rig=make(ranch.breed(id),live,id),[x,z]=slots[j],s=size(id)*.816;
      const px=(i-1)*5.18+x;
      rig.root.position.set(px,.056,z);
      rig.root.rotation.y=x<0?.286:-.286;rig.root.scale.setScalar(s);

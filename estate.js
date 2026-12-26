@@ -17,10 +17,10 @@ const estate=(()=>{
    for(const i of f.ids){
     const b=machinery.plantAt(i);
     if(!b||ready(b))continue;
-    if(d.pivots[f.index]||south.water(i))b.wet=true;
-    if(!b.stress&&!b.wet&&drought(farm.day)&&!d.pivots[f.index])b.stress='Wilt';
+    if(horizon.wet(i,farm.day))b.wet=true;
+    if(!b.stress&&!b.wet&&drought(farm.day)&&(!d.pivots[f.index]||!horizon.flow(f.index)))b.stress='Wilt';
     if(!b.stress&&b.age>0&&((i+farm.day)%4===0)){
-     if(forecast(farm.day)===2)b.stress='Storm damage';
+     if(forecast(farm.day)===2&&!horizon.shield(f.index))b.stress='Storm damage';
      else if((risk===1||risk===2)&&(!d.pivots[f.index]||(i+farm.day)%8===0))b.stress=risk===1?'Aphids':'Leaf spot'
     }
     if(b.wet&&b.stress==='Wilt')delete b.stress
@@ -42,7 +42,7 @@ const estate=(()=>{
  weather();
  const moisture=f=>{
   const live=plants(f).filter(b=>!ready(b));
-  return live.length?Math.round(live.filter(b=>b.wet).length*100/live.length):wet(f.ids[0],farm.day)?100:0
+  return live.length?Math.round(live.filter(b=>b.wet).length*100/live.length):horizon.wet(f.ids[0],farm.day)?100:0
  };
  const condition=f=>moisture(f)+'% watered · '+(problems(f).length?problems(f).length+' need care':'Healthy')+(d.pivots[f.index]?' · Pivot':'');
  function warning(g,type){
@@ -56,7 +56,7 @@ const estate=(()=>{
  function bedtime(){
   const n=status();
   if(n)note(n+' stressed plots · Field care can help them grow again.');
-  if(drought(farm.day+1))note('Dry weather tomorrow. Water every day or add a pivot.')
+  if(drought(farm.day+1))note('Dry weather tomorrow. Check water reserves.')
  }
  function banner(iconId,name,detail){
   const e=document.createElement('div');e.className='eoHero';
@@ -96,6 +96,7 @@ const estate=(()=>{
   if(d.snow)note('Snow · '+d.snow+' layers. Fit a snowplow in the Garage for better traction.');
   else if(rains(farm.day)||farm.day>1&&rains(farm.day-1))note('Muddy fields · Reduced traction and more dirt on your machines.');
   if(d.dirt>=70||d.fuel<=15||d.wear>=70)note('Service recommended · Check the Garage.');
+  horizon.link();
   const tiles=[
    ['combine','Harvest crew',harvest.status(),harvesting],
    ['drop','Field care',n?n+' need care':a.name+' · '+moisture(a)+'% watered',()=>crops(a)],
@@ -142,6 +143,7 @@ const estate=(()=>{
  }
  function crops(f=selected(),msg=''){
   head('Field care','drop',f.name+' · '+condition(f),msg);
+  option('drop','Water network','Ponds, pumps, pipes and weather protection',()=>horizon.water(f));
   option('sprout','Specialty crops','Varieties, harvesters, vines and glasshouses',()=>farmlife.growing(f));
   const tabs=document.createElement('div');tabs.className='eoTabs';content.append(tabs);
   for(const k of fields()){
@@ -160,13 +162,14 @@ const estate=(()=>{
   },again);
   if(!d.sprayer)pay('drop','Buy boom sprayer',115,'A tractor attachment for pests and leaf spot',()=>{d.sprayer=true},again,!kit.tractor?'Buy a tractor first':'');
   else if(bad.some(b=>['Aphids','Leaf spot'].includes(b.stress)))option('drop','Spray this field','Drive the sprayer over the affected plots',()=>machinery.special(f,'spray'));
-  if(bad.some(b=>b.stress==='Storm damage'))pay('build','Repair storm damage',5,'Straighten all damaged plants',()=>{
-   for(const b of bad)if(b.stress==='Storm damage')delete b.stress;refresh(f)
+  const weatherDamage=bad.filter(b=>['Storm damage','Hail damage','Frost','Flooded'].includes(b.stress));
+  if(weatherDamage.length)pay('build','Repair weather damage',5,'Tend all weather-damaged plants',()=>{
+   for(const b of weatherDamage)delete b.stress;refresh(f)
   },again);
   if(!d.pivots[f.index])pay('drop','Build centre pivot',f.size===6?105:160,'Daily watering and fewer outbreaks',()=>{
    d.pivots[f.index]=true;for(const b of thirsty){b.wet=true;if(b.stress==='Wilt')delete b.stress}refresh(f)
   },again);
-  else note('Centre pivot installed · Automatic watering and fewer outbreaks.');
+  else note(horizon.flow(f.index)?'Centre pivot installed · Automatic watering and fewer outbreaks.':'Pivot dry · Check the water network.');
   option('earth','Soil health','Inspect individual plots',()=>soilCare.book(f));
   option('sprout','Planting calendar','Seven-day outlook',calendar);back()
  }
@@ -209,7 +212,7 @@ const estate=(()=>{
  }
  for(const id of ranch.ids())inherit(id,farm.pals[id].parents);
  function yieldBonus(id){
-  return Number(d.served===farm.day)+Number(farm.pals[id].traits?.includes('Productive')&&farm.pals[id].bond>=4)
+  return homelands.feedBonus(id)+Number(d.served===farm.day)+Number(farm.pals[id].traits?.includes('Productive')&&farm.pals[id].bond>=4)
  }
  function serve(){
   if(!d.feed||d.served===farm.day)return;
@@ -226,6 +229,7 @@ const estate=(()=>{
  function livestock(msg=''){
   if(d.milkhouse&&farm.feed===farm.day&&ranch.watered())milk();
   head('Ranch office','cow',ranch.space()+' · '+d.silage+' silage · '+d.feed+' mixed meals',msg);
+  option('milk','Dairy & feed','Mix rations, breed animals and milk the herd',()=>homelands.barn());
   option('heart','Animal health','Grazing, bedding, vet visits and championships',()=>farmlife.herd());
   option('wagon','Livestock auction',d.cargo?'Bring your animal home':'New animal every day',auction);
   option('heart','Breeding & genetics','Choose parents and see inherited traits',genetics);
@@ -293,7 +297,7 @@ const estate=(()=>{
  ];
  for(const f of factories)for(const [id,name,price] of f.items)extras[name]={icon:seeds[id].icon,price:price-3};
  function business(msg=''){
-  head('Land & factories','build',machinery.plotCount()+' / 540 plots · '+Object.keys(d.works).length+' satellite farmsteads',msg);
+  head('Land & factories','build',machinery.plotCount()+' / 648 plots · '+Object.keys(d.works).length+' satellite farmsteads',msg);
   option('build','South Plains','Clear land and place buildings',()=>south.plan());
   for(const fac of factories){
    const id=fac.id,f=machinery.sections[id],flag=kit.deeds?.[id];

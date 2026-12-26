@@ -1,5 +1,5 @@
 'use strict';
-// Only recorded sound is played. Wait for a user gesture before loading or resuming audio.
+// Recorded ambience and a procedurally generated motor. Wait for a user gesture before loading or resuming audio.
 // Wikimedia Commons source pages, authors and licenses are also available in the sound menu.
 const sound=(()=>{
  const files={
@@ -131,6 +131,7 @@ const sound=(()=>{
  function update(dt){
   if(!active||!enabled||document.hidden||ctx.state!=='running'||(checkIn-=dt)>0)return;
   checkIn=.117;
+  const acres=machinery.zone,at=acres?.p,now=clock+(acres?.time||0);
   const indoors=!!room,barn=room?.id==='barn',weather=forecast(farm.day);
   const wet=weather===1||weather===2,evening=easeInto(1050,1140,farm.minutes);
   const river=1-easeInto(1.6,7.1,Math.min(Math.abs(pos.x-riverX(pos.z)),Math.hypot(pos.x+21,pos.z+34),Math.abs(Math.hypot((pos.x+68)*.62,pos.z+25)-5.5)));
@@ -138,17 +139,19 @@ const sound=(()=>{
   const garden=voyage?0:(indoors?.073:inTown()?.19:.32)*(wet?.15:1)*(seasonIndex()===3?.31:1);
   blend('birds',garden*(1-evening));
   blend('crickets',seasonIndex()===3?0:garden*evening*.62);
-  blend('river',voyage?.17+Math.min(.28,moveSpeed*.025):indoors?0:.36*river+.215*fountain);
+  const coast=at?Math.max(1-easeInto(3,15,Math.abs(at.z-274)),at.z>=379?1-easeInto(4,40,58-at.x):0,horizon.h.pond?1-easeInto(5,17,Math.hypot(at.x+41,at.z-105)):0):0;
+  blend('river',at?.38*coast:voyage?.17+Math.min(.28,moveSpeed*.025):indoors?0:.36*river+.215*fountain);
   blend('rain',wet?(indoors?.092:weather===2?.415:.278):0);
-  const flash=Math.floor((clock-1.65)/10);
-  if(weather===2&&lastFlash!==flash&&clock>1.65){
+  const flash=Math.floor((now-1.65)/10);
+  if(weather===2&&lastFlash!==flash&&now>1.65){
    lastFlash=flash;play('thunder',indoors?.37:.84)
   }
-  if(clock>=nextCall){
-   nextCall=clock+9+Math.random()*11;
+  if(now>=nextCall||now+20<nextCall){
+   nextCall=now+9+Math.random()*11;
    const id=Math.random()>.5?'hen':'cow';
    const s=places.find(s=>s.kind===id&&!s.away);
    if(barn)play(id,.77);
+   else if(at){const v=1-easeInto(3,16,dist(at,{x:id==='hen'?0:-25,z:-34}));if(v>.05)play(id,.78*v)}
    else if(!indoors&&s&&farm.minutes<1140){
     const near=1-easeInto(2,11,dist(pos,s.anchor||s));
     if(near>.06)play(id,.84*near)
@@ -207,7 +210,7 @@ const sound=(()=>{
  // Short filtered bursts of noise repeat at engine speed, through the
  // existing volume control. Disconnect the looping source when parked.
  let engine;
- function motor(speed,working=false){
+ function motor(speed,working=false,voice=1){
   if(speed==null){
    if(engine){
     const t=ctx.currentTime,old=engine;
@@ -228,10 +231,11 @@ const sound=(()=>{
    filter.type='lowpass';filter.frequency.value=520;
    node.connect(filter);filter.connect(gain);gain.connect(master);
    node.onended=()=>{node.disconnect();filter.disconnect();gain.disconnect()};
-   node.start();engine={node,gain}
+   node.start();engine={node,gain,filter}
   }
   const load=clamp(speed*.079+(working?.35:0),0,1);
-  engine.node.playbackRate.setTargetAtTime(.88+load,ctx.currentTime,.14);
+  engine.filter.frequency.setTargetAtTime(395+voice*65+load*165,ctx.currentTime,.11);
+  engine.node.playbackRate.setTargetAtTime(1.02-voice*.085+load,ctx.currentTime,.14);
   engine.gain.gain.setTargetAtTime(.18+load*.21,ctx.currentTime,.1)
  }
  return {update,play,label,show,motor}

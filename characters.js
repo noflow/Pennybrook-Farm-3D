@@ -59,7 +59,7 @@ function farmer(look){
  const root=group(scene),body=group(root,0,.675,0),chest=group(body),head=group(body,0,.941,.014);
  const skin=skins[look.skin],hair=hairColors[look.hair],shirt=clothColors[look.shirt],npc=!!look.npc;
  const name=look.name,workshop=name==='Gus',shop=name==='Rosie'||name==='Hazel'||workshop;
- const jeans=npc?[0x655179,0x245a64,0x644238,0x425481,0x534457][look.shirt]:0x235980;
+ const jeans=npc?[0x655179,0x245a64,0x644238,0x425481,0x534457][look.shirt]:[0x235980,0x386351,0xa95335,0x473a64][look.denim||0];
  const boot=0x753e2e,leather=0xa6582f,brass=0xf6b74c,stitch=0xffdda0;
  const tone=(c,t)=>new T.Color(c).multiplyScalar(t).getHex();
  const darkHair=tone(hair,.56),glint=tone(hair,1.39),fold=tone(jeans,.66);
@@ -231,6 +231,16 @@ function farmer(look){
    oval(face,cream,0,.437,.449,.157,.128,.04);
    for(const s of [-1,1])oval(face,scarf,s*.023,.437,.473,.043,.073,.017,7).rotation.z=-s*.75
   }
+ }else if(look.cap===1){
+  oval(hat,shirt,0,.061,-.044,.975,.53,1.023,22);
+  oval(hat,tone(shirt,.7),0,-.069,.339,.96,.073,.716,18).rotation.x=.12;
+  oval(hat,cream,0,.055,.459,.159,.164,.048);
+  oval(hat,cream,0,.326,-.053,.105,.074,.111)
+ }else if(look.cap===2){
+  oval(hat,shirt,0,.137,-.065,.97,.642,1.049,20);
+  oval(hat,tone(shirt,.75),0,.003,-.052,1.03,.233,1.124,20);
+  for(let i=0;i<14;i++)oval(hat,shirt,.493*Math.sin(i*.449),.011,-.052+.535*Math.cos(i*.449),.048,.161,.046);
+  oval(hat,cream,0,.498,-.079,.239,.242,.243)
  }else strawHat(hat,shirt);
  bake(face,false,figurePaint);bake(eyes,false,figurePaint);
  const legs=[],arms=[];

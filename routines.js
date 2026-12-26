@@ -2,6 +2,8 @@
 // Town paths use the same clock as crops and bedtime. Rejoining a save
 // partway through a walk gives the same position, even from inside a shop.
 const townStops={
+ cafe:[21.09,1.24,'Garden café',.66],patio:[22.25,1.24,'Garden café',-.61],
+ fair:[24.17,1.66,'Seasonal fair',.65],booth:[26.23,2.22,'Seasonal fair',-1.11],
  blooms:[24.76,-23.58,'Clover Hill',-1.52],pond:[27.24,16.48,'Minnow Pond',1.64],
  bridge:[20.1,-3.95,'Bridge path',-1.56],gate:[22.7,-4.94,'Square gate',-1.9],
  daisies:[23.17,-10.36,'North garden',-1.62],bench:[23.05,1.72,'South bench',-1.57],
@@ -143,7 +145,18 @@ function syncPeople(dt=0){
   const reach=keeper?(busy?.41+.39*Math.sin(t*3.3):0):
    (id===3?.21:.43)+(busy?.18*Math.sin(t*2.9):0);
   a.animate(dt,t,r.walking?(r.speed||1.64+.085*id):0,false,{wave,reach,kneel:busy&&!keeper?reach*.58:0,...r.pose});
-  if(npc.prop)npc.prop.visible=!r.job;
+  const shopping=['market','lane','stall','fair','booth'].includes(r.key)&&!keeper&&!host;
+  if(shopping&&!npc.basket){
+   const bag=group(a.leftHand,-.06,-.316,.05);
+   box(bag,0xbb733b,0,0,0,.34,.33,.38);
+   for(let s of [-1,1]){
+    box(bag,cream,s*.077,.188,0,.04,.21,.06);
+    oval(bag,s<0?0xe95132:0x81ab33,s*.072,.154,.08,.129)
+   }
+   npc.basket=bake(bag,false)
+  }
+  if(npc.basket)npc.basket.visible=shopping;
+  if(npc.prop)npc.prop.visible=!r.job&&!shopping;
   if(pair&&!speaking)a.head.rotation.x+=.08*Math.sin(t*4);
   if(npc.prop)npc.prop.rotation.x=-a.body.rotation.x-a.leftHand.parent.rotation.x-a.leftHand.rotation.x+.04*Math.sin(t*3.2);
   a.head.rotation.z=.046*Math.sin(1.75*t)

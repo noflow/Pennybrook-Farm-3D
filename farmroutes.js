@@ -150,7 +150,7 @@ const farmroutes=(()=>{
  }
  function clear(a){a.country?.rig.removeFromParent()}
  function rig(a){
-  const c=a.country,g=c.rig,j=c.job,k=j.k,truck=['van','truck','dairy','tanker','lift'].includes(k);
+  const c=a.country,g=c.rig,j=c.job,k=j.k,truck=['van','truck','dairy','tanker','lift','delivery','export','crate'].includes(k);
   g.clear();j.particles=[];j.wheels=[];j.spin=[];j.truck=truck;
   const wheel=(x,z,r=.55)=>{
    const h=group(g,x,r,z);j.wheels.push(h);
@@ -174,7 +174,8 @@ const farmroutes=(()=>{
     for(const z of [-1.15,.94])box(g,col,s*1.25,2.29,z,.13,2.09,.14)
    }
   }
-  if(k==='van'||k==='truck'){
+  if(industry.jobName(k))industry.rig(j,g,deck,wheel);
+  else if(k==='van'||k==='truck'){
    deck(k==='van'?3.6:5.6);d.freight.forEach((b,i)=>pallet(g,0,1.08+Math.floor(i/3)*1.13,-2.61-i%3*1.71))
   }else if(k==='tanker'||k==='dairy'||k==='liquid'){
    deck();tube(g,k==='liquid'?mint:ivory,0,2.33,-4.3,1.28,1.28,4.77,14).rotation.x=pi/2;
@@ -224,11 +225,12 @@ const farmroutes=(()=>{
  const cropIds={potato:10,beet:16,forage:2,vine:20};
  const near=(p,t,r=2.1)=>Math.hypot(p.x-t.x,p.z-t.z)<r;
  const fork=k=>k==='lift'||k==='forks';
- const title=k=>k==='square'?'Square baler':k==='baleHaul'?'Bale trailer':k==='vineyard'?'Vine picker':list[k][0];
+ const title=k=>industry.jobName(k)|| (k==='square'?'Square baler':k==='baleHaul'?'Bale trailer':k==='vineyard'?'Vine picker':list[k][0]);
  const truckJob=k=>['flat','tanker','van','truck','dairy','lift','forks'].includes(k);
  function start(k,f=field(),buyer=null){
   if(!kit.tractor)return farmworks.dealer('Buy a tractor at Copper Tools first.');
   const a=machinery.special(f,'country');if(!a)return;
+  motor.equip(a);
   const c=a.country,j=c.job={k,f,buyer,count:0,seen:new Set(),heavy:kit.tractorTier>=2&&kit.headerTier>=2};
   let origin,target;
   if(k==='baleHaul'){
@@ -243,6 +245,7 @@ const farmroutes=(()=>{
   if(k==='vineyard'){
    origin=front('vines');const p=south.pos(d.sites.vines.slot);target=V(p.x,0,p.z-3)
   }
+  if(industry.jobName(k))({origin,target}=industry.prepare(j));
   if(origin)a.p.copy(origin);
   if(target){j.target=target;a.yaw=Math.atan2(target.x-origin.x,target.z-origin.z)}
   stacks(a);rig(a);sync(a,c.model);a.ops.paint();saveFarm();
@@ -273,10 +276,11 @@ const farmroutes=(()=>{
   $('#acMap b')?.remove();$('#acMap').classList.remove('acWithMark');
   if(j.target)c.marker.position.copy(j.target);
   $('#acMap span').textContent=title(j.k)+' ▾';
-  $('#acMap small').textContent=j.target?(j.buyer?j.buyer.id===8?'Willow':'Alder':fork(j.k)?j.hasPallet?'Loading yard':'Warehouse':j.k==='dairy'?'Town dairy':j.k==='tanker'?'Equipment shed':j.k==='flat'?farm.day%2?'Willow Bank':'Alder Vale':j.k==='baleHaul'?'Hay storage':j.k==='vineyard'?'Grapes':'Town gate')+' · '+Math.ceil(a.p.distanceTo(j.target))+' m':j.count+' done · Tap to finish';
+  $('#acMap small').textContent=j.target?(j.destination|| (j.buyer?j.buyer.id===8?'Willow':'Alder':fork(j.k)?j.hasPallet?'Loading yard':'Warehouse':j.k==='dairy'?'Town dairy':j.k==='tanker'?'Equipment shed':j.k==='flat'?farm.day%2?'Willow Bank':'Alder Vale':j.k==='baleHaul'?'Hay storage':j.k==='vineyard'?'Grapes':'Town gate'))+' · '+Math.ceil(a.p.distanceTo(j.target))+' m':j.count+' done · Tap to finish';
   $('#acRun').textContent=a.trip?'Stop':j.target?'Auto drive':'Auto work'
  }
  function route(p,t){
+  if(p.z>193||t.z>193)return county.route(p,t);
   const path=[];
   // The loading bays open onto an east-west service road. Cross between
   // the two rows of lots only on the open north-south road at x = 10.
@@ -294,6 +298,7 @@ const farmroutes=(()=>{
   const {k,f,target}=j;
   if(target){
    if(fork(k))j.auto=true;
+   if(industry.jobName(k))return a.ops.trip(industry.route(a.p,j),title(k),()=>deliver(a));
    const direct=k==='vineyard'&&near(a.p,target,10)||fork(k)&&!j.hasPallet&&near(a.p,target,7);
    return a.ops.trip(direct?[target.clone()]:route(a.p,target),title(k),()=>deliver(a))
   }
@@ -320,6 +325,8 @@ const farmroutes=(()=>{
  function deliver(a){
   const j=a.country.job;if(!j)return;
   const k=j.k;let cash=0;
+  if(industry.jobName(k))return finish(a,industry.complete(j));
+  if(truckJob(k)&&!fork(k)){horizon.add(10);horizon.h.routes++}
   if(fork(k)){
    if(!j.hasPallet){
     j.hasPallet=true;j.target=pad();stacks(a);rig(a);a.ops.paint();
@@ -435,12 +442,13 @@ const farmroutes=(()=>{
    else o.position.set(Math.sin(i*7)*2.72*u,1.33+1.29*u-2.44*u*u,-6-2*u)
   }
   if(j.target){
+   if(industry.jobName(j.k))industry.progress(a,j);
    if(!a.trip&&near(a.p,j.target,1.5))return deliver(a);
    if(Math.floor(a.time*4)!==Math.floor((a.time-dt)*4))sync(a,m)
   }else if(speed>.01)handle(a,j)
  }
  function speed(a){
-  const k=a.country?.job?.k;return k?truckJob(k)?k==='flat'?.92:1.45:k==='baleHaul'?1.1:.72:1
+  const k=a.country?.job?.k;return k?industry.jobName(k)?1.35:truckJob(k)?k==='flat'?.92:1.45:k==='baleHaul'?1.1:.72:1
  }
  return {start,freight,dairy,mount,clear,row,sync,tick,action,speed,menu}
 })();

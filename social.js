@@ -38,6 +38,11 @@ function planToday(){
    route.push([690,'gate','Getting ready to visit'],[710,'myFarm','Visiting your fields'],[leave,'gate','Back from your farm']);
    if(id>=2&&!route.some(([at])=>at>leave&&at<=leave+83))route.push([Math.ceil(leave+55),shops[id-2].id,'Helping shoppers'])
   }
+  if(id<2&&v.id!==id){
+   route=route.filter(([at])=>at<720||at>=785);
+   route.push([720,id?'cafe':'patio','Having lunch together'],[821,id?'lane':'market','Shopping for supper'])
+  }
+  if(id<2&&v.id!==id)route.push([964,id?'booth':'fair','Visiting the seasonal fair']);
   return route.sort((a,b)=>a[0]-b[0])
  });
  compilePlans(plans)

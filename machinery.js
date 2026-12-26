@@ -101,7 +101,7 @@ function createFleet(kit){
  function quote(k){
   const old=current(k),tier=k==='header'?Math.max(2,level(k)+1):level(k)+1;
   const next=catalog[k][tier],credit=old?Math.floor(old[1]*.6):0;
-  const need=!kit.tractor&&k!=='tractor'?'Buy a Rowan tractor first':k==='wagon'&&!kit.header?'Get a harvester or combine first':'';
+  const need=next&&horizon.lock(tier>=3?4:tier===2?3:1)||(!kit.tractor&&k!=='tractor'?'Buy a Rowan tractor first':k==='wagon'&&!kit.header?'Get a harvester or combine first':'');
   return {old,next,tier,credit,need,due:next?next[1]-credit:0}
  }
  function catalogScreen(preview,back,refresh,message=''){
@@ -370,16 +370,19 @@ function createFleet(kit){
   // Auger along the near side of the grain tank.
   rod(p,trim,[1.258,2.52,-.246],[1.776,3.009,-.48],.211,10);
   // The moving discharge pipe is mounted with the harvest crew.
-  for(let x of [-.65,.65])rod(p,ink,[x,1.342,1.314],[x,.485,2.646],.158);
-  block(trim,0,.589,2.376,6.124,.745,.328);
-  block(ink,0,.243,2.853,6.106,.184,1.069);
-  for(let x of [-2.98,2.98]){
-   block(c,x,.705,2.882,.16,.95,1.27);
-   rod(p,c,[x,.317,3.27],[x,.162,3.856],.19,6,.02)
-  }
-  for(let i=-12;i<=12;i++)block(cream,i*.234,.228,3.428,.101,.075,.416);
   bake(p,false);
-  const reel=group(root,0,.863,3.006);
+  const lift=group(root);
+  const blade=(color,x,y,z,w,h,d)=>box(lift,color,x,y,z,w,h,d);
+  for(let x of [-.65,.65])rod(lift,ink,[x,1.342,1.314],[x,.485,2.646],.158);
+  blade(trim,0,.589,2.376,6.124,.745,.328);
+  blade(ink,0,.243,2.853,6.106,.184,1.069);
+  for(let x of [-2.98,2.98]){
+   blade(c,x,.705,2.882,.16,.95,1.27);
+   rod(lift,c,[x,.317,3.27],[x,.162,3.856],.19,6,.02)
+  }
+  for(let i=-12;i<=12;i++)blade(cream,i*.234,.228,3.428,.101,.075,.416);
+  bake(lift,false);
+  const reel=group(lift,0,.863,3.006);
   rod(reel,ink,[-3,0,0],[3,0,0],.159,14);
   for(let i=0;i<6;i++){
    const slat=group(reel);slat.rotation.x=i*tau/6;
@@ -401,10 +404,10 @@ function createFleet(kit){
   bake(harvest,false);harvest.visible=false;
   let setWings;
   function extend(n,dt){
-   if(n>1)setWings??=extensions(root,'header',c,trim);
+   if(n>1)setWings??=extensions(lift,'header',c,trim);
    setWings?.(n,reel.rotation.x,dt)
   }
-  return {root,wheels,reel,harvest,dash,extend}
+  return {root,wheels,reel,harvest,dash,extend,lift}
  }
  function makeWagon(tier){
   const root=group(null),base=group(root),wheels=[],large=tier>=2,c=[0,teal,0x21588e,0xb84627,0x307d6e][tier];

@@ -104,9 +104,9 @@ function paintMaterial(m,kind){
   Object.assign(shader.uniforms,surface);
   if(kind==='backdrop')shader.uniforms.focusPoint=backdropFocus;
   shader.vertexShader='varying vec3 worldP; varying vec3 localP;\n'+shader.vertexShader.replace('#include <project_vertex>',
-  (kind==='grass'?'transformed.x+=transformed.y*(.154*sin(position.x*1.155+position.z*1.41+windClock*1.78)+.093*sin(3.2*windClock+position.z));':'')+
+  (kind==='fieldLeaves'?'transformed.x+=max(0.,position.y-.23)*(.065*sin(position.z*1.4+windClock*1.91)+.034*sin(position.x*2.+windClock*3.));':kind==='grass'?'transformed.x+=transformed.y*(.154*sin(position.x*1.155+position.z*1.41+windClock*1.78)+.093*sin(3.2*windClock+position.z));':'')+
   'localP=transformed;worldP=(modelMatrix*vec4(transformed,1.)).xyz;\n#include <project_vertex>');
-  if(kind==='grass')shader.vertexShader='uniform float windClock;\n'+shader.vertexShader;
+  if(kind==='grass'||kind==='fieldLeaves')shader.vertexShader='uniform float windClock;\n'+shader.vertexShader;
   shader.fragmentShader=[
    'varying vec3 worldP;varying vec3 localP;',
    'uniform sampler2D grain,contactMap; uniform vec4 area,walker;uniform float dusk,inside,time,season,wetSky;',
@@ -194,6 +194,7 @@ function paintMaterial(m,kind){
    'col+=vec3(1.,.79,.43)*rim*rim*rim*(.045+.103*max(0.,wn.y))*(1.-.82*dusk);',
    'col+=dusk*(rim*rim*vec3(.045,.084,.14)+.036*diffuseColor.rgb)*(1.-level);',
    'col+=lit*(diffuseColor.rgb*vec3(1.,.64,.25)*.78+vec3(.112,.05,.009));',
+   'col+=wetSky*low*max(wn.y,0.)*smoothstep(.46,.8,texture2D(grain,base*.16).r)*vec3(.064,.097,.122)*(.38+rim);',
    'outgoingLight=col;',
    '#include <opaque_fragment>'
   ].join('\n'))

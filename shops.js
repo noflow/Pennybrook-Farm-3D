@@ -88,6 +88,7 @@ function seedPanel(i){
 }
 function bagPanel(){
  dialog('Farm bag','bag');
+ horizon.link();
  option('atlas','Valley map','Walk to a place or find a neighbour',openValleyMap);
  estate.link();
  option('sprout','Crop fields',machinery.plotCount()+' plots  ·  '+(husbandry.gift()?'Free seed pack waiting':husbandry.millStatus()),fieldPanel);
@@ -138,6 +139,7 @@ function supplyPanel(status='',bulk=1){
  }
  seeds.forEach((s,i)=>{
   if(!seedForSale(i))return;
+  if(i>=16&&horizon.lock(2)){option(s.icon,s.name,horizon.lock(2),()=>horizon.career());return}
   const free=i===0&&farm.coins===0&&!farm.stock.some(Boolean),qty=free?1:bulk,cost=free?0:s.cost*qty;
   option(s.icon,s.name+(qty>1?' × '+qty:'')+'  ·  '+(free?'Gift':cost+' coin'+(cost===1?'':'s')),farm.stock[i]+' in bag  ·  '+s.days+' nights  ·  '+silos.price(i)+' coins today'+(trading.active(i)?' · Signed':''),()=>{
    if(farm.coins<cost)return;

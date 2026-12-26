@@ -11,7 +11,7 @@ const keys=new Set(),touches=new Map(),stick=$('#stick');
 let yaw=0,pitch=.34,zoom=7.6,heading=pi,running=false,autoYaw=null,axisX=0,axisY=0,joyId=-1;
 let route=[],destination=null,active=null,clock=0,moveSpeed=0,petUntil=0,work=null,saveIn=4;
 function saveFarm(){
- farmworks.record();
+ horizon.record();farmworks.record();
  if(voyage)recordVoyage();
  const point=voyage?pierStop:doorMotion?.origin||pos;
  Object.assign(farm,{x:point.x,z:point.z,yaw:voyage?pi:yaw,angle:voyage?0:heading});
@@ -188,12 +188,13 @@ function tapWorld(x,y){
  if(dog.root.visible&&dogHit.visible&&Math.hypot(x-dogHit.x,y-dogHit.y)<clamp(innerHeight/zoom*.47,26,76)){
   dismount();petPanel('dog');return
  }
+ if(!room&&county.villageTap(x,y))return;
  if(aquarium.tap(x,y)||husbandry.tapMill(x,y))return;
  if(room&&cottageAt(room.id)){
   const f=cottageAt(room.id),a=rayToGround(x,y,.96);
   if(a&&Math.abs(a.x-f.desk.x)<1.26&&Math.abs(a.z+.303)<.78)return travel(f.desk,true)
  }
- if(room?.id==='barn'&&herdArt.tapStall(x,y))return;
+ if(room?.id==='barn'&&(homelands.tap(x,y)||herdArt.tapStall(x,y)))return;
  if(room?.id==='home'&&tapFitting(x,y))return;
  if(room?.id==='workshop'&&tapFurnace(x,y))return;
  if(room?.id==='mine'&&!work){
@@ -447,7 +448,7 @@ function walk(dt){
 }
 function resize(){
  const a=innerWidth/innerHeight;
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.65,Math.sqrt(2000000/(innerHeight*innerWidth))));
+ renderer.setPixelRatio(horizon.pixelRatio());
  renderer.setSize(innerWidth,innerHeight,false);
  camera.fov=room?(a<1?56:50):(a<1?62:a>1.95?52:55);camera.aspect=a;camera.updateProjectionMatrix()
 }
@@ -542,7 +543,8 @@ function light(){
  if(late)ambient.color.lerp(moonlight,late*.58);
  const uniforms=sky.material.uniforms;
  const orbit=clamp((farm.minutes-390)/786,0,1)*pi;
- uniforms.haze.value=paintMap;uniforms.clockSky.value=surface.windClock.value=quietMotion.matches?0:clock;
+ uniforms.haze.value=paintMap;uniforms.clockSky.value=quietMotion.matches?0:clock;
+ surface.windClock.value=uniforms.clockSky.value*horizon.wind(farm.day);
  uniforms.top.value.setHex(0x298cdb).lerp(dusk,.37*k+.068*dawn).lerp(night,late);
  uniforms.low.value.setHex(0xbcecf5).lerp(sunset,k+.26*dawn).lerp(nightBlue,late);
  uniforms.orb.value.set(Math.cos(orbit),.112+.9*Math.sin(orbit),-.515).normalize();
@@ -646,7 +648,7 @@ function update(dt){
  for(let c of clouds)c.position.x+=dt*.12*Math.cos(clock*.042);
  if(room)room.tick?.(clock);
  else{
-  roamWildlife(dt);westernMotion(clock);animateAnimals(clock);breeze(clock);trailMotion(clock);apiaryMotion(clock);shoreMotion(clock);farmLife(clock);
+  county.village(dt);roamWildlife(dt);westernMotion(clock);animateAnimals(clock);breeze(clock);trailMotion(clock);apiaryMotion(clock);shoreMotion(clock);farmLife(clock);
   sprays.forEach((o,i)=>o.position.y=.776+.238*Math.abs(Math.sin(clock*5.45+i)))
  }
  light();view(dt);markers();showGesture();refresh(active,clock);
@@ -676,7 +678,7 @@ const noWalkerShadow=new T.Vector4(0,0,0,0);
 scene.onAfterRender=()=>{surface.walker.value=noWalkerShadow};
 const persistent=new Set([world,sun,sun.target,ambient,hero.root,dog.root,footShade,pawShade,drops,targetRing]);
 for(const o of [...scene.children])if(!persistent.has(o)&&!o.userData.debris)world.add(o);
-installYard();buildWildlife();
+installYard();buildWildlife();county.buildVillage();horizon.quality();
 if(doors[farm.room])selectRoom(farm.room);else selectSurface(null,blockers);
 const valid=canWalk(farm.x,farm.z);
 warp(valid?farm.x:room?0:farmX,valid?farm.z:room?2.348:5.65,farm.angle,room?0:farm.yaw);
@@ -689,7 +691,7 @@ view(.016);light();
 if(room)renderer.shadowMap.needsUpdate=false;
 renderer.render(scene,camera);
 previewLook($('#face'),true);
-$('#hud').hidden=false;updateMiniMap(clock);restoreVoyage();$('#loading').hidden=true;
+$('#hud').hidden=false;updateMiniMap(clock);restoreVoyage();$('#loading').hidden=true;horizon.welcome();
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();saveFarm();$('#loading').hidden=false;$('#loadStatus').innerText='Reopening your farm…'});
 canvas.addEventListener('webglcontextrestored',()=>location.reload());
 requestAnimationFrame(frame);

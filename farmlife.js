@@ -29,6 +29,7 @@ const farmlife=(()=>{
  }
  function herd(msg=''){
   head('Animal health','heart',ranch.space()+' · '+farm.hay.loft+' hay · '+d.strawStock+' straw',msg);
+  option('milk','Dairy & feed','Feed mixer, milking station and nursery',()=>homelands.barn());
   option('cow','Daily care','Troughs, free hay and nursery',()=>ranch.book('care'));
   option('hay','Rotate pasture',names[d.paddock]+' · '+d.yards[d.paddock]+'% grass · '+(winter()?'Winter rest':graze()?'Grazing':'Needs rest'),()=>pasture());
   option('star','Breed championships',d.awards.length+' wins · Show one adult per breed per season',()=>contest());

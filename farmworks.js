@@ -202,10 +202,10 @@ const farmworks=(()=>{
   let claims=0;
   for(const f of machinery.ownedFields())for(const i of f.ids){
    const b=machinery.plantAt(i);if(!b?.stress)continue;
-   if(b.stress==='Storm damage'){
-    if(south.drained(i))delete b.stress;
+   if(['Storm damage','Flooded','Hail damage'].includes(b.stress)){
+    if(south.drained(i)&&b.stress!=='Hail damage'||horizon.shield(f.index))delete b.stress;
     else if(b.claimed!==farm.day&&!b.claimed&&d.policy>=farm.day){b.claimed=farm.day;claims++}
-   }else if(b.strain==='hardy'&&b.stress!=='Wilt')delete b.stress
+   }else if(b.strain==='hardy'&&['Aphids','Leaf spot'].includes(b.stress))delete b.stress
   }
   if(claims){
    const amount=Math.min(180,12*claims);farm.coins+=amount;d.claim={day:farm.day+1,amount};record()

@@ -24,7 +24,7 @@ const machinery=(()=>{
  // Keep the first strip's IDs intact. Reserve one block of 48 per extra strip
  // so expanding any field never changes another field's crops or soil.
  kit.extra??={};kit.expansions??={};
- const open=f=>f.custom?f.count>0:f.estate?!!kit.deeds?.[f.index]:f.hay||(f.first<gardenSize?f.first<farm.beds.length:f.first-gardenSize<kit.long.length);
+ const open=f=>f.remote?!!kit.deeds?.[f.index]:f.custom?f.count>0:f.estate?!!kit.deeds?.[f.index]:f.hay||(f.first<gardenSize?f.first<farm.beds.length:f.first-gardenSize<kit.long.length);
  const beds=i=>i<gardenSize?farm.beds:i<original?kit.long:kit.extra;
  const slot=i=>i<gardenSize||i>=original?i:i-gardenSize;
  const plantAt=i=>beds(i)[slot(i)];
@@ -72,11 +72,17 @@ const machinery=(()=>{
   const start=[-21,17,55][n],f={custom:true,name:['Birch Flats','Maple Bend','Cedar Reach'][n],index:sections.length,first:360+n*60,size:12,passes:5,half:15,x:start+12,start,south:115.2,north:96};
   sections.push(f);cropFields.push(f)
  }
+ fieldPaint.push('#537e95','#237661','#ac604a');
+ for(let n=0;n<3;n++){
+  const start=-23,first=540+n*60,s=250+n*69;
+  const f={remote:true,index:sections.length,first,start,south:s,north:s-19.2,x:start+6,half:9,size:12,count:36,passes:3,price:420+n*110,name:['Granite Meadow','Delta Bend','Shell Hill'][n],ids:Array.from({length:36},(_,i)=>first+i)};
+  f.ids.forEach(i=>kit.extra[i]??=null);sections.push(f);cropFields.push(f)
+ }
  surveySouth();
  function sow(i,id){
   if(plantAt(i)||!(farm.stock[id]>0))return;
   farmworks.mulch(i);farm.stock[id]--;delete kit.plowed[i];soilCare.sow(i,id);
-  beds(i)[slot(i)]={id,age:0,wet:estate.wet(i,farm.day),strain:farm.country?.variety||'standard'}
+  beds(i)[slot(i)]={id,age:0,wet:horizon.wet(i,farm.day),strain:farm.country?.variety||'standard'}
  }
  function morning(){
   for(const f of ownedFields())for(const i of f.ids){
@@ -84,7 +90,7 @@ const machinery=(()=>{
    const b=plantAt(i);
    if(!b)continue;
    if(b.wet&&!ready(b)&&!b.stress)b.age++;
-   b.wet=estate.wet(i,farm.day+1)&&!ready(b)
+   b.wet=horizon.wet(i,farm.day+1)&&!ready(b)
   }
  }
  Object.assign(art,{
@@ -375,7 +381,7 @@ const machinery=(()=>{
    ctx.restore()
   }
   for(const f of sections){
-   if(f.hay||!open(f)||f.custom)continue;
+   if(f.hay||!open(f)||f.custom||f.remote)continue;
    const depth=f.south-f.north;
    // Soft turf bank around each raised bed. Leave both entrances clear.
    for(let k=8;k>0;k--){
@@ -451,7 +457,7 @@ const machinery=(()=>{
   }
   for(const f of sections){
    if(f.hay)continue;
-   if(f.custom){if(open(f))fieldSign(a,g,f);continue}
+   if(f.custom||f.remote){if(open(f))fieldSign(a,g,f);continue}
    const z=f.north,m=(z+f.south)/2,d=f.south-z;
    if(!open(f)){
     // Future land stays meadow until it is bought.
@@ -524,9 +530,10 @@ const machinery=(()=>{
   const wood=0x965834;
   const strip=(color,x,y,z,w,h,d)=>shape(g,geo('cube',()=>new T.BoxGeometry()),color,x,y,z,w,h,d);
   const ground=group(land);
-  box(ground,grass,20,-.29,73,266,.36,342);
+  box(ground,grass,20,-.29,184,266,.36,569);
   meadowFloor(a,season,grass);
   for(let x=-54;x<93;x+=3){
+   if(x>3&&x<17)continue;
    strip(wood,x,.69,210,.24,1.46,.24);strip(cream,x,1.45,210,.24,.17,.24);
    for(let y of [.49,1.07])strip(0xce8d4d,x+1.5,y,210,2.98,.18,.115)
   }
@@ -553,7 +560,7 @@ const machinery=(()=>{
   for(const side of [-1,0,1]){
    for(let i=0;i<(side?29:18);i++){
     const x=side?19+side*(86+random()*4):i*10-66;
-    const z=side?i*10-56:222+random()*5;
+    const z=side?i*10-56:478+random()*5;
     const shade=snow?0xe4f4f8:i%2?0x66957a:0x83aa70;
     oval(g,shade,x+side*11,-1,side?z:z+12,28,10+random()*12,26,8);
     for(let j=0;j<3;j++){
@@ -613,7 +620,7 @@ const machinery=(()=>{
     }
    }
    soilCare.decorate(p,i,true);if(b?.stress)estate.warning(p,b.stress);
-   bake(p,false);a.tiles.set(key,p.children[0])
+   bake(p,false,horizon.leaves);a.tiles.set(key,p.children[0])
   }
   a.cells[i]?.removeFromParent();
   const mesh=a.cells[i]=a.tiles.get(key).clone();
@@ -658,7 +665,7 @@ const machinery=(()=>{
   if(area.operator)return harvestDesk();
   halt();dialog('Farmstead','barn','farmBook');
   note('Broad Acres  ·  '+formatTime()+'  ·  '+(nighttime()?'Animals are in for the night.':'Tap an animal to say hello.'));
-  estate.link();workers.link();silos.farmLink();grainLink();hayLink();
+  estate.link();horizon.link();workers.link();silos.farmLink();grainLink();hayLink();
   option('tractor','Equipment shed',!kit.tractor?'Browse equipment at Copper Tools':(kit.parked?'Tractor parked':'Tractor out')+'  ·  '+tools.filter(k=>kit[k]&&kit.tool!==k).length+' tools stored',()=>journey('shed'));
   if(kit.tractor&&!kit.parked)option('tractor','Park tractor','Drive into the shed and store the attachment',park);
   soilCare.compostLink();
@@ -680,7 +687,7 @@ const machinery=(()=>{
    if(kit.parked)option('tractor','Drive out','Leave the bay and drive to '+a.field.name,()=>{closePanel();driveOut(a.field)});
    else option('tractor','Park tractor','Store the attached tool and park in bay 2',park);
    if(kit.tool)option(kit.tool,'Store '+equipment(kit.tool)[0].toLowerCase(),'Return it to bay '+farmstead.bay[kit.tool]/7,()=>hitch(null));
-   for(const id of tools)if(kit[id]&&id!==kit.tool){
+   for(const id of tools)if(kit[id]&&id!==kit.tool&&id!==kit.dropped?.id){
     option(id,'Attach '+equipment(id)[0].toLowerCase(),'Stored in bay '+farmstead.bay[id]/7+size(id)+(kit.tool?'  ·  Swaps with '+equipment(kit.tool)[0].toLowerCase():''),()=>hitch(id))
    }
   }
@@ -690,7 +697,7 @@ const machinery=(()=>{
  }
  function hitch(id){
   if(!kit.tractor||id&&!kit[id])return;
-  area.tow=false;kit.tool=id;paint();saveFarm();closePanel();
+  motor.equip(area,id);area.tow=false;kit.tool=id;paint();saveFarm();closePanel();
   notice(id?equipment(id)[0]+' attached'+(fleet.widest(id)>1?' · '+toolSpan()*3+' rows':''):'Tool stored in the shed.')
  }
  function trip(points,label,done){
@@ -707,6 +714,7 @@ const machinery=(()=>{
  function toYard(a,z=-25.7){
   const p=a.p;
   if(p.z< -26.9)return routeLane(a);
+  if(p.z>193)return county.route(p,V(10,0,z));
   if(p.z>=85)return [...south.exit(p),V(roadNear(p.x),0,z)];
   if(p.z<5||p.x< -28)return [V(p.x,0,z)];
   const x=roadNear(p.x),cross=p.z>67?83:p.z>32?47:12.4;
@@ -734,7 +742,7 @@ const machinery=(()=>{
   const path=a.site==='shed'?[V(a.p.x,0,-31)]:[...toYard(a),V(14,0,-25.7)];
   path.push(V(14,0,-33.5),V(14,0,-42));
   trip(path,'Parking',()=>{
-   a.driving=false;kit.parked=true;kit.tool=null;
+   a.driving=false;kit.parked=true;kit.tool=null;motor.equip(a);
    model.root.position.set(14,.138,-42);model.root.rotation.y=0;
    a.p.set(14,0,-34);a.yaw=pi;sound.motor(null);saveFarm();
    notice('Parked in bay 2. All tools stored.')
@@ -944,11 +952,11 @@ const machinery=(()=>{
  }
  function towGrain(a,dt,speed){
   const w=model.wagon;
-  const heading=nearAngle(a.trailYaw??a.yaw,a.yaw,1-Math.exp(-dt*3.85));
+  const heading=motor.trailer(a.trailYaw,a.yaw,speed,dt,a.backing);
   a.trailYaw=a.yaw+clamp(Math.atan2(Math.sin(heading-a.yaw),Math.cos(heading-a.yaw)),-.824,.824);
   w.root.position.set(a.p.x-1.45*Math.sin(a.yaw),model.root.position.y,a.p.z-1.45*Math.cos(a.yaw));
   w.root.rotation.y=a.trailYaw;
-  for(const {hub,r} of w.wheels)hub.rotation.x+=speed*dt/r;
+  for(const {hub,r} of w.wheels)hub.rotation.x+=(a.backing?-1:1)*speed*dt/r;
   const t=a.unloading?(a.time-a.unloading.start)/2.45:0;
   w.spill(t);
   const remaining=fleet.count()-(a.unloading?.qty||0)*clamp(t*3-1.04,0,1);
@@ -1025,9 +1033,10 @@ const machinery=(()=>{
   halt();dialog('Buy land','sprout','farmBook acLand');
   option('build','South Plains','Custom fields and buildings',()=>south.plan());
   option('barn','Neighbouring farms','Willow Bank and Alder Vale',estate.business);
-  note(farm.coins+' coins · '+plotCount()+' of '+540+' plots');
+  note(farm.coins+' coins · '+plotCount()+' of '+648+' plots');
   const lots=ownedFields().sort((a,b)=>Number(b===area.field)-Number(a===area.field));
   for(const f of lots){
+   if(f.remote){option('atlas',f.name,'Regional holding · 36 plots',()=>county.map());continue}
    if(f.custom){option('sprout',f.name+' · '+f.count+' plots','Change field shape in South Plains',()=>south.plan(f.index));continue}
    const full=f.passes===maxPasses;
    const row=option('sprout',f.name+' · '+(full?'Full size':priceOf(f)+' coins'),
@@ -1036,10 +1045,10 @@ const machinery=(()=>{
    row.style.setProperty('--paint',fieldPaint[f.index]);
    row.firstElementChild.outerHTML='<b class="acLot">'+(f.index+1)+'</b>'
   }
-  if(lots.some(f=>f.passes<maxPasses))note('Orange flags mark the next strip. Use a tractor or hire workers to farm it.');
+  if(lots.some(f=>!f.custom&&!f.remote&&f.passes<maxPasses))note('Orange flags mark the next strip. Use a tractor or hire workers to farm it.');
   if(lots.length<cropFields.length)note('New fields');
   for(const f of cropFields){
-   if(open(f)||f.estate||f.custom)continue;
+   if(open(f)||f.estate||f.custom||f.remote)continue;
    if(f.first<gardenSize){
     if(f.first===farm.beds.length)option('coin',f.name+' · '+fields[f.index].price+' coins','Add 6 garden plots and open an 18-plot field at the garden',()=>{leave();fieldPanel()})
    }else if(f.first===gardenSize+kit.long.length){
@@ -1052,7 +1061,7 @@ const machinery=(()=>{
  function survey(f){
   const adding=open(f),passes=adding?f.passes:0,cost=adding?priceOf(f):f.price;
   const after=adding?passes+1:3;
-  if(!area||passes>=maxPasses)return;
+  if(!area||f.custom||f.remote||passes>=maxPasses)return;
   dialog(f.name,'sprout','farmBook acLand');
   const preview=document.createElement('div');preview.className='acSurvey';
   preview.innerHTML=Array.from({length:after},(_,l)=>'<div class="'+(l<passes?'owned':'new')+'"><strong>'+(l<passes?l+1:'+')+'</strong></div>').join('');
@@ -1084,7 +1093,7 @@ const machinery=(()=>{
   if(a.job||a.trip)return;
   if(a.operator)return harvestDesk();
   halt();dialog('Broad Acres','sprout','farmBook acresBook');
-  note(dateOf(farm.day)+'  ·  '+formatTime()+'  ·  '+farm.coins+' coins  ·  '+plotCount()+' / '+540+' plots');
+  note(dateOf(farm.day)+'  ·  '+formatTime()+'  ·  '+farm.coins+' coins  ·  '+plotCount()+' / '+648+' plots');
   if(toolSpan()>1)note(fleet.label(kit.tool,toolSpan())+' · Pass counts use the fitted width.');
   estate.link();fieldCards(a);
   option('coin','Buy land','Widen a field or open new land',landOffice).classList.add('acBuy');
@@ -1102,7 +1111,7 @@ const machinery=(()=>{
   note('Tap a numbered sign or field card to line up. Each strip is 3 rows wide. Gold marks the plots still to do. The outlined strips show your pass. The map faces north.');
   note('Buy wide attachments at Copper Tools. Tap the row count beside Manual to change width before a job. The wings retract on the last pass if needed.');
   note('Tap Cab or press V to sit behind the wheel. Tap Outside or press V again to switch back, even during a pass.');
-  note('In the cab, push up to drive, down to reverse and left or right to steer. Drag to look around. Tap Centre or press C to look ahead.');
+  note('In the cab, push up to drive, down to reverse and left or right to steer. Drag to look around. Tap Centre or press C to look ahead. The Road camera follows from behind and uses cab steering too.');
   note('Outside, drag left or right to look all the way around. Drag up or down to tilt. Pinch or scroll to zoom. The stick and arrow keys follow your view.');
   note('Tap Reset or press C to face north again. Tap the camera to switch between Follow, High and Near.');
   note('Manual · Pick a crop tool, tap the green button, then steer over the gold markers. The plow and seed drill work behind you. A combine cuts in front.');
@@ -1209,6 +1218,7 @@ const machinery=(()=>{
   // limit and every hit. The width is locked until this job ends.
   j.ids=eligible(f,j.id).filter(i=>!j.hit.has(i));
   j.manual=!f.hay&&!kit.autoPass;
+  if(!j.manual){a.gearbox.raised=false;a.gearbox.down=true}
   j.working=j.manual;j.turn=null;
   a.job=j;
   if(j.done>=j.total||!j.ids.length)return finish(false);
@@ -1322,6 +1332,7 @@ const machinery=(()=>{
  }
  button('Width').onclick=widthMenu;
  function paint(){
+  if(area.county)area.county.label=null;
   const {field:f,driving,job}=area,id=kit.tool,count=available(f,id).length;
   const {site,trip}=area;
   const locked=!!job||!!trip||!!area.unloading||!!area.transfer;
@@ -1395,7 +1406,7 @@ const machinery=(()=>{
   paintHay(area,btn,locked);showGrain(area,locked);markPlots(area);
   for(const [field,frame] of area.frames)frame.visible=field===f;
   guides(area,f);
-  fieldwork.sync(area,model);harvest.sync(area,model,fleet,locked);farmroutes.sync(area,model)
+  fieldwork.sync(area,model);harvest.sync(area,model,fleet,locked);farmroutes.sync(area,model);motor.sync(area)
  }
  function loadSpreader(){
   halt();dialog('Fill the spreader','spreader','farmBook');
@@ -1418,7 +1429,8 @@ const machinery=(()=>{
    dialog(equipment(id)[0],id,'farmBook');
    note(equipment(id)[2]);option('tractor','Visit Copper Tools',equipment(id)[1]+' coins  ·  Walk to the showroom',dealer);return
   }
-  area.tow=false;kit.tool=id;paint();saveFarm();
+  if(!motor.allow(area,id))return;
+  motor.equip(area,id);area.tow=false;kit.tool=id;paint();saveFarm();
   if(hay.tools.includes(id))return notice(area.field.hay?equipment(id)[2]:'Open the field menu to visit the hay meadows.');
   if(id==='spreader')return loadSpreader();
   if(id!=='drill')return notice(equipment(id)[2]);
@@ -1440,6 +1452,7 @@ const machinery=(()=>{
   if(a.job)return finish(true);
   if(a.trip)return stopTrip();
   if(a.utility)return fieldwork.action(a);
+  if(motor.intercept(a))return;
   if(a.operator&&!(a.tow&&fleet.count()&&(atSilo()||atGrainBay(a))))return harvestDesk();
   if(a.tow){
    if(atSilo()&&fleet.count())return silos.free()?tipGrain(true):silos.open('Your silos are full.');
@@ -1459,6 +1472,7 @@ const machinery=(()=>{
   }
   if(!f.hay&&hay.tools.includes(id))return hayMenu();
   if(!id)return crops.some(owned)?notice('Tap a tool to attach it.'):dealer();
+  if((a.p.z>205||f.remote)&&(a.p.z<f.north-8||a.p.z>f.south+8||Math.abs(a.p.x-f.x)>f.half+6))return target(f);
   const ids=available(f,id);
   if(!ids.length){
    if(id==='spreader')return loadSpreader();
@@ -1527,7 +1541,7 @@ const machinery=(()=>{
   const reward=j.id==='spreader'?'Fed '+j.done+' plots · '+soilCare.stock(kit.mix)+' '+kit.mix+' left':
    j.id==='header'?'Picked '+j.items+' crops'+(j.grain?' (+'+j.grain+' bonus)':'')+(j.loaded?' · '+j.loaded+' loaded':'')+(j.Gold?' · '+j.Gold+' gold':'')+(j.Silver?' · '+j.Silver+' silver':''):j.id==='plow'?'Plowed '+j.done+' plots':'Planted '+j.done+' × '+seeds[j.seed].name;
   const out=j.id==='drill'&&!farm.stock[j.seed]&&a.field.ids.some(tilled);
-  const next=j.done<j.total?'':out?' · Out of seeds':j.loaded?(fleet.combined()?' · Tap Tank to unload':' · Tap Grain to haul'):j.id==='plow'&&kit.drill?' · Choose Seed drill':j.id==='drill'?wetDay(farm.day)?' · Sleep to grow':' · Tap Water':'';
+  const next=j.done<j.total?'':out?' · Out of seeds':j.loaded?(fleet.combined()?' · Tap Tank to unload':' · Tap Grain to haul'):j.id==='plow'&&kit.drill?' · Choose Seed drill':j.id==='drill'?horizon.wet(a.field.first,farm.day)?' · Sleep to grow':' · Tap Water':'';
   notice((stop?'Stopped · ':'')+reward+(canSave?stop?'':next:' · Save unavailable'))
  }
  function stopTrip(){
@@ -1552,6 +1566,7 @@ const machinery=(()=>{
   const x=passX(f,entryLane(f)),start=north?f.north-4:f.south+4;
   const lane=f.custom?(north?83:124):f.estate?(north?47:83):north?(f.south===4?-12:12.4):f.south===4?12.4:47;
   const path=fromYard?[]:routeLane(a);
+  if(f.remote||p.z>193)return [...path,...county.route(path.at(-1)||p,V(x,0,start))];
   if(p.z>=83||f.custom){
    const road=roadNear(p.x);if(p.z< -26.85)path.push(V(road,0,-25));else path.push(...south.exit(p));path.push(V(road,0,lane),V(x,0,lane),V(x,0,start));return path
   }
@@ -1578,7 +1593,8 @@ const machinery=(()=>{
   halt();a.utility=null;a.tow=false;select(f);
   if(!f.hay)return trip(approach(a,f),f.name,()=>linedUp(a,f));
   const path=a.p.z< -8?[...routeLane(a),V(-28,0,-21)]:[];
-  if(a.p.z>83)path.push(...south.exit(a.p),V(roadNear(a.p.x),0,47));
+  if(a.p.z>193)path.push(...county.route(a.p,V(10,0,47)));
+  else if(a.p.z>83)path.push(...south.exit(a.p),V(roadNear(a.p.x),0,47));
   else if(a.p.z>32)path.push(V(a.p.x,0,47),V(roadNear(a.p.x),0,47));
   path.push(V(path.at(-1)?.x??a.p.x,0,12.4),V(f.x,0,12.4),V(f.x,0,8));
   trip(path,f.name,()=>{a.yaw=pi})
@@ -1595,7 +1611,7 @@ const machinery=(()=>{
     const space=model.usingCombine||fleet.level('tractor')===3?3.12:2.13;
     const x=a.p.x+side*space*Math.cos(a.yaw),z=a.p.z-side*space*Math.sin(a.yaw);
     const [X,Z]=farmstead.limit(a.p,x,z,false,false);
-    if(Math.hypot(X-a.p.x,Z-a.p.z)>1.7){a.p.set(X,0,Z);break}
+    if(!fieldwork.blocked(a,X,Z)&&Math.hypot(X-a.p.x,Z-a.p.z)>1.7){a.p.set(X,0,Z);break}
    }
    a.yaw=pi;sound.motor(null);
   }else{
@@ -1615,7 +1631,7 @@ const machinery=(()=>{
  };
  button('Stick').onpointermove=e=>{if(area?.stick?.id===e.pointerId)steer(e)};
  button('Stick').onlostpointercapture=e=>{if(area?.stick?.id===e.pointerId)halt()};
- const views=['Follow','High','Near'];
+ const views=['Follow','High','Near','Road'];
  // Keep the exterior framing intact for the return trip out of the cab.
  function centreCab(v){
   v.cab={look:0,tilt:0,zoom:1}
@@ -1718,7 +1734,7 @@ const machinery=(()=>{
    const target=ray.ray.intersectPlane(new T.Plane(up,0),V());
    if(target){
     if(area.operator)area.operator.follow=false;
-    halt();area.goal=V(clamp(target.x,-49.8,89),0,clamp(target.z,-26.7,205))
+    halt();area.goal=V(clamp(target.x,-49.8,89),0,clamp(target.z,-26.7,448))
    }
    return
   }
@@ -1730,6 +1746,7 @@ const machinery=(()=>{
    if(ray.intersectObject(model.usingCombine?model.combine.root:model.frame,true).length)return
   }
   ray.far=area.view.cab?36:112;
+  if(county.hit(area,ray))return;
   if(south.hit(area,ray))return;
   if(fieldwork.buildingHit(area,ray)){halt();return estate.business()}
   const sign=ray.intersectObjects(area.signs,false)[0];
@@ -1746,16 +1763,17 @@ const machinery=(()=>{
   }
   const point=ray.ray.intersectPlane(new T.Plane(up,0),V());if(!point)return;
   halt();const f=sections.find(f=>Math.abs(point.x-f.x)<f.half+.43&&point.z>=f.north&&point.z<=f.south);
+  if(f?.remote&&!open(f))return county.property(f);
   if(f?.custom&&!open(f))return south.plan(f.index);
   if(f&&!open(f))return landOffice();
-  const lot=ownedFields().find(t=>t.passes<maxPasses&&Math.abs(point.x-(t.x+t.half+stripWidth-.35))<1.5&&
+  const lot=ownedFields().find(t=>!t.custom&&!t.remote&&t.passes<maxPasses&&Math.abs(point.x-(t.x+t.half+stripWidth-.35))<1.5&&
    Math.min(Math.abs(point.z-t.north),Math.abs(point.z-t.south))<1.8);
   if(lot&&!area.tow)return survey(lot);
   if(f)select(f);
   const to=farmstead.site(point);
   if(to&&point.z< -27.2&&to!==area.site&&!area.tow)return journey(to);
-  if(!to&&area.p.z< -27.2&&point.z> -27.2)return trip([...routeLane(area),V(clamp(point.x,-49.8,89),0,Math.min(point.z,205))],'Fields');
-  area.goal=V(clamp(point.x,-49.8,89),0,clamp(point.z,-51.6,205))
+  if(!to&&area.p.z< -27.2&&point.z> -27.2)return trip([...routeLane(area),V(clamp(point.x,-49.8,89),0,Math.min(point.z,448))],'Fields');
+  area.goal=V(clamp(point.x,-49.8,89),0,clamp(point.z,-51.6,448))
  };
  button('Run').onclick=run;
  button('Back').onclick=()=>leave();
@@ -1822,12 +1840,12 @@ const machinery=(()=>{
   if(a.stick)({x:dx,z:dz}=a.stick);
   // Only rotate manual input. Tapped destinations and guided passes
   // already have world coordinates, including while backing into a bay.
-  const manualCab=!a.goal&&!!a.view.cab;
-  const backing=manualCab&&dz>=.08;
+  const manualCab=!a.goal&&(!!a.view.cab||a.driving&&a.view.mode===3&&!a.view.orbit&&!quietMotion.matches||a.driving&&!!a.gearbox?.reverse);
+  const backing=manualCab&&(a.gearbox?.reverse?Math.abs(dz)>=.08:dz>=.08);
   a.backing=backing;
   if(manualCab){
    // Steer the machine, even when the driver is looking out a side window.
-   const throttle=Math.abs(dz)<.08?0:-dz;
+   const throttle=Math.abs(dz)<.08?0:a.gearbox?.reverse?-Math.abs(dz):-dz;
    if(Math.abs(dx)>.06)a.yaw+=dx*(backing?1:-1)*dt*2.12;
    dx=Math.sin(a.yaw)*throttle;dz=Math.cos(a.yaw)*throttle
   }else if(!a.goal&&(dx||dz)){
@@ -1840,8 +1858,8 @@ const machinery=(()=>{
    const delta=passX(a.field,j.lane,j.span)-p.x;
    if(Math.abs(delta)<2.9)dx=clamp(delta*.95,-.35,.35)*Math.abs(dz)
   }
-  const power=fleet.speed(hauling(a)?null:kit.tool)*(a.driving?fieldwork.power(a)*farmroutes.speed(a):1);
-  const speed=reversing?3.69:backing?5:j?.working?4.25*power:j?.turn?6.8:a.driving?8.7*power:5.15;
+  const power=fleet.speed(hauling(a)?null:kit.tool)*(a.driving?fieldwork.power(a)*farmroutes.speed(a)*motor.power(a,dt,dx,dz):1);
+  const speed=reversing?3.69:backing?5*power:j?.working?4.25*power:j?.turn?6.8:a.driving?8.7*power:5.15;
   if(a.goal){
    dx=a.goal.x-p.x;dz=a.goal.z-p.z;
    if(Math.hypot(dx,dz)<.035){
@@ -1868,7 +1886,7 @@ const machinery=(()=>{
    else if(!fieldwork.blocked(a,p.x,z))p.z=z;
    if(a.goal&&p.distanceTo(old)<.0001){if(a.trip)stopTrip();else if(j)finish(true);else halt()}
   }
-  if(j?.manual&&j.working){
+  if(j?.manual&&j.working&&!a.gearbox.raised){
    const f=a.field,l=nearPass(f,p.x,j.span);
    if(l!==j.lane){j.lane=l;paint()}
    if(Math.abs(p.x-f.x)>f.half+4||p.z<f.north-7.5||p.z>f.south+7.5)finish(true);
@@ -1879,7 +1897,7 @@ const machinery=(()=>{
      halt();notice(pendingLanes(j).includes(j.lane)?'Missed a spot? Tap Line up.':'Turn around or tap Next pass.',3)
     }
    }
-  }else if(j?.working)applyRow();
+  }else if(j?.working&&!j.manual)applyRow();
   if(!a.job&&!a.goal&&!a.site&&!a.trip&&!a.operator&&!a.utility&&!a.transfer){
    const next=fieldNear(p);
    if(next&&next!==a.field)select(next)
@@ -1891,7 +1909,8 @@ const machinery=(()=>{
  function frameCab(a,aspect){
   const lens=a.camera,c=a.view.cab,combo=model.usingCombine;
   const size=model.frame.scale;
-  const eye=a.truck?.visible?2.37:combo?3.32:2.46*size.y,seat=a.truck?.visible?0:combo ? .994 : -.699*size.z;
+  const truck=a.truck?.visible||a.country?.job?.truck;
+  const eye=truck?2.37:combo?3.32:2.46*size.y,seat=truck?0:combo ? .994 : -.699*size.z;
   const yaw=a.yaw+c.look,down=((combo?19:14)+c.tilt)*pi/180;
   // Limit the base angle before zooming so pinching still works on a tall phone.
   const span=clamp(1.058/aspect,.794,1.245);
@@ -1980,6 +1999,12 @@ const machinery=(()=>{
    range+=end*(towing?3:5.4);
    z-=end*Math.sign(lead)*(towing?1:1.6)
   }
+  if(v.mode===3&&!v.orbit){
+   // Look into bends while using cab-style steering.
+   const look=quietMotion.matches?0:driving?4.1:2.5;
+   x=p.x+look*Math.sin(a.yaw);z=p.z+look*Math.cos(a.yaw);
+   range=driving?17:12;width=driving?12:8;pitch=yard>0?47:28;
+  }
   // The horizontal field of view shrinks in portrait. Enforce a minimum
   // visible span across the rows independently of the vertical framing.
   const half=Math.tan(lens.fov*pi/360);
@@ -2001,7 +2026,7 @@ const machinery=(()=>{
    y=driving?(combine?1.52:1.14):.98
   }else{
    // yaw is bounded to ±pi. Reset takes the shorter way round.
-   v.yaw=mix(v.yaw,0,ease);
+   v.yaw=v.mode===3&&!quietMotion.matches?nearAngle(v.yaw,a.yaw+pi,1-Math.exp(-dt*4)):mix(v.yaw,0,ease);
    if(Math.abs(v.yaw)<.001)v.yaw=0
   }
   // Mounting a distant tractor should not pan across unrelated fields.
@@ -2028,18 +2053,20 @@ const machinery=(()=>{
   if(a!==area)return;
   sound.update(dt);
   if(!a.nextMotor||a.time>=a.nextMotor){
-   sound.motor(a.driving?speed:null,!!a.job?.working);a.nextMotor=a.time+.09
+   sound.motor(a.driving?speed:null,!!a.job?.working,motor.voice(a));a.nextMotor=a.time+.09
   }
   a.time+=dt;farmstead.animate(a,dt);updateSite(a);workers.tick(dt,a);
-  a.mill.rotation.z=-a.time*.48;
+  a.mill.rotation.z=-a.time*.48*horizon.wind(farm.day);
   fieldwork.tick(a,model,dt,speed);if(a!==area)return;
   harvest.tick(a,model,fleet,dt);
   farmroutes.tick(a,model,dt,speed);if(area!==a)return;
+  county.tick(a,dt,speed);motor.tick(a,model,dt,speed);
   if(a.driving&&(a.autosave=(a.autosave||0)+dt)>6){a.autosave=0;saveFarm()}
   if(a.timer>0&&(a.timer-=dt)<=0)button('Notice').hidden=true;
   let height=0;
   for(const f of sections)if(open(f)&&Math.abs(f.x-p.x)<f.half+.46)height=Math.max(height,.138*clamp(Math.min(f.south+1-p.z,p.z-f.north+1),0,1));
   if(p.x>4&&p.z< -39)height=.131;
+  if(p.z>208)height=Math.max(height,p.z>269&&p.z<279?.181:.082);
   if(a.driving){
    const m=model;
    m.root.position.set(p.x,height+.014+speed*.0016*Math.sin(16*a.time),p.z);m.root.rotation.y=a.yaw;
@@ -2052,10 +2079,10 @@ const machinery=(()=>{
    for(const {hub,r} of combo?m.combine.wheels:m.wheels)hub.rotation.x+=(reverse?-1:1)*dt*speed/r;
    if(kit.tool&&!hauling(a)){
     const tool=m.implementsById[kit.tool];
-    const width=workingWidth(a);
-    tool.position.y=mix(tool.position.y,(a.job?.working||kit.tool==='trailer'||kit.tool==='baler')?.011:.27,1-Math.exp(-dt*10));
+    const width=a.gearbox.folded?1:workingWidth(a);
+    tool.position.y=mix(tool.position.y,(a.gearbox.raised?.83:a.job?.working||a.gearbox.down||kit.tool==='trailer'||kit.tool==='baler'?.011:.27),1-Math.exp(-dt*10));
     if(a.job?.working&&kit.tool==='spreader')for(let n=0;n<2;n++)m.spinners[n].rotation.y+=(n?1:-1)*dt*12;
-    if(a.job?.working&&kit.tool==='header'){
+    if(a.job?.working&&!a.gearbox.raised&&kit.tool==='header'){
      if(combo)m.combine.reel.rotation.x-=dt*10;else m.reel.rotation.x+=dt*9
     }
     m.extend(kit.tool,width,a.job?.working||a.time<=dt?0:dt)
@@ -2080,7 +2107,7 @@ const machinery=(()=>{
   const s=Math.sin(a.yaw),c=Math.cos(a.yaw);
   for(let i=0;i<a.dust.length;i++){
    const d=a.dust[i],u=(a.time*1.67+i*.379)%1;
-   d.visible=!!a.job?.working&&speed>0&&!quietMotion.matches;
+   d.visible=!!a.job?.working&&!a.gearbox.raised&&speed>0&&!quietMotion.matches;
    if(d.visible){
     const spreading=job.id==='spreader';
     const across=spreading?(i%2?1:-1)*(1.38+u*Math.cos(i*3.73)*1.47):Math.sin(i*7)*(job.hay?2.58:passWidth(a.field,job.lane,job.span)*3-.42);
@@ -2099,7 +2126,7 @@ const machinery=(()=>{
    })
   }
   const night=clamp((farm.minutes-990)/212,0,1);
-  if(night)a.lamp.position.set(p.x,4,p.z);
+  if(night&&a.lamp)a.lamp.position.set(p.x,4,p.z);
   if(draw){
    // The garden contact atlas projects the valley's buildings and paths
    // onto shared materials. Restore it immediately after this render.
@@ -2126,6 +2153,9 @@ const machinery=(()=>{
   sky.background=new T.Color(forecast(farm.day)?0xb6d4e3:0x98ddff).lerp(new T.Color(0x363d76),night);
   sky.fog=new T.Fog(sky.background,23,75);
   const sun=new T.DirectionalLight(0xffebc1,2.28-night*1.41);sun.position.set(-15,27,9);
+  if(forecast(farm.day)){sun.intensity*=.78;sun.color.setHex(0xdce7fb)}
+  else sun.color.lerp(new T.Color(0xffae73),Math.sin(night*pi)*.74);
+  surface.wetSky.value=rains(farm.day)?1:0;
   sky.add(sun,new T.HemisphereLight(0xfff8ff,0xffe8d8,2-night*.62));
   if(night){a.lamp=new T.PointLight(0xffdb89,night*29,10);a.lamp.position.set(p.x,4,p.z);sky.add(a.lamp)}
   landscapeHere(a);hay.build(a);
@@ -2160,8 +2190,8 @@ const machinery=(()=>{
   // Rack clones must fit a single bay even after previewing a wide tool.
   if(kit.tractor)for(const id of basics)model.extend(id,1);
   a.ranch=farmstead.ranch(a,kit.tractor?model:null);
-  a.ops={paint,redraw,notice,halt,passX,passCount,passWidth,passOf,nearPass,trip,haulGrain,grainPanel,harvestDesk,special,leave};
-  fieldwork.mount(a,model);harvest.mount(a,model);south.mount(a);farmroutes.mount(a,model);
+  a.ops={choose,equipment,routeLane,paint,redraw,notice,halt,passX,passCount,passWidth,passOf,nearPass,trip,haulGrain,grainPanel,harvestDesk,special,leave};
+  fieldwork.mount(a,model);harvest.mount(a,model);south.mount(a);farmroutes.mount(a,model);county.mount(a);motor.mount(a,model,fleet);
   for(let i=0;i<18;i++)a.dust.push(gem(sky,i%2?0xebaf64:0xad6237,0,0,0,.1));
   a.shadow=contact(sky,0,0,1.9,1.39);
   sky.add(hero.root);$('#hud').hidden=true;ui.hidden=false;
@@ -2179,7 +2209,7 @@ const machinery=(()=>{
   scene.add(hero.root);hero.root.position.copy(pos);hero.root.rotation.y=heading;
   hero.animate(.09,clock,0,false,{});
   if(a.walkingView)model.root.traverse(m=>{if(m.material===farmstead.scenery)m.material=solid});
-  farmroutes.clear(a);harvest.clear(a,model);fieldwork.clear(a);model?.root.removeFromParent();
+  motor.clear(a);county.clear(a);farmroutes.clear(a);harvest.clear(a,model);fieldwork.clear(a);model?.root.removeFromParent();
   for(let g of a.batched)g.children[0].geometry.dispose();
   for(let tile of a.tiles.values())tile.geometry.dispose();
   for(const material of a.fieldMaterials){material.map.dispose();material.dispose()}
@@ -2194,8 +2224,13 @@ const machinery=(()=>{
   halt();harvest.desk(a,model,fleet)
  }
  function repaint(){
-  if(!area)return;const pos=area.p.clone(),angle=area.yaw,field=area.field;
-  leave();enter();if(!kit.parked){area.p.copy(pos);if(south.blocked(area,pos.x,pos.z))area.p.z=142.5;area.yaw=angle;if(open(field)){area.field=field;kit.field=sections.indexOf(field)}}paint()
+  if(!area||area.job||area.trip||area.utility)return;
+  const pos=area.p.clone(),angle=area.yaw,field=area.field,driving=area.driving,mode=area.view.mode;
+  const parked=!driving&&kit.tractor&&!kit.parked&&{pos:model.root.position.clone(),yaw:model.root.rotation.y};
+  leave();enter();area.p.copy(pos);if(south.blocked(area,pos.x,pos.z))area.p.z=pos.z>205?193:142.5;
+  area.yaw=angle;area.driving=driving&&!!kit.tractor&&!kit.parked;if(parked){model.root.position.copy(parked.pos);model.root.rotation.y=parked.yaw}
+  area.view.mode=mode;viewLabel();
+  if(open(field)){area.field=field;kit.field=sections.indexOf(field)}paint()
  }
  function special(f,kind){
   if(!kit.tractor)return;
@@ -2213,5 +2248,5 @@ const machinery=(()=>{
   if(kind==='country')return a;
   paint();saveFarm();notice(({stock:'Drive to Sunny Barn or tap Deliver',wash:'Washing at the pressure station',spray:'Drive over pests or tap Auto spray',snow:'Drive through snow or tap Auto plow'})[kind],4)
  }
- return {strip,laneOf,surveySouth,currentField:()=>area&&!area.field.hay?area.field:null,refreshEstate:()=>{if(area)paint()},goField:f=>{kit.field=f.index;saveFarm();if(area){closePanel();target(f)}else visit()},repaint,special,harvestDesk,sections,ownedFields,beds,slot,plantAt,plotCount,allCrops,siloLink,refreshSilos,atSilo,backToField,soilChanged,hayMenu,journey,leave,pet,shopLink,fieldLink,wideLink,tradeIn,showroom,visit,enter,tick,tilled,sow,morning,tradeLink,get active(){return !!area}}
+ return {get zone(){return area},strip,laneOf,surveySouth,currentField:()=>area&&!area.field.hay?area.field:null,refreshEstate:()=>{if(area)paint()},goField:f=>{kit.field=f.index;saveFarm();if(area){closePanel();target(f)}else visit()},repaint,special,harvestDesk,sections,ownedFields,beds,slot,plantAt,plotCount,allCrops,siloLink,refreshSilos,atSilo,backToField,soilChanged,hayMenu,journey,leave,pet,shopLink,fieldLink,wideLink,tradeIn,showroom,visit,enter,tick,tilled,sow,morning,tradeLink,get active(){return !!area}}
 })();

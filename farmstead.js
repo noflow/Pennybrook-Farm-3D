@@ -345,10 +345,11 @@ const farmstead=(()=>{
    const [x,z,w,d]=animalYard[pen];
    for(const [j,id] of group.entries()){
     if(!stock[id]){
-     const r=stock[id]=herdArt.make(ranch.breed(id),herdGroup);
+     const r=stock[id]=herdArt.make(ranch.breed(id),herdGroup,id);
      r.shade=contact(herdGroup,0,0,2,2,.057)
     }
     const rig=stock[id],s=j?herdArt.size(id):1;
+    if(j&&rig.body&&!rig.bird)rig.body.scale.x=ranch.waiting(id)?1.17:1;
     if(j){rig.root.scale.setScalar(s);rig.shade.scale.set(s*(rig.bird?1.1:2.2),s*(rig.bird?1.18:2.5),1)}
     const [dx,dz]=offsets[j];
     rig.root.position.set(x+w*dx,.035,z+(j?dz*d:dz));
@@ -425,7 +426,7 @@ const farmstead=(()=>{
  }
  function sync(a){
   syncSilos(a);
-  for(const [id,mesh] of Object.entries(a.ranch.racks))mesh.visible=!!farm.machinery[id]&&(id!==farm.machinery.tool||farm.machinery.parked||a.tow||!!a.trip?.grain||!!a.unloading?.grain)
+  for(const [id,mesh] of Object.entries(a.ranch.racks))mesh.visible=!!farm.machinery[id]&&id!==farm.machinery.dropped?.id&&(id!==farm.machinery.tool||farm.machinery.parked||a.tow||!!a.trip?.grain||!!a.unloading?.grain)
  }
  function site(p){
   if(p.z> -21||p.x>59)return '';
@@ -435,7 +436,7 @@ const farmstead=(()=>{
   return p.x> -4.04?'hen':'barn'
  }
  function limit(p,x,z,driving,parking){
-  x=clamp(x,-49.8,89);z=clamp(z,-51.6,205);
+  x=clamp(x,-49.8,89);z=clamp(z,-51.6,448);
   if(z< -26.85&&x>56){
    if(p.z>=-26.85)return [x,-26.85];
    x=56

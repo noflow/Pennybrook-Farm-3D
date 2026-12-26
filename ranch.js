@@ -85,7 +85,7 @@ const ranch=(()=>{
   const id='pal'+data.next++,name=suggested(type);
   pals[id]={name,breed:type,bond:0,petted:0,collected:0,joined:farm.day};
   if(parents)Object.assign(pals[id],{parents,ancestors:[...new Set(parents.flatMap(i=>[i,...(pals[i].ancestors||[])]))],born:farm.day,grown:farm.day+3});
-  data.ids.push(id);estate.inherit(id,parents);return id
+  data.ids.push(id);estate.inherit(id,parents);homelands.coat(id,parents);return id
  }
  function morning(){
   const news=[];
@@ -193,6 +193,7 @@ const ranch=(()=>{
    b.onclick=()=>book(key);tabs.append(b)
   }
   content.append(tabs);
+  option('milk','Dairy & feed','Rations, dairy station and new arrivals',()=>homelands.barn());
   option('heart','Animal health','Individual care, pasture rotation and shows',()=>farmlife.herd());
   option('cow','Ranch office','Traits, feed, dairy and livestock auctions',estate.livestock);
   if(msg)note(msg);

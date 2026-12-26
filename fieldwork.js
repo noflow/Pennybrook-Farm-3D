@@ -132,15 +132,16 @@ const fieldwork=(()=>{
    const p=a.cells[i].position;a.snow[i]=box(a.scene,0xe2f3ff,p.x,.17,p.z,1.985,.065*d.snow,4.75)
   }
   // Instanced tyre marks keep draw calls constant even at the track limit.
-  const t=a.traces=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshLambertMaterial({color:mud()?0x583d31:d.snow?0x9eb3c2:0x866043}),320);
+  const t=a.traces=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshLambertMaterial({color:mud()?0x583d31:d.snow?0x9eb3c2:0x866043,transparent:true,opacity:mud()?.78:.46,depthWrite:false}),640);
   t.count=0;t.frustumCulled=false;a.scene.add(t);d.tracks.forEach(mark=>trace(a,mark))
  }
  function trace(a,mark){
   const [x,y,z,yaw]=mark,t=a.traces,b=new T.Object3D();
-  for(const side of [-1,1]){
-   b.position.set(x+side*.91*Math.cos(yaw),y,z-side*.91*Math.sin(yaw));b.rotation.y=yaw;
-   b.scale.set(.33,.015,.82);b.updateMatrix();t.setMatrixAt(a.trackAt,b.matrix);
-   a.trackAt=(a.trackAt+1)%320;t.count=Math.min(t.count+1,320)
+  for(const side of [-1,1])for(const half of [-1,1]){
+   const offset=side*.93+half*.093;
+   b.position.set(x+offset*Math.cos(yaw),y,z-offset*Math.sin(yaw));b.rotation.y=yaw+half*.37;
+   b.scale.set(.19,.017,.54);b.updateMatrix();t.setMatrixAt(a.trackAt,b.matrix);
+   a.trackAt=(a.trackAt+1)%640;t.count=Math.min(t.count+1,640)
   }
   t.instanceMatrix.needsUpdate=true
  }
@@ -190,9 +191,9 @@ const fieldwork=(()=>{
  }
  function tick(a,m,dt,speed){
   for(const k of Object.keys(a.features))if(k[0]==='p'){
-   const pivot=a.features[k];pivot.rotation.y=a.time*.22;
+   const pivot=a.features[k],flow=horizon.flow(+k.slice(1));if(flow)pivot.rotation.y=a.time*.22;
    for(let i=1;i<pivot.children.length;i++){
-    const drop=pivot.children[i];drop.visible=!quietMotion.matches;
+    const drop=pivot.children[i];drop.visible=flow&&!quietMotion.matches;
     drop.position.y=3.27-3.21*((a.time*1.1+i*.33)%1)
    }
   }
@@ -221,7 +222,7 @@ const fieldwork=(()=>{
   a.distance+=dt*speed;
   if(a.distance>.78){
    a.distance=0;
-   const mark=[p.x,plot(a,p) ? .208 : .067,p.z,a.yaw].map(v=>+v.toFixed(3));
+   const mark=[p.x,plot(a,p) ? .208 : p.z>206 ? (p.z>269&&p.z<279?.201:.11) : .067,p.z,a.yaw].map(v=>+v.toFixed(3));
    trace(a,mark);d.tracks.push(mark);if(d.tracks.length>160)d.tracks.shift()
   }
   if(u!=='snow'&&u!=='spray')return;

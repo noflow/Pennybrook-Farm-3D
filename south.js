@@ -16,7 +16,7 @@ const south=(()=>{
   water:['Water tower',270,'drop','Irrigate new fields and the greenhouse']
  };
  const powered=()=>!!d.sites.power;
- const water=i=>i>=360&&!!d.sites.water;
+ const water=i=>i>=360&&i<540&&!!d.sites.water;
  const drained=i=>!!d.lots[10+Math.floor((i-360)/60)]?.drain;
  const pos=n=>({x:-41+15*(n%9),z:135+Math.floor(n/9)*15});
  const nameAt=n=>Object.keys(d.sites).find(k=>d.sites[k].slot===n);
@@ -87,7 +87,7 @@ const south=(()=>{
     head('Lot '+(n+1),ic,name+' · '+desc);
     if(roadTool||!k)pay(ic,roadTool?'Lay gravel':(built?'Move ':'Build ')+name,built?0:cost,'Lot '+(n+1)+' · '+(n<9?'North':'South')+' row',()=>{
      if(roadTool)(d.roads??=[]).push(n);else d.sites[key]={slot:n}
-    },rebuild(m=>plan(id,m,key)),roadTool&&hasRoad?'Road already built':'');
+    },rebuild(m=>plan(id,m,key)),roadTool&&hasRoad?'Road already built':!built&&key==='glass'?horizon.lock(3):'');
     if(k&&!roadTool)option(ic,'Use '+name,'Open this building',()=>open(k));
     option('exit','Back to planner','',()=>plan(id,'',key))
    })
@@ -177,6 +177,7 @@ const south=(()=>{
   box(g,steel,10,6.51,193,13,1.77,.83);
   for(const s of [-1,1])for(let i=0;i<7;i++)box(g,0xffde76,10+s*(1.2+i*.68),6.56,192.52,.38,.85,.15).rotation.z=.44*s;
   for(let j=0;j<5;j++){
+   if(j===2)continue;
    const x=-33+22*j,z=200.5;
    box(g,[0xd47744,0xc58d41,0x62a197,0xc86348,0x6892bf][j],x,3,z,12,6,7);
    box(g,steel,x,6.16,z,12.8,.45,7.44);
@@ -189,7 +190,8 @@ const south=(()=>{
   return false
  }
  function blocked(a,x,z){
-  if(z>196&&z<=205&&[-33,-11,11,33,55].some(t=>Math.abs(x-t)<6.4))return true;
+  if(z>196&&z<=205&&[-33,-11,33,55].some(t=>Math.abs(x-t)<6.4))return true;
+  if(z>205)return county.blocked(x,z);
   if(z<129||z>156)return false;
   for(const [k,site] of Object.entries(d.sites)){
    const p=pos(site.slot);
