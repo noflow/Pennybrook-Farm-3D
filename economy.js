@@ -3,7 +3,7 @@
 // bulletin all use the same event boundaries and the same rounded amounts.
 const trading=(()=>{
  const favourites=[
-  [0,3,8], [1,4,9], [2,5,10], [7,6,11]
+  [0,3,8,14], [1,4,9,15], [2,5,10,12], [7,6,11,13]
  ];
  const reasons=[
   'The picnic baskets at Clover Café need fresh spring vegetables.',
@@ -108,7 +108,7 @@ const trading=(()=>{
  function supply(id){
   const crop=planted(id),bag=soilCare.count(id);
   const sum=bin=>soilCare.stacks(id).reduce((n,[,,k])=>n+(bin?.[k]||0),0);
-  const stored=sum(farm.silos.grain),loaded=sum(farm.machinery.grain),seed=farm.stock[id];
+  const stored=sum(farm.silos.grain),loaded=sum(farm.machinery.grain)+sum(farm.estate?.tank),seed=farm.stock[id];
   const enough=bag+stored+loaded+crop.length+seed;
   return {crop,bag,stored,loaded,seed,limit:seedForSale(id)?plotsOwned():Math.min(plotsOwned(),enough)}
  }
@@ -176,7 +176,7 @@ const trading=(()=>{
    const growing=needed?'Plant '+needed+' more. '+shopping:'';
    const harvest=toPick?(wait?'Water for '+wait+' more night'+(wait===1?'':'s')+' to pick on '+dateOf(day+wait)+'.':'Your crop is ready to pick.'):'You have enough for this contract.';
    plan.innerHTML='<b>'+s.crop.length+' planted · '+s.seed+' seed'+(s.seed===1?'':'s')+' · '+loose+' in bag or silos</b>'+
-    (s.loaded&&n>loose?'<small>Unload the trailer for '+s.loaded+' more.</small>':'')+
+    (s.loaded&&n>loose?'<small>Unload your machines for '+s.loaded+' more.</small>':'')+
     '<small>'+growing+harvest+'</small>';
    recap.innerHTML='<span>'+n+' × '+unit+' coins</span><b>'+n*unit+' coins</b>';
    sign.textContent='Sign for '+n*unit+' coins'

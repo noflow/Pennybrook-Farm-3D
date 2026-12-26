@@ -10,11 +10,13 @@ Object.assign(art,{
 });
 function almanac(){
  dialog(dateOf(farm.day)+'  ·  Year '+(1+Math.floor((farm.day-1)/28)),weatherIcon(farm.day));
- note('Day '+farm.day+'  ·  '+formatTime()+'  ·  '+skies[forecast(farm.day)]);
- note('Next two days  ·  '+[1,2].map(n=>dateOf(farm.day+n)+' '+skies[forecast(farm.day+n)]).join('  /  '));
- note('Rain and storms water all plots. In snow, water by hand. Planted crops keep growing through the seasons.');
+ note('Day '+farm.day+'  ·  '+formatTime()+'  ·  '+estate.climate(farm.day));
+ note('Next two days  ·  '+[1,2].map(n=>dateOf(farm.day+n)+' '+estate.climate(farm.day+n)).join('  /  '));
+ note('Rain and storms water all plots. In snow or drought, water by hand or use irrigation. Crops keep growing through the seasons.');
  const seed=seeds[seasonCrop()];
- option(seed.icon,seed.name+' & '+seeds[8+seasonIndex()].name.toLowerCase(),'This week at Clover Seeds',()=>goTo('seeds'));
+ option(seed.icon,'This week at Clover Seeds',seeds.filter((s,i)=>seedForSale(i)&&i>2&&i!==7).map(s=>s.name).join(' · '),()=>goTo('seeds'));
+ option('sprout','Crop calendar','Seven-day forecast and harvest dates',estate.calendar);
+ estate.link();
  option('wheat','Crop guide','Planting seasons, growth and crop rotation',()=>husbandry.guide());
  option('quotes','Market calendar',trading.headline(),trading.calendar);
  villageNews();

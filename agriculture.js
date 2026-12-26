@@ -3,12 +3,16 @@
 // Crop IDs are shared with inventory, neighbours, the pantry and the seed shop.
 const husbandry=(()=>{
  const data=farm.agriculture??={plots:{},picked:{},milled:0};
- const family=['Carrot family','Nightshades','Grasses','Brassicas','Rose family','Gourds','Brassicas','Grasses','Legumes','Daisies','Nightshades','Onion family'];
+ const family=['Carrot family','Nightshades','Grasses','Brassicas','Rose family','Gourds','Brassicas','Grasses','Legumes','Daisies','Nightshades','Onion family','Legumes','Grasses','Grasses','Brassicas'];
  const products=[
   {id:7,product:'Flour',icon:'flour',price:32,verb:'Grind',use:'Bake a country loaf or honey rolls'},
   {id:9,product:'Sunflower oil',icon:'sunOil',price:48,verb:'Press',use:'Roast crispy potatoes'}
  ];
  Object.assign(art,{
+  soy:'<path fill="#71ab3b" d="M3 26Q4 7 28 5Q29 25 3 26Z"/><g fill="#e0e590"><circle cx="10" cy="20" r="4"/><circle cx="16" cy="15" r="4"/><circle cx="22" cy="10" r="4"/></g>',
+  canola:'<path stroke="#4c962d" stroke-width="3" d="M16 30V12m0 12L6 16m10 4 9-8"/><g fill="#ffda31"><circle cx="6" cy="15" r="5"/><circle cx="16" cy="6" r="5"/><circle cx="25" cy="11" r="5"/></g>',
+  oats:'<path stroke="#759044" d="M16 31V4L5 13m11-5 9 9M16 13 9 22"/><path fill="#f2cf87" d="M5 10q8 12-2 8Zm11-8q8 12-2 8Zm9 11q8 12-2 8ZM9 19q8 12-2 8Z"/>',
+  barley:'<path fill="#ffa92f" d="M13 24 9 10l7-6 7 6-4 14Z"/><path d="M16 31V4M10 12 6 3m15 9 4-9m-13 12 4 4 5-6"/>',
   wheat:'<g transform="rotate(31 16 16)"><path stroke="#925320" stroke-width="3" d="M16 15v16"/><path fill="#ffc849" d="M16 2Q9 7 16 12Q23 7 16 2ZM16 15Q8 15 8 7Q16 8 16 15ZM16 15Q24 15 24 7Q16 8 16 15ZM16 22Q8 22 8 14Q16 15 16 22ZM16 22Q24 22 24 14Q16 15 16 22Z"/><path stroke="#fff3af" stroke-width="1.4" d="m16 5v3m-5 2 2 2m-2 5 2 2"/></g>',
   peas:'<path d="M22 8Q25 1 30 5" stroke="#40843c" stroke-width="3"/><path fill="#53ac43" d="M3 27Q3 14 20 7Q27 3 26 12Q23 29 3 27Z"/><path d="M4 27Q17 26 25 9" stroke="#ddf57d"/><g fill="#b5e853" stroke="#397931" stroke-width="1.6"><circle cx="10" cy="21" r="4"/><circle cx="16" cy="16" r="4"/><circle cx="22" cy="11" r="4"/></g>',
   potato:'<path fill="#df9843" d="M7 12C14 3 29 3 29 13Q30 23 22 23L12 24Z"/><path fill="#fac066" d="M3 23C0 16 9 8 17 12C26 17 17 28 9 28Q4 28 3 23Z"/><path d="M6 19Q8 15 11 15" stroke="#ffebae"/><path d="m14 19 1 1m-7 3h1m13-13 1 1m1 5h1"/>',
@@ -66,6 +70,25 @@ const husbandry=(()=>{
     gem(g,col,r*Math.sin(a),r*Math.cos(a),0,1.47*r,1.52*r,r,1)
    }
    oval(g,heart,0,0,.035,r*1.36,r*1.36,r*.89,7)
+  }
+  if(id>=12){
+   const grain=id===13||id===14;
+   for(let k=0;k<(grain?12:5);k++){
+    const p=group(root,(k%3-1)*.32,.17,(Math.floor(k/3)-(grain?1.5:.5))*.25);
+    p.rotation.y=k*2.37;
+    const h=age*(grain?.224:.173)*(1+.09*Math.sin(k*6.91)),col=ripe&&grain?0xd6a341:0x508b38;
+    rod(p,col,[0,0,0],[0,h,0],grain?.017:.026,5);
+    for(let j=0;j<3;j++)leaf(p,0,h*j*.24,0,j*2.71,h*.36+.08,col,.51,grain?.4:.93);
+    if(age<3)continue;
+    for(let j=0;j<4;j++){
+     const a=j*2.4,x=Math.cos(a)*.117,z=Math.sin(a)*.117;
+     if(id===15)bloom(p,x,h+j*.039,z,.055,0xffdf28,0xe38b15);
+     if(id===12)gem(p,ripe?0xe5cb76:0x8cbd39,x,h*.75+j*.036,z,.1,.251,.087).rotation.z=x*4;
+     if(id===13){gem(p,ripe?0xffb237:0xb9d957,x*.25,h+j*.05,0,.106,.168,.095);rod(p,0xffdb87,[0,h+.08,0],[x,h+.35,z],.007,4)}
+     if(id===14){rod(p,col,[0,h,0],[x,h+.155,z],.01,4);gem(p,ripe?0xffdf98:0xbdda5c,x,h+.106,z,.07,.165,.07)}
+    }
+   }
+   return
   }
   if(id===7){
    for(let j=0;j<16;j++){
@@ -294,8 +317,9 @@ const husbandry=(()=>{
   action(row,'grainBtn',icon('sprout')+(plot==null?'Crop fields':'Back to seeds'),back);
   action(row,'grainBtn',icon('mill')+'Windmill',()=>goTo('mill'));
   note('Try carrot → peas → wheat. Repeating a family still gives the usual harvest. Each crop needs water and sleep. Saved seeds work all year.');
-  const uses=['Roast a carrot','Make salsa','Cook chowder','Make slaw','Blend a shake','Cook pumpkin soup','Make slaw','Mill into flour','Make pea soup','Press into oil','Roast crispy potatoes','Make leek chowder'];
-  for(const [j,list] of [[-1,[0,1,2,7]],[0,[3,8]],[1,[4,9]],[2,[5,10]],[3,[6,11]]]){
+  option('sprout','Planting calendar','Sowing windows, harvest dates and weather',estate.calendar);
+  const uses=['Roast a carrot','Make salsa','Cook chowder','Make slaw','Blend a shake','Cook pumpkin soup','Make slaw','Mill into flour','Make pea soup','Press into oil','Roast crispy potatoes','Make leek chowder','Mix feed or press oil','Mill into malt','Mix feed or roll oats','Press canola oil'];
+  for(const [j,list] of [[-1,[0,1,2,7]],[0,[3,8,14,15]],[1,[4,9,12]],[2,[5,10,13]],[3,[6,11]]]){
    el(content,'h2','grainHeading',(j===-1?'All year':seasons[j])+(seasonIndex()===j?'  ·  In season':''));
    const grid=el(content,'div','grainGuide','');
    for(const id of list){

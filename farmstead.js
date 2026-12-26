@@ -435,7 +435,7 @@ const farmstead=(()=>{
   return p.x> -4.04?'hen':'barn'
  }
  function limit(p,x,z,driving,parking){
-  x=clamp(x,-49.8,89);z=clamp(z,-51.6,52);
+  x=clamp(x,-49.8,89);z=clamp(z,-51.6,89);
   if(z< -26.85&&x>56){
    if(p.z>=-26.85)return [x,-26.85];
    x=56

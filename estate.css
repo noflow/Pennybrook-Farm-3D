@@ -1,0 +1,19 @@
+.eoPage .eoHero{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;color:#fff8dc;background:linear-gradient(115deg,#146957,#235766);box-shadow:inset 0 1px 0 #fff5;margin:4px 0 10px;text-align:left}
+.eoHero .ico{width:38px;height:38px;flex:none}
+.eoHero strong,.eoHero small,.eoTiles strong{display:block}
+.eoHero strong{font-size:16px;font-weight:900}
+.eoHero small{font-size:12px;line-height:1.3;margin-top:4px;font-weight:700}
+.eoHero b{margin-left:auto;background:#ffe293;color:#5d391f;border-radius:11px;padding:6px 8px;font-size:13px;text-align:center}
+.eoTiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.eoTiles .choice{flex-flow:column;align-items:center;padding:10px 4px;text-align:center;gap:5px;min-width:0;justify-content:start;margin:0;background:linear-gradient(160deg,#fffef3,#f6ebcd);font-size:14px;line-height:1.2}
+.eoTiles .choice>.ico:first-child{width:36px;height:36px}
+.eoTiles .choice>.ico:last-child{display:none}
+.eoTiles .choice small{font-size:12px;line-height:1.28}
+.eoTiles .choice:active{background:#ceefd5}
+.eoTabs,.eoForecast{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0}
+.eoTabs button{min-height:40px;border:2px solid #d8c496;background:#fff9de;border-radius:13px;color:#5a421e;font:bold 13px system-ui;padding:6px 9px}
+.eoTabs button[aria-pressed=true]{background:#226653;color:#fffbdc;border-color:#226653}
+.eoForecast span{display:flex;align-items:center;flex-direction:column;min-width:76px;text-align:center;font-size:11px;border-radius:12px;flex:1;padding:7px 3px;background:#fff6d9;border:1px solid #e7ce96}
+.eoForecast span:first-child{background:#d3ebd4}
+.eoForecast .ico{width:31px;height:31px}
+@media(min-width:700px){.eoTiles{grid-template-columns:repeat(3,minmax(0,1fr))}}

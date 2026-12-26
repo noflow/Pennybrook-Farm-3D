@@ -89,6 +89,7 @@ function seedPanel(i){
 function bagPanel(){
  dialog('Farm bag','bag');
  option('atlas','Valley map','Walk to a place or find a neighbour',openValleyMap);
+ estate.link();
  option('sprout','Crop fields',machinery.plotCount()+' plots  ·  '+(husbandry.gift()?'Free seed pack waiting':husbandry.millStatus()),fieldPanel);
  workers.link();
  soilCare.link();
@@ -127,6 +128,7 @@ function supplyPanel(status='',bulk=1){
  dialog('Clover Seeds','sprout');
  note(counterName(2)+'  ·  '+farm.coins+' coins'+(status?'  ·  '+status:''));
  deliveries.customerLinks('seeds');
+ option('sprout','Planting calendar','Seasons, weather and expected harvest',estate.calendar);
  option('quotes','Crop prices & contracts',trading.headline(),()=>silos.board());
  soilCare.buyLink(bulk);
  if(plots.length>6||farm.machinery.tractor){
@@ -142,7 +144,7 @@ function supplyPanel(status='',bulk=1){
    farm.coins-=cost;farm.stock[i]+=qty;saveFarm();supplyPanel('+'+qty+' '+s.name.toLowerCase()+(qty===1?' seed':' seeds'),bulk)
   },farm.coins<cost)
  });
- option('wheat','Crop guide','All 12 crops and when to buy them',()=>husbandry.guide());
+ option('wheat','Crop guide','All 16 crops and when to buy them',()=>husbandry.guide());
  counterLink(2);
  option('home','Walk home','Return to the farm',()=>goTo('farm'))
 }
@@ -182,6 +184,7 @@ function toolsPanel(status=''){
  machinery.shopLink();
  machinery.tradeLink();
  machinery.wideLink();
+ option('tractor','Farm services','Sprayer, pivot, snowplow and garage',estate.office);
  boatLink();
  option('horse',myHorse()?'Your horse':'Horses  ·  '+horsePrice+' coins',myHorse()?horseName()+'  ·  Your stable':'Meet Maple, Pepper and Sunny',horseShop);
  const cost=farm.level?150:60;

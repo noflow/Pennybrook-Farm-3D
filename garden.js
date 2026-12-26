@@ -13,7 +13,11 @@ const seeds=[
  {name:'Peas',icon:'peas',days:4,price:23,cost:3,season:0},
  {name:'Sunflower',icon:'sunflower',days:5,price:29,cost:5,season:1},
  {name:'Potato',icon:'potato',days:5,price:33,cost:5,season:2},
- {name:'Leek',icon:'leek',days:4,price:24,cost:3,season:3}
+ {name:'Leek',icon:'leek',days:4,price:24,cost:3,season:3},
+ {name:'Soybeans',icon:'soy',days:5,price:31,cost:4,season:1},
+ {name:'Barley',icon:'barley',days:4,price:24,cost:3,season:2},
+ {name:'Oats',icon:'oats',days:4,price:22,cost:3,season:0},
+ {name:'Canola',icon:'canola',days:5,price:34,cost:5,season:0}
 ];
 function freshStart(){
  return {day:1,minutes:420,coins:15,water:3,level:0,feed:0,goods:[0,0,0],harvest:0,
@@ -186,6 +190,7 @@ function drawBed(i){
   tube(p,0x1c8068,0,.238,0,.298,.319,.047,16);
   for(let dir of [0,1])softBox(p,0xfff1bd,0,.27,0,dir?.425:.111,.048,dir?.111:.425,.016)
  }else crop(p,b.id,b.age);
+ if(b?.stress)estate.warning(p,b.stress);
  soilCare.decorate(p,i);
  if(b&&husbandry.bonus(i,b.id))husbandry.rotationFlag(p);
  if(farm.level===2){
@@ -236,6 +241,8 @@ function goal(){
  let n=farm.beds.findIndex(ready);
  if(n!==-1&&soilCare.weeds(n))return ['weed','Pull weeds',plots[n]];
  if(n!==-1)return ['basket','Harvest '+seeds[farm.beds[n].id].name.toLowerCase(),plots[n]];
+ n=farm.beds.findIndex(b=>b?.stress);
+ if(n!==-1)return ['heart','Field care · '+farm.beds[n].stress,plots[n]];
  n=farm.beds.findIndex(dry);
  if(n!==-1&&soilCare.weeds(n))return ['weed','Pull weeds',plots[n]];
  if(n!==-1)return !farm.water?['drop','Refill at the river',find('water')]:['can','Water '+seeds[farm.beds[n].id].name.toLowerCase(),plots[n]];
@@ -248,20 +255,21 @@ function goal(){
 function morning(){
  tickVisit(true);
  const wages=workers.finishDay();
+ estate.overnight();
  soilCare.overnight();
  for(let i=0;i<plots.length;i++){
   let b=farm.beds[i];if(!b)continue
-  if(!ready(b)&&b.wet)b.age++;
-  b.wet=wetDay(farm.day+1)&&!ready(b);drawBed(i)
+  if(!ready(b)&&b.wet&&!b.stress)b.age++;
+  b.wet=estate.wet(i,farm.day+1)&&!ready(b);drawBed(i)
  }
  machinery.morning();
  farm.line=null;farm.fishTime=0;farm.rounds={};
- farm.day++;const expired=deliveries.refresh(),news=ranch.morning();husbandry.refreshMill();refreshShore();farm.minutes=420;planToday();morningPerks();refreshGather();advanceOrchard();decorateSquare();
+ farm.day++;const expired=deliveries.refresh(),news=ranch.morning();estate.dawn();husbandry.refreshMill();refreshShore();farm.minutes=420;planToday();morningPerks();refreshGather();advanceOrchard();decorateSquare();
  closePanel();if(room)selectRoom(null);warp(homeSite.x+.07,homeSite.z+3.9,0,pi);syncPeople();
  const bars=finishSmelt(true);saveFarm();
  if(expired)return tell((news?news+' · ':'')+expired+(expired===1?' order expired':' orders expired')+' · Packed goods returned','parcel');
  if(news)return tell(news+wages,'heart');
- tell(dateOf(farm.day)+'  ·  '+skies[forecast(farm.day)]+wages+trading.morning()+(bars?'  ·  +'+bars:'')+(farm.houseTier>1?'  ·  +'+(farm.houseTier===3?3:1)+(farm.houseTier===3?' seeds':' seed'):'')+(soilCare.binReady()?'  ·  Compost ready!':'')+(husbandry.millReady()?'  ·  Farm goods ready!':farm.beds.some(ready)?'  ·  Harvest time!':''),weatherIcon(farm.day))
+ tell(dateOf(farm.day)+'  ·  '+estate.climate(farm.day)+wages+trading.morning()+(bars?'  ·  +'+bars:'')+(farm.houseTier>1?'  ·  +'+(farm.houseTier===3?3:1)+(farm.houseTier===3?' seeds':' seed'):'')+(soilCare.binReady()?'  ·  Compost ready!':'')+(husbandry.millReady()?'  ·  Farm goods ready!':farm.beds.some(ready)?'  ·  Harvest time!':''),weatherIcon(farm.day))
 }
 function plant(i,id){
  const seed=seeds[id];
@@ -273,6 +281,7 @@ function plant(i,id){
 function workBed(s){
  const i=s.index,b=farm.beds[i];
  if(!b){seedPanel(i);return}
+ if(b.stress)return estate.crops(machinery.ownedFields().find(f=>f.ids.includes(i)));
  if(soilCare.weeds(i))return soilCare.pull(i);
  const seed=seeds[b.id];
  if(ready(b)){

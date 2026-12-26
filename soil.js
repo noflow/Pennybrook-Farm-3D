@@ -54,7 +54,7 @@ const soilCare=(()=>{
  function harvest(i,id,amount,fleet){
   const s=state(i),g=grade(i);
   const repeated=s.last!=null&&husbandry.family[s.last]===husbandry.family[id];
-  s.n=clamp(s.n-(repeated?25:15)+(seeds[id].name==='Peas'?15:0),0,100);
+  s.n=clamp(s.n-(repeated?25:15)+([8,12].includes(id)?15:0),0,100);
   s.last=id;s.weed=false;s.cleared=false;
   const loaded=fleet?fleet.store(id,g,amount):0;
   const carry=amount-loaded;
@@ -188,6 +188,7 @@ const soilCare=(()=>{
   dialog('Soil health','earth','farmBook soilBook');
   const fs=groups(),ids=f.ids,av=Math.round(ids.reduce((n,i)=>n+state(i).n,0)/ids.length);
   const row=elm(content,'div','scHead',icon('earth')+'<div><strong>'+f.name+'</strong><small>Average nutrients · '+av+'/100</small>'+meter(av)+'</div>');
+  option('drop','Field care',estate.condition(f),()=>estate.crops(f));
   btn(row,'scInfo','?',()=>guide(f)).setAttribute('aria-label','Soil guide');
   if(fs.length>1){
    const nav=elm(content,'div','scTabs','');

@@ -48,7 +48,7 @@ const ranch=(()=>{
  const breed=id=>pals[id].breed||id,kind=id=>kinds[breed(id)];
  const adult=id=>!pals[id].grown||pals[id].grown<=farm.day;
  const capacity=()=>[0,6,10,15][farm.barnTier];
- const free=()=>Math.max(0,capacity()-ids().length-data.pairs.length);
+ const free=()=>Math.max(0,capacity()-ids().length-data.pairs.length-Number(!!farm.estate?.cargo));
  const watered=()=>data.water===farm.day,fed=()=>farm.feed===farm.day;
  const rich=()=>data.meal===farm.day,done=id=>pals[id].collected===farm.day;
  const adults=()=>ids().filter(adult);
@@ -61,10 +61,10 @@ const ranch=(()=>{
  const grade=id=>{
   if(!fed()||!watered())return 0;
   const love=pals[id].petted===farm.day;
-  return love&&(rich()||pals[id].bond>=6)?2:love||rich()||pals[id].bond>=2?1:0
+  return love&&(rich()||pals[id].bond>=6||pals[id].traits?.includes('Silky'))?2:love||rich()||pals[id].bond>=2?1:0
  };
  const quality=id=>['Regular','Silver','Gold'][grade(id)];
- const yieldFor=id=>(kind(id).family==='hen'?3:kind(id).family==='duck'?2:1)+(farm.barnTier>=2?1:0)+(haymaking.served()&&watered()?1:0)+(pals[id].bond>=(kind(id).family==='cow'?10:6)?1:0);
+ const yieldFor=id=>(kind(id).family==='hen'?3:kind(id).family==='duck'?2:1)+estate.yieldBonus(id)+(farm.barnTier>=2?1:0)+(haymaking.served()&&watered()?1:0)+(pals[id].bond>=(kind(id).family==='cow'?10:6)?1:0);
  const areaName={cow:'Clover pasture',sheep:'Cloud pasture',hen:'Hen run'};
  // Spread particularly large flocks into spare paddocks, keeping the original residents in place.
  function pens(){
@@ -85,7 +85,7 @@ const ranch=(()=>{
   const id='pal'+data.next++,name=suggested(type);
   pals[id]={name,breed:type,bond:0,petted:0,collected:0,joined:farm.day};
   if(parents)Object.assign(pals[id],{parents,ancestors:[...new Set(parents.flatMap(i=>[i,...(pals[i].ancestors||[])]))],born:farm.day,grown:farm.day+3});
-  data.ids.push(id);return id
+  data.ids.push(id);estate.inherit(id,parents);return id
  }
  function morning(){
   const news=[];
@@ -107,7 +107,7 @@ const ranch=(()=>{
   p.collected=farm.day;p.bond=Math.min(10,p.bond+1);
   farm.barnBest[id]=Math.max(farm.barnBest[id]||0,stars);
   const xp=5+stars*2,leveled=earnSkill(xp);
-  delete farm.rounds[id];saveFarm();
+  if(farm.rounds)delete farm.rounds[id];saveFarm();
   return {item,name,stars,amount,bonus,xp,leveled}
  }
  function space(){
@@ -135,6 +135,7 @@ const ranch=(()=>{
   if(room?.id!=='produce')return visit();
   title('Livestock market','cow');
   banner('coin',farm.coins+' coins',space());
+  option('wagon','Livestock auction','Bid and bring animals home',estate.auction);
   if(!free())full();
   const grid=document.createElement('div');grid.className='herdGrid';content.append(grid);
   for(const type of ['duck','goat','pig','jersey','hen','cow','sheep']){
@@ -192,6 +193,7 @@ const ranch=(()=>{
    b.onclick=()=>book(key);tabs.append(b)
   }
   content.append(tabs);
+  option('cow','Ranch office','Traits, feed, dairy and livestock auctions',estate.livestock);
   if(msg)note(msg);
   if(tab==='care')return care();
   if(tab==='family')return nursery();
@@ -207,16 +209,16 @@ const ranch=(()=>{
   if(farm.barnTier<3)option('build','Expand the barn','Unlock more spaces',projects)
  }
  function care(){
-  const fill=()=>{farm.feed=farm.day;saveFarm();book('care','Breakfast is ready for the whole herd!')};
+  const fill=()=>{farm.feed=farm.day;estate.milk();saveFarm();book('care','Breakfast is ready for the whole herd!')};
   option('corn',fed()?'Feeders full':'Fill the feeders',farm.barnTier===3?'Grand barn · Automatic':'Free hay for the whole herd',fill,fed());
   option('drop',watered()?'Troughs full':'Fill water troughs','Use the pasture pump · Free for the whole herd',()=>{
-   data.water=farm.day;saveFarm();book('care','Fresh water for everyone!')
+   data.water=farm.day;estate.milk();saveFarm();book('care','Fresh water for everyone!')
   },watered());
   soilCare.compostLink();
   haymaking.feed(msg=>book('care',msg));
   option('wheat',rich()?'Grain served':'Serve grain mix',data.grain+' portions · One feeds the whole herd today',()=>{
    if(rich()||!data.grain)return;
-   data.grain--;data.meal=farm.day;farm.feed=farm.day;saveFarm();book('care','Grain served. Fill the troughs and pet an animal for gold goods.')
+   data.grain--;data.meal=farm.day;farm.feed=farm.day;estate.milk();saveFarm();book('care','Grain served. Fill the troughs and pet an animal for gold goods.')
   },rich()||!data.grain);
   note('Water and pet for silver goods. Add grain or reach three hearts for gold. Care for them before collecting.');
   for(const i of [7,2]){
@@ -240,7 +242,7 @@ const ranch=(()=>{
  function nursery(){
   for(const pair of data.pairs)banner(pair.type,'A '+kinds[pair.type].young+' in '+nights(pair.due),pair.parents.map(id=>pals[id].name).join(' + '));
   for(const id of data.ids)if(!adult(id))option(breed(id),pals[id].name+' · '+kind(id).young,'Grown in '+nights(pals[id].grown),()=>animal(id));
-  note('Pair two unrelated adults of the same species with one heart each. A baby arrives in two nights and grows up in three more.');
+  note('Pair two unrelated adults of the same species with one heart each. A baby arrives in two nights and grows up in two or three more.');
   if(!free())return full();
   const all=ids();let any=false;
   for(const [i,a] of all.entries())for(const b of all.slice(i+1)){
@@ -293,11 +295,12 @@ const ranch=(()=>{
   if(produce.includes(id))return petPanel(id,message);
   const k=kind(id),p=pals[id],type=breed(id);
   title(p.name,type);bondBar(p);
+  if(p.traits)note(p.traits.join(' · '));
   if(message)note(message);
   banner(type,description(id)+' · '+mood(id),summary(id));
   const parents=p.parents?.map(i=>pals[i]?.name).filter(Boolean);
   if(parents?.length)note('Family · '+parents.join(' + '));
-  if(!fed())option('corn','Fill the feeders','Free hay for the whole herd',()=>{farm.feed=farm.day;saveFarm();animal(id,'Breakfast is served!')});
+  if(!fed())option('corn','Fill the feeders','Free hay for the whole herd',()=>{farm.feed=farm.day;estate.milk();saveFarm();animal(id,'Breakfast is served!')});
   if(adult(id)&&fed()&&!done(id)){
    const action={milk:'Milk '+p.name,wool:'Shear '+p.name,egg:'Gather eggs',truffle:'Hunt for truffles'}[k.unit];
    option(k.unit,action,yieldFor(id)+' × '+quality(id).toLowerCase()+' '+k.goods.toLowerCase()+' · Three stars earn one extra',()=>play(id,false))
@@ -369,5 +372,5 @@ const ranch=(()=>{
   option('barn','My herd',space(),()=>book())
  }
  return {ids,breed,kind,adult,pens,yard,grade,yieldFor,morning,link,market,visit,book,animal,pen,
-  careLink,watered,mood,choreText,space,give,substitutes,useFood,adults,quality}
+  arrive,free,waiting,hasYoung,careLink,watered,mood,choreText,space,give,substitutes,useFood,adults,quality}
 })();

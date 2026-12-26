@@ -68,7 +68,8 @@ function sleepPanel(forced=false){
  requiredSleep=forced;$('#close').hidden=forced;
  const thirsty=machinery.allCrops().filter(dry).length;
  note((forced?'It’s 10 PM. Time to rest. ':'')+(thirsty?thirsty+' dry '+(thirsty===1?'plot':'plots')+' right now. Only watered crops grow overnight.':'Watered crops grow one stage while you sleep.'));
- note('Tomorrow  ·  '+dateOf(farm.day+1)+'  ·  '+skies[forecast(farm.day+1)]);
+ note('Tomorrow  ·  '+dateOf(farm.day+1)+'  ·  '+estate.climate(farm.day+1));
+ estate.bedtime();
  workers.bedtime(forced);
  deliveries.bedtime();
  if(!forced&&deliveries.due())option('orders','Review deliveries','Check orders due tonight',()=>deliveries.boardPage('active'));
@@ -98,6 +99,7 @@ function helpPanel(){
  note('On a keyboard, move with WASD or the arrows. Hold Shift to run, press Space to jump and E to interact. G opens Design and M opens the valley map. Press H to ride or hop off.');
  note('Tap a + to plant. Water once a day, refill at the landing and sleep at the cottage. Dry crops pause. Tap the puppy for a cuddle!');
  note('Use Crop fields in your bag to add plots. Walk west between fields to grow fruit trees. Sell at Harvest Market across the bridge. Visit Willow Bend for fishing and Sunny Barn for animal games.');
+ estate.link();
  option('axe','Gather & craft','Open the bag or press R. Tap a material to find it.',()=>craftBook());
  option('build','Design farm','Move buildings and decorate',openStudio);
  option('atlas','Valley map','Tap a place or neighbour to walk there',openValleyMap);

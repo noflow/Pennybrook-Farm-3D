@@ -13,13 +13,15 @@ function createFleet(kit){
    ['Summit combine',850,'70% faster than Rowan · 1 extra grain per grain plot',1.7]],
   wagon:[null,
    ['Brook grain trailer',160,'18 grain · One axle',18],
-   ['Valley grain trailer',390,'48 grain · Twin axles',48]]
+   ['Valley grain trailer',390,'48 grain · Twin axles',48],
+   ['Bison grain cart',690,'96 grain · Three axles',96],
+   ['Highway semi-truck',1150,'160 grain · Road cab and four axles',160]]
  };
  const categories={tractor:'Tractors',header:'Combines',wagon:'Grain trailers'};
  const keys={tractor:'tractorTier',header:'headerTier',wagon:'wagon'};
  const level=k=>kit[k]?kit[keys[k]]||1:0;
  const current=k=>catalog[k][level(k)];
- const grain=silos.grain,grainName='corn, wheat and sunflowers';
+ const grain=silos.grain,grainName='all seven grain crops';
  const count=()=>Object.values(kit.grain||{}).reduce((a,b)=>a+b,0);
  const capacity=()=>current('wagon')?.[3]||0;
  const fee=()=>count()*3;
@@ -155,7 +157,9 @@ function createFleet(kit){
   return kit.halfGrain?0:1
  }
  function store(id,grade,amount){
-  if(!kit.wagon||kit.directGrain||!grain.includes(id))return 0;
+  if(kit.directGrain||!grain.includes(id))return 0;
+  if(combined())return harvest.store(id,grade,amount);
+  if(!kit.wagon)return 0;
   const n=Math.min(amount,capacity()-count());
   if(n<=0)return 0;
   const key=soilCare.stacks(id)[grade][2];
@@ -365,8 +369,7 @@ function createFleet(kit){
   for(let j=0;j<5;j++)block(amber,-1.29,.522+j*.329,-.27,.735,.078,.148);
   // Auger along the near side of the grain tank.
   rod(p,trim,[1.258,2.52,-.246],[1.776,3.009,-.48],.211,10);
-  rod(p,c,[1.776,3.009,-.48],[1.776,3.207,-2.945],.16,12);
-  rod(p,ink,[1.776,3.203,-2.878],[1.776,2.909,-3.214],.191,10);
+  // The moving discharge pipe is mounted with the harvest crew.
   for(let x of [-.65,.65])rod(p,ink,[x,1.342,1.314],[x,.485,2.646],.158);
   block(trim,0,.589,2.376,6.124,.745,.328);
   block(ink,0,.243,2.853,6.106,.184,1.069);
@@ -404,9 +407,9 @@ function createFleet(kit){
   return {root,wheels,reel,harvest,dash,extend}
  }
  function makeWagon(tier){
-  const root=group(null),base=group(root),wheels=[],large=tier===2,c=large?0x21588e:teal;
+  const root=group(null),base=group(root),wheels=[],large=tier>=2,c=[0,teal,0x21588e,0xb84627,0x307d6e][tier];
   // Hitch origin at the rear drawbar. Bed pivots around the tailgate.
-  const length=large?4.32:3.19,tail=-1.36-length,mid=tail+length*.5,h=large?1.63:1.26;
+  const length=[0,3.19,4.32,5.8,7.39][tier],tail=-1.36-length,mid=tail+length*.5,h=tier>=3?1.98:large?1.63:1.26;
   for(let s of [-1,1]){
    rod(base,ink,[0,.65,0],[s*.91,.757,-1.65],.105);
    box(base,ink,s*.82,.741,mid,.199,.196,length);
@@ -434,7 +437,7 @@ function createFleet(kit){
   for(let i=-1;i<=1;i++)oval(grain,0xffc748,0,h*.864,i*length*.25,2.439,.639,length*.442);
   for(let i=0;i<32;i++)gem(grain,i%2?cream:amber,.862*Math.sin(i*2.38),h*.864+.249,length*.357*Math.cos(i*3.4),.104,.087,.169);
   bake(grain,false);
-  for(const z of large?[mid+.467,mid-.795]:[mid-.27])tires(root,wheels,1.283,z,.528,.438,amber);
+  for(const z of tier===4?[mid+1.78,mid+.52,mid-.74,mid-2]:tier===3?[mid+1.12,mid-.14,mid-1.4]:large?[mid+.467,mid-.795]:[mid-.27])tires(root,wheels,1.283,z,.528,.438,amber);
   contact(root,0,mid,4.62,1.68*length);
   function fill(amount,angle=0){
    grain.visible=amount>0;grain.scale.y=.15+amount*.85;
@@ -452,7 +455,7 @@ function createFleet(kit){
     if(k.visible)k.position.set(.914*Math.sin(i*2.28),1.072-u*u*.975,tail-.062-u*.646)
    }
   }
-  return {root,wheels,fill,spill}
+  return {root,wheels,fill,spill,mid}
  }
  const models={};
  function machine(key,tier=level(key)){

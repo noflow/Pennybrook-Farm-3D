@@ -3,7 +3,7 @@
 // The market reads the bag and silos separately. Contracts keep their own quotes.
 const silos=(()=>{
  const data=farm.silos??={level:1,grain:{}};
- const grain=[7,2,9],sizes=[48,120,240],costs=[240,480];
+ const grain=[7,2,9,12,13,14,15],sizes=[48,120,240],costs=[240,480];
  const units=i=>sizes[i]-(sizes[i-1]||0);
  const capacity=()=>sizes[data.level-1];
  const used=()=>Object.values(data.grain).reduce((n,v)=>n+v,0);

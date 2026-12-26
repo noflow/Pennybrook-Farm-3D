@@ -24,7 +24,9 @@ const workers=(()=>{
  const roster=i=>crew.roster[i];
  const shift=i=>crew.shifts[i];
  const hired=()=>keys.filter(roster);
- const paid=()=>keys.reduce((n,i)=>n+(shift(i)?.pay||0),0);
+ const driverPaid=()=>farm.estate?.dispatch?.day===farm.day;
+ const driverRow=()=>({i:-1,job:'Combine',pay:24,detail:'Daily operator'});
+ const paid=()=>keys.reduce((n,i)=>n+(shift(i)?.pay||0),driverPaid()?24:0);
  const label=p=>p.job==='plant'?'Plant '+seeds[p.seed].name.toLowerCase():jobs[p.job][1];
  const fieldsOpen=machinery.ownedFields;
  const fieldName=p=>p.job==='care'?'Whole herd':p.field===-1?'All fields':machinery.sections[p.field].name;
@@ -135,6 +137,7 @@ const workers=(()=>{
    for(const restore of undo)restore();
    updateQuestBadge();blocked=true;reset();return false
   }
+  if(job==='care')estate.milk();
   if(job!=='care'){
    if(k<24)drawBed(k);
    machinery.soilChanged(k)
@@ -154,6 +157,7 @@ const workers=(()=>{
    const p=current(i),s=shift(i);
    return {i,job:label(p),pay:s?.pay||0,detail:s?result(s):blocked?'Save unavailable':status(i),goods:s?.goods}
   });
+  if(driverPaid())rows.push(driverRow());
   if(rows.length){
    crew.log.unshift({day:farm.day,rows,total:paid()});crew.log.length=Math.min(7,crew.log.length)
   }
@@ -217,7 +221,7 @@ const workers=(()=>{
  }
  function tick(dt,a=null){
   if(!path&&!keys.some(due))return;
-  if(blocked||a?.job||a?.unloading||a?.trip){
+  if(blocked||a?.operator||a?.job||a?.unloading||a?.trip){
    if(path)reset();return
   }
   const parent=a?a.scene:world;
@@ -298,6 +302,7 @@ const workers=(()=>{
   if(blocked)button(content,'wkSave','Save failed · Retry work',()=>{saveFarm();blocked=!canSave;board(blocked?'Check device storage.':'Work can resume.')});
   if(max>farm.coins)tip('Low funds · Unpaid workers wait until you earn more coins. You can’t go into debt.');
   if(!hired().length&&!paidToday)note('Choose a worker and a daily chore. Pay once when work starts. No work means no wage.');
+  option('combine','Combine operator',driverPaid()?'Rowan paid today · Return to the combine':'Hire a driver while you haul grain',estate.harvesting);
   const grid=el(content,'div','wkList');
   for(const i of keys.slice().sort((a,b)=>Number(!!roster(b))-Number(!!roster(a)))){
    const p=current(i),h=roster(i),s=shift(i),tomorrow=nextPlan(i),person=people[i];
@@ -329,6 +334,7 @@ const workers=(()=>{
   tabs(true);
   el(content,'div','wkHead wkLine','<strong>All wages paid</strong><b>'+icon('coin')+crew.spent+' coins</b>');
   const today=keys.filter(i=>shift(i)||roster(i)?.job).map(i=>({i,job:label(current(i)),pay:shift(i)?.pay||0,detail:status(i),goods:shift(i)?.goods}));
+  if(driverPaid())today.push(driverRow());
   const rows=[{day:farm.day,total:paid(),rows:today},...crew.log];
   for(const log of rows){
    const card=el(content,'div','wkReport');
@@ -336,7 +342,7 @@ const workers=(()=>{
    if(!log.rows.length)el(card,'small','','No jobs scheduled.');
    for(const r of log.rows){
     const list=Object.entries(r.goods||{}).map(([k,v])=>v+' × '+k).join(' · ');
-    el(card,'div','wkLine wkEntry',icon('hand'+r.i)+'<span>'+people[r.i].name+' · '+r.job+'<small>'+r.detail+'</small>'+(list?'<small>'+list+'</small>':'')+'</span><b>'+(r.pay?'−'+r.pay:'Free')+'</b>')
+    el(card,'div','wkLine wkEntry',icon(r.i===-1?'combine':'hand'+r.i)+'<span>'+(r.i===-1?'Rowan':people[r.i].name)+' · '+r.job+'<small>'+r.detail+'</small>'+(list?'<small>'+list+'</small>':'')+'</span><b>'+(r.pay?'−'+r.pay:'Free')+'</b>')
    }
   }
   note('Today and the last seven workdays. Only paid shifts reduce your coins.');

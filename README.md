@@ -200,6 +200,17 @@ Open **Farm bag → Farm production** to walk to the windmill. The five stations
 - Sleep and return to the windmill. Tap a ready station or **Collect all**. Completed batches wait until you pick them up.
 - Choose **Walk to Harvest Market** to visit the counter in town. **Farm goods** lets you sell one item, a whole stack or only finished goods. This includes flour and sunflower oil. The main counter's **Sell all** still sells your whole harvest basket.
 
+## Farm office
+
+Open **Farm bag → Farm office** in the valley or tap the field name in Broad Acres. Your existing crops, machines and animals carry over. Driving a machine uses a shared supply of fuel and adds wear and dirt. Work in the fields at your own pace. The clock waits while you are in Broad Acres.
+
+- **Harvest crew** shows the tank, cart and wages. With an Amber or Summit and a trailer, pick a ripe field and hire Rowan for 24 coins per day. Tap **Crew** to match speed, steer yourself, fold the pipe, make a delivery or end the shift. Drive alongside the right of the combine to catch grain. You can rehire Rowan on the same day for free. Leaving Broad Acres ends the active run and keeps your load.
+- **Garage** offers fuel, service, paint, work lamps, a pressure washer, GPS and a snowplow. GPS adds a line and gently centres manual passes. Mud after rain slows travel and increases dirt. Snow builds up in winter and slows machines until you clear it. Tap the field name to unhitch a service tool. Tyre tracks last until morning. An empty tank allows slow driving and a free emergency top-up.
+- **Field care** lists moisture and stress in each field. Wilt from summer drought, aphids, leaf spot and storm damage pause growth. Tend a plot for free, use a sprayer for pests or disease, repair storm damage, or water wilted plants. Centre pivots water one field automatically and reduce outbreaks. **Crop calendar** shows the next seven days and harvest dates assuming daily water and healthy plants.
+- **Ranch office** runs daily livestock auctions. Buy a livestock trailer, bid, then drive your new animal to Sunny Barn or tap **Deliver**. An animal in transit has a reserved stall. The nursery passes one trait from each parent to the baby. Ferment two corn overnight, then mix the silage with oats or soybeans. Mixed meals boost yield. The milking parlour collects milk from fed, watered animals once per day and can serve mixed meals each morning.
+- **Land & factories** sells Willow Bank and Alder Vale. Build a second farmstead for a fuel discount at Willow or a water tower at Alder. Add the oil press for soy or canola oil and the mill for barley malt or rolled oats. Four crops make three packs overnight. Collect them here and sell them at Harvest Market.
+- **Staff** manages paid chores across all holdings. The Wages page includes Rowan. **Farm show** accepts one animal or one crop per season. Friendship, care and crop quality improve your chances. Showing an animal keeps it in your herd. A crop entry uses one item.
+
 ## Tractors and Broad Acres
 
 - Visit **Copper Tools → Tractors & attachments** in town. The Rowan tractor costs 180 coins. The plow costs 25, seed drill 45, harvester 75 and spreader 55. Each purchase stays with your farm.
@@ -224,7 +235,7 @@ Tap the green field name in Broad Acres and choose **Buy land**. Pick a field to
 | Home, Cottage, Meadow and West | 18 each | 90 coins | 150 coins | 30 each |
 | Foxglove Flat and Sunset Ridge | 36 each | 180 coins | 300 coins | 60 each |
 
-With a tractor, plow, seed drill, harvester and irrigation, you can open **Foxglove Flat** for 240 coins, then **Sunset Ridge** for 360. Fully expanding all six fields gives you 240 plots. At Clover Seeds, tap **Buying** to cycle through seed packs, including quantities that match your field sizes.
+With a tractor, plow, seed drill, harvester and irrigation, you can open **Foxglove Flat** for 240 coins, then **Sunset Ridge** for 360. The original six fields expand to 240 plots. Willow Bank and Alder Vale add up to 120 more plots, for a maximum of 360. At Clover Seeds, tap **Buying** to cycle through seed packs, including quantities that match your field sizes.
 
 ### Wide attachments
 
@@ -252,14 +263,16 @@ Open **Copper Tools → Machinery & trade-ins** in town. Tap the next model to p
 | Summit combine | 850 | 574 | 70% faster than Rowan, one extra grain every grain plot |
 | Brook grain trailer | 160 | — | Carries 18 grain |
 | Valley grain trailer | 390 | 294 | Carries 48 grain |
+| Bison grain cart | 690 | 456 | Carries 96 grain |
+| Highway semi-truck | 1150 | 736 | Carries 160 grain |
 
 - Buy a tractor first. You can buy the Amber combine outright or trade in the original harvester. Choose **Combine** in Broad Acres to drive it. It uses its own engine and picks all ripe crops, including vegetables. Pick another tool to return to the tractor.
-- Buy a grain trailer once you have a harvester or combine. Wheat, corn and sunflowers load automatically, including harvest bonuses. Other crops and any overflow go straight to your bag. Tap **Grain → Send new grain to bag** to skip loading.
+- Buy a grain trailer once you have a harvester or combine. The basic harvester loads the trailer automatically. The Amber holds 24 grain and the Summit holds 42. Tap **Tank → Extend auger** to transfer grain into the cart. If there is no cart, empty the tank into your bag. When the tank fills, unload and start another pass. Other crops go straight to your bag. The grain trailer menu can send all new crops straight to your bag.
 - Tap **Grain → Haul to Sunny Barn** for a guided trip or choose **Tow it myself**, steer to the yellow marks in front of the barn and tap **Unload**. Your grain goes into the bag with its original quality and you earn 3 extra coins per unit. Use it in recipes, orders or the market. Stopping early keeps your load. The hay trailer still carries bales separately.
 
 ## Grain silos and daily prices
 
-Every farm starts with a free **48-unit silo** at the west end of Broad Acres. Wheat, corn and sunflowers share the space. Build a second silo for 240 coins to hold 120 units in total, then a third for 480 coins to hold 240. Stored grain keeps its grade overnight.
+Every farm starts with a free **48-unit silo** at the west end of Broad Acres. Wheat, corn, sunflowers, soybeans, canola, oats and barley share the space. Build a second silo for 240 coins to hold 120 units in total, then a third for 480 coins to hold 240. Stored grain keeps its grade overnight.
 
 - **Unload a trailer.** Tap **Grain → Haul to grain silos** for a guided delivery. To drive yourself, choose **Tow it myself**, steer onto the blue marks by the silos and tap **Store**. You earn 3 coins per unit unloaded. If the silos fill up, the rest stays on the trailer. Sunny Barn's yellow marks still deliver to your bag.
 - **Manage your harvest.** Open **Farm bag → Crop prices & silos → Storage**. Pick a crop, grade and quantity to store or take out. Take grain out for cooking, milling or filling regular orders. Harvest contracts can use grain straight from storage.
@@ -431,7 +444,7 @@ Open **Farm bag → Livestock market** to walk to the counter inside Harvest Mar
 - **My herd → Animals** shows friendship, care and chores for each animal. Tap a friend in a pasture or stall, or choose a name in the book. Every adult gets its own game each day. Find a pig's truffle in three digs for a bonus. Practice gives no goods or XP.
 - **Care** offers free hay and water. Tap a pasture pump or use the Care tab to fill all troughs. Turn one harvested wheat into three portions of grain mix or one corn into five. One portion feeds the whole herd for a day. Extra portions stay in the barn.
 - Water and pet an animal before collecting to get silver goods (+3 coins each). Serve grain as well, or reach three hearts, for gold (+7 coins each). The kitchen and neighbours accept milk from either breed or goats and eggs from either bird. Plain goods are used first. Pantry storage keeps grades. Missed days never harm your animals.
-- **Nursery** pairs unrelated adults of the same species with at least one heart each. Name the baby when it arrives after two sleeps. It grows for another three nights before starting chores. Expecting parents can still earn goods. A pending birth reserves one space.
+- **Nursery** pairs unrelated adults of the same species with at least one heart each. Name the baby when it arrives after two sleeps. It grows for another three nights before starting chores, or two with the Early trait. Expecting parents can still earn goods. A pending birth reserves one space.
 - Sunny Barn holds **6 animals**, the barn wing holds **10**, and the grand barn holds **15**. Use **Farm projects** to upgrade. If you need a space, open **My herd** in town and choose a new home for an eligible grown animal. This is permanent and requires confirmation. Your three original animals always stay.
 
 ## Animal life
@@ -449,7 +462,7 @@ Tap a pasture animal or choose **Backpack → Visit the barn → Animal care**. 
 
 ## A year in the valley
 
-Tap the clock for weather and the village calendar. Each season lasts seven days. Clover Seeds offers spring radishes and peas, summer strawberries and sunflowers, autumn pumpkins and potatoes, and winter cabbages and leeks alongside carrots, tomatoes, corn and wheat. You keep unused seeds. Rain and storms water crops automatically. Snow still needs watering.
+Tap the clock for weather and the village calendar. Each season lasts seven days. Clover Seeds offers spring radishes, peas, oats and canola, summer strawberries, sunflowers and soybeans, autumn pumpkins, potatoes and barley, and winter cabbages and leeks alongside carrots, tomatoes, corn and wheat. You keep unused seeds. Rain and storms water crops automatically. Snow still needs watering.
 
 - **Fishing** — Choose **Backpack → Willow Bend**. Pick Lily Cove, Deep Water or The Reeds. Cast in green, hook when the float dips, then hold to reel and release before the line goes red. Return to the same waters to resume an unfinished catch that day.
 - **Fish portraits** — Tap a fish in either journal to see it swim. Use the arrows to browse the other species. Previewing a fish leaves your catch record untouched. The Megalodon casts a shadow before it bites, then breaches and lunges with its three pulls. Reduced motion keeps the artwork still.
