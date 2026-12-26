@@ -108,11 +108,33 @@ const deliveries=(()=>{
  function itemArt(key){
   return key==='Orchard fruit'?'apple':key==='Preserves'?'preserves':key==='Wool'?'wool':foodBins[key]?.icon||extras[key]?.icon
  }
+ // A forward sale uses a delivery slot. Only the regular quote is locked.
+ // The grade bonus follows the exact stacks chosen at packing or handover.
+ const slots=()=>Math.max(0,rank()[2]-book.active.length);
+ function sign(id,n){
+  if(!slots()||!seeds[id]||!Number.isInteger(n)||n<1||n>trading.supply(id).limit||trading.active(id))return trading.offers();
+  const seed=seeds[id],unit=silos.price(id);
+  const t={id:'harvest-'+farm.day+'-'+id,to:'produce',type:2,forward:true,crop:id,unit,
+   title:seed.name+' contract',posted:farm.day,due:farm.day+seed.days+2,
+   pay:unit*n,bonus:0,rep:n>=12?5:n>=6?4:3,lines:[{key:seed.name,n}],box:[]};
+  if(commit(t,()=>book.active.push(t)))detail(t,'Signed! Your price is locked. Bring the crop to Harvest Market from tomorrow.')
+ }
+ function availableSources(t,key){
+  const bag=sources(key);
+  if(!t.forward||!silos.grain.includes(t.crop))return bag;
+  // Use the lowest grade first, drawing from the bag before the silo on ties.
+  return bag.flatMap(p=>[p,{...p,bin:farm.silos.grain,slot:p.key,silo:true}])
+ }
+ const canHandOver=t=>!t.forward||farm.day>t.posted;
+ function qualityPay(t,rows){
+  const bonus=Object.fromEntries(soilCare.stacks(t.crop).map((p,i)=>[p[2],soilCare.prices[i]]));
+  return [...t.box,...rows[0].take].reduce((sum,p)=>sum+bonus[p.key]*p.n,0)
+ }
  function tally(t){
   return t.lines.map(({key,n})=>{
    const stored=t.box.filter(p=>p.for===key).reduce((sum,p)=>sum+p.n,0);
    const take=[];let left=n-stored;
-   for(const src of sources(key)){
+   for(const src of availableSources(t,key)){
     const qty=Math.min(left,src.bin[src.slot]||0);
     if(qty>0){take.push({...src,n:qty,for:key});left-=qty}
     if(!left)break
@@ -120,9 +142,9 @@ const deliveries=(()=>{
    return {key,n,stored,take,left}
   })
  }
- const ready=t=>tally(t).every(l=>!l.left);
+ const ready=t=>canHandOver(t)&&tally(t).every(l=>!l.left);
  const early=t=>farm.day<t.due;
- const reward=t=>t.pay+(early(t)?t.bonus:0);
+ const reward=(t,rows)=>t.pay+(t.forward?qualityPay(t,rows):early(t)?t.bonus:0);
  const inTime=t=>farm.day<=t.due;
  function restore(t){
   for(const p of t.box){
@@ -153,12 +175,12 @@ const deliveries=(()=>{
  // Roll back the affected stacks and ticket together if a device cannot save.
  function commit(t,change){
   const copy=JSON.stringify(book),coins=farm.coins,friend=farm.friends[customer(t).pal],hearts=friend?.hearts;
-  const bins=t.lines.flatMap(l=>sources(l.key)).map(({bin,slot})=>[bin,slot,bin[slot]]);
+  const bins=t.lines.flatMap(l=>availableSources(t,l.key)).map(({bin,slot})=>[bin,slot,bin[slot]]);
   change();saveFarm();
-  if(canSave)return true;
+  if(canSave){if(t.forward)machinery.refreshSilos();return true}
   Object.assign(book,JSON.parse(copy));farm.coins=coins;if(friend)friend.hearts=hearts;
   for(const [bin,slot,n] of bins)if(n===undefined)delete bin[slot];else bin[slot]=n;
-  updateQuestBadge();boardPage('active','Couldn’t save. Your goods and tickets are unchanged.');return false
+  updateQuestBadge();if(machinery.active)machinery.leave();boardPage('active','Couldn’t save. Your goods and tickets are unchanged.');return false
  }
  function accept(t){
   if(!book.offers.includes(t)||book.active.length>=rank()[2]||t.posted!==farm.day)return;
@@ -180,18 +202,22 @@ const deliveries=(()=>{
   if(!book.active.includes(t))return;
   if(commit(t,()=>{
    restore(t);book.active.splice(book.active.indexOf(t),1);record(t,'Cancelled')
-  }))boardPage('active','Cancelled. Any packed goods are back in your bag.')
+  })){
+   if(machinery.active)machinery.leave();
+   boardPage('active','Cancelled. Any packed goods are back in your bag.')
+  }
  }
  function atCustomer(t){
+  if(t.forward)return room?.id==='produce'&&!machinery.active;
   const c=customer(t);
   if(isPal(c))return !!farm.friends[c.pal]&&activePeople.some(a=>a.s.index===c.pal&&!a.s.away&&nearby(a.s));
   if(c.type==='Restaurant')return !room&&nearby(c.stop);
   return room?.id===c.id&&room.people.some(a=>a.s.kind==='keeper'&&nearby(a.s))
  }
  function deliver(t){
-  if(!book.active.includes(t)||!inTime(t)||!atCustomer(t))return boardPage('active');
+  if(!book.active.includes(t)||!inTime(t)||!canHandOver(t)||!atCustomer(t))return boardPage('active');
   const rows=tally(t);if(rows.some(l=>l.left))return detail(t);
-  const paid=reward(t),before=rank(),f=farm.friends[customer(t).pal],gain=f&&f.hearts<5;
+  const paid=reward(t,rows),before=rank(),f=farm.friends[customer(t).pal],gain=f&&f.hearts<5;
   if(!commit(t,()=>{
    for(const {bin,slot,n} of rows.flatMap(l=>l.take))bin[slot]-=n;
    book.active.splice(book.active.indexOf(t),1);
@@ -203,7 +229,7 @@ const deliveries=(()=>{
  }
  function walkTo(t){
   const c=customer(t);
-  closePanel();if(voyage)endVoyage();
+  closePanel();if(machinery.active)machinery.leave();if(voyage)endVoyage();
   if(isPal(c))return visitNeighbour(c.pal);
   if(room?.id===c.id)return toCounter(t.id);
   if(room)leaveRoom();
@@ -248,7 +274,8 @@ const deliveries=(()=>{
    el(content,'div','dlTier'+(earned?' earned':''),icon(earned?'star':'ribbonRep')+'<div><b>'+title+'</b><small>'+capacity+' active orders'+(premium?' · +'+premium+' coins per new order':'')+(n===25?'<br>Bigger shop and restaurant orders':'')+'</small></div><strong>'+n+' rep</strong>')
   }
   note('New prices start on the next morning’s board. Your accepted orders keep the price you agreed to.');
-  note('Finish before the due date for 25% extra, rounded up. You can deliver on the due date until bedtime. Late or cancelled orders return packed items and cost no reputation.');
+  note('Harvest contracts lock the daily crop price and pay grade bonuses. Rank and early bonuses apply to regular orders only.');
+  note('Finish a regular order before the due date for 25% extra, rounded up. You can deliver on the due date until bedtime. Late or cancelled orders return packed items and cost no reputation.');
   btn(content,'dlBack','Back to deliveries',()=>boardPage())
  }
  function boardPage(tab=book.active.length?'active':'new',message=''){
@@ -268,6 +295,7 @@ const deliveries=(()=>{
    return
   }
   const incoming=tab==='new';
+  if(incoming||!book.active.length)option('quotes','Harvest contracts','Lock a crop price before planting or picking',trading.offers).classList.add('acresLink');
   const list=incoming?book.offers:book.active.slice().sort((a,b)=>a.due-b.due);
   if(incoming&&list.length)note('Accept before bed. New orders arrive each morning.');
   if(!list.length){
@@ -281,16 +309,55 @@ const deliveries=(()=>{
  }
  function ticket(t){
   const c=customer(t),packed=t.box.length&&tally(t).every(l=>l.n===l.stored);
-  const info=book.offers.includes(t)?c.type:packed?'Packed':ready(t)?'Ready to deliver':t.box.length?'Partly packed':'Gather goods';
+  const info=t.forward?'Locked · '+t.unit+' each':book.offers.includes(t)?c.type:packed?'Packed':ready(t)?'Ready to deliver':t.box.length?'Partly packed':'Gather goods';
   const b=btn(content,'dlTicket '+palettes[t.type],
    '<div class="dlRow"><span class="dlAvatar">'+icon(c.icon)+'</span><div><strong>'+c.name+'</strong><small>'+info+'</small></div><b class="dlTime'+(early(t)?'':' today')+'">'+when(t)+'</b></div>'+
    '<div class="dlGoods">'+t.lines.map(l=>'<span>'+icon(itemArt(l.key))+l.n+' × '+l.key+'</span>').join('')+'</div>'+
-   '<div class="dlPay">'+icon('coin')+'<strong>'+t.pay+' coins</strong>'+(early(t)?'<b>+'+t.bonus+' early</b>':'')+'<span>+'+t.rep+' rep</span>'+icon('next')+'</div>',()=>detail(t));
+   '<div class="dlPay">'+icon('coin')+'<strong>'+(t.forward?reward(t,tally(t)):t.pay)+' coins</strong>'+(t.forward?(ready(t)?'<b>Ready</b>':''):early(t)?'<b>+'+t.bonus+' early</b>':'')+'<span>+'+t.rep+' rep</span>'+icon('next')+'</div>',()=>detail(t));
   b.dataset.ticket=t.id
+ }
+ function signedDetail(t,message){
+  const id=t.crop,seed=seeds[id],rows=tally(t),row=rows[0],available=row.take;
+  const now=silos.price(id),quality=qualityPay(t,rows),gap=(t.unit-now)*row.n;
+  const supply=trading.supply(id),here=atCustomer(t),can=!row.left&&canHandOver(t);
+  dialog(t.title,seed.icon,'farmBook delivery ecTicket');
+  el(content,'div','dlBanner teal',icon('basket')+'<div><b>Harvest Market · '+t.unit+' each</b><small>'+when(t)+' by bedtime · +'+t.rep+' rep</small></div>');
+  if(message)hint(message);
+  el(content,'div','dlIngredient'+(row.left?'':' enough'),icon(seed.icon)+'<span><b>'+seed.name+'</b><small>'+row.stored+' packed · '+(row.n-row.left-row.stored)+' available</small></span><strong>'+(row.n-row.left)+' / '+row.n+'</strong>');
+  el(content,'div','dlBreakdown','<div>Locked on '+dateOf(t.posted)+'<b>'+row.n+' × '+t.unit+' = '+t.pay+'</b></div>'+
+   '<div>Today’s market<b>'+row.n+' × '+now+' = '+row.n*now+'</b></div>'+
+   '<div>Grade bonus so far<b>+'+quality+' coins</b></div>'+
+   '<div>'+(can?'Deliver today':'Contract total so far')+'<b>'+(t.pay+quality)+' coins</b></div>');
+  if(gap)note((gap>0?'Your contract':'Today’s market')+' pays '+Math.abs(gap)+' more coin'+(Math.abs(gap)===1?'':'s')+' for the same crops.');
+  if(!canHandOver(t))note('Delivery opens tomorrow. You can pack goods today.');
+  const list=parts=>parts.map(p=>p.n+' × '+p.key).join(' + ');
+  if(t.box.length)note('Packed · '+list(t.box));
+  for(const silo of [false,true]){
+   const group=available.filter(p=>!!p.silo===silo);
+   if(group.length)note((silo?'From silos · ':'From bag · ')+list(group))
+  }
+  if(here&&can)btn(content,'grainBtn gold',icon('parcel')+'Hand over for '+(t.pay+quality)+' coins',()=>deliver(t));
+  if(!here&&can)btn(content,'grainBtn',icon('town')+'Walk to Harvest Market',()=>walkTo(t));
+  if(available.length)btn(content,'dlBack',icon('parcel')+'Pack available goods',()=>packBox(t));
+  if(row.left){
+   const time=t.due-farm.day,planted=supply.crop.filter(b=>seed.days-b.age<=time).length;
+   const need=Math.max(0,row.left-planted-supply.loaded);
+   const guide=need?(time<seed.days?'New seeds will not ripen in time. Check your pantry or harvest extra from rich soil.':
+    need>supply.seed&&!seedForSale(id)?'Seeds are out of season. Check your pantry or try growing extra on rich soil.':
+    'Plant '+need+' more by '+dateOf(t.due-seed.days)+' and water for '+seed.days+' nights.'):(supply.loaded?'Unload your trailer and pick any remaining crops.':'Water daily, clear weeds and pick when ready.');
+   note(row.left+' still needed · '+planted+' planted in time'+(supply.loaded?' · '+supply.loaded+' on trailer':'')+'. '+guide);
+   option('sprout','Crop fields',supply.seed+' seeds in your bag',()=>{if(machinery.active)machinery.leave();fieldPanel()});
+   if(need>supply.seed&&seedForSale(id)&&time>=seed.days)option('sprout','Clover Seeds','Buy '+seed.name.toLowerCase()+' seeds for '+seed.cost+' each',()=>{if(machinery.active)machinery.leave();goTo('seeds')})
+  }
+  if(t.box.length)btn(content,'dlBack','Unpack to bag',()=>{if(book.active.includes(t)&&commit(t,()=>restore(t)))detail(t,'Unpacked. Your price is still locked.')});
+  btn(content,'dlBack','Harvest contracts',trading.offers);
+  btn(content,'dlBack','All deliveries',()=>{if(machinery.active)machinery.leave();boardPage('active')});
+  btn(content,'dlCancel','Cancel contract',()=>confirmCancel(t))
  }
  function detail(t,message=''){
   const incoming=book.offers.includes(t);
   if(!incoming&&!book.active.includes(t))return boardPage();
+  if(t.forward)return signedDetail(t,message);
   const c=customer(t),rows=tally(t),here=atCustomer(t),can=ready(t),available=rows.flatMap(l=>l.take);
   dialog(c.name,c.icon,'farmBook delivery');
   el(content,'div','dlBanner '+palettes[t.type],icon(c.icon)+'<div><b>'+t.title+'</b><small>'+c.type+' · '+when(t)+' by bedtime</small></div>');
@@ -325,10 +392,10 @@ const deliveries=(()=>{
   btn(content,'dlBack','All deliveries',()=>boardPage(incoming?'new':'active'))
  }
  function confirmCancel(t){
-  dialog('Cancel order?',customer(t).icon,'farmBook delivery');
-  note(customer(t).name+' · '+fee(t)+'. You’ll get back any packed items. This offer won’t come back today.');
-  btn(content,'grainBtn','Keep order',()=>detail(t));
-  btn(content,'dlBack','Yes, cancel order',()=>cancel(t))
+  dialog(t.forward?'Cancel contract?':'Cancel order?',customer(t).icon,'farmBook delivery');
+  note(customer(t).name+' · '+fee(t)+'. Packed goods go back to your bag. '+(t.forward?'You’ll lose this locked price.':'This offer won’t come back today.'));
+  btn(content,'grainBtn',t.forward?'Keep contract':'Keep order',()=>detail(t));
+  btn(content,'dlBack',t.forward?'Yes, cancel contract':'Yes, cancel order',()=>cancel(t))
  }
  function sourceLink(key){
   if(key.startsWith('Gold '))return option('earth','Soil health','Grow with 85 nutrients and no weeds',()=>soilCare.book());
@@ -344,8 +411,8 @@ const deliveries=(()=>{
   const c=customer(t);
   dialog('Delivered!',c.icon,'farmBook delivery');
   el(content,'div','dlReceipt',icon('ribbonRep')+'<strong>+'+paid+' coins</strong><span>'+c.name+' · '+t.title+'</span><b>+'+t.rep+' reputation'+(gain?' · +½ heart':'')+'</b>');
-  note('Payment '+t.pay+' coins'+(early(t)?' + '+t.bonus+' early bonus':'')+' · '+farm.coins+' coins in your bag');
-  if(up)hint('New rank! '+rank()[1]+' · '+rank()[2]+' active orders. New offers pay '+rank()[3]+' extra coins from tomorrow.');
+  note('Payment '+t.pay+' coins'+(t.forward?(paid>t.pay?' + '+(paid-t.pay)+' grade bonus':''):early(t)?' + '+t.bonus+' early bonus':'')+' · '+farm.coins+' coins in your bag');
+  if(up)hint('New rank! '+rank()[1]+' · '+rank()[2]+' active orders. New regular orders pay '+rank()[3]+' extra coins from tomorrow.');
   stats();btn(content,'grainBtn','All deliveries',()=>boardPage());
   btn(content,'dlBack','Keep exploring',closePanel)
  }
@@ -446,5 +513,5 @@ const deliveries=(()=>{
  function bedtime(){
   if(due())note('Due tonight · '+book.active.filter(t=>t.due===farm.day).map(t=>customer(t).name).join(', ')+'. Sleeping ends these orders and returns packed goods.')
  }
- return {link,customerLinks,boardPage,build,tap,visit,townLinks,placesInfo,arrival,toCounter,refresh,bedtime,badge,due}
+ return {sign,slots,link,customerLinks,boardPage,build,tap,visit,townLinks,placesInfo,arrival,toCounter,refresh,bedtime,badge,due}
 })();

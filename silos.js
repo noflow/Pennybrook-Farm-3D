@@ -13,12 +13,8 @@ const silos=(()=>{
  const levels=['Regular','Silver','Gold'];
  const premium=soilCare.prices;
  const usual=id=>seeds[id].price+3;
- // Long and short demand cycles with different phases per crop. Derive the
- // same quotes and recent history after reloading, even on a pre-silo save.
  function price(id,g=0,day=farm.day){
-  const wave=Math.sin(day*(.71+.093*(id%5))+id*2.37);
-  const swing=Math.cos(day*1.71+id*3.4);
-  return Math.round(usual(id)*(1+wave*.193+swing*.082))+premium[g]
+  return trading.quote(id,day).price+premium[g]
  }
  const graded=new Map();
  for(const id of all)soilCare.stacks(id).forEach(([, ,key],g)=>{if(g)graded.set(key,[id,g])});
@@ -50,7 +46,21 @@ const silos=(()=>{
   for(const [obj,k,v] of old)if(v===undefined)delete obj[k];else obj[k]=v;
   farm.coins-=coins;return false
  }
- function sellBag(bin,key,amount){
+ // Count what's left after selling one whole inventory. Packed lots have
+ // already been removed from the bag and silos and are safe either way.
+ function atRisk(silo){
+  return farm.deliveries.active.filter(t=>{
+   if(!t.forward)return false;
+   const bag=soilCare.count(t.crop),stock=byCrop(t.crop);
+   const packed=t.box.reduce((n,p)=>n+p.n,0);
+   return (silo?stock:bag)>0&&packed+(silo?bag:stock)<t.lines[0].n
+  })
+ }
+ function warn(tickets){
+  el(content,'div','ecStory shortage','This sale would leave you short for a harvest contract. Pack your crops first to keep them.');
+  for(const t of tickets)option(seeds[t.crop].icon,t.title,'Review before selling · Due '+dateOf(t.due),()=>deliveries.arrival(t.id))
+ }
+ function sellBag(bin,key,amount,confirmed=false){
   if(!inTown())return;
   const moves=[];
   if(bin){
@@ -58,6 +68,16 @@ const silos=(()=>{
    moves.push([bin,key,-1])
   }else{
    amount=basket();
+   const risk=atRisk(false);
+   if(risk.length&&!confirmed){
+    dialog('Sell your bag?','basket','farmBook siBook');
+    warn(risk);
+    option('exit','Keep my harvest','Go back to Harvest Market',()=>marketPanel());
+    const ok=btn(content,'siConfirm','Sell anyway for '+amount+' coins',()=>{
+     if(ok.isConnected&&amount===basket())sellBag(null,null,null,true)
+    });
+    return
+   }
    farm.goods.forEach((n,i)=>{if(n)moves.push([farm.goods,i,-n])});
    for(const k of packed())moves.push([farm.crate,k,-farm.crate[k]]);
    for(const id of produce){
@@ -96,16 +116,16 @@ const silos=(()=>{
   const b=el(parent,'button',cls,label);b.disabled=disabled;b.onclick=action;return b
  }
  function top(page,msg=''){
-  const storage=page==='storage';
-  dialog(storage?'Grain silos':'Crop prices',storage?'silo':'quotes','farmBook siBook');
+  const storage=page==='storage',deals=page==='contracts';
+  dialog(storage?'Grain silos':deals?'Harvest contracts':'Crop prices',storage?'silo':deals?'orders':'quotes','farmBook siBook');
   const tabs=el(content,'div','siTabs','');
   btn(tabs,storage?'selected':'',icon('silo')+' Storage',()=>open());
-  btn(tabs,storage?'':'selected',icon('quotes')+' Prices',()=>board());
+  btn(tabs,page==='prices'?'selected':'',icon('quotes')+' Prices',()=>board());
+  btn(tabs,deals?'selected':'',icon('orders')+' Contracts',trading.offers);
   if(msg)el(content,'div','siMessage',msg)
  }
  function marketLink(){
-  const n=used();
-  option('quotes','Crop prices & silos',n?summary()+' · Worth '+worth()+' coins':'Daily prices for 12 crops · '+summary(),()=>board()).classList.add('acresLink')
+  option('quotes','Crop prices & silos',trading.headline(),()=>board()).classList.add('acresLink')
  }
  function farmLink(){
   option('silo','Grain silos',summary()+' · Check today’s prices',()=>open())
@@ -154,27 +174,27 @@ const silos=(()=>{
  function board(msg=''){
   top('prices',msg);
   el(content,'div','siDate','<b>'+dateOf(farm.day)+' · Day '+farm.day+'</b><b>'+farm.coins+' coins</b>');
-  note('Prices change every morning. Tap a crop for its price history. Green means above the usual price.');
+  trading.bulletin();
   if(used()&&inTown())option('coin','Sell all stored grain','Review '+used()+' grain · '+worth()+' coins',reviewAll).classList.add('acresLink');
   else if(!inTown())option('town','Walk to Harvest Market',used()?'Stored grain worth '+worth()+' coins':'Sell crops from your bag or silos',visitMarket);
   const grid=el(content,'div','siRows','<div class="siLabels"><span>Crop</span><span>Today</span><span>vs usual</span></div>');
   for(const id of all){
    const n=byCrop(id),b=soilCare.count(id),delta=change(id);
-   const caption=[n&&n+' stored',b&&b+' in bag'].filter(Boolean).join(' · ');
+   const caption=[trading.active(id)&&'Signed',n&&n+' stored',b&&b+' in bag'].filter(Boolean).join(' · ');
    btn(grid,'siRow siQuote',icon(seeds[id].icon)+'<span>'+seeds[id].name+(caption?'<small>'+caption+'</small>':'')+'</span><b>'+price(id)+'</b><b class="'+mood(delta)+'">'+(delta?signed(delta):'Same')+'</b>'+icon('next'),()=>detail(id,'prices'))
   }
-  note('Regular prices in coins. Silver adds 4 and gold adds 9. Contract rewards stay fixed.');
+  note('Prices change each morning. Tap a crop to see its history and sign a contract. Silver adds 4 coins and gold adds 9.');
   if(inTown())returnLink()
  }
  function chart(id){
   const day=farm.day,days=Array.from({length:Math.min(7,day)},(_,i)=>day-Math.min(7,day)+1+i);
-  const today=price(id),delta=change(id),yesterday=price(id,0,day-1),base=usual(id);
+  const today=price(id),delta=change(id),yesterday=day>1?price(id,0,day-1):today,base=usual(id);
   const up=delta>0?' above ':delta<0?' below ':'';
   const line=delta?Math.abs(delta)+up+'usual':'Usual price';
   const graph=el(content,'div','siChart','<div><b>'+today+' coins today</b><span class="'+mood(delta)+'">'+line+'</span></div>');
   const bars=el(graph,'div','siBars','');
   for(const d of days){
-   const p=price(id,0,d),height=Math.round(54*p/base);
+   const p=price(id,0,d),height=Math.round(42*p/base);
    const bar=el(bars,'div',d===day?'today':'','<b>'+p+'</b><i style="height:'+height+'%"></i><small>'+(d===day?'Today':d)+'</small>');
    bar.setAttribute('aria-label','Day '+d+', '+p+' coins')
   }
@@ -185,6 +205,7 @@ const silos=(()=>{
   dialog(seed.name,seed.icon,'farmBook siBook');
   if(msg)el(content,'div','siMessage',msg);
   chart(id);
+  trading.priceInfo(id);
   const n=byCrop(id),delta=n*change(id);
   if(n)note('Your '+n+' stored '+seed.name.toLowerCase()+' would bring '+lots(id).reduce((sum,x)=>sum+x.stock*x.unit,0)+' coins today'+(delta?' · '+Math.abs(delta)+(delta>0?' more':' less')+' than usual.':'.'));
   const rows=el(content,'div','siRows','');
@@ -241,17 +262,18 @@ const silos=(()=>{
   const amount=used(),total=worth();
   dialog('Bulk sale','silo','farmBook siBook');
   note('Sell all the grain in your silos at today’s prices. Your bag and trailer stay untouched.');
+  const risk=atRisk(true);if(risk.length)warn(risk);
   const bill=el(content,'div','fleetBill','');
   for(const x of stored()){
    el(bill,'span','',x.name+' × '+x.stock);el(bill,'b','',x.stock*x.unit+' coins')
   }
   el(bill,'strong','','Total');el(bill,'strong','',total+' coins');
-  const ok=btn(content,'siConfirm','Sell '+amount+' for '+total+' coins',()=>{
+  const ok=btn(content,'siConfirm',(risk.length?'Sell anyway · ':'Sell ')+amount+' for '+total+' coins',()=>{
    if(!ok.isConnected||!inTown()||amount!==used()||total!==worth())return;
    if(!commit(stored().map(x=>[data.grain,x.name,-x.stock]),total))return open(failed);
    board('Sold '+amount+' stored grain for '+total+' coins!')
   });
   option('exit','Keep my grain','',()=>open())
  }
- return {grain,sellBag,units,used,capacity,free,summary,price,packedPrice,basket,open,board,receive,marketLink,farmLink}
+ return {grain,top,sellBag,units,used,capacity,free,summary,price,packedPrice,basket,open,board,receive,marketLink,farmLink}
 })();

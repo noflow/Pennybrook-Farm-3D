@@ -46,3 +46,68 @@
 .siPick button{font-size:23px}
 .siAmounts button{min-width:0}
 @media(max-width:380px){.siBook #content{padding:10px}.siRows .siQuote,.siLabels{grid-template-columns:28px 1fr 36px 55px 11px;padding-left:7px;padding-right:7px}.siRows .siRow{font-size:14px}.siBook .siRow small{font-size:11px}.siSummary strong{font-size:15px}}
+
+/* The market bulletin opens the seasonal calendar. */
+.siBook .siTabs button{min-width:0;padding:7px 3px;gap:4px;flex:1 1 0}
+.siBook .siTabs button:last-child{flex-grow:1.24}
+.siBook .siTabs .ico{width:21px;height:22px}
+.ecNews,.ecSeason{display:grid;gap:10px;background:linear-gradient(125deg,#1b715a,#134f4c);color:#fffdf3;padding:13px;border-radius:17px;justify-content:stretch;text-align:left;border:1px solid #155346;box-shadow:0 2px #0f483e}
+.ecSeason1{background:linear-gradient(115deg,#157573,#0c536d)}
+.ecSeason2{background:linear-gradient(115deg,#95422d,#803c29);border-color:#763e26;box-shadow:0 2px #72381b}
+.ecSeason3{background:linear-gradient(115deg,#34658d,#224b73);border-color:#1c5170;box-shadow:0 2px #1a485c}
+.ecTitle,.ecPicks,.ecAlert,.ecStory b,.ecDeal,.ecDates,.ecRecap,.ecHeading,.ecOption,.ecRates{display:flex;align-items:center;gap:8px}
+.ecTitle,.ecPicks,.ecDates,.ecRecap,.ecHeading{justify-content:space-between}
+.ecTitle{font-size:17px}
+.ecTitle span,.ecHeading span{border-radius:9px;font-size:13px;padding:4px 7px;background:#ffe6a2;color:#663b18}
+.ecPicks{flex-wrap:wrap;gap:5px;font-size:14px}
+.ecPicks span{display:flex;align-items:center;gap:4px}
+.ecPicks .ico{height:26px;width:26px;filter:drop-shadow(0 1px 1px #002e36)}
+.ecAlert,.ecStory,.ecPlan,.ecRates{background:#fff9dc;color:#67401b;border-radius:12px;font-size:14px;line-height:1.25;padding:9px}
+.ecStory,.ecPlan,.ecRates{border:1px solid #e6b86b}
+.ecStory b{margin-bottom:5px}
+.ecAlert.shortage,.ecStory.shortage{background:#ffe2bf;color:#773520}
+.ecAlert.boom,.ecStory.boom{background:#ffe8a2;color:#673907}
+.ecAlert .ico,.ecStory .ico{width:27px;height:27px}
+.ecAlert .ico:last-child{margin-left:auto;width:13px}
+.ecSeason small,.ecPlan small,.ecAlert small,.ecDeal small{font-size:13px;line-height:1.25;margin-top:3px}
+.ecAlert small{margin-top:1px}
+.ecRates{gap:0;padding:9px 2px;background:#fffaf0}
+.ecRates div{flex:1;text-align:center;align-self:stretch;line-height:1.13}
+.ecRates div+div{border-left:1px solid #e3cc9f}
+.ecRates small{font-size:12px;max-width:85px;margin:3px auto 0}
+.ecRates b{font-size:17px;color:#14614e}
+.ecReason{color:#804629;font-size:14px;line-height:1.25;padding:0 2px}
+.ecOptions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ecOptions .ecOption{gap:6px;background:#fffdf4;text-align:left;font-size:15px;border:1px solid #d8ac70;box-shadow:0 2px #e1ba7a;border-radius:14px;padding:10px 8px}
+.ecOption .ico{width:32px;height:32px}
+.ecOption strong{margin-left:auto;text-align:center;color:#175747}
+.ecOption small{font-size:12px;color:#734b32}
+.ecOption strong small{font-size:12px;padding:3px 5px}
+.ecDeal{padding:12px;gap:11px;border-radius:15px;background:linear-gradient(125deg,#186b58,#154e50);color:#ffffdf;font-size:20px}
+.ecDeal .ico{width:43px;height:43px}
+.ecDeal .ico:last-child{margin-left:auto;width:32px}
+.ecDates{font-size:14px;padding:0 4px}
+.ecDates div:last-child{text-align:right}
+.ecDates small{margin:0 0 4px;color:#8b532b}
+.ecRecap{border-top:1.6px dashed #c4a672;color:#0e594a;padding:11px 5px 0}
+.siBook .siPick strong{font-size:21px}
+.ecTicket #content>*{flex-shrink:0}
+.ecTicket #content button,.siBook .dlBack{white-space:normal;padding:8px}
+.ecTicket .dlBreakdown{font-size:14px}
+@media(max-width:440px){
+ .ecOptions{grid-template-columns:1fr}
+ .ecOptions .ecOption{padding:8px 12px;gap:10px}
+ .ecOption strong{display:flex;gap:10px;align-items:center}
+ .ecOption strong small{min-width:38px;margin:0}
+}
+@media(max-width:380px){
+ .siBook .siTabs button{font-size:13px}
+ .siBook .siTabs .ico{display:none}
+ .ecPicks{font-size:12px}
+ .ecPicks .ico{width:21px;height:21px}
+ .ecNews,.ecSeason{padding:9px}
+ .ecRates small{font-size:11px}
+ .ecHeading,.ecTitle{font-size:15px}
+ .ecDates{font-size:13px}
+ .ecDates small,.ecHeading span{font-size:11px}
+}

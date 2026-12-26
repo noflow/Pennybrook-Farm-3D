@@ -223,9 +223,27 @@ Open **Copper Tools → Machinery & trade-ins** in town. Tap the next model to p
 Every farm starts with a free **48-unit silo** at the west end of Broad Acres. Wheat, corn and sunflowers share the space. Build a second silo for 240 coins to hold 120 units in total, then a third for 480 coins to hold 240. Stored grain keeps its grade overnight.
 
 - **Unload a trailer.** Tap **Grain → Haul to grain silos** for a guided delivery. To drive yourself, choose **Tow it myself**, steer onto the blue marks by the silos and tap **Store**. You earn 3 coins per unit unloaded. If the silos fill up, the rest stays on the trailer. Sunny Barn's yellow marks still deliver to your bag.
-- **Manage your harvest.** Open **Farm bag → Crop prices & silos → Storage**. Pick a crop, grade and quantity to store or take out. Take grain out for cooking, milling or filling orders.
+- **Manage your harvest.** Open **Farm bag → Crop prices & silos → Storage**. Pick a crop, grade and quantity to store or take out. Take grain out for cooking, milling or filling regular orders. Harvest contracts can use grain straight from storage.
 - **Pick a day to sell.** Prices for all 12 field crops change each morning. Tap a crop to compare today's price with its usual price and see up to seven days of history. Silver adds 4 coins and gold adds 9 per unit. Contract rewards stay fixed.
 - **Sell in town.** At **Harvest Market**, open **Crop prices & silos** to sell a specific lot or review a sale of all stored grain. **Sell all in bag** leaves your silo stock untouched.
+
+## Seasonal demand and harvest contracts
+
+Open **Farm bag → Crop prices & silos** and tap the seasonal bulletin for the market calendar. You can also reach the calendar from the clock. The price for each crop includes the usual price, daily changes, seasonal demand and any temporary event. Tap a crop for the breakdown in coins.
+
+| Season | Favourites |
+| --- | --- |
+| Spring | Carrot, radish, peas |
+| Summer | Tomato, strawberry, sunflower |
+| Autumn | Corn, pumpkin, potato |
+| Winter | Wheat, cabbage, leek |
+
+Favourites get 18% extra in their season and 10% less the following season. A **shortage** raises the price of one crop by 40% for two days. A **market boom** adds 25% to all 12 field crops for two days. Each change uses the usual price, rounded to whole coins. A shortage on nearby farms leaves your own fields and seed supply safe.
+
+1. **Sign before you harvest.** Choose **Contracts**, tap a crop and set a quantity up to the number of crop plots you own. You can sign before planting. If seeds are out of season, the amount is limited to crops and seeds on hand, including planted crops and trailer loads. Each crop can have one active contract and each contract takes one delivery slot.
+2. **Check the price and growing time.** Signing locks today's price through the deadline, even if the market rises or falls. The deadline allows the crop's watered nights plus two days. Buy seasonal seeds before the season ends. Water daily and clear weeds.
+3. **Protect the harvest.** Open **Deliveries → Active** or **Contracts** to compare today's price with your signed price. Tap **Pack available goods** to put crops aside. Bulk sales warn you if they would leave you short. Unload trailers first.
+4. **Get paid at Harvest Market.** Deliver any time from the next day through bedtime on the due date. The contract uses packed goods first, then available crops from your bag and silos, starting with the lowest grade. Earn the locked price plus 4 per silver crop or 9 per gold crop and 3–5 reputation per contract. Regular orders keep their separate early and rank bonuses. Cancelling or missing a deadline returns packed crops to your bag with their grades intact.
 
 ## Making hay
 

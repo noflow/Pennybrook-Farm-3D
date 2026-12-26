@@ -16,6 +16,7 @@ function almanac(){
  const seed=seeds[seasonCrop()];
  option(seed.icon,seed.name+' & '+seeds[8+seasonIndex()].name.toLowerCase(),'This week at Clover Seeds',()=>goTo('seeds'));
  option('wheat','Crop guide','Planting seasons, growth and crop rotation',()=>husbandry.guide());
+ option('quotes','Market calendar',trading.headline(),trading.calendar);
  villageNews();
  option('home','Go home to sleep','Walk to the farmhouse',()=>goTo('home'))
 }

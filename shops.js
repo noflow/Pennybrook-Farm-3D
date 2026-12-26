@@ -125,6 +125,7 @@ function supplyPanel(status='',bulk=1){
  dialog('Clover Seeds','sprout');
  note(counterName(2)+'  ·  '+farm.coins+' coins'+(status?'  ·  '+status:''));
  deliveries.customerLinks('seeds');
+ option('quotes','Crop prices & contracts',trading.headline(),()=>silos.board());
  soilCare.buyLink(bulk);
  if(plots.length>6||farm.machinery.tractor){
   const next=bulk===1?6:bulk===6&&farm.machinery.long.length?12:1;
@@ -133,7 +134,7 @@ function supplyPanel(status='',bulk=1){
  seeds.forEach((s,i)=>{
   if(!seedForSale(i))return;
   const free=i===0&&farm.coins===0&&!farm.stock.some(Boolean),qty=free?1:bulk,cost=free?0:s.cost*qty;
-  option(s.icon,s.name+(qty>1?' × '+qty:'')+'  ·  '+(free?'Gift':cost+' coin'+(cost===1?'':'s')),farm.stock[i]+' in bag  ·  '+s.days+' watered nights'+(i===7||i===9?'  ·  Mill crop':''),()=>{
+  option(s.icon,s.name+(qty>1?' × '+qty:'')+'  ·  '+(free?'Gift':cost+' coin'+(cost===1?'':'s')),farm.stock[i]+' in bag  ·  '+s.days+' nights  ·  '+silos.price(i)+' coins today'+(trading.active(i)?' · Signed':''),()=>{
    if(farm.coins<cost)return;
    farm.coins-=cost;farm.stock[i]+=qty;saveFarm();supplyPanel('+'+qty+' '+s.name.toLowerCase()+(qty===1?' seed':' seeds'),bulk)
   },farm.coins<cost)
