@@ -1,0 +1,38 @@
+#roadName{position:fixed;top:calc(16% + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#143d37eb;color:#fff3cb;font:800 16px system-ui;padding:9px 18px;border-radius:22px;white-space:nowrap;pointer-events:none;z-index:9}
+.roadFade{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#view,#acres,#markers{touch-action:none;-webkit-touch-callout:none}
+
+#panel.roadBook{width:min(95vw,500px);max-height:91dvh;color:#483723;overscroll-behavior:contain}
+#panel.roadBook #content{display:flex;flex-direction:column;gap:11px;padding:12px 14px 18px;text-align:left}
+#panel.roadBook #content>*{flex-shrink:0;min-width:0}
+#panel.roadBook p{font-size:16px;line-height:1.4;margin:0}
+#panel.roadBook button,#panel.roadBook .choice{white-space:normal;overflow-wrap:anywhere;touch-action:manipulation;min-height:48px}
+#panel.roadBook .choice{min-height:64px;line-height:1.22;font-size:17px}
+#panel.roadBook small{font-size:14px;line-height:1.28}
+.rdButtons,.rdGrid,.rdLegend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.rdLegend,.rdDates{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rdLegend{font-weight:800;font-size:14px;gap:6px}
+.rdLegend span{display:flex;align-items:center;gap:6px}
+.rdLegend span:before{content:"";width:13px;height:13px;border-radius:4px;background:var(--dot);box-shadow:inset 0 0 0 1px #683e392f;flex-shrink:0}
+.rdPlot{height:94px;background:#b9ce8b;display:grid;gap:2px;padding:6px;border:2px solid #849c54;border-radius:10px}
+.rdPlot i{border-radius:2px;box-shadow:inset 0 -3px #45241f21}
+#panel .rdField,#panel .rdBtn,.rdInput{display:block;border-radius:16px;border:2px solid #aa7850;background:#fff8e1;box-shadow:0 3px #98643c;color:#513a23;padding:9px;font:800 16px/1.2 system-ui;min-width:0;min-height:51px}
+#panel .rdField{display:flex;flex-direction:column;text-align:left;align-items:stretch;gap:6px}
+#panel .rdField small{font-weight:700;color:#5c4332}
+#panel .rdField .rdPlot{height:55px;gap:1px;padding:4px}
+#panel .rdBtn[aria-pressed=true],#panel .rdBtn:only-child,.rdHere,.rdBand{color:#fff9e4;background:#18675e;border-color:#134f49;box-shadow:none}
+.rdHere,.rdBand{font-size:15px;padding:6px 10px;border-radius:10px}
+.rdBand{margin-top:5px}
+.rdInput{box-sizing:border-box;width:100%;user-select:text;-webkit-user-select:text}
+.rdZoom{width:100%;height:clamp(90px,23dvh,195px);object-fit:cover;border-radius:17px;background:#7da661}
+@media(max-width:359px){#panel.roadBook #content{padding:9px} .rdLegend,.rdDates{grid-template-columns:repeat(2,minmax(0,1fr))}#panel .rdField{padding:6px}}
+@media(max-height:500px){#roadName{top:26%;padding:6px 13px;font-size:14px}#panel.roadBook{max-height:94dvh}}
+
+#panel.roadBook button.rdField,#panel.roadBook button.rdBtn{height:auto!important;width:100%;line-height:1.2!important;align-self:stretch;max-height:none}
+#panel.roadBook .rdField .rdPlot{min-height:52px;flex-shrink:0}
+#panel.roadBook .rdField{align-items:stretch;justify-content:flex-start}
+#panel.roadBook .rdGrid{gap:12px 9px}
+#panel.roadBook .rdBtn{min-height:50px}
+.rdHalo{position:fixed;pointer-events:none;z-index:3;transform:translate(-50%,-50%);border:3px solid #fffabd;box-shadow:0 0 0 3px #177054aa,0 0 22px #ffeb6d,inset 0 0 28px #ffdf6d75;border-radius:30%;animation:rdGlow .55s both}
+@keyframes rdGlow{75%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.rdHalo{animation:none}}

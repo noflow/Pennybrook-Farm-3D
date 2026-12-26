@@ -21,7 +21,7 @@ function fieldLabel(id){
 }
 const orchardRows=[-21.27,-25.11,-28.968],orchardBeds=[3.64,-1.012,-4.488];
 function reservedLane(x,z){
- return x< -6&&x> -17.94&&z>-3.45&&z<6.96||x< -17&&z>-6.5&&z<5.52
+ return Math.abs(x+9.37)<2.3&&z>5.4&&z<14.6||x< -6&&x> -17.94&&z>-3.45&&z<6.96||x< -17&&z>-6.5&&z<5.52
 }
 function orchardFences(){
  for(let z of [-6.517,5.691])fence([-30.976,z],[-19.24,z],8,cream,true);
@@ -82,11 +82,11 @@ function buildFields(){
    tuft(fixed,x,.021,z,.326);daisy(fixed,x,.187,z,.092,i%2?0xfff6cd:0xffaf42)
   }
  }
- for(const k of [-1,1])box(fixed,timber,-9.37+k*.426,.465,6.976,.105,.93,.124);
+ for(const k of [-1,1])box(fixed,timber,-11.83+k*.426,.465,6.976,.105,.93,.124);
  bake(fixed,true,foliage);
- const sign=group(scene,-9.37,0,6.976);
+ const sign=group(scene,-11.83,0,6.976);
  board(sign,'FIELDS',0,.922,0,1.453,.485,0x238275,'FIELDS',.19);
- block(-9.37,6.976,1.49,.188);spot('fields',-9.37,6.32,1.23,1.39).model=sign;
+ block(-11.83,6.976,1.49,.188);spot('fields',-11.83,6.32,1.23,1.39).model=sign;
  addPlots()
 }
 function overviewField(i){
@@ -95,6 +95,7 @@ function overviewField(i){
 }
 function fieldPanel(message='',selected=null,nearbyList=null){
  dialog(nearbyList?'Nearby':'Crop fields','sprout','farmBook gardenBook');
+ if(!nearbyList)greenroads.links();
  const n=plots.length/6;
  // Start at the nearest owned field. Picking a tab never moves the player.
  let current=selected??0;

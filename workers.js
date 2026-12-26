@@ -35,7 +35,7 @@ const workers=(()=>{
  const due=i=>!shift(i)?.done&&!!current(i)?.job&&current(i).from<=farm.day;
  const nextPlan=i=>{const p=roster(i);return p?.job&&(p.repeat||p.from>farm.day)?p:null};
  const sumPay=ids=>ids.reduce((n,i)=>n+wage(i),0);
- const forecastPay=()=>end()===farm.day?0:sumPay(hired().filter(nextPlan));
+ const forecastPay=()=>end()===farm.day?0:sumPay(hired().filter(i=>nextPlan(i)?.from<=farm.day+1));
  const waiting=()=>keys.filter(i=>due(i)&&!shift(i));
  const noWork={plant:'No empty plots',water:'No dry crops',pick:'Nothing ripe',care:'Herd cared for'};
  function targets(p){
@@ -63,7 +63,7 @@ const workers=(()=>{
   const p=current(i),s=shift(i);
   if(s)return result(s)+(s.done||!targets(s).length?'':' · Working');
   if(!p?.job)return 'Off duty';
-  if(p.from>farm.day)return 'Starts tomorrow';
+  if(p.from>farm.day)return 'Starts '+dateOf(p.from);
   if(!targets(p).length)return idle(p);
   if(farm.coins<wage(i))return 'Waiting for '+plural(wage(i)-farm.coins,'more coin');
   return farm.minutes<480&&p.from<farm.day?'Starts at 8 AM':'Ready to work'
@@ -311,7 +311,7 @@ const workers=(()=>{
    const b=button(grid,'wkCard'+(p?' hired':''),icon('hand'+i)+
     '<span><strong>'+person.name+'</strong><small>'+role+'</small>'+
     (p?'<small class="wkStatus">'+status(i)+'</small>':'')+
-    (s&&tomorrow&&farm.day<end()?'<small>Tomorrow · '+label(tomorrow)+'</small>':'')+
+    (s&&tomorrow&&farm.day<end()?'<small>'+dateOf(Math.max(farm.day+1,tomorrow.from))+' · '+label(tomorrow)+'</small>':'')+
     '</span><span><b>'+badge+'</b><small>'+wage(i)+' / day</small></span>',()=>edit(i));
    b.dataset.worker=i
   }
@@ -350,7 +350,7 @@ const workers=(()=>{
  }
  function edit(i,draft){
   const h=roster(i),s=shift(i),person=people[i],from=farm.day+Number(!!s);
-  const p=draft||{job:h?.job||person.skill,field:h?.field??-1,seed:h?.seed??farm.stock.findIndex(n=>n>0),repeat:h?.job?h.repeat:true,max:h?.max||0,from};
+  const p=draft||{job:h?.job||person.skill,field:h?.field??-1,seed:h?.seed??farm.stock.findIndex(n=>n>0),repeat:h?.job?h.repeat:true,max:h?.max||0,from:Math.max(from,h?.from||0)};
   if(p.seed<0)p.seed=0;
   dialog(person.name,'hand'+i,'farmBook wkBook');
   el(content,'div','wkHead', '<div class="wkLine"><strong>'+specialty(i)+'</strong><b>'+icon('coin')+plural(wage(i),'coin')+'</b></div><small>Per working day · You have '+plural(farm.coins,'coin')+'</small>');
@@ -364,7 +364,10 @@ const workers=(()=>{
    const b=button(root,on?'on':'',text,()=>{const top=panel.scrollTop;edit(i,{...p,[key]:val,...extra});panel.scrollTop=top});
    b.dataset[key]=val;b.setAttribute('aria-pressed',String(on));return b
   };
-  title(s?'Tomorrow’s chore':'Today’s chore',p.job==='care'?person.skill==='care'?'Whole herd':'Pet up to 6':'Up to '+limit(i,p.job)+' plots');
+  title('Start day');
+  const when=el(content,'div','wkGroup');
+  for(let day=from;day<=end();day++)select(when,day===farm.day?'Today':dateOf(day),'from',day);
+  title('Chore · '+dateOf(p.from),p.job==='care'?person.skill==='care'?'Whole herd':'Pet up to 6':'Up to '+limit(i,p.job)+' plots');
   const choices=el(content,'div','wkGroup');
   for(const job of ['plant','water','pick','care'])select(choices,icon(jobs[job][0])+jobs[job][1],'job',job,job===p.job?{}:{max:0});
   if(p.job!=='care'){
@@ -387,15 +390,15 @@ const workers=(()=>{
   }
   const n=readyNow(i,p);
   el(content,'div','wkHint','<b>'+(n?(p.job==='care'?'Care needed now':plural(n,'plot')+' ready now'):idle(p))+'</b><small>'+jobs[p.job][2]+'</small>');
-  if(from<end()){
+  if(p.from<end()){
    const days=el(content,'div','wkGroup');
-   select(days,from===farm.day?'Today only':'Tomorrow only','repeat',false);
+   select(days,dateOf(p.from)+' only','repeat',false);
    select(days,'Repeat to '+dateOf(end()),'repeat',true)
   }else p.repeat=false;
   const poor=!h&&farm.coins<wage(i);
   button(content,'wkSave',poor?'Need '+plural(wage(i)-farm.coins,'more coin'):(!h?'Hire '+person.name:s?'Save tomorrow’s job':'Save job')+' · '+wage(i)+' coins/day',()=>{
-   if(from!==farm.day+Number(!!shift(i))||from>end())return board();
-   setPlan(i,p,person.name+' · '+label(p)+' · '+(p.repeat?'Through '+dateOf(end()):s?'Tomorrow only':'Today only'))
+   if(from!==farm.day+Number(!!shift(i))||p.from<from||p.from>end())return board();
+   setPlan(i,p,person.name+' · '+label(p)+' · '+(dateOf(p.from)+(p.repeat?' through '+dateOf(end()):' only')))
   },poor);
   if(h){
    if(h.job)button(content,'wkBack',s?'Pause from tomorrow':'Give time off',()=>setPlan(i,{job:null},person.name+' is off duty'+(s?' after today.':'.')));
@@ -420,5 +423,11 @@ const workers=(()=>{
   note('Workers · '+plural(paid(),'coin')+' paid today.'+more+(end()===farm.day?' Contracts end tonight.':' Tomorrow’s wages up to '+plural(forecastPay(),'coin')+'.'));
   if(!forced)option('workers','Review workers','Check jobs and wages',()=>board())
  }
- return {board,link,tick,tap,bedtime,finishDay}
+ function fieldJobs(f,seed){
+  for(const i of keys){
+   const h=roster(i),p=people[i],from=farm.day+Number(!!shift(i)),job=p.skill==='care'?'water':p.skill;
+   option('hand'+i,p.name+' · '+wage(i)+' coins/day',h?.job?'Change '+label(h)+' · '+fieldName(h):specialty(i),()=>edit(i,{job,field:f.index,seed:seed??0,repeat:false,max:0,from}),from>end())
+  }
+ }
+ return {fieldJobs,board,link,tick,tap,bedtime,finishDay}
 })();

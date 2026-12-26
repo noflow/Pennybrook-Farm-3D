@@ -396,12 +396,6 @@ const county=(()=>{
    const z=i<2?12:193+(i-2)*69;
    c.traffic.push(loop(v,[[8,z],[8,z+(i<2?166:67)],[12,z+(i<2?166:67)],[12,z]],5.72,63*i))
   }
-  for(let i=0;i<7;i++){
-   const animal=wildModel([1,3,0][i%3]);a.scene.add(animal.root);
-   const origin=V(i%2?15:5,.081,8+58*i);
-   animal.root.position.copy(origin);animal.root.scale.multiplyScalar(1.63);
-   c.wild.push({...animal,origin})
-  }
   batch(a,land,farmstead.scenery);c.road=land;
   const particles=new T.BufferGeometry(),spots=new Float32Array(3*200);
   particles.setAttribute('position',new T.BufferAttribute(spots,3));
@@ -424,14 +418,6 @@ const county=(()=>{
   for(const fn of c.traffic)fn(t,p,h.quality?59:29);
   c.train.position.set((t*8)%211-74,0,427);c.boat.position.y=.17*Math.sin(t*1.31);
   c.shimmer.forEach((o,i)=>{o.visible=h.quality>0;o.position.x=-41+1.3*Math.sin(i*13+t);o.scale.x=1.4+.76*Math.sin(t*1.8+i)});
-  for(const w of c.wild){
-   const q=w.root.position;w.root.visible=dist(p,q)<45;if(!w.root.visible)continue;
-   const scared=a.driving&&speed>1&&dist(p,q)<9;
-   const x=scared?q.x+(q.x>p.x?10:-10):w.origin.x+6*Math.sin(t*.44+w.origin.z);
-   const step=clamp(x-q.x,-dt*(scared?9:2.4),dt*(scared?9:2.4));
-   q.x=clamp(q.x+step,-5,27);w.root.rotation.y=nearAngle(w.root.rotation.y,step>0?pi/2:-pi/2,dt*9);
-   for(const b of w.feet)b.leg.rotation.x=.47*b.f*b.s*Math.sin(t*(scared?17:8))
-  }
   c.sky.visible=!!weather&&h.quality!==0&&!quietMotion.matches;
   if(c.sky.visible){
    const pts=c.sky.geometry.attributes.position;

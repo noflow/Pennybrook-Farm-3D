@@ -421,6 +421,8 @@ const farmstead=(()=>{
      else{p.x=nx;p.z=nz;animal.phase+=step*(hen?11:5.7)}
     }
    }
+   p.x=clamp(p.x,x-w,x+w);p.z=clamp(p.z,z-d,z+d);
+   target.x=clamp(target.x,x-w,x+w);target.z=clamp(target.z,z-d,z+d);
    p.y=.033+pace*Math.abs(Math.sin(animal.phase))*(playful?.243:hen?.112:.041);
    root.scale.y=mix(root.scale.y,root.scale.x*(rest?.71+.021*Math.sin(t*2):1),1-Math.exp(-dt*3));
    const nibble=near?0:rest?.86:eating?.76+.089*Math.sin(t*5):playful?.12:(1-pace)*(.5+.5*Math.sin(t*2.86));

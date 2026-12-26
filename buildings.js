@@ -223,5 +223,5 @@ function buildings(){
   bake(p)
  });
  trackBuild('mill',mill);
- bake(staticLayer)
+ greenroads.bakeDistricts(staticLayer)
 }

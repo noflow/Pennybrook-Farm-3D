@@ -1,6 +1,6 @@
 'use strict';
 const env=landscape();buildings();const animateAnimals=livestock();
-makeGarden();town();flowerBeds();fishingPier();farmProjects();fairGround();buildFarmsteads();makerLand();buildShore();deliveries.build();raceBooth();aquarium.outside();fairgrounds.build();
+makeGarden();town();flowerBeds();fishingPier();farmProjects();fairGround();buildFarmsteads();makerLand();buildShore();deliveries.build();raceBooth();aquarium.outside();fairgrounds.build();greenroads.build();
 let hero=farmer(farm.look);
 const dog=puppy(),dogPos=dog.root.position,pos=V(),crumbs=[];
 const footShade=contact(scene,0,0,1.62,1.3),pawShade=contact(scene,0,0,1.15,1);
@@ -11,7 +11,7 @@ const keys=new Set(),touches=new Map(),stick=$('#stick');
 let yaw=0,pitch=.34,zoom=7.6,heading=pi,running=false,autoYaw=null,axisX=0,axisY=0,joyId=-1;
 let route=[],destination=null,active=null,clock=0,moveSpeed=0,petUntil=0,work=null,saveIn=4;
 function saveFarm(){
- fairgrounds.reconcile();horizon.record();farmworks.record();
+ greenroads.checkpoint();fairgrounds.reconcile();horizon.record();farmworks.record();
  if(voyage)recordVoyage();
  const point=voyage?pierStop:doorMotion?.origin||pos;
  Object.assign(farm,{x:point.x,z:point.z,yaw:voyage?pi:yaw,angle:voyage?0:heading});
@@ -40,6 +40,7 @@ function previewLook(thumb,badge=false,angle=-.22){
 }
 let lift=0,rise=0,grounded=null,followRoute=false;
 function jump(){
+ if(greenroads.driving)return;
  if(doorMotion||panel.open||lift>0||rise>0)return;
  rise=riding?8.5:farm.boots?8.95:7.82;work=null;helpUntil=0
 }
@@ -80,6 +81,7 @@ function stopMoving(){
 }
 let viewTilt,viewLength,toolFocus=0;
 function warp(x,z,turn,view){
+ greenroads.onFoot();
  dismount();rideButton();
  chips.clear();settleResource(null);
  ripples.visible=drops.visible=false;landedAt=-2;viewTilt=viewLength=null;toolFocus=0;reward=null;gesture.hidden=true;cancelFetch();
@@ -103,6 +105,8 @@ function arrive(){
  destination=null;route=[];
  followRoute=false;
  if(!s?.kind){
+  if(s?.gateApproach&&dist(pos,s)<.9){greenroads.toGate();return}
+  if(s?.gate&&dist(pos,s)<.9){machinery.enter('gate');return}
   if(s?.visitFarm&&dist(pos,s)<.71){farmArrival(s.visitFarm);return}
   if(s===townCentre){
    autoYaw=-pi/2;pitch=.224;zoom=8.91;heading=pi*.5;
@@ -128,6 +132,7 @@ function arrive(){
 }
 function travel(s,guide=false){
  if(doorMotion||panel.open||!s||work?.type==='refill'&&s.kind==='water')return;
+ if(s.kind)greenroads.onFoot();
  if(s.kind==='mill'&&s.blocked)return husbandry.blockedMill();
  if(s.kind==='guide')return townPanel();
  if(s.kind==='sighting')return observeAnimal(s.animal);
@@ -144,6 +149,7 @@ function travel(s,guide=false){
  if(guide&&!room){followRoute=true;autoYaw=Math.atan2(pos.x-s.x,pos.z-s.z);pitch=s.kind==='plot'?.52:.297}
 }
 function useNearby(){
+ if(greenroads.driving)return greenroads.onFoot();
  if(work?.type==='gather')return bonusStrike();
  if(active)travel(active);else travel(goal()[2],true)
 }
@@ -184,6 +190,7 @@ function perform(s,type){
 function tapWorld(x,y){
  if(voyage)return seaTap(x,y);
  if(doorMotion)return;
+ if(!room&&inspections.valley(x,y))return;
  const dogHit=project(dogPos.x,dogPos.y+.55,dogPos.z);
  if(dog.root.visible&&dogHit.visible&&Math.hypot(x-dogHit.x,y-dogHit.y)<clamp(innerHeight/zoom*.47,26,76)){
   dismount();petPanel('dog');return
@@ -288,7 +295,8 @@ canvas.onpointerdown=e=>{
  if(doorMotion||e.button!==0)return;
  canvas.setPointerCapture(e.pointerId);
  touches.set(e.pointerId,{x:e.clientX,y:e.clientY,X:e.clientX,Y:e.clientY,drag:false});
- if(touches.size>1)touches.forEach(t=>t.drag=true)
+ if(touches.size>1)touches.forEach(t=>t.drag=true);
+ else if(!room&&!voyage)inspections.wait(e,touches)
 };
 canvas.onpointermove=e=>{
  const a=touches.get(e.pointerId);if(!a)return;
@@ -405,7 +413,8 @@ function animateFarmer(dt,fast){
 function walk(dt){
  const held=(a,b)=>Number(keys.has(a)||keys.has(b));
  let x=axisX+held('d','arrowright')-held('a','arrowleft'),z=axisY+held('s','arrowdown')-held('w','arrowup');
- const fast=running||keys.has('shift'),stride=dt*(riding?(fast?10.7:6.65):fast?(farm.boots?7.38:5.85):3.18);
+ const link=greenroads.carry();if(link)({x,z}=link);
+ const fast=running||keys.has('shift'),stride=dt*(greenroads.driving?6:riding?(fast?10.7:6.65):fast?(farm.boots?7.38:5.85):3.18);
  const strength=Math.hypot(x,z),old=pos.clone();
  if(strength>.1){
   route=[];autoYaw=null;destination=null;work=null;helpUntil=0;
@@ -425,6 +434,7 @@ function walk(dt){
   if(f>=1){route.shift();if(!route.length)arrive()}
   if(machinery.active)return;
  }
+ if(!room&&greenroads.cross(old))return;
  moveSpeed=dist(pos,old)/dt;
  const wasLift=lift;
  if(lift>0||rise>0){
@@ -434,7 +444,7 @@ function walk(dt){
  if(canWalk(pos.x,pos.z)){grounded.x=pos.x;grounded.z=pos.z}
  pos.y=mix(pos.y-wasLift,ground(pos.x,pos.z),1-Math.exp(-dt*16))+lift;
  if(strength>.1&&lift===0&&moveSpeed<.12&&pos.z>3.79&&room&&Math.abs(pos.x)<.87&&z>0){leaveRoom(true);return}
- if(strength>.1&&moveSpeed<.14&&!room&&lift===0){
+ if(!greenroads.driving&&strength>.1&&moveSpeed<.14&&!room&&lift===0){
   for(let s of Object.values(doors)){
    if(!nearby(s))continue;
    if(roomType(s.kind)?(x>0&&Math.abs(s.z-pos.z)<.78):(z*(s.face||1)<0&&Math.abs(s.x-pos.x)<.79)){openDoor(s.kind);return}
@@ -443,7 +453,7 @@ function walk(dt){
  hero.root.position.copy(pos);hero.root.rotation.y=heading;
  footShade.position.set(pos.x,ground(pos.x,pos.z)+.028,pos.z);
  animateFarmer(dt,fast);
- walkPuppy(dt);
+ if(!greenroads.driving)walkPuppy(dt);else greenroads.driveHome(dt);
  if(moveSpeed>.01||!active||!nearby(active)){
   let best=Infinity;active=null;
   for(let s of places){
@@ -599,7 +609,7 @@ function markers(){
  for(let s of places){
   if(!s.pin){
    const pin=document.createElement('button');
-   pin.className='marker';pin.onclick=()=>travel(s,true);$('#markers').append(pin);s.pin=pin
+   pin.className='marker';inspections.bind(pin,s);$('#markers').append(pin);s.pin=pin
   }
   const a=project((s.anchor||s).x,s.h+.42+(easyTap.on?0:.047*Math.sin(clock*2)),(s.anchor||s).z);
   const d=dist(pos,s),plot=s.kind==='plot';
@@ -673,7 +683,7 @@ function update(dt){
  for(let c of clouds)c.position.x+=dt*.12*Math.cos(clock*.042);
  if(room)room.tick?.(clock);
  else{
-  county.village(dt);roamWildlife(dt);westernMotion(clock);animateAnimals(clock);breeze(clock);trailMotion(clock);apiaryMotion(clock);shoreMotion(clock);farmLife(clock);
+  greenroads.stream();county.village(dt);roamWildlife(dt);westernMotion(clock);animateAnimals(clock);breeze(clock);trailMotion(clock);apiaryMotion(clock);shoreMotion(clock);farmLife(clock);
   sprays.forEach((o,i)=>o.position.y=.776+.238*Math.abs(Math.sin(clock*5.45+i)))
  }
  light();view(dt);markers();showGesture();refresh(active,clock);guidebook.update();
@@ -704,11 +714,11 @@ const noWalkerShadow=new T.Vector4(0,0,0,0);
 scene.onAfterRender=()=>{surface.walker.value=noWalkerShadow};
 const persistent=new Set([world,sun,sun.target,ambient,hero.root,dog.root,footShade,pawShade,drops,targetRing]);
 for(const o of [...scene.children])if(!persistent.has(o)&&!o.userData.debris)world.add(o);
-installYard();buildWildlife();county.buildVillage();horizon.quality();
+installYard();buildWildlife();county.buildVillage();horizon.quality();greenroads.divide(world);
 if(doors[farm.room])selectRoom(farm.room,farm.homeSection);else selectSurface(null,blockers);
 const valid=canWalk(farm.x,farm.z);
 warp(valid?farm.x:room?0:farmX,valid?farm.z:room?2.348:5.65,farm.angle,room?0:farm.yaw);
-if(!room)roamWildlife(0);
+if(!room)roamWildlife(0);greenroads.showMachine();
 rideButton();
 syncPeople();updateQuestBadge();resize();
 addEventListener('resize',()=>{resize();if(studio)studio.redraw=true;else if(interiorEdit)interiorEdit.redraw=true;else view(.001);dirty=true});
@@ -717,7 +727,7 @@ view(.016);light();
 if(room)renderer.shadowMap.needsUpdate=false;
 renderer.render(scene,camera);
 previewLook($('#face'),true);
-$('#hud').hidden=false;updateMiniMap(clock);restoreVoyage();$('#loading').hidden=true;horizon.welcome();
+$('#hud').hidden=false;updateMiniMap(clock);restoreVoyage();$('#loading').hidden=true;horizon.welcome();machinery.prepare();
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();saveFarm();$('#loading').hidden=false;$('#loadStatus').innerText='Reopening your farm…'});
 canvas.addEventListener('webglcontextrestored',()=>location.reload());
 requestAnimationFrame(frame);

@@ -4,6 +4,15 @@
 
 A third-person farm for touch screens and desktop browsers. Start with six garden plots, a small watering can, a few seed packets and Biscuit the puppy. Tap **Menu → Outfit** to design your farmer.
 
+## Connected farm roads
+
+- Take the gravel gate south of the garden on foot or tap **Menu → Farmstead**. The east gate at Broad Acres leads back home. **Take the home road** drives through it. **Return home** leaves equipment parked. Tap the parked tractor to drive it.
+- Walk the roads between Home Farm, the countryside, Pennybrook Town, the wilderness and Shell Coast. The valley shares the same paths, time and saved game. The gate changes to full-scale farm machinery. The county fields are free of wildlife.
+- Hold a crop, orchard tree, animal, building or tractor for a closer look. Drag to look around. **Field map** shows plowed, bare, growing, dry, ripe and at-risk plots. Choose a field to visit, rename, plan a crop or assign a worker.
+- **Farm office → Job board** keeps machinery jobs by date. Launch them when ready, or use **My day**. Estimates assume watering every night. Workers follow the start day and wage shown when you hire them. Contracts end with the season.
+- Choose **Menu → Drive help** in a tractor to turn on automatic turns, guides and the overhead view. During manual passes, start cruise to follow the current heading and steer to take over. **Save & leave** records unfinished work. Resume it from the map or the job board.
+- The shed doors open as you approach. Follow the signs for loading, washing, repairs or the farm office. Fit gravel and fences at marked yard sites, or upgrade the office for field and market reports.
+
 ## A day on the farm
 
 - Tap the gear on a menu or go to **Menu → System → Difficulty & controls**. Press **P** on a keyboard. You can switch mid-game, even during a tractor pass. Changing difficulty leaves your Career or Sandbox choice in place.

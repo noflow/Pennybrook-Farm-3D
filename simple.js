@@ -87,6 +87,7 @@ const simpleUI=(()=>{
    if(myHorse())tile(farm.horse,riding?'Hop off':'Ride',use('#ride'))
   }else if(room.id==='home')tile('home','Rooms',familyHome.menu);
   else tile('atlas','Map',openValleyMap);
+  tile('tractor','Farmstead',greenroads.routes);
   tile('orders','My day',()=>guidebook.planner());
   if(room||!myHorse())tile('boot',running?'Walk':'Run',use('#run'))
  }
@@ -179,6 +180,13 @@ const simpleUI=(()=>{
    return
   }
   tile('menu','System',play.open);
+  if(!greenroads.busy(a)){
+   tile('atlas','Field map',fieldDesk.open);
+   tile('orders','Farm office',()=>fieldDesk.office());
+   tile('boot','Routes',greenroads.routes)
+  }
+  if(a.driving)tile('compass','Drive help',greenroads.assist);
+  if(a.job&&!a.job.hay)tile('home','Save & leave',()=>greenroads.home());
   add('#acYard','barn','Farmstead');
   add('#hzDrive button:first-child','atlas','GPS');
   add('#acRide',a.driving?'boot':'tractor');
@@ -188,7 +196,7 @@ const simpleUI=(()=>{
   add('#acWater','drop');add('#acGrain','wagon');add('#acHaul','trailer');
   add('#acView','acresCamera','Camera',$('#acView').textContent);
   add('#acCab','cabWheel');add('#acGuide','compass','Driving tips');
-  add('#acBack','home','Leave fields')
+  add('#acBack','home','Return home')
  }
  apply();
  return {get on(){return on()},returnTo,menu,inventory:()=>section('bag'),setting,refresh,showPin,trimPins,nearbyLinks,tractor}

@@ -153,6 +153,7 @@ function directory(){
  if(hive)add('apiary','Farm hives','bee',hive.anchor,'Farm',()=>visitHive(hive),2);
  add('orchard','West Orchard','apple',spot('orchard'),'Farm');
  add('fish','Willow Bend','fish',spot('fish'),'Farm');
+ add('acres','Farmstead gate','tractor',{x:-9.37,z:9.9},'Farm',greenroads.toGate,0);
  add('fields','Crop fields','sprout',spot('fields'),'Farm',undefined,2);
  add('mill','Windmill','mill',spot('mill'),'Farm',undefined,2);
  add('water','River landing','can',spot('water'),'Farm',undefined,2);
@@ -239,7 +240,7 @@ openValleyMap=(region='all')=>{
  }
  const simple=simpleUI.on;
  showList(simple?'places':'people');
- const views={all:['Valley',-15,13,166,116],west:['Woods',-61,-3,76,57],farm:['Farm',-10,-1,49,42],town:['Town',26,-4,28,24],east:['Farms',39,-4,52,55]};
+ const views={all:['Valley',-15,13,166,116],west:['Woods',-61,-3,76,57],farm:['Farm',-10,-1,49,42],town:['Town',26,-4,28,24],east:['Farms',39,-4,52,55],coast:['Coast',-12,44,65,34]};
  let W,H,sx,sy,zoom=1,cx,cz,baseX,baseZ;
  let selected=views[region]?region:'all';
  const projectPoint=p=>({x:W/2+(p.x-cx)*sx,y:H/2+(p.z-cz)*sy});
@@ -248,7 +249,7 @@ openValleyMap=(region='all')=>{
  const jumpTo=k=>{
   const [,x,z,w,h]=views[k];selected=k;
   cx=x;cz=z;zoom=k==='all'?1:Math.max(1,Math.min(W/(baseX*w),H/(baseZ*h)));
-  if(k==='west'||k==='east')zoom=Math.max(1.57,zoom);
+  if(k==='west'||k==='east'||k==='coast')zoom=Math.max(1.57,zoom);
   if(k==='farm')zoom=Math.max(2.37,zoom);
   if(k==='town')zoom=Math.max(3.73,zoom);
   draw()

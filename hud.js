@@ -92,6 +92,7 @@ function helpPanel(){
  option(sound.label()==='Off'?'mute':'speaker','Valley sounds  ·  '+sound.label(),'Change volume or mute',sound.show);
  if(easyTap.on||simpleUI.on)note('Tap Nearby to choose a plot, animal, shop or chore. Your farmer will walk over to it.');
  if(simpleUI.on)note('Open Menu for your bag, travel and tools. Start walking to see the running boot. The big round button changes when you get close to something.');
+ note('Hold a crop, animal, tractor or building to look closer. Follow the sign south of the garden to Broad Acres.');
  note('Tap a spot to walk there or use the stick. Drag the view to turn. Pinch to zoom. Tap the boot to run. Use the yellow arrow to jump.');
  note('Tap the little round map to see the whole valley. Your arrow points the way you face. Pink dots show neighbours and gold stars mark places to explore. Follow the blue trail to your stop.');
  note('Build a stable in Design, then buy a horse at Copper Tools. Tap the horse to ride and the boot to gallop. Find Honey Meadow to unlock farm hives.');
@@ -161,7 +162,8 @@ function refresh(active,t){
  if(simpleUI.on)simpleUI.refresh(active,striking,id,name,type,task,next);
  else updateText('#action',icon(active||striking?id:type)+(active||striking?name:'Guide'));
  updateText('#hint',t<helpUntil?(mobile?'Tap to walk  ·  Drag to look':'WASD to walk  ·  Drag to look'):'');
- $('#action').classList.toggle('near',!!active)
+ if(greenroads.driving)updateText('#action',icon('boot')+'<span>Get off</span>');
+ $('#action').classList.toggle('near',!!active||greenroads.driving)
 }
 $('#close').onclick=closePanel;
 panel.oncancel=e=>{e.preventDefault();if(!requiredSleep)closePanel()};
