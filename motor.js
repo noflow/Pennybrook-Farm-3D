@@ -38,7 +38,7 @@ const motor=(()=>{
     if(k.tool){
      const id=k.tool;
      if(['drill','plow','header'].includes(id)&&(b.fleet.widest(id)>1||id==='header'&&b.m.combine))option('build',b.folded?'Unfold wings':'Fold for travel',id==='header'&&b.m.combine?'Move cutter between combine and transport trailer':'Narrow transport width',go(()=>{b.folded=!b.folded;b.raised=b.folded;b.down=false}));
-     option(id,'Unhitch here',d?'The previous tool will go to the shed':'Leave the attachment beside its hitch marks',go(()=>{
+     option(id,'Unhitch here',d?'The previous tool will go to the garage':'Leave the attachment beside its hitch marks',go(()=>{
       k.dropped={id,x:a.p.x,z:a.p.z,yaw:a.yaw};k.tool=null;equip(a);a.ops.paint();showDrop(a)
      }))
     }
@@ -46,17 +46,17 @@ const motor=(()=>{
      const distance=Math.hypot(a.p.x-d.x,a.p.z-d.z),ok=distance<2.6;
      option(d.id,'Hitch '+a.ops.equipment(d.id)[0],ok?'Couple at the yellow marks':Math.round(distance)+' m away · Back up to the hitch',()=>{closePanel();a.ops.choose(d.id)},!ok);
      if(!ok)option('atlas','Guide to hitch','Line up for attachment',()=>a.ops.trip(county.route(a.p,V(d.x,0,d.z)),'Hitch',()=>{a.yaw=d.yaw;panel('Ready to couple')}));
-     option('barn','Return tool to shed','Free up the field',go(()=>{delete k.dropped;showDrop(a);a.ops.paint()}))
+     option('barn','Return tool to garage','Free up the field',go(()=>{delete k.dropped;showDrop(a);a.ops.paint()}))
     }
-    option('build',k.manualLink?'Manual hookups on':'Quick hookups on','Tap to switch between shed hookups and the instant toolbar',go(()=>k.manualLink=!k.manualLink));
-    if(k.manualLink)note('Collect a stored tool at the equipment shed. Unhitch in the field to leave a tool there. Back within 2.6 m to couple again.')
+    option('build',k.manualLink?'Manual hookups on':'Quick hookups on','Tap to switch between garage hookups and the instant toolbar',go(()=>k.manualLink=!k.manualLink));
+    if(k.manualLink)note('Collect a stored tool at the farm garage. Unhitch in the field to leave a tool there. Back within 2.6 m to couple again.')
    }
    if(k.tool&&!b.folded&&(idle(a)||a.job?.manual))option('build',b.raised?'Lower hydraulics':'Raise hydraulics','Lift at the headland to pause work',go(()=>lift(a)));
    if(b.stuck||b.slip>.15)option('tractor','Engage differential lock','Recover grip for 20 seconds',go(()=>{b.grip=20;b.stuck=false;b.slip=0;a.ops.notice('Traction restored · 20 seconds',2)}));
    option('sun',k.headlamps?'Switch headlights off':'Switch headlights on','Low beams and red tail lights',go(()=>k.headlamps=!k.headlamps));
    option('star',k.flash?'Beacon off':'Beacon on','Amber warning light',go(()=>k.flash=!k.flash));
    pay('star',k.trim?'Return to standard trim':'Gold tractor trim',0,'Hood and wheel trim',()=>{k.trim=!k.trim},panel,horizon.lock(6))
-  }else if(!a)option('tractor','Enter Broad Acres','Drive or visit the shed',()=>{closePanel();if(voyage)endVoyage();if(room)leaveRoom();machinery.enter()});
+  }else if(!a)option('tractor','Enter Broad Acres','Drive or visit the garage',()=>greenroads.toGate());
   if(!a||idle(a)){option('build','Garage','Fuel, maintenance and repairs',estate.garage);horizon.back()}
  }
  function allow(a,id){
@@ -64,7 +64,7 @@ const motor=(()=>{
   const d=k.dropped;
   if(d?.id===id&&Math.hypot(a.p.x-d.x,a.p.z-d.z)<2.6&&!k.tool)return true;
   if(d?.id!==id&&a.site==='shed')return true;
-  panel(d?.id===id?'Return to the yellow hitch marks.':'Manual mode · Use the equipment shed to attach stored tools.');return false
+  panel(d?.id===id?'Return to the yellow hitch marks.':'Manual mode · Use the farm garage to attach stored tools.');return false
  }
  function intercept(a){
   const b=a.gearbox;if(!a.driving||!k.tool||a.tow||a.site)return false;

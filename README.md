@@ -18,13 +18,13 @@ Walk east over the river bridge to reach Pennybrook Town. You can see the clock 
 - Walk between the shops and follow the East Farms sign to Oak Forge. The north gate leads to Clover Hill and Sunseed. The south gate leads to Minnow Pond and Berrybank.
 - Explore the garden pavilion behind the shops, the woodland shelter west of Bramble Wood and the sandy cove west of Shell Beach. There are thirteen shells to find each day.
 - Tap the mini-map to see the local area. Pick **Valley** for the full map. Tap a pin, a place in the list or an open path to travel.
-- The Farmstead gate shows the other side of the road. Keep moving under the arch to switch to the larger machinery scale at Broad Acres.
+- Walk north on the wheel tracks immediately to the right of Sunny Barn. Tap the **Fields** sign to follow the lane automatically or keep steering as you cross.
 
 Outdoor district roots share world coordinates. Terrain tiles, roads and scenery are attached ahead of the player and retired beyond the fog. A single clock, walker and save stay active across the valley. Broad Acres keeps its own camera and a small, throttled view through its gate. Interiors and sea voyages retain their own entrance actions.
 
 ## Farm hub
 
-Open **Menu → Farmstead → Farm hub** in the valley, or **Field map → Farm office → Farm hub** in Broad Acres. The new tools stay inside these menus. In a full-screen activity, tap the score to pause and change difficulty, or × to leave. The clock and crew pause while an activity or menu is open.
+Open **Field map → Farm office → Farm hub** in Broad Acres. The new tools stay inside these menus. In a full-screen activity, tap the score to pause and change difficulty, or × to leave. The clock and crew pause while an activity or menu is open.
 
 - **Shape land** lets you buy land in South Plains. Tap or drag across squares to draw A, B or C, build roads or leave turning space. Each crop square holds three plots. Review the price and tap **Apply**. Collect crops and straw before removing a field. **Work across fields** joins matching letters for a crew job. You can also drive on just one letter in a chosen parcel.
 - **Machine crew** pays a driver once per job. The crew brings its own machine and uses loose seeds. Hire a combine operator and add a cart driver to bring grain to the silos. Overflow goes to your bag. Return to play to let the crews work. Sleep ends shifts and keeps all completed work.
@@ -37,12 +37,12 @@ Open **Menu → Farmstead → Farm hub** in the valley, or **Field map → Farm 
 
 ## Connected farm roads
 
-- Take the gravel gate south of the garden on foot or tap **Menu → Farmstead**. The east gate at Broad Acres leads back home. **Take the home road** drives through it. **Return home** leaves equipment parked. Tap the parked tractor to drive it.
-- Walk the roads between Home Farm, the countryside, Pennybrook Town, the wilderness and Shell Coast. The valley shares the same paths, time and saved game. The gate changes to full-scale farm machinery. The county fields are free of wildlife.
+- Tap **Menu → Farmstead** to follow the lane from home. The **Home** sign beside the garage marks the way back. Follow the tracks on foot or by tractor, or use **Take the home road** for guided travel. **Return home** leaves your equipment on the farmstead.
+- Walk the roads between Home Farm, the countryside, Pennybrook Town, the wilderness and Shell Coast. The valley shares the same paths, time and saved game. Broad Acres uses full-scale machinery. The county fields are free of wildlife.
 - Hold a crop, orchard tree, animal, building or tractor for a closer look. Drag to look around. **Field map** shows plowed, bare, growing, dry, ripe and at-risk plots. Choose a field to visit, rename, plan a crop or assign a worker.
 - **Farm office → Job board** keeps machinery jobs by date. Launch them when ready, or use **My day**. Estimates assume watering every night. Workers follow the start day and wage shown when you hire them. Contracts end with the season.
 - Choose **Menu → Drive help** in a tractor to turn on automatic turns, guides and the overhead view. During manual passes, start cruise to follow the current heading and steer to take over. **Save & leave** records unfinished work. Resume it from the map or the job board.
-- The shed doors open as you approach. Follow the signs for loading, washing, repairs or the farm office. Fit gravel and fences at marked yard sites, or upgrade the office for field and market reports.
+- The garage door rolls up as you approach. Use **Equipment** inside for tools, parking and service. Open the farm office from the field map for reports and yard design.
 
 ## A day on the farm
 
@@ -303,13 +303,13 @@ Tap **Tools** to attach equipment. Tap the **Manual** or **Auto** button to swit
 - Tap **Menu → Farm → Crop fields → Enter Broad Acres** or visit the **Fields** sign. Anyone can walk around. Tap the green field name to see your numbered fields, their crops and a map of every plot. Scroll down to buy land. The farm clock pauses here. **Farm** takes you back to the sign.
 - Each field starts with three strips. Each strip is three plots across and two plots deep, or four deep on the long fields. Tap a numbered sign or choose **Line up** on a field card to face the first strip that needs your tool. On foot, choose **Walk here** to reach an entrance.
 - Follow the gold arrows. The map stays north-up, outlines the strips in your current pass and changes gold targets to green as you work. Turn at the end or tap **Next pass** (N) to line up for the return trip. If you missed plots, **Line up** takes you back for them. In the cab, drive forward after each turn. Outside with the default camera, alternate up and down.
-- Tap **Menu → Camera** or press **C** to switch between **Follow**, **High** and **Near**. Follow looks down the rows and into the shed. High gives a wider overhead view. Near brings you closer to the action. Drag left or right on the scenery to rotate 360° around your farmer or tractor. Drag up or down to tilt, and pinch or use the mouse wheel to zoom. The stick, WASD and arrow keys move you in the direction you see on screen. You can look around during guided passes and parking without changing the route. Tap **Reset** or press **C** to return to Follow facing north.
+- Tap **Menu → Camera** or press **C** to switch between **Follow**, **High** and **Near**. Follow looks down the rows and toward the garage. High gives a wider overhead view. Near brings you closer to the action. Drag left or right on the scenery to rotate 360° around your farmer or tractor. Drag up or down to tilt, and pinch or use the mouse wheel to zoom. The stick, WASD and arrow keys move you in the direction you see on screen. You can look around during guided passes and parking without changing the route. Tap **Reset** or press **C** to return to Follow facing north.
 - Tap **Cab** or press **V** for a driver's view in any tractor or combine. Push up to drive, down to reverse and left or right to steer, or use WASD or the arrow keys. Drag to look around, pinch or scroll to zoom and tap **Centre** or press **C** to look ahead. Tap **Outside** or press **V** again to restore your previous view. Switching cameras during field work keeps the pass going.
 - Drive with the stick, tap the ground, or use WASD or the arrow keys. Tap **Walk** to hop down and **Drive** to get back in.
 - **Manual** is the default for crop fields. Choose a tool and tap the green button to lower it. Steer over the gold markers. The plow, seed drill, spreader and basic harvester trail behind the tractor. A combine cuts in front. Each plot saves as you work. The tool lifts when you finish, run out of supplies or drive away from the field. **Stop** lifts it early and keeps your progress.
 - Choose **Auto** to drive each remaining pass and turn at the ends. Switch between **Manual** and **Auto** at any time during crop work. The game remembers your choice. Hay meadows still use guided passes. Press F to switch, 1–3 for the basic crop or hay tools, 4 for the spreader, E or Space to start or stop, M for fields, H to get on or off, and Escape to stop or leave.
 - Plow empty plots, load the drill with seeds from your bag, and plant up to nine rows at once with a wide drill. One seed plants one plot. Only ripe crops get harvested. Rotation and meal bonuses still apply.
-- Choose **Spreader**, load compost or fertilizer and tap **Spread**. It uses one portion per eligible plot and skips ripe or rich plots. It parks in bay 8. You can still buy new land with the original three crop tools and irrigation.
+- Choose **Spreader**, load compost or fertilizer and tap **Spread**. It uses one portion per eligible plot and skips ripe or rich plots. It stores in the garage. You can still buy new land with the original three crop tools and irrigation.
 - The first strip of each garden field shares its six plots with the garden. Existing crops, furrows and soil stay in the first strip. Use **Water** in Broad Acres, hire a worker or rely on rain or irrigation. Watered crops grow one stage when you sleep.
 
 ### Buying land
@@ -402,7 +402,7 @@ The full daily wage comes out of your coins on the first successful task. Worker
 
 ## Making hay
 
-- Buy the **Mower** (55 coins), **Baler** (85) and **Hay trailer** (60) at **Copper Tools → Tractors & attachments**. They fit all three tractors. Each tool has a bay at the equipment shed.
+- Buy the **Mower** (55 coins), **Baler** (85) and **Hay trailer** (60) at **Copper Tools → Tractors & attachments**. They fit all three tractors. The garage stores all three.
 - Open **Menu → Farm → Crop fields → Hay meadows**. Pick **Clover Meadow** or **Buttercup Meadow**. Each has four rows of tall grass. Tap **Mow**, fit the baler and tap **Bale**, then fit the trailer and tap **Load**. Stop at any time to keep the rows you finished.
 - A trailer holds four bales. Tap **Haul** for a guided drive to Sunny Barn, then **Unload** to move the bales to the hayloft. You can also drive to the yellow loading marks yourself. Parking or changing tools keeps bales on the trailer.
 - Tap **My herd → Care → Serve a hay bale**. One bale feeds everyone for the day. Fill the troughs and finish each adult's mini-game for one extra item per remaining chore. The usual free feed is still available.
@@ -410,10 +410,10 @@ The full daily wage comes out of your coins on the first successful task. Worker
 
 ## The farmstead
 
-- Open **Menu → Farm → Farmstead** or tap **Menu → Farmstead** in Broad Acres. The new lane connects the crop fields to Sunny Barn, the shed and three fenced yards. The farm clock pauses outside in Broad Acres. Inside the barn it runs as usual.
+- Open **Menu → Farm → Farmstead** or tap **Menu → Farmstead** in Broad Acres. The new lane connects the crop fields to Sunny Barn, the garage and three fenced yards. The farm clock pauses outside in Broad Acres. Inside the barn it runs as usual.
 - Walk through the pasture gates to see your cow and sheep graze and your hen explore the run. Tap a friend or **Care** to feed, brush or play a chore. At 7 PM the animals sleep inside. The larger barn has three stalls, a shared feed bin and a side gate to the pastures. The original valley barn still leads to these stalls.
-- The roof fades as you approach the equipment shed. Find the numbered bays on the ground, with the tractor's bay **2** in gold. Tap a bay to open the shed menu when you’re nearby.
-- Choose **Farmstead → Park tractor** for a guided trip back to the shed. Your attachment goes into storage and the tractor backs into bay 2. The plow, seed drill and harvester each have a bay. Tap **Shed** to store or attach a tool, then **Drive out** to head back to the field. Parking and the selected tool are saved. The shed comes with the farm.
+- Walk up to the rolling door, tap the garage or choose **Farm garage** in the farmstead menu. Use the stick or tap the floor to move inside. Tap a machine, or choose **Equipment** for your fleet, attachments and service. Select a machine in **More equipment** to see it in the centre of the garage. Tap it to open its controls.
+- Choose **Park tractor** to guide the tractor into the garage and store the attachment. Choose a tool to hitch, then **Drive out** to take the tractor into the yard. Tap **Outside** or walk out across the yellow stripes to leave on foot. Your parking and tool choices are saved.
 
 ## Expand the farm
 

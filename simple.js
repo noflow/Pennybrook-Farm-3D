@@ -87,7 +87,7 @@ const simpleUI=(()=>{
    if(myHorse())tile(farm.horse,riding?'Hop off':'Ride',use('#ride'))
   }else if(room.id==='home')tile('home','Rooms',familyHome.menu);
   else tile('atlas','Map',openValleyMap);
-  tile('tractor','Farmstead',greenroads.routes);
+  tile('tractor','Farmstead',greenroads.toGate);
   tile('orders','My day',()=>guidebook.planner());
   if(room||!myHorse())tile('boot',running?'Walk':'Run',use('#run'))
  }

@@ -20,7 +20,7 @@ const farmworks=(()=>{
   truck:['Box truck',480,'wagon','Six pallets or 24 loose crates'],
   lift:['Forklift',185,'build','Stack pallets at your warehouse'],
   flat:['Low-bed trailer',275,'trailer','Tow machinery between depots'],
-  tanker:['Fuel tanker',310,'drop','Collect fuel at the town depot'],
+  tanker:['Fuel tanker',310,'drop','Collect fuel at farm pickup'],
   dairy:['Milk truck',320,'milk','Deliver up to 32 milk to the creamery']
  };
  const owned=id=>!!d.owned[id]||d.leases[id]>=farm.day;

@@ -4,7 +4,7 @@ const county=(()=>{
  const cream=0xffedce,ink=0x294350,red=0xb74435,blue=0x3187a1,gold=0xf0a929,green=0x34846e,wood=0x885133;
  const stops=[
   ['Sunny Barn',-11,-24,'barn'],['Broad Acres',10,12,'sprout'],['Loading yard',10,83,'wagon'],['South Plains',10,124,'build'],
-  ['Town gate',10,193,'town'],['Granite Pass',10,223,'tractor'],['Pine timber yard',54,258,'axe'],
+  ['Farm pickup',10,193,'town'],['Granite Pass',10,223,'tractor'],['Pine timber yard',54,258,'axe'],
   ['Union freight',-22,414,'wagon'],['Riverbend',10,292,'town'],['Fruit farms',37,327,'apple'],
   ['Mill district',10,345,'build'],['Mariner Bay',10,361,'fish'],['Port Penny',12,414,'sailboat']
  ];
@@ -54,7 +54,7 @@ const county=(()=>{
   if(a){
    const marker=document.createElement('i');marker.style.top=clamp((a.p.z+38)*.207,3,96)+'%';marker.style.left=clamp(44+(a.p.x-10)*.43,3,96)+'%';marker.title='You';board.append(marker)
   }
-  note('Tap a stop for GPS. The blue dot marks your location. Follow the road south beyond the old town gate to reach the coast.');
+  note('Tap a stop for GPS. The blue dot marks your location. Follow the road south beyond the farm pickup point to reach the coast.');
   for(const i of [13,14,15])option('sprout',machinery.sections[i].name,kit.deeds?.[i]?'Owned · 36 plots':'Regional farmland',()=>property(machinery.sections[i]));
   option('wagon','Rail, port & timber','Load an export or work in the forest',()=>freight());back()
  }

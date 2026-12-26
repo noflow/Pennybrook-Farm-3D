@@ -8,7 +8,7 @@ const south=(()=>{
   vines:['Vineyard',240,'grapes','Permanent grape trellises'],
   barn:['Barn',285,'barn','Three extra stalls, up to 15'],
   hay:['Hay shed',180,'hay','One extra feed portion per stored hay bale'],
-  shed:['Equipment shed',205,'tractor','Sheltered machinery · 25% less wear'],
+  shed:['Machine shelter',205,'tractor','Sheltered machinery · 25% less wear'],
   silo:['Grain silo',260,'silo','Extra 80 units at the grain elevator'],
   factory:['Packing factory',320,'build','Pack goods for premium deliveries'],
   warehouse:['Warehouse',245,'wagon','Stock up to 12 pallets'],
@@ -174,16 +174,13 @@ const south=(()=>{
    const p=pos(n);box(g,0xb6a78d,p.x,.014,p.z+6,15,.043,4.85);
    for(let i=0;i<32;i++)gem(g,0xddd1bd,p.x+6.94*Math.sin(i*4),.06,p.z+6+Math.sin(i*3)*2,.173,.07,.132)
   }
-  // The road ends at the town freight gate, on the far side of the depot.
-  for(const x of [4,16])box(g,mint,x,3.4,193,.65,6.8,.65);
-  box(g,steel,10,6.51,193,13,1.77,.83);
-  for(const s of [-1,1])for(let i=0;i<7;i++)box(g,0xffde76,10+s*(1.2+i*.68),6.56,192.52,.38,.85,.15).rotation.z=.44*s;
-  for(let j=0;j<5;j++){
-   if(j===2)continue;
-   const x=-33+22*j,z=200.5;
-   box(g,[0xd47744,0xc58d41,0x62a197,0xc86348,0x6892bf][j],x,3,z,12,6,7);
-   box(g,steel,x,6.16,z,12.8,.45,7.44);
-   for(let i=-2;i<=2;i++)box(g,i?ivory:plank,x+i*2.22,i?3:1.58,z-3.59,1.62,i?1.45:3.16,.17)
+  // An open farm pickup point keeps the county road clear.
+  for(const s of [-1,1]){
+   for(let j=0;j<5;j++)box(g,0xffde76,10+s*3.1,.098,190+j*1.4,.32,.048,.94);
+   for(let j=0;j<6;j++){
+    const x=10+s*(9+2.3*j);
+    gem(g,j%2?0x568942:0x83aa47,x,.67,196,2.48,1.26,.96)
+   }
   }
   batch(a,g)
  }
@@ -193,7 +190,7 @@ const south=(()=>{
  }
  function blocked(a,x,z){
   if(z>174&&z<180&&Object.keys(farm.croft?.lab||{}).some(i=>Math.abs(x-croft.site(+i))<4.9))return true;
-  if(z>196&&z<=205&&[-33,-11,33,55].some(t=>Math.abs(x-t)<6.4))return true;
+
   if(z>205)return county.blocked(x,z);
   if(z<129||z>156)return false;
   for(const [k,site] of Object.entries(d.sites)){

@@ -85,7 +85,7 @@ function buildFields(){
  for(const k of [-1,1])box(fixed,timber,-11.83+k*.426,.465,6.976,.105,.93,.124);
  bake(fixed,true,foliage);
  const sign=group(scene,-11.83,0,6.976);
- board(sign,'FIELDS',0,.922,0,1.453,.485,0x238275,'FIELDS',.19);
+ board(sign,'GARDEN',0,.922,0,1.453,.485,0x238275,'FIELDS',.19);
  block(-11.83,6.976,1.49,.188);spot('fields',-11.83,6.32,1.23,1.39).model=sign;
  addPlots()
 }

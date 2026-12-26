@@ -22,7 +22,7 @@ function carePanel(journal=false){
  }
  option('cow','My herd',ranch.space()+' · Care & nursery',()=>ranch.book());
  option('drop','Feed & water','Troughs and homegrown feed',()=>ranch.book('care'));
- if(!machinery.active)option('barn','Explore the farmstead','Larger pastures and the equipment shed',()=>machinery.visit('barn'));
+ if(!machinery.active)option('barn','Explore the farmstead','Larger pastures and the farm garage',()=>machinery.visit('barn'));
  for(const id of Object.keys(animalTypes)){
   if(machinery.active&&id==='dog')continue;
   const p=farm.pals[id];

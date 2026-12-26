@@ -94,7 +94,7 @@ const bagSections={
   option('sprout','Walk to the garden',farm.harvest+' crops harvested',()=>goTo('garden'));
   soilCare.link();
   estate.link();
-  option('barn','Farmstead',farm.machinery.parked?'Tractor parked  ·  Barn and pastures':'Sunny Barn, pastures and equipment shed',()=>machinery.visit('barn'));
+  option('barn','Farmstead',farm.machinery.parked?'Tractor parked  ·  Barn and pastures':'Sunny Barn, pastures and farm garage',()=>machinery.visit('barn'));
   workers.link();
   horizon.link();
  },

@@ -19,7 +19,7 @@ const farmroutes=(()=>{
   work('dairy',()=>{
    if(!d.milk){d.milk=Math.min(32,milk());ranch.useFood('Milk',d.milk);saveFarm()}
    start('dairy')
-  },d.milk?'Resume milk run':'Drive to creamery','Sunny Barn to town · 22 coins per milk · Up to 32',d.milk||milk()?'':'Collect milk first');
+  },d.milk?'Resume milk run':'Drive to creamery','Sunny Barn to farm pickup · 22 coins per milk · Up to 32',d.milk||milk()?'':'Collect milk first');
   if(d.milk)pay('milk','Return milk to barn',0,'Unload '+d.milk+' milk',()=>{farm.pals.cow.count+=d.milk;d.milk=0},dairy);
   option('wagon','Transport','',()=>freight());back()
  }
@@ -30,7 +30,7 @@ const farmroutes=(()=>{
   note('Each pallet holds four crates of produce or one finished product. '+(d.sites.factory?'The packing factory raises your delivery bonus to 40%.':'Deliver by road for a 15% bonus.'));
   function add(iconId,name,n,price,take,crop=null){
    const value=Math.ceil(price*(d.sites.factory?1.40:1.15));
-   pay(iconId,'Load '+name,0,n+' available · '+value+' coins at the town gate',()=>{
+   pay(iconId,'Load '+name,0,n+' available · '+value+' coins at farm pickup',()=>{
     take();bin.push({name,price:value,crop});return 'Loaded '+name
    },m=>packList(rack,m),bin.length>=cap?'Full':'')
   }
@@ -56,7 +56,7 @@ const farmroutes=(()=>{
   head('Transport','wagon',n+' loaded · '+d.racks.length+' in storage · '+total()+' coins due',msg);
   option('wagon','Load produce','From your bag · Up to '+cap+' pallets',()=>packList());
   for(const [id,size] of [['van',2],['truck',6]]){
-   work(id,()=>start(id),'Drive '+list[id][0],'Town market · Up to '+size+' pallets',!n?'Load produce first':n>size?'Use the box truck or split the load':'')
+   work(id,()=>start(id),'Drive '+list[id][0],'Farm pickup · Up to '+size+' pallets',!n?'Load produce first':n>size?'Use the box truck or split the load':'')
   }
   if(n){
    const vehicle=n>2||owned('truck')?'truck':'van';
@@ -82,7 +82,7 @@ const farmroutes=(()=>{
   if(d.sites.factory)option('build','Packing factory','Pack produce at the premium rate',()=>packList());
   if(!d.sites.factory)option('build','Build packing factory','Premium prices and a new departure point',()=>south.plan(10,'','factory'));
   option('milk','Milk collections',milk()+' milk available',()=>dairy());
-  work('tanker',()=>start('tanker'),'Drive fuel tanker','Town depot to equipment shed · Fill fleet once a day',d.fuelDay===farm.day?'Next load tomorrow':estate.d.fuel>=100?'Fleet is full':'');
+  work('tanker',()=>start('tanker'),'Drive fuel tanker','Farm pickup to garage · Fill fleet once a day',d.fuelDay===farm.day?'Next load tomorrow':estate.d.fuel>=100?'Fleet is full':'');
   const heavy=kit.tractorTier>=2&&kit.headerTier>=2;
   work('flat',()=>start('flat'),'Haul '+(heavy?'a combine':'a compact tractor'),'Deliver to '+(farm.day%2?'Willow Bank':'Alder Vale')+' · '+(heavy?90:42)+' coins',d.towed===farm.day?'Next job tomorrow':'');
   note('The low-bed carries a compact tractor. Upgrade to a larger tractor and own a combine to take heavy jobs.');
@@ -149,6 +149,13 @@ const farmroutes=(()=>{
   bake(grass,false);a.batched.push(grass)
  }
  function clear(a){a.country?.rig.removeFromParent()}
+ // Make an unloaded copy for the garage without starting a job.
+ function displayMachine(k){
+  const rigRoot=group(null),job={k,display:true};
+  rig({country:{job,rig:rigRoot}});
+  for(const bit of job.particles)bit.removeFromParent();
+  return rigRoot
+ }
  function rig(a){
   const c=a.country,g=c.rig,j=c.job,k=j.k,truck=['van','truck','dairy','tanker','lift','delivery','export','crate'].includes(k);
   g.clear();j.particles=[];j.wheels=[];j.spin=[];j.truck=truck;
@@ -176,7 +183,7 @@ const farmroutes=(()=>{
   }
   if(industry.jobName(k))industry.rig(j,g,deck,wheel);
   else if(k==='van'||k==='truck'){
-   deck(k==='van'?3.6:5.6);d.freight.forEach((b,i)=>pallet(g,0,1.08+Math.floor(i/3)*1.13,-2.61-i%3*1.71))
+   deck(k==='van'?3.6:5.6);if(!j.display)d.freight.forEach((b,i)=>pallet(g,0,1.08+Math.floor(i/3)*1.13,-2.61-i%3*1.71))
   }else if(k==='tanker'||k==='dairy'||k==='liquid'){
    deck();tube(g,k==='liquid'?mint:ivory,0,2.33,-4.3,1.28,1.28,4.77,14).rotation.x=pi/2;
    for(let z of [-3,-5.7])tube(g,k==='dairy'?blue:steel,0,2.33,z,1.31,1.31,.28,14).rotation.x=pi/2;
@@ -189,7 +196,7 @@ const farmroutes=(()=>{
    for(const x of [-1.19,1.19])for(const z of [-3.83,-6.35])tube(g,ink,x,1.8,z,.76,.76,.5,10).rotation.z=pi/2
   }else if(['loader','baleHaul','lift','forks'].includes(k)){
    if(k==='loader'||k==='baleHaul'){
-    deck(4);j.stack=d.cargo.map((b,i)=>bale(g,b,0,1.8+Math.floor(i/2)*1.5,-2.86-1.54*(i%2)))
+    deck(4);j.stack=j.display?[]:d.cargo.map((b,i)=>bale(g,b,0,1.8+Math.floor(i/2)*1.5,-2.86-1.54*(i%2)))
    }
    if(k!=='baleHaul'){
     for(const s of [-1,1])box(g,ink,1.16*s,1.6,2.54,.19,3.17,.29);
@@ -276,7 +283,7 @@ const farmroutes=(()=>{
   $('#acMap b')?.remove();$('#acMap').classList.remove('acWithMark');
   if(j.target)c.marker.position.copy(j.target);
   $('#acMap span').textContent=title(j.k)+' ▾';
-  $('#acMap small').textContent=j.target?(j.destination|| (j.buyer?j.buyer.id===8?'Willow':'Alder':fork(j.k)?j.hasPallet?'Loading yard':'Warehouse':j.k==='dairy'?'Town dairy':j.k==='tanker'?'Equipment shed':j.k==='flat'?farm.day%2?'Willow Bank':'Alder Vale':j.k==='baleHaul'?'Hay storage':j.k==='vineyard'?'Grapes':'Town gate'))+' · '+Math.ceil(a.p.distanceTo(j.target))+' m':j.count+' done · Tap to finish';
+  $('#acMap small').textContent=j.target?(j.destination|| (j.buyer?j.buyer.id===8?'Willow':'Alder':fork(j.k)?j.hasPallet?'Loading yard':'Warehouse':j.k==='dairy'?'Milk pickup':j.k==='tanker'?'Farm garage':j.k==='flat'?farm.day%2?'Willow Bank':'Alder Vale':j.k==='baleHaul'?'Hay storage':j.k==='vineyard'?'Grapes':'Farm pickup'))+' · '+Math.ceil(a.p.distanceTo(j.target))+' m':j.count+' done · Tap to finish';
   $('#acRun').textContent=a.trip?'Stop':j.target?'Auto drive':'Auto work'
  }
  function route(p,t){
@@ -450,5 +457,5 @@ const farmroutes=(()=>{
  function speed(a){
   const k=a.country?.job?.k;return k?industry.jobName(k)?1.35:truckJob(k)?k==='flat'?.92:1.45:k==='baleHaul'?1.1:.72:1
  }
- return {start,freight,dairy,mount,clear,row,sync,tick,action,speed,menu}
+ return {displayMachine,start,freight,dairy,mount,clear,row,sync,tick,action,speed,menu}
 })();

@@ -4,7 +4,7 @@
 const farmstead=(()=>{
  const red=0xc73826,scarlet=0xec5534,trim=0xffefbf,wood=0x985135,pale=0xd89650,slate=0x304b60,
   jade=0x147668,gold=0xffbe38,iron=0x759199;
- const bay={plow:7,tractor:14,drill:21,header:28,mower:35,baler:42,trailer:49,spreader:56};
+
  const stops={silo:[-42,-24],barn:[-11,-29],shed:[14,-32],cow:[-25,-29],sheep:[-25,-42],hen:[0,-29.8]};
  const animalYard={cow:[-25,-34.1,4.59,4.06],sheep:[-25,-46.1,4.66,4.12],hen:[0,-34.9,2.42,3.21]};
  // A separate grain yard at the west end of the loading lane. All three
@@ -105,19 +105,15 @@ const farmstead=(()=>{
   const v=a.view;
   subject.value.set(a.p.x,a.driving?1.34:1,a.p.z,!v.cab&&(v.orbit||v.yaw||a.p.z>124)?(a.driving?2.85:1.29):0)
  }
- // Only one farmstead is rendered at a time. Keep the fading canopy
- // independent from the shared opaque material used for the rest of the farm.
- const canopy=paintMaterial(new T.MeshLambertMaterial({vertexColors:true,transparent:true}),'finish');
- const shedBounds=new T.Box3(V(3.28,0,-47.15),V(59.87,5,-38.97));
- const bayNumbers=new T.Box3(V(3.28,0,-39),V(59.87,.17,-37.75));
+ const shedBounds=new T.Box3(V(7,0,-49),V(21,8.95,-38.8));
  function buildRanch(a,model){
-  const ground=group(a.scene),g=group(a.scene),roof=group(a.scene),rng=brushSeed(6603);
+  const ground=group(a.scene),g=group(a.scene),rng=brushSeed(6603);
   const strip=(p,c,x,y,z,w,h,d,tilt=0)=>{
    const m=shape(p,geo('cube',()=>new T.BoxGeometry()),c,x,y,z,w,h,d);m.rotation.z=tilt;return m
   };
-  // Gravel paths and the dirt apron in front of the equipment bays.
+  // Gravel paths and the dirt apron in front of the farm garage.
   strip(ground,0xe6b675,3,.009,-26,112,.018,3.7);
-  strip(ground,0xd4a068,31.5,.015,-35.7,55.9,.031,16.3);
+  strip(ground,0xd4a068,14,.015,-35.7,14,.031,16.3);
   strip(ground,0xe4b876,-11,.014,-34,5,.03,13.5);
   for(let k=-1;k<=1;k+=2){
    strip(ground,0xffda93,14+k*.98,.043,-34,.46,.012,14.2);
@@ -192,58 +188,13 @@ const farmstead=(()=>{
   oval(pile,0x693e28,0,1.02,0,2.862,1.158,2.28);
   for(let j=0;j<29;j++)gem(pile,[0x805431,0x9a622c,0xa7bc54,0xdd9936][j%4],Math.sin(4*j)*1.107,1.504+Math.cos(9*j)*.147,Math.sin(7*j)*.78,.386,.215,.297);
   bake(pile,false);a.batched.push(pile);
-  // Keep every overhead piece in the same cutaway, including the front posts.
-  for(let x of Object.values(bay)){
-   strip(ground,0xd2bb90,x,.046,-43,6.94,.087,7.95);
-   for(let j=-6;j<=6;j++)strip(g,j%2?0x18635c:jade,x+.535*j,2.47,-46.85,.521,4.99,.156);
-   for(let y of [.42,2.52,4.31])strip(g,wood,x,y,-46.69,7,.16,.128);
-   strip(ground,slate,x,.112,-42,5.87,.048,3.27);
-   for(let side of [-1,1]){
-    strip(ground,gold,x+2.84*side,.14,-42,.126,.026,3.29);
-    strip(roof,wood,x+side*3.11,4.03,-39.36,.171,1.59,.211,side*-.73)
-   }
-   // Paint the bay number on the apron so it stays visible in the cutaway.
-   const n=x/7;
-   strip(ground,slate,x,.104,-38.61,1.82,.033,1.67);
-   strip(ground,n===2?gold:jade,x,.126,-38.61,1.66,.019,1.51);
-   const bars=[[0,-.54], [.35,-.27], [.35,.27], [0,.54], [-.35,.27], [-.35,-.27], [0,0]];
-   for(const j of ['12','01643','01623','5612','05623','056423','012','0123456'][n-1]){
-    const [dx,dz]=bars[j];
-    strip(ground,n===2?slate:trim,x+dx-(n===1?.35:0),.145,-38.61+dz,dx?.16:.856,.021,dx?.69:.16)
-   }
-   strip(roof,0xfdd982,x,4.12,-39.42,1.8,.113,.51)
-  }
-  for(let x of [3.5,10.5,17.5,24.5,31.5,38.5,45.5,52.5,59.5]){
-   for(let z of [-46.84,-39.39]){
-    strip(z===-39.39?roof:g,wood,x,2.94,z,.328,3.95,.356);
-    strip(g,slate,x,.428,z,.396,.856,.43);
-    strip(g,trim,x,.937,z,.379,.188,.395)
-   }
-   strip(roof,wood,x,4.72,-43,.31,.34,7.72)
-  }
-  strip(roof,wood,31.5,4.517,-39.36,56.4,.697,.386);
-  for(let s of [-1,1]){
-   strip(roof,slate,31.5,5.53,-43.1+s*2.21,57.51,.27,4.69).rotation.x=s*.29;
-   for(let j=0;j<74;j++)strip(roof,0x536b7b,j*.78+3,5.68,-43.1+s*2.21,.099,.086,4.71).rotation.x=s*.29;
-   strip(roof,trim,31.5,4.87,-43.1+s*4.46,57.51,.294,.188)
-  }
-  strip(roof,jade,31.5,6.307,-43.1,57.64,.25,.282);
-  for(let x of [4.58,51.25])for(let z of [-45,-44]){
-   tube(g,0x257c8a,x,.68,z,.447,.447,1.23,12);
-   for(let y of [.26,.96,1.24])tube(g,slate,x,y,z,.475,.475,.069)
-  }
+  garage.build(g);
+  // Indoor machines reuse the same rigs as the working implements.
   const racks={};
   if(model)for(const [id,tool] of Object.entries(model.implementsById)){
-   const combine=id==='header'&&model.combine;
-   const rack=racks[id]=(combine?combine.root:tool).clone();
-   rack.position.set(bay[id],.142,combine?-43.15:id==='trailer'?-45.91:id==='baler'?-44.19:-42);
-   rack.rotation.y=combine?0:pi;
-   if(combine)rack.scale.setScalar(.899);
-   rack.traverse(o=>{
-    if(o.name==='eject')o.visible=false;
-    if(o.material===solid)o.material=scenery
-   });
-   a.scene.add(rack)
+   const rig=id==='header'&&model.combine?model.combine.root:tool;
+   racks[id]=rig.clone();
+   racks[id].traverse(o=>{if(o.name==='eject')o.visible=false})
   }
   // Pasture gates line up so a tap can take the farmer between paddocks.
   const gates=[];
@@ -310,9 +261,7 @@ const farmstead=(()=>{
   }
   for(let i=0;i<6;i++)strip(g,pale,1.52,.52-i*.071,-37.7+i*.186,.811,.167,.199);
   // Lamps and a low pool of warm light along the lane after dusk.
-  for(let x of [-16.32,-5.68,3.51,10.5,17.5,24.5,31.5,38.5,45.5,52.5,59.5]){
-   // Mount the shed lamps on the short bollards. They remain anchored
-   // when the upper part of the post fades, even after dark.
+  for(let x of [-16.32,-5.68]){
    const z=x<0?-39.17:-39.15,y=x<0?3.202:1.21;
    strip(g,slate,x,y+.308,z,.418,.131,.382);
    strip(g,0xffdb78,x,y,z,.253,.473,.248);
@@ -323,8 +272,8 @@ const farmstead=(()=>{
    oval(g,0x629674,x,0,-70,29,19+rng()*12,21,8);
    for(let j=0;j<3;j++)tube(g,[0x226355,0x32825c,0x66a654][j],x,2.1+j*1.97,-56,.07,2.76-.55*j,5.7,8)
   }
-  bake(ground,false);bake(g,false,scenery);bake(roof,false,canopy);a.batched.push(ground,g,roof);
-  return {gates,racks,roof,troughs,rations,pile,animals:herd(a),silos:grainYard(a)}
+  bake(ground,false);bake(g,false,scenery);a.batched.push(ground,g);
+  return {gates,racks,troughs,rations,pile,animals:herd(a),silos:grainYard(a)}
  }
  // Reuse the actual animals and gait rigs, without registering a second set
  // of touch targets or producing a second daily supply of milk, eggs or wool.
@@ -439,7 +388,7 @@ const farmstead=(()=>{
   }
  }
  function animate(a,dt){
-  const {gates,roof,pile}=a.ranch;
+  const {gates,pile}=a.ranch;
   pile.scale.y=soilCare.binReady()?1.08:farm.soil.batch ? .92 : .44;
   herdGroup.visible=farm.minutes<1140&&farm.croft?.shelter!==farm.day;
   for(const food of a.ranch.rations)food.visible=farm.feed===farm.day;
@@ -448,11 +397,7 @@ const farmstead=(()=>{
    const open=!a.driving&&dist(gate,a.p)<3.55;
    gate.p.rotation.y=mix(gate.p.rotation.y,open?pi/2:0,1-Math.exp(-dt*9))
   }
-  // Fade on approach, before a high camera could lose sight of the racks.
-  const inset=Math.min(-a.p.z-21,a.p.x+2.75);
-  const t=clamp(inset/7,0,1);
-  canopy.opacity=1-t*t*(3-2*t);
-  roof.visible=canopy.opacity>0;
+
   graze(a,dt)
  }
  function sync(a){
@@ -463,7 +408,7 @@ const farmstead=(()=>{
   if(p.z> -21||p.x>59)return '';
   if(p.x< -32.1)return p.x< -34?'silo':'';
   if(p.x< -17.9)return p.z< -40?'sheep':'cow';
-  if(p.x>4.04)return 'shed';
+  if(p.x>4.04)return p.x>6.8&&p.x<21.2&&p.z< -26?'shed':'';
   return p.x> -4.04?'hen':'barn'
  }
  function limit(p,x,z,driving,parking){
@@ -473,6 +418,12 @@ const farmstead=(()=>{
    x=56
   }
   if(z>=-26.85)return [x,z];
+  // Rails guide a walker or vehicle through the throat of the home lane.
+  if(z< -34.75&&Math.abs(x-25.6)<1.73){
+   if(p.z< -34.75&&Math.abs(p.x-25.6)>=1.73)return [p.x,z];
+   return [clamp(x,24.14,27.06),Math.max(z,-39.45)]
+  }
+  if(z< -34.75&&p.z< -34.75&&Math.abs(p.x-25.6)<1.73)return [clamp(x,24.14,27.06),Math.max(z,-39.45)];
   if(x< -32.1&&p.z>=-27.25)return [x,-26.85];
   if(driving){
    if(x<7.23||x>56){
@@ -482,7 +433,7 @@ const farmstead=(()=>{
    return [x,Math.max(z,parking?-42:-35.54)]
   }
   // On foot the cattle and sheep share a gate. Do not cross the rails
-  // when moving sideways or slip behind the barn or the tool racks.
+  // when moving sideways or slip behind the barn or the garage.
   if(p.z>=-27.25){
    if(x< -17.55&&Math.abs(x+25)>1.41||x> -4.38&&x<4.4&&Math.abs(x)>1.41)z=Math.max(z,-27.25)
   }else if(p.x< -17.55)x=clamp(x,-31.46,-18.42);
@@ -534,12 +485,11 @@ const farmstead=(()=>{
    for(const water of a.ranch.troughs)if(ray.ray.intersectsBox(new T.Box3().setFromCenterAndSize(water.position,V(1.37,1.87,3.28))))return 'trough'
    if(near)return near
   }
-  // A steep sightline can pass above the entrance before it hits a tool.
-  if(a.p.z< -13&&(hits(shedBounds)||ray.ray.intersectsBox(bayNumbers)))return 'shed';
+  if(a.p.z<5&&hits(shedBounds))return 'shed';
   const wall=ray.ray.intersectPlane(new T.Plane(V(0,0,1),39.9),V());
   if(visible(wall)&&wall.y>=0&&a.p.z< -13){
    if(wall.x> -17.36&&wall.x< -4.72&&wall.y<9.9)return 'barn';
   }
  }
- return {ranch:buildRanch,animate,sync,limit,site,hit,stops,bay,sightline,scenery}
+ return {ranch:buildRanch,animate,sync,limit,site,hit,stops,sightline,scenery}
 })();

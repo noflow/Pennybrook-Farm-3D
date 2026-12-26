@@ -95,7 +95,8 @@ const inspections=(()=>{
    const p=greenroads.tractor.position;
    if(hit(p.x,1,p.z,2,2.2,2.7)){machine(x,y);return true}
   }
-  if((pos.z-10)*(camera.position.z-10)>0&&(hit(-9.37,3.24,10,4,.99,.65)||hit(-9.37,1.25,10,3.81,2.81,.39)&&Math.abs(pos.z-10)>1.47)){
+  const lane=rayToGround(x,y,.05);
+  if((pos.z> -11.35&&lane&&Math.abs(lane.x-5.55)<1.56&&lane.z< -7.25&&lane.z> -15.8)||hit(3.76,1.15,-6.61,2.1,1.68,.48)){
    if(hold)greenroads.routes();else{focus(x,y);greenroads.toGate()}return true
   }
   const list=[],ground=rayToGround(x,y,.17);
@@ -138,16 +139,16 @@ const inspections=(()=>{
   const ray=rayAt(x,y,a.camera),hit=(...args)=>bounds(ray,...args);
   if(yards.hit(a,ray))return true;
   const point=ray.ray.intersectPlane(new T.Plane(V(0,1,0),-.17),V()),r=a.road,m=r.root;
-  if(m&&(!a.driving||hold)){
+  if(m&&m.visible&&(!a.driving||hold)){
    const p=m.position;
    if(hit(p.x,1.54,p.z,3.6,3.7,4.75)){focus(x,y);if(hold)machine(x,y);else boardTractor(a);return true}
   }
-  if(a.p.x>52&&hit(88.48,4,-22.7,.8,9,8)){
+  if(a.p.z< -12&&a.p.z> -36.5&&(hit(27.39,1.15,-34.26,2.42,2,.55)||point&&Math.abs(point.x-25.6)<1.54&&point.z< -34&&point.z> -45)){
    greenroads.toGate();return true
   }
   if(hold&&a.gearbox.drop&&ray.intersectObject(a.gearbox.drop,true).length){motor.panel();return true}
   if(a.p.z<5){
-   const sights=[[72,-33,10,'Office',fieldDesk.office],[62,-33,8,'Workshop',()=>estate.garage()],[38,-25,6,'Wash station',()=>estate.garage()]];
+   const sights=kit.tractor?[[38,-25,6,'Wash station',()=>estate.garage()]]:[];
    for(const [X,z,w,name,fn] of sights)if(hit(X,3,z,w,7,7)){
     focus(x,y);a.ops.halt();
     if(hold){peek(x,y,name,'build',250);option('build','Open '+name,'Check services',fn)}
@@ -173,9 +174,9 @@ const inspections=(()=>{
   const site=farmstead.hit(a,ray,{clientX:x,clientY:y});
   if(farm.pals[site]){animal(site,x,y);return true}
   if(site){
-   const title=({shed:'Equipment shed',barn:'Sunny Barn',silo:'Grain silos',compost:'Compost',trough:'Animal care'})[site];
+   const title=({shed:'Farm garage',barn:'Sunny Barn',silo:'Grain silos',compost:'Compost',trough:'Animal care'})[site];
    peek(x,y,title||'Farmstead','barn',260);
-   note(site==='silo'?silos.summary():site==='shed'?(kit.parked?'Tractor in bay 2':'Tap a bay to store tools'):site==='barn'?'Level '+farm.barnTier+' · '+ranch.space():ranch.choreText());
+   note(site==='silo'?silos.summary():site==='shed'?(kit.parked?'Tractor parked':'Walk inside to see your equipment'):site==='barn'?'Level '+farm.barnTier+' · '+ranch.space():ranch.choreText());
    option('boot','Visit '+title,'Follow the yard path',()=>{closePanel();if(site==='compost')soilCare.bin();else if(site==='trough')ranch.book('care');else machinery.journey(site)});
    if(site==='barn')option('cow','My herd','Barn space and animal care',()=>ranch.book());
    if(site==='shed')option('build','Workshop','Repairs, paint and fuel',()=>estate.garage());

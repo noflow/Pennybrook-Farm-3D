@@ -236,7 +236,7 @@ const yards=(()=>{
     county.batch(a,bee)
    }
   }
-  for(const x of [-15,4,18,32,50,62,72]){
+  for(const x of [-15,4,21.4,29.8,54]){
    const z=x===-15?-38:x>55?-29:-36;
    tube(g,dark,x,2.1,z,.078,.152,4.2);
    tube(g,teal,x,4.55,z,.12,.61,.39);
@@ -285,12 +285,12 @@ const yards=(()=>{
    k.visible=!!moving;k.position.y=1.8+((t*.57+i/12)%1)*6.9;k.position.x=-45.74+.13*Math.sin(i*13)
   }
   const orders=d.pickup||farm.deliveries.active.length||farm.country.freight.length||d.batch;
+  // The delivery truck only comes when a pickup is booked.
   if(d.pickup)l.truckStop=t-d.pickup.elapsed;
-  const tt=(t-(l.truckStop||0))%(orders?38:60);
-  l.truck.root.visible=tt<27&&p.z<25;
+  const tt=t-(l.truckStop??-100);
+  l.truck.root.visible=tt>=0&&tt<27&&p.z<25;
   l.truck.root.position.set(tt<11?99-tt*10:tt<15?-11:-11-10*(tt-15),.065,-20.1);
-  l.truck.load.visible=(!!orders||l.truckStop!=null&&t-l.truckStop<27)&&tt>=13;
-  if(l.truck.root.visible)spin(l.truck,dt,tt<11||tt>15?10:0);
+  l.truck.load.visible=tt>=13;
   const units=Object.values(d.bins).reduce((s,n)=>s+n,0);
   for(const [i,b] of l.bags.entries())b.visible=i*24<units;
   if(!m)return;

@@ -193,7 +193,7 @@ const fieldDesk=(()=>{
    if(a.job){if(resuming)delete d.resume;else d.plans=d.plans.filter(plan=>plan!==p);saveFarm()}
   }
  }
- const plots=['Office lane','Workshop lane','East parking','West parking'];
+ const plots=['East verge','Meadow verge','East parking','West parking'];
  function office(msg=''){
   page(titles[d.office],'orders',open);
   note('Level '+d.office+' · '+farm.coins+' coins · '+all().length+(all().length===1?' field':' fields'));
@@ -203,7 +203,7 @@ const fieldDesk=(()=>{
   option('build','Yard design','Choose where to lay gravel and fences',()=>design());
   option('workers','Workers','Set shifts and review wages',()=>workers.board());
   option('tractor','Workshop and wash','Fuel, repairs, paint and cleaning',()=>estate.garage());
-  if(machinery.active&&kit.tractor&&!kit.parked)option('tractor','Park in bay 2','Return the tractor to the equipment shed',()=>{closePanel();machinery.zone.ops.park()});
+  if(machinery.active&&kit.tractor&&!kit.parked)option('tractor','Park tractor','Return the tractor to the garage',()=>{closePanel();machinery.zone.ops.park()});
   option('wheat','Loading bay',silos.summary(),()=>machinery.active?machinery.journey('silo'):machinery.visit('silo'));
   option('barn','Farm management','Land, animals and businesses',()=>estate.office());
   if(d.office>1){
@@ -219,7 +219,7 @@ const fieldDesk=(()=>{
    option('coin','Market board','See prices before selling',()=>silos.board())
   }else{
    const n=d.office+1,cost=costs[d.office];
-   option('build',titles[n]+' · '+cost+' coins',n===2?'Add a field report and a second wing':'Add a market report and a clock tower',()=>{
+   option('build',titles[n]+' · '+cost+' coins',n===2?'Add field reports':'Add a market report',()=>{
     if(d.office!==n-1||farm.coins<cost)return;
     farm.coins-=cost;d.office=n;saveFarm();if(!canSave){d.office--;farm.coins+=cost;return office('Storage full. Your coins are safe.')}
     refreshYard();office('Office upgraded!')
@@ -228,7 +228,7 @@ const fieldDesk=(()=>{
  }
  function design(k=0){
   page('Yard design','build',office);
-  note('Pick a place by the equipment shed, then choose its finish. Changes are free.');
+  note('Pick a place by the farm lane, then choose its finish. Changes are free.');
   const grid=el('div','rdGrid');
   plots.forEach((name,i)=>choice(grid,name+' · '+(d.parcels[i]||'Grass'),()=>design(i),i===k));
   note(plots[k]);
@@ -243,32 +243,19 @@ const fieldDesk=(()=>{
    a.ops.trip([...a.ops.toYard(a),V(x,0,-25)],'Yard',()=>{a.yaw=pi;Object.assign(a.view,{yaw:0,orbit:false,mode:0,zoom:1,tilt:0,focus:null});a.ops.viewLabel()})
   })
  }
- const locations=[72,62,50,25];
+ const locations=[72,62,50,32];
  function refreshYard(a=machinery.zone){
   if(!a?.road)return;
   const old=a.road.yard;
   if(old){old.removeFromParent();a.batched=a.batched.filter(o=>o!==old);old.children[0]?.geometry.dispose()}
-  const g=a.road.yard=group(a.scene),wall=0x247f71,roof=0x355264,trim=0xffedc3;
-  function hut(x,w,h,tone){
-   box(g,tone,x,h/2,-33,w,h,7);
-   for(let side of [-1,1]){
-    box(g,roof,x+side*w*.26,h+.7,-33,w*.58,.38,8,-side*.37);
-    box(g,trim,x+side*(w*.5-.18),h/2,-29.43,.28,h,.25);
-    box(g,trim,x+side*w*.31,2.32,-29.37,1.63,2,.15);
-    box(g,0x8ed6d8,x+side*w*.31,2.32,-29.26,1.39,1.65,.11);
-    box(g,trim,x+side*w*.31,2.32,-29.14,.1,1.69,.1)
-   }
-   box(g,0x844730,x,1.68,-29.32,1.8,3.36,.23);
-   box(g,0xfac257,x,3.5,-28.96,2.53,.21,1.4);
-   gem(g,0xffd650,x+.53,1.7,-29.15,.27)
-  }
-  hut(72,9,5,wall);hut(62,8,4.53,0xb4583c);
-  if(d.office>=2)hut(80,7,4.22,wall);
-  if(d.office===3){
-   box(g,trim,72,7,-33,3.1,6,3.1);
-   tube(g,roof,72,11.15,-33,0,2.68,2.75,4).rotation.y=pi/4;
-   rod(g,0xffd777,[72,8.51,-31.44],[72,8.51,-31.26],1.16,16);
-   box(g,roof,72,8.87,-31.12,.13,.77,.08);box(g,roof,72.27,8.51,-31.12,.64,.13,.08)
+  const g=a.road.yard=group(a.scene),trim=0xffedc3;
+  // Shelterbelt and flowering meadow on the old office lots.
+  for(let j=0;j<26;j++){
+   const x=31+2.23*j,z=-44+Math.sin(j*4)*1.5;
+   box(g,0x784327,x,1.43,z,.52,3,.52);
+   gem(g,j%2?0x4b8c53:0x769a42,x,3.7,z,2.29,2.64+.6*Math.cos(j),2.48);
+   gem(g,j%2?0x96b955:0x609f50,x-.61,4.61,z+.28,1.85,1.84,1.76);
+   gem(g,0x709140,x,.45,z+2.68,1.63,.78,.91)
   }
   locations.forEach((x,k)=>{
    const style=d.parcels[k],z=k<2?-27.1:-31.4,len=k<2?5:8;
@@ -277,7 +264,7 @@ const fieldDesk=(()=>{
     for(let i=0;i<35;i++)box(g,i%2?0x8c8982:0xd1c8b9,x+2.84*Math.sin(i*23),.16,z+len*.48*Math.cos(i*4),.24,.029,.2)
    }
    for(let dir of [-1,1]){
-    if(k>=2)box(g,0xffdb76,x+dir*2.92,.166,z,.16,.045,len);
+    if(k>=2&&style)box(g,0xffdb76,x+dir*2.92,.166,z,.16,.045,len);
     if(style!=='Fence'&&style!=='Both')continue;
     const X=x+dir*3.24;
     for(let j=-1;j<=1;j++)box(g,trim,X,.78,z+j*len*.44,.18,1.5,.18);
@@ -287,34 +274,24 @@ const fieldDesk=(()=>{
   county.batch(a,g,farmstead.scenery)
  }
  function yard(a){
-  const r=a.road;r.doors=[];refreshYard();
-  for(const x of Object.values(farmstead.bay)){
-   const door=group(a.scene,x,4.64,-39.04);
-   for(let j=0;j<8;j++)box(door,j===2?0x8fd3d0:j%2?0x27716b:0x31867a,0,-.26-.54*j,0,6.45,.51,.12);
-   box(door,0xffca51,0,-4.33,0,6.46,.16,.22);
-   county.batch(a,door,farmstead.scenery);r.doors.push(door)
+  refreshYard(a);
+  const door=a.road.door=group(a.scene,14,5.18,-38.94);
+  for(let j=0;j<10;j++)box(door,j%2?0x27716b:0x31867a,0,-.26-.51*j,0,7.54,.505,.14);
+  for(let j=-2;j<=2;j++){
+   box(door,0xffedc3,j*1.42,-1.81,.1,1.26,.68,.13);
+   box(door,0x8ed2dc,j*1.42,-1.81,.18,1.1,.52,.073)
   }
-  for(const [x,z,label] of [[72,-29,'OFFICE'],[62,-29,'WORKSHOP'],[38,-25,'WASH'],[-42,-28,'GRAIN'],[14,-38.96,'P  ·  2']]){
-   const sign=county.sign(a,x,z,label,'#195d57',x===14?3.8:6.4);sign.position.y=x===38?1.25:x===14?1.35:.07;
+  box(door,0xffca51,0,-5.06,0,7.5,.16,.22);
+  county.batch(a,door,farmstead.scenery);
+  for(const [x,z,label] of [[-42,-28,'GRAIN'],[14,-38.72,'GARAGE'],...(kit.tractor?[[38,-25,'WASH']]:[])]){
+   const sign=county.sign(a,x,z,label,'#195d57',x===14?5.74:6.4);sign.position.y=x===38?1.25:x===14?2.72:.07;
    sign.children.filter(o=>o.geometry?.type!=='PlaneGeometry'&&!o.material?.map).forEach(o=>o.visible=false)
-  }
-  for(let i=0;i<6;i++){
-   const x=10+i*12;
-   for(const z of [-27.2,-17]){
-    if(z< -25&&(x===34||x===70))continue;
-    const g=group(a.scene,x,0,z);
-    for(let j=-1;j<=1;j++)gem(g,j?0x6aa852:0x529267,j,1,0,2.5,1.9+.33*Math.cos(i),2);
-    for(let j=-2;j<=2;j++)gem(g,j%2?0xffb84c:0xffecd1,j*.56,1.69,.42,.42);
-    county.batch(a,g,farmstead.scenery)
-   }
   }
  }
  function shutters(a,dt){
-  for(const door of a.road.doors){
-   const x=door.position.x,p=a.p;
-   const near=p.z< -27&&Math.abs(x-p.x)<8||x===14&&(a.trip?.parking||a.trip?.exiting);
-   door.scale.y=mix(door.scale.y,near?.015:1,1-Math.exp(-dt*6));door.visible=door.scale.y>.035
-  }
+  const {door}=a.road,p=a.p;
+  const near=p.z< -32&&Math.abs(14-p.x)<4.7||a.trip?.parking||a.trip?.exiting;
+  door.scale.y=mix(door.scale.y,near?.015:1,1-Math.exp(-dt*6));door.visible=door.scale.y>.035
  }
  return {open,detail,office,names,plan,agenda,today,schedule,launch,crew,design,refreshYard,yard,shutters,summary,rename}
 })();

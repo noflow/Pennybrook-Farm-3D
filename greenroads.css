@@ -36,3 +36,13 @@
 .rdHalo{position:fixed;pointer-events:none;z-index:3;transform:translate(-50%,-50%);border:3px solid #fffabd;box-shadow:0 0 0 3px #177054aa,0 0 22px #ffeb6d,inset 0 0 28px #ffdf6d75;border-radius:30%;animation:rdGlow .55s both}
 @keyframes rdGlow{75%{opacity:1}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.rdHalo{animation:none}}
+
+#acres.inGarage>:not(#acStick):not(.garageButton){display:none!important}
+#acres.inGarage #acStick{display:grid!important;place-items:center;pointer-events:auto!important;opacity:1!important}
+.leftHand #acres.inGarage #garageAct{left:calc(12px + env(safe-area-inset-left));right:auto}
+#acres.inGarage .garageButton{position:absolute;z-index:8;display:flex;align-items:center;justify-content:center;pointer-events:auto;font:800 16px system-ui;border:2px solid #ffefbd;background:#174d45;color:#fff7dc;min-height:50px;min-width:100px;max-width:49%;padding:8px 16px;border-radius:18px;box-shadow:0 3px 0 #103a32,0 5px 14px #16261e40;touch-action:manipulation}
+#garageExit,#garageGear{top:calc(10px + env(safe-area-inset-top))}
+#garageExit{left:calc(12px + env(safe-area-inset-left))}
+#garageGear,#garageAct{right:calc(12px + env(safe-area-inset-right))}
+#acres.inGarage #garageAct{bottom:calc(22px + env(safe-area-inset-bottom));background:#ffca56;color:#403019;border-color:#fff0bc}
+#acres.inGarage .garageButton:active{transform:translateY(3px)}

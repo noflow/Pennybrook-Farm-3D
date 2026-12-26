@@ -15,7 +15,7 @@ const overlap=(a,b,gap=0)=>Math.abs(a.x-b.x)<a.w+b.w+gap&&Math.abs(a.z-b.z)<a.d+
 const rectAt=(x,z,w,d)=>({x,z,w,d});
 const protectedGround=[
  rectAt(-11.57,1.21,5.74,4.45),rectAt(-25.17,-.366,6.36,6.53),
- rectAt(-9.37,6.92,1.06,.55),
+ rectAt(5.55,-10,1.45,5.8),
  rectAt(-15.96,-9,1.16,1.16)
 ];
 // Keep through lanes usable even before the last field or orchard row is bought.

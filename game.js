@@ -105,8 +105,8 @@ function arrive(){
  destination=null;route=[];
  followRoute=false;
  if(!s?.kind){
-  if(s?.gateApproach&&dist(pos,s)<.9){greenroads.toGate();return}
-  if(s?.gate&&dist(pos,s)<.9){machinery.enter('gate');return}
+  if(s?.gateApproach&&dist(pos,s)<.9){greenroads.along(s.trip);return}
+  if(s?.gate&&dist(pos,s)<.9){greenroads.enter(s.trip);return}
   if(s?.visitFarm&&dist(pos,s)<.71){farmArrival(s.visitFarm);return}
   if(s===townCentre){
    autoYaw=-pi/2;pitch=.224;zoom=8.91;heading=pi*.5;
@@ -685,7 +685,7 @@ function update(dt){
   greenroads.stream();county.village();roamWildlife(dt);westernMotion(clock);breeze(clock);trailMotion(clock);apiaryMotion(clock);shoreMotion(clock);farmLife(clock);
   sprays.forEach((o,i)=>o.position.y=.776+.238*Math.abs(Math.sin(clock*5.45+i)))
  }
- light();view(dt);if(!room)greenroads.preview();markers();showGesture();refresh(active,clock);guidebook.update();
+ light();view(dt);markers();showGesture();refresh(active,clock);guidebook.update();
  if((saveIn-=dt)<=0)saveFarm()
 }
 let lastFrame=0,dirty=true;

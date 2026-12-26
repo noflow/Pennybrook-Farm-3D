@@ -156,7 +156,7 @@ function directory(){
  if(hive)add('apiary','Farm hives','bee',hive.anchor,'Farm',()=>visitHive(hive),2);
  add('orchard','West Orchard','apple',spot('orchard'),'Farm');
  add('fish','Willow Bend','fish',spot('fish'),'Farm');
- add('acres','Farmstead gate','tractor',{x:-9.37,z:9.9},'Farm',greenroads.toGate,0);
+ add('acres','Farmstead lane','tractor',{x:5.55,z:-11.35},'Farm',greenroads.toGate,0);
  add('fields','Crop fields','sprout',spot('fields'),'Farm',undefined,2);
  add('mill','Windmill','mill',spot('mill'),'Farm',undefined,2);
  add('water','River landing','can',spot('water'),'Farm',undefined,2);

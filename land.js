@@ -307,7 +307,7 @@ function meadow(){
    // so trees in existing woodland saves stay in their original positions.
    if(x>17||z< -15||z>15)tree(x,z<0?-42.3+(z+22)*.38:35.6+(z-18)*.39,between(.96,1.72),i%3!==0,false)
   }
-  for(const [x,z,s,pine] of [[-15.96,-9,1.24],[-31.9,8.8,1.31,1],[6.7,-12.8,1.32,1],[6.9,8.09,1.27,1],[14.5,-8,1.49,1],[15,4.3,1.14],[14.3,8.6,1.22,1]])tree(x,z,s,pine);
+  for(const [x,z,s,pine] of [[-15.96,-9,1.24],[-31.9,8.8,1.31,1],[2.37,-16.76,1.32,1],[6.9,8.09,1.27,1],[14.5,-8,1.49,1],[15,4.3,1.14],[14.3,8.6,1.22,1]])tree(x,z,s,pine);
   wildTrails();
   farmRoads();
   westernLandscape();grassFringe();meadowVerge();
