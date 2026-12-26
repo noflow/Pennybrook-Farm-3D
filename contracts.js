@@ -67,10 +67,14 @@ const deliveries=(()=>{
   if(type===2&&weekday===3&&farm.orchard.some(Boolean))
    return ['Fruit baskets','Help fill our baskets. Any mix of fruit from the orchard is welcome.',{'Orchard fruit':2},6];
   if(type===1){
+   if(weekday===2&&soilCare.premium()){
+    const crop=seeds[[0,1,2,7][seasonIndex()]];
+    return ['Gold '+crop.name.toLowerCase()+' special','Our chef wants the very best! Reach 85 nutrients and pull any weeds before you pick.',{['Gold '+crop.name]:2},crop.days+2]
+   }
    if(i%8===5&&ranch.ids().some(id=>ranch.breed(id)==='pig'&&ranch.adult(id)))
     return ['Truffle supper','Our chef wants to finish a new pasta dish with shaved truffles.',{Truffle:1},3];
    if(i%9===6)return ['Honey cakes','Our new cakes need a little sweetness. Try the hives at Honey Meadow.',{Honey:1,Egg:2},3];
-   if(seasonIndex()===1&&weekday===2)return ['Summer dressing','We’re whisking up a dressing with oil from the windmill.',{'Sunflower oil':1},7]
+   if(seasonIndex()===1&&weekday===(soilCare.premium()?3:2))return ['Summer dressing','We’re whisking up a dressing with oil from the windmill.',{'Sunflower oil':1},7]
   }
  }
  function make(type){
@@ -81,14 +85,17 @@ const deliveries=(()=>{
   const lines=Object.entries(needs).map(([key,n],j)=>({key,n:n+(bigger&&!j?1:0)}));
   // Quote at least the best eligible grade, including the market's three coins.
   const value=lines.reduce((sum,l)=>sum+l.n*Math.max(...sources(l.key).map(x=>x.price)),0);
-  const pay=value+6+type*2+rank()[3];
+  const premium=lines.some(l=>l.key.startsWith('Gold '));
+  const pay=value+6+type*2+rank()[3]+(premium?20:0);
   return {id:day+'-'+type,to,type,title,story,lines,posted:day,due:day+nights,pay,
-   bonus:Math.ceil(pay/4),rep:[2,4,3][type]+(bigger?1:0),premium:rank()[3],box:[]}
+   bonus:Math.ceil(pay/4),rep:[2,4,3][type]+(bigger?1:0)+(premium?2:0),premium:rank()[3],box:[]}
  }
  const base={Milk:'cow',Wool:'sheep',Egg:'hen'};
  function sources(key){
   const crop=seeds.findIndex(s=>s.name===key);
-  if(crop>=0)return [{key,bin:farm.goods,slot:crop,price:seeds[crop].price+3}];
+  if(crop>=0)return soilCare.stacks(crop).map(([bin,slot,name])=>({
+   key:name,bin,slot,price:(bin===farm.goods?seeds[crop]:extras[name]).price+3
+  }));
   const names=key==='Orchard fruit'?orchardKinds.map(f=>f[0]):
    key==='Truffle'?['Truffle','Silver Truffle','Gold Truffle']:
    key==='Preserves'?Object.keys(extras).filter(k=>k.endsWith(' preserves')):
@@ -289,6 +296,7 @@ const deliveries=(()=>{
   el(content,'div','dlBanner '+palettes[t.type],icon(c.icon)+'<div><b>'+t.title+'</b><small>'+c.type+' · '+when(t)+' by bedtime</small></div>');
   if(message)hint(message);
   note('“'+t.story+'”');
+  if(t.lines.some(l=>l.key.startsWith('Gold ')))hint('Gold order · Includes 20 extra coins and 2 extra reputation!');
   for(const l of rows)el(content,'div','dlIngredient'+(l.left?'':' enough'),icon(itemArt(l.key))+'<span><b>'+l.key+'</b><small>'+l.stored+' packed · '+(l.n-l.left-l.stored)+' available</small></span><strong>'+(l.n-l.left)+' / '+l.n+'</strong>');
   const extras=t.premium?' (includes '+t.premium+' rank bonus)':'';
   el(content,'div','dlBreakdown','<div>Payment'+extras+'<b>'+t.pay+' coins</b></div>'+
@@ -323,6 +331,7 @@ const deliveries=(()=>{
   btn(content,'dlBack','Yes, cancel order',()=>cancel(t))
  }
  function sourceLink(key){
+  if(key.startsWith('Gold '))return option('earth','Soil health','Grow with 85 nutrients and no weeds',()=>soilCare.book());
   if(key==='Orchard fruit')return option('apple','West Orchard','Mix any fruit from your trees',()=>goTo('orchard'));
   if(key==='Honey')return option('honeyJar','Honey Meadow','Collect honey here or at a farm hive',()=>goTo('trail2'));
   if(key==='Truffle')return option('pig','Truffle hunt','Look for truffles with a pig',()=>ranch.book());

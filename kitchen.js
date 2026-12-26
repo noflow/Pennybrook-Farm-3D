@@ -53,8 +53,8 @@ const dishes=[
  extras[name]={icon:key,price:price-3};return {name,cost,price,color,verb,key,teacher}
 });
 farm.cooked??={};farm.fullHarvests??=0;
-const foodCount=k=>{const f=foodBins[k];return ((f.bin||farm.crate)[f.key]||0)+((k==='Milk'||k==='Egg')?ranch.substitutes(k):0)};
-const pantryCount=k=>(farm.pantry[k]||0)+((k==='Milk'||k==='Egg')?ranch.substitutes(k,farm.pantry):0);
+const foodCount=k=>{const f=foodBins[k];if(f.bin===farm.goods)return soilCare.count(f.key);return ((f.bin||farm.crate)[f.key]||0)+((k==='Milk'||k==='Egg')?ranch.substitutes(k):0)};
+const pantryCount=k=>foodBins[k]?.bin===farm.goods?soilCare.count(foodBins[k].key,true):(farm.pantry[k]||0)+((k==='Milk'||k==='Egg')?ranch.substitutes(k,farm.pantry):0);
 const kitchenCount=k=>foodCount(k)+(pantryOpen()?pantryCount(k):0);
 const recipeKnown=d=>d.cost.Honey?!!farm.apiary?.jars:d.teacher==null||farm.friends[d.teacher]?.chapter===3;
 const readyDish=d=>recipeKnown(d)&&Object.entries(d.cost).every(([k,n])=>kitchenCount(k)>=n);
@@ -62,7 +62,9 @@ const cookCount=()=>dishes.filter(readyDish).length;
 const mealCount=()=>dishes.reduce((n,d)=>n+(farm.crate[d.name]||0),0);
 function changeFood(k,delta){
  if(delta<0&&(k==='Milk'||k==='Egg'))return ranch.useFood(k,-delta);
- const f=foodBins[k],bin=f.bin||farm.crate;bin[f.key]=(bin[f.key]||0)+delta
+ const f=foodBins[k],bin=f.bin||farm.crate;
+ if(delta<0&&bin===farm.goods)return soilCare.use(f.key,-delta);
+ bin[f.key]=(bin[f.key]||0)+delta
 }
 function inReach(kind){
  return room?.id==='home'&&places.some(p=>p.kind===kind&&nearby(p))
@@ -136,7 +138,7 @@ function prepareDish(d){
   if(!inReach('stove')||!readyDish(d))return kitchenPanel();
   for(const [id,n] of Object.entries(d.cost)){
    const take=Math.min(n,foodCount(id));changeFood(id,-take);
-   if(n>take){if(id==='Milk'||id==='Egg')ranch.useFood(id,n-take,true);else farm.pantry[id]-=n-take}
+   if(n>take){if(id==='Milk'||id==='Egg')ranch.useFood(id,n-take,true);else if(foodBins[id].bin===farm.goods)soilCare.use(foodBins[id].key,n-take,true);else farm.pantry[id]-=n-take}
   }
   pack(d.name);farm.cooked[d.name]=(farm.cooked[d.name]||0)+1;saveFarm();
   dialog('Ready to serve!',d.key,'kit kitchen');
@@ -179,7 +181,7 @@ function pantryRows(inKitchen){
   else option('chest','Craft a pantry chest','Save ingredients for cooking',()=>recipePage('chest'));
   return
  }
- note('Store ingredients to protect them from Sell all. Recipes use your bag first, then your pantry. Milk and eggs keep their grade.');
+ note('Store ingredients to protect them from Sell all. Recipes use your bag first, then your pantry. Crops, milk and eggs keep their grade.');
  let shown=0;
  for(const k in foodBins){
   const n=foodCount(k),saved=pantryCount(k);if(!n&&!saved)continue;
@@ -193,6 +195,7 @@ function pantryRows(inKitchen){
     if(!b.isConnected||!pantryOpen()||!(put?foodCount(k):pantryCount(k)))return;
     const delta=put?1:-1,scroll=panel.scrollTop;
     if(k==='Milk'||k==='Egg')ranch.useFood(k,1,!put,true);
+    else if(foodBins[k].bin===farm.goods)soilCare.use(foodBins[k].key,1,!put,true);
     else{changeFood(k,-delta);farm.pantry[k]=pantryCount(k)+delta}
     saveFarm();
     if(inKitchen)kitchenPanel('pantry');else pantryPanel();panel.scrollTop=scroll

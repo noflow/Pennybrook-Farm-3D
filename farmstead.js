@@ -4,7 +4,7 @@
 const farmstead=(()=>{
  const red=0xc73826,scarlet=0xec5534,trim=0xffefbf,wood=0x985135,pale=0xd89650,slate=0x304b60,
   jade=0x147668,gold=0xffbe38,iron=0x759199;
- const bay={plow:7,tractor:14,drill:21,header:28,mower:35,baler:42,trailer:49};
+ const bay={plow:7,tractor:14,drill:21,header:28,mower:35,baler:42,trailer:49,spreader:56};
  const stops={barn:[-11,-29],shed:[14,-32],cow:[-25,-29],sheep:[-25,-42],hen:[0,-29.8]};
  const animalYard={cow:[-25,-34.1,4.59,4.06],sheep:[-25,-46.1,4.66,4.12],hen:[0,-34.9,2.42,3.21]};
  function buildRanch(a,model){
@@ -14,7 +14,7 @@ const farmstead=(()=>{
   };
   // Gravel paths and the dirt apron in front of the equipment bays.
   strip(g,0xe6b675,3,.009,-26,112,.018,3.7);
-  strip(g,0xd4a068,28,.015,-35.7,48.9,.031,16.3);
+  strip(g,0xd4a068,31.5,.015,-35.7,55.9,.031,16.3);
   strip(g,0xe4b876,-11,.014,-34,5,.03,13.5);
   for(let k=-1;k<=1;k+=2){
    strip(g,0xffda93,14+k*.98,.043,-34,.46,.012,14.2);
@@ -73,6 +73,26 @@ const farmstead=(()=>{
    tube(g,red,x,8.19,-50,.26,1.66,1.54,16);
    for(let y of [1.2,4.1,6.9])tube(g,trim,x,y,-50,1.59,1.59,.108,16)
   }
+  // Slatted compost bin opposite the hay platform.
+  const bin=group(g,-6.53,0,-34);
+  for(const side of [-1,1]){
+   for(const x of [-1.42,1.42]){
+    strip(bin,wood,x,.774,side*1.19,.194,1.56,.194);
+    strip(bin,trim,x,1.53,side*1.19,.233,.157,.233)
+   }
+   for(let j=0;j<4;j++){
+    strip(bin,j%2?0xc27b3a:pale,0,.214+j*.31,side*1.19,2.77,.251,.116);
+    strip(bin,j%2?0xc27b3a:pale,side*1.42,.214+j*.31,0,.116,.251,2.26)
+   }
+  }
+  strip(bin,jade,0,.759,1.29,1.43,.807,.105);
+  for(let side of [-1,1])strip(bin,0xbbe477,side*.162,.78,1.364,.233,.487,.047,-side*.72);
+  rod(bin,wood,[1.522,.52,.791],[1.94,2.737,.783],.065);
+  strip(bin,slate,1.536,.341,.791,.572,.596,.133,-.22);
+  const pile=group(a.scene,-6.53,0,-34);
+  oval(pile,0x693e28,0,1.02,0,2.862,1.158,2.28);
+  for(let j=0;j<29;j++)gem(pile,[0x805431,0x9a622c,0xa7bc54,0xdd9936][j%4],Math.sin(4*j)*1.107,1.504+Math.cos(9*j)*.147,Math.sin(7*j)*.78,.386,.215,.297);
+  bake(pile,false);a.batched.push(pile);
   // Open shed. The roof lifts out of the camera's sightline at the bay.
   for(let x of Object.values(bay)){
    strip(g,0xd2bb90,x,.046,-43,6.94,.087,7.95);
@@ -88,7 +108,7 @@ const farmstead=(()=>{
    for(let i=0;i<(x-7)/7+1;i++)oval(g,trim,x+(i-(x-7)/14)*.279,4.4,-38.963,.184,.198,.065);
    strip(g,0xfdd982,x,4.12,-39.42,1.8,.113,.51)
   }
-  for(let x of [3.5,10.5,17.5,24.5,31.5,38.5,45.5,52.5]){
+  for(let x of [3.5,10.5,17.5,24.5,31.5,38.5,45.5,52.5,59.5]){
    for(let z of [-46.84,-39.39]){
     strip(g,wood,x,2.46,z,.328,4.91,.356);
     strip(g,slate,x,.428,z,.396,.856,.43);
@@ -96,13 +116,13 @@ const farmstead=(()=>{
    }
    strip(g,wood,x,4.72,-43,.31,.34,7.72)
   }
-  strip(g,wood,28,4.517,-39.36,49.4,.697,.386);
+  strip(g,wood,31.5,4.517,-39.36,56.4,.697,.386);
   for(let s of [-1,1]){
-   strip(roof,slate,28,5.53,-43.1+s*2.21,50.51,.27,4.69).rotation.x=s*.29;
-   for(let j=0;j<65;j++)strip(roof,0x536b7b,j*.78+3,5.68,-43.1+s*2.21,.099,.086,4.71).rotation.x=s*.29;
-   strip(roof,trim,28,4.87,-43.1+s*4.46,50.51,.294,.188)
+   strip(roof,slate,31.5,5.53,-43.1+s*2.21,57.51,.27,4.69).rotation.x=s*.29;
+   for(let j=0;j<74;j++)strip(roof,0x536b7b,j*.78+3,5.68,-43.1+s*2.21,.099,.086,4.71).rotation.x=s*.29;
+   strip(roof,trim,31.5,4.87,-43.1+s*4.46,57.51,.294,.188)
   }
-  strip(roof,jade,28,6.307,-43.1,50.64,.25,.282);
+  strip(roof,jade,31.5,6.307,-43.1,57.64,.25,.282);
   for(let x of [4.58,51.25])for(let z of [-45,-44]){
    tube(g,0x257c8a,x,.68,z,.447,.447,1.23,12);
    for(let y of [.26,.96,1.24])tube(g,slate,x,y,z,.475,.475,.069)
@@ -172,7 +192,7 @@ const farmstead=(()=>{
   }
   for(let i=0;i<6;i++)strip(g,pale,1.52,.52-i*.071,-37.7+i*.186,.811,.167,.199);
   // Lamps and a low pool of warm light along the lane after dusk.
-  for(let x of [-16.32,-5.68,3.51,10.5,17.5,24.5,31.5,38.5,45.5,52.5]){
+  for(let x of [-16.32,-5.68,3.51,10.5,17.5,24.5,31.5,38.5,45.5,52.5,59.5]){
    const z=x<0?-39.17:-38.94;
    strip(g,slate,x,3.51,z,.418,.131,.382);
    strip(g,0xffdb78,x,3.202,z,.253,.473,.248);
@@ -184,7 +204,7 @@ const farmstead=(()=>{
    for(let j=0;j<3;j++)tube(g,[0x226355,0x32825c,0x66a654][j],x,2.1+j*1.97,-56,.07,2.76-.55*j,5.7,8)
   }
   bake(g,false);bake(roof,false);a.batched.push(g,roof);
-  return {gates,racks,roof,troughs,animals:herd(a)}
+  return {gates,racks,roof,troughs,pile,animals:herd(a)}
  }
  // Reuse the actual animals and gait rigs, without registering a second set
  // of touch targets or producing a second daily supply of milk, eggs or wool.
@@ -271,7 +291,8 @@ const farmstead=(()=>{
   }
  }
  function animate(a,dt){
-  const {gates,roof}=a.ranch;
+  const {gates,roof,pile}=a.ranch;
+  pile.scale.y=soilCare.binReady()?1.08:farm.soil.batch ? .92 : .44;
   for(const water of a.ranch.troughs)water.visible=ranch.watered();
   for(let gate of gates){
    const open=!a.driving&&dist(gate,a.p)<3.55;
@@ -294,9 +315,9 @@ const farmstead=(()=>{
   if(z>=-26.85)return [x,z];
   if(x< -32.1&&p.z>=-27.25)return [x,-26.85];
   if(driving){
-   if(x<7.23||x>49.06){
+   if(x<7.23||x>56){
     if(p.z>=-26.85)return [x,-26.85];
-    x=clamp(x,7.23,49.06)
+    x=clamp(x,7.23,56)
    }
    return [x,Math.max(z,parking?-42:-35.54)]
   }
@@ -311,13 +332,16 @@ const farmstead=(()=>{
   if(x< -17.55){
    if(Math.abs(x+25)>1.41)z=p.z< -40?Math.min(z,-40.47):Math.max(z,-39.53)
   }else z=Math.max(z,x< -4.38?-38.22:x<4.4?-36.8:-38.12);
-  if(p.x>4.4&&x>52.14)z=Math.max(z,-30.3);
+  if(x> -8.42&&x< -4.4&&z< -32.23&&z> -35.86){
+   if(p.x<=-8.42)x=-8.42;else z=p.z<=-35.86?-35.86:-32.23
+  }
   if(x> -17.55&&x< -12.86&&z< -30.74&&z> -35.66){
    if(p.x>=-12.86)x=-12.86;else z=p.z<=-35.66?-35.66:-30.74
   }
   return [x,z]
  }
  function hit(a,ray){
+  if(a.p.z< -17&&ray.ray.intersectsBox(new T.Box3().setFromCenterAndSize(V(-6.53,.883,-34),V(3.19,1.86,2.58))))return 'compost';
   if(herdGroup.visible&&a.p.z< -17){
    let first=Infinity,found;
    for(const [id,{rig,radius}] of Object.entries(a.ranch.animals)){
@@ -331,7 +355,7 @@ const farmstead=(()=>{
   const wall=ray.ray.intersectPlane(new T.Plane(V(0,0,1),39.9),V());
   if(wall&&wall.y>=0&&a.p.z< -13){
    if(wall.x> -17.36&&wall.x< -4.72&&wall.y<9.9)return 'barn';
-   if(wall.x>3.28&&wall.x<52.87&&wall.y<6.6)return 'shed'
+   if(wall.x>3.28&&wall.x<59.87&&wall.y<6.6)return 'shed'
   }
  }
  return {ranch:buildRanch,animate,sync,limit,site,hit,stops,bay}

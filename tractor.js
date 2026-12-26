@@ -7,9 +7,10 @@ const machinery=(()=>{
   tractor:['Rowan tractor',180,'Steer around Broad Acres. Attachments sold separately.'],
   plow:['Plow',25,'Cut furrows in empty soil for the seed drill.'],
   drill:['Seed drill',45,'Plant one seed per plowed plot. Choose seeds from your bag.'],
-  header:['Harvester',75,'Pick all ripe crops. Younger plants keep growing.']
+  header:['Harvester',75,'Pick all ripe crops. Younger plants keep growing.'],
+  spreader:['Spreader',55,'Spread compost or fertilizer across a field. One portion adds 40 nutrients per plot.']
  };
- const crops=['plow','drill','header'],hay=haymaking,tools=[...crops,...hay.tools];
+ const basics=['plow','drill','header'],crops=[...basics,'spreader'],hay=haymaking,tools=[...crops,...hay.tools];
  Object.assign(gear,hay.gear);
  const toolbar=f=>f.hay?hay.tools:crops;
  const owned=id=>!!kit[id];
@@ -31,7 +32,7 @@ const machinery=(()=>{
  const center=i=>1.6-4.8*Math.floor((i<gardenSize?i%6:(i-gardenSize)%12)/3);
  function sow(i,id){
   if(plantAt(i)||!(farm.stock[id]>0))return;
-  farm.stock[id]--;delete kit.plowed[i];
+  farm.stock[id]--;delete kit.plowed[i];soilCare.sow(i,id);
   beds(i)[slot(i)]={id,age:0,wet:wetDay(farm.day)}
  }
  function morning(){
@@ -63,7 +64,7 @@ const machinery=(()=>{
   travel({...places.find(s=>s.kind==='tools'),homeTask:{tractor:true}},true)
  }
  function shopLink(){
-  option('tractor','Tractors & attachments',kit.tractor?'Rowan tractor owned  ·  '+tools.filter(owned).length+' of 6 attachments':'Rowan tractor  ·  180 coins',dealer)
+  option('tractor','Tractors & attachments',kit.tractor?'Rowan tractor owned  ·  '+tools.filter(owned).length+' of 7 attachments':'Rowan tractor  ·  180 coins',dealer)
  }
  function fieldLink(){
   const n=kit.long.filter(ready).length;
@@ -75,7 +76,7 @@ const machinery=(()=>{
   if(room?.id!=='tools')return dealer();
   dialog('Copper Tools','tractor','farmBook');
   const total=tools.filter(owned).length;
-  note(farm.coins+' coins  ·  '+(message||(kit.tractor?total+' of 6 attachments owned':'Buy a tractor first, then choose your tools.')));
+  note(farm.coins+' coins  ·  '+(message||(kit.tractor?total+' of 7 attachments owned':'Buy a tractor first, then choose your tools.')));
   preview(kit.tool||'plow');
   for(const [id,[name,cost,detail]] of Object.entries(gear)){
    const locked=id!=='tractor'&&!kit.tractor;
@@ -164,6 +165,17 @@ const machinery=(()=>{
      rod(blade,steel,[-.058,0,0],[.058,0,0],.273,10);
      rod(blade,ink,[-.077,0,0],[.077,0,0],.101,10)
     }
+   }else if(id==='spreader'){
+    for(let side of [-1,1]){
+     const x=side*1.38;
+     tube(p,0x145452,x,.735,0,.553,.345,.44,10);
+     tube(p,0x2faaa3,x,1.153,0,1.053,.54,.574,10);
+     tube(p,gold,x,1.438,0,1.083,1.083,.093,10);
+     tube(p,0x764429,x,1.499,0,.99,.99,.043,10);
+     for(let i=0;i<11;i++)gem(p,i%2?0xae7341:0x915534,x+.56*Math.sin(i*1.9),1.513,.52*Math.cos(i*1.9),.45,.219,.421);
+     tube(p,ink,x,.44,0,.098,.098,.28,8);
+     box(p,cream,x,1.28,-.891,.4,.188,.061)
+    }
    }else if(id==='drill'){
     for(let i=-1;i<=1;i++){
      let x=i*1.912;
@@ -189,9 +201,15 @@ const machinery=(()=>{
    for(let x of [-2.69,0,2.69])box(g,black,x,.191,0,.076,.378,.065)
   }
   bake(reel,false);
+  const spinners=[-1,1].map(side=>{
+   const r=group(implementsById.spreader,side*1.38,.317,0);
+   tube(r,steel,0,0,0,.881,.881,.067,12);
+   for(let j=0;j<3;j++){const arm=group(r);arm.rotation.y=j*pi/3;box(arm,gold,0,.067,0,1.65,.115,.076)}
+   bake(r,false);return r
+  });
   function attach(id){for(let key of tools)implementsById[key].visible=key===id}
   const rig=hay.machines(root,implementsById);
-  return model={root,wheels,implementsById,reel,attach,hay:rig}
+  return model={root,wheels,implementsById,reel,spinners,attach,hay:rig}
  }
  function preview(id){
   const photo=document.createElement('canvas');photo.width=760;photo.height=236;photo.className='acresPreview';
@@ -248,9 +266,9 @@ const machinery=(()=>{
    if(i%4===0)oval(g,cream,x,15+i%9,z-4,17,3,5,8)
   }
   // Wind pump at the end of the grazing lane.
-  tube(g,cream,56,4,-42,.81,1.67,8,9);
-  tube(g,red,56,8.69,-42,.08,1.19,1.49,9);
-  a.mill=group(land,56,7.7,-40.66);
+  tube(g,cream,64,4,-42,.81,1.67,8,9);
+  tube(g,red,64,8.69,-42,.08,1.19,1.49,9);
+  a.mill=group(land,64,7.7,-40.66);
   for(let i=0;i<4;i++){
    const blade=group(a.mill);blade.rotation.z=pi*i/2;
    box(blade,wood,0,2,0,.18,4,.24);
@@ -294,7 +312,7 @@ const machinery=(()=>{
  }
  function redraw(i){
   const a=area,b=plantAt(i),wet=b?.wet,prepared=tilled(i);
-  const key=b?b.id+'-'+b.age+'-'+wet:prepared?'rows':'empty';
+  const key=(b?b.id+'-'+b.age+'-'+wet:prepared?'rows':'empty')+'-'+soilCare.tier(i)+'-'+soilCare.weeds(i);
   if(!a.tiles.has(key)){
    const p=group(null),soil=wet?0x683e2d:prepared?0x9d502b:0xb56e40;
    box(p,soil,0,.095,0,1.977,.064,4.737);
@@ -307,6 +325,7 @@ const machinery=(()=>{
     }
     if(ready(b))for(let s of [-1,1])box(p,brass,s*.904,.179,0,.072,.052,4.51)
    }
+   soilCare.decorate(p,i,true);
    bake(p,false);a.tiles.set(key,p.children[0])
   }
   a.cells[i]?.removeFromParent();
@@ -332,7 +351,8 @@ const machinery=(()=>{
   if(f.hay)return hay.status(f);
   let plants=f.ids.map(plantAt),ripe=plants.filter(ready).length,thirst=plants.filter(dry).length,
    empty=plants.filter(b=>!b).length,prepared=f.ids.filter(tilled).length;
-  return [ripe&&ripe+' ripe',thirst&&thirst+' dry',prepared&&prepared+' plowed',empty>prepared&&(empty-prepared)+' empty',
+  const weeds=f.ids.filter(soilCare.weeds).length;
+  return [weeds&&weeds+' weedy',ripe&&ripe+' ripe',thirst&&thirst+' dry',prepared&&prepared+' plowed',empty>prepared&&(empty-prepared)+' empty',
    f.count>empty+ripe+thirst&&(f.count-empty-ripe-thirst)+' growing'].filter(Boolean).join(' · ')
  }
  // A guided trip always goes through the wide lane before entering a gate.
@@ -346,6 +366,7 @@ const machinery=(()=>{
   hayLink();
   option('tractor','Equipment shed',!kit.tractor?'Browse equipment at Copper Tools':(kit.parked?'Tractor parked':'Tractor out')+'  ·  '+tools.filter(k=>kit[k]&&kit.tool!==k).length+' tools stored',()=>journey('shed'));
   if(kit.tractor&&!kit.parked)option('tractor','Park tractor','Drive into the shed and store the attachment',park);
+  soilCare.compostLink();
   option('barn','Sunny Barn','Visit the stalls  ·  '+ranch.choreText(),()=>journey('barn'));
   option('cow','My herd',ranch.space()+' · Care & nursery',()=>ranch.book());
   for(const id of produce)option(id,sites[id],ranch.pens()[id].map(i=>farm.pals[i].name).join(', ')+(nighttime()?' · In the barn':''),()=>journey(id));
@@ -535,6 +556,7 @@ const machinery=(()=>{
   if(a.job||a.trip)return;
   halt();dialog('Broad Acres','sprout','farmBook');
   note(dateOf(farm.day)+'  ·  '+formatTime()+'  ·  '+farm.coins+' coins  ·  '+(farm.beds.length+kit.long.length)+' / 48 plots');
+  option('earth','Soil health',soilCare.summary(),()=>soilCare.book(a.field.hay?sections[0]:a.field)).classList.add('acresLink');
   option('barn','Farmstead','Equipment shed, Sunny Barn and pastures',farmMenu);
   hayLink();
   for(const f of sections){
@@ -544,7 +566,7 @@ const machinery=(()=>{
    }else if(f.first<gardenSize){
     if(f.first===farm.beds.length)option('coin',f.name+'  ·  '+fields[f.first/6].price+' coins','Return to the garden to add 6 plots',()=>{leave();fieldPanel()})
    }else if(f.first===gardenSize+kit.long.length){
-    const need=!kit.tractor||!crops.every(owned)?'Tractor & all 3 crop tools required':farm.level!==2?'Install irrigation at Copper Tools':'';
+    const need=!kit.tractor||!basics.every(owned)?'Tractor, plow, drill & harvester required':farm.level!==2?'Install irrigation at Copper Tools':'';
     option('coin',f.name+'  ·  '+f.price+' coins','12 new plots  ·  '+(need||'View land'),()=>{
      dialog(f.name,'sprout','farmBook');
      note('These 12 irrigated plots are in Broad Acres. Use your tractor to grow crops here.');
@@ -572,6 +594,7 @@ const machinery=(()=>{
  }
  function available(f,id){
   if(f.hay)return hay.available(f,id);
+  if(id==='spreader')return f.ids.filter(soilCare.canFeed).slice(0,soilCare.stock(kit.mix)||0);
   const ok=i=>id==='plow'?!plantAt(i)&&!tilled(i):id==='drill'?tilled(i):id==='header'?ready(plantAt(i)):false;
   return f.ids.filter(ok).slice(0,id==='drill'?farm.stock[kit.seed]:f.count)
  }
@@ -593,7 +616,7 @@ const machinery=(()=>{
    let el=button(k);
    el.hidden=!toolbar(f).includes(k);
    el.setAttribute('aria-pressed',k===id);
-   el.querySelector('span').textContent=k==='drill'&&k===id?seeds[kit.seed].name+' ×'+farm.stock[kit.seed]:gear[k][0];
+   el.querySelector('span').textContent=k==='drill'&&k===id?seeds[kit.seed].name+' ×'+farm.stock[kit.seed]:k==='spreader'&&k===id?(kit.mix==='compost'?'Compost':kit.mix?'Fertilizer':'Spreader'):gear[k][0];
    el.setAttribute('aria-label',gear[k][0]+(owned(k)?'':' at Copper Tools'));
    el.classList.toggle('unowned',!owned(k))
   }
@@ -601,8 +624,8 @@ const machinery=(()=>{
   btn.classList.toggle('stop',locked);
   btn.classList.toggle('idle',!locked&&driving&&!!id&&!count);
   btn.innerHTML=locked?'Stop':!kit.tractor||!id?icon('tractor')+' Shop':!driving?'Fields & land':
-    count?({plow:'Plow',drill:'Plant',header:'Harvest'})[id]+' '+count:
-    id==='drill'&&!farm.stock[kit.seed]?'Pick seeds':({plow:'No bare soil',drill:'No furrows',header:'None ripe'})[id];
+    count?({plow:'Plow',drill:'Plant',header:'Harvest',spreader:'Spread'})[id]+' '+count:
+    id==='drill'&&!farm.stock[kit.seed]?'Pick seeds':({plow:'No bare soil',drill:'No furrows',header:'None ripe',spreader:'Load'})[id];
   if(kit.tractor)model.attach(id);
   farmstead.sync(area);hay.sync(area,kit.tractor?model:null);
   if(site||trip){
@@ -620,6 +643,20 @@ const machinery=(()=>{
   paintHay(area,btn,locked);
   for(const [field,frame] of area.frames)frame.visible=field===f
  }
+ function loadSpreader(){
+  halt();dialog('Fill the spreader','spreader','farmBook');
+  const f=area.field,n=f.hay?0:f.ids.filter(soilCare.canFeed).length;
+  note(f.name+' · '+n+' plots can use more nutrients. The spreader skips ripe crops and plots at 85 or above.');
+  for(const k of ['compost','fertilizer']){
+   const have=soilCare.stock(k),qty=Math.min(n,have);
+   option(k,soilCare.kind(k)+' × '+have,qty?'Feed '+qty+(qty===1?' plot':' plots')+' · +40 each':have?'Choose a field with hungry soil':'None in store',()=>{
+    kit.mix=k;closePanel();paint();saveFarm();notice('Tap Spread to use '+qty+' portions of '+k+'.')
+   },!qty)
+  }
+  option('earth','Soil health','Inspect your plots and pull weeds',()=>soilCare.book(f.hay?sections[0]:f));
+  soilCare.compostLink();
+  option('fertilizer','Clover Seeds','Leave Broad Acres to buy fertilizer',()=>{leave();goTo('seeds')})
+ }
  function choose(id){
   if(!area||area.job||area.trip||area.unloading||kit.parked)return;
   halt();
@@ -629,6 +666,7 @@ const machinery=(()=>{
   }
   kit.tool=id;paint();saveFarm();
   if(hay.tools.includes(id))return notice(area.field.hay?gear[id][2]:'Open the field menu to visit the hay meadows.');
+  if(id==='spreader')return loadSpreader();
   if(id!=='drill')return notice(gear[id][2]);
   dialog('Fill the seed drill','drill','farmBook');
   const ids=area.field.hay?[]:area.field.ids.filter(tilled);
@@ -661,6 +699,7 @@ const machinery=(()=>{
   if(!id)return crops.some(owned)?notice('Tap a tool to attach it.'):dealer();
   const ids=available(f,id);
   if(!ids.length){
+   if(id==='spreader')return loadSpreader();
    if(id==='drill'&&!farm.stock[kit.seed])return choose('drill');
    return notice({plow:'Choose the seed drill to plant or the harvester to pick ripe crops.',drill:'Plow some empty plots first.',header:'No ripe crops here yet. Water and sleep to grow them.'}[id])
   }
@@ -682,7 +721,12 @@ const machinery=(()=>{
    }
    if(j.id==='plow')kit.plowed[i]=true;
    else if(j.id==='drill')sow(i,j.seed);
-   else j.items+=husbandry.collect(i,true,beds(i),slot(i)).amount;
+   else if(j.id==='spreader'){if(!soilCare.feed(i,kit.mix))continue}
+   else{
+    const picked=husbandry.collect(i,true,beds(i),slot(i));
+    j.items+=picked.amount;
+    j[picked.quality]=(j[picked.quality]||0)+picked.amount
+   }
    if(i<gardenSize)drawBed(i);
    redraw(i);j.done++
   }
@@ -696,7 +740,8 @@ const machinery=(()=>{
    const message=j.id==='mower'?'Mowed '+j.done+' · Next, fit the baler':j.id==='baler'?'Tied '+hay.words(j.done)+' · Fit the trailer':'Loaded '+hay.load()+'/4 · Haul to Sunny Barn';
    return notice(message+(canSave?'':' · Save unavailable'),4)
   }
-  const reward=j.id==='header'?'Picked '+j.items+' crops':j.id==='plow'?'Plowed '+j.done+' plots':'Planted '+j.done+' × '+seeds[j.seed].name;
+  const reward=j.id==='spreader'?'Fed '+j.done+' plots · '+soilCare.stock(kit.mix)+' '+kit.mix+' left':
+   j.id==='header'?'Picked '+j.items+' crops'+(j.Gold?' · '+j.Gold+' gold':'')+(j.Silver?' · '+j.Silver+' silver':''):j.id==='plow'?'Plowed '+j.done+' plots':'Planted '+j.done+' × '+seeds[j.seed].name;
   const next=j.id==='plow'&&kit.drill?' · Choose Seed drill':j.id==='drill'?wetDay(farm.day)?' · Sleep to grow':' · Water at the farm':'';
   notice((stop?'Stopped · ':'')+reward+(canSave?stop?'':next:' · Save unavailable'))
  }
@@ -747,7 +792,15 @@ const machinery=(()=>{
  };
  button('Stick').onpointermove=e=>{if(area?.stick?.id===e.pointerId)steer(e)};
  button('Stick').onlostpointercapture=e=>{if(area?.stick?.id===e.pointerId)halt()};
+ // Finish the tap before showing the bin so a touch cannot also press
+ // a button inside the newly opened dialog.
+ let binTap=false;
+ ui.onclick=e=>{
+  if(!binTap||e.target!==ui||!area||panel.open)return;
+  binTap=false;soilCare.bin()
+ };
  ui.onpointerdown=e=>{
+  binTap=false;
   if(!area||area.job||area.trip||area.unloading||e.target!==ui||area.stick)return;
   const ray=new T.Raycaster();
   ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-2*e.clientY/innerHeight},area.camera);
@@ -755,6 +808,7 @@ const machinery=(()=>{
   if(hit){
    if(hit==='barn'&&atLoft(area)&&hay.load())return unload();
    if(hit==='barn'||hit==='shed')return area.site===hit?siteAction(hit):journey(hit);
+   if(hit==='compost'){halt();binTap=true;return}
    if(hit==='trough'){halt();return ranch.book('care')}
    if(!nighttime()){halt();sound.motor(null);return ranch.animal(hit)}
   }
@@ -792,7 +846,7 @@ const machinery=(()=>{
   if(k==='escape')return area.job?finish(true):area.trip?stopTrip():leave();
   if(area.job||area.trip)return;
   if(k==='m')button('Map').click();if(k==='h')ride();
-  if(area.driving&&!area.site&&['1','2','3'].includes(k))choose(toolbar(area.field)[+k-1])
+  if(area.driving&&!area.site&&['1','2','3','4'].includes(k)&&toolbar(area.field)[+k-1])choose(toolbar(area.field)[+k-1])
  });
  addEventListener('keyup',e=>moveKeys.delete(e.key.toLowerCase()));
  addEventListener('blur',()=>{if(area&&!area.job&&!area.trip)halt()});
@@ -862,6 +916,7 @@ const machinery=(()=>{
    if(kit.tool){
     const tool=m.implementsById[kit.tool];
     tool.position.y=mix(tool.position.y,(a.job?.working||kit.tool==='trailer'||kit.tool==='baler')?.011:.27,1-Math.exp(-dt*10));
+    if(a.job?.working&&kit.tool==='spreader')for(let n=0;n<2;n++)m.spinners[n].rotation.y+=(n?1:-1)*dt*12;
     if(a.job?.working&&kit.tool==='header')m.reel.rotation.x+=dt*9
    }
    hay.animate(a,m,dt,speed);
@@ -882,8 +937,10 @@ const machinery=(()=>{
    const d=a.dust[i],u=(a.time*1.67+i*.379)%1;
    d.visible=!!a.job?.working&&speed>0&&!quietMotion.matches;
    if(d.visible){
-    d.position.set(p.x+Math.sin(i*7)*2.58,height+.16+Math.sin(u*pi)*.7,p.z-a.job.direction*(2.24+u*1.29));
-    d.scale.setScalar((1-u)*.27)
+    const spreading=a.job.id==='spreader';
+    if(spreading)d.position.set(p.x+(i%2?1:-1)*(1.38+u*Math.cos(i*3.73)*1.47),height+.31+Math.sin(u*pi)*.49,p.z-a.job.direction*(2.24+u*1.476));
+    else d.position.set(p.x+Math.sin(i*7)*2.58,height+.16+Math.sin(u*pi)*.7,p.z-a.job.direction*(2.24+u*1.29));
+    d.scale.setScalar(spreading?.144:(1-u)*.27)
    }
   }
   const lens=a.camera,aspect=innerWidth/innerHeight;
@@ -968,5 +1025,6 @@ const machinery=(()=>{
   active=places.find(s=>s.kind==='fields'&&nearby(s))||null;
   dirty=true;view(.016);saveFarm()
  }
- return {hayMenu,journey,leave,pet,shopLink,fieldLink,showroom,visit,enter,tick,tilled,sow,morning,get active(){return !!area}}
+ function soilChanged(i){if(area&&area.fieldOf[i]){redraw(i);paint()}}
+ return {sections,soilChanged,hayMenu,journey,leave,pet,shopLink,fieldLink,showroom,visit,enter,tick,tilled,sow,morning,get active(){return !!area}}
 })();

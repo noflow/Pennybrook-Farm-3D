@@ -63,7 +63,7 @@ function requestItem(id){
   return {name,icon:k?'milk':'egg',price:k?14:4,has:()=>foodCount(name)>0,take:()=>changeFood(name,-1)}
  }
  const i=k===4?seasonCrop():k-2;
- return {...seeds[i],has:()=>farm.goods[i]>0,take:()=>farm.goods[i]--}
+ return {...seeds[i],has:()=>soilCare.count(i)>0,take:()=>soilCare.use(i)}
 }
 function weeklyRequest(id){
  const f=farm.friends[id],v=villagers[id],week=Math.floor((farm.day-1)/7);

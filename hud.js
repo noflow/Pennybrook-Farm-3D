@@ -133,6 +133,7 @@ function offer(s){
  if(s.kind!=='plot')return townOffer(s);
  const b=farm.beds[s.index];
  if(!b)return ['sprout','Plant'];
+ if(soilCare.weeds(s.index))return ['weed','Weed'];
  if(ready(b))return ['basket','Pick'];
  if(b.wet)return [seeds[b.id].icon,'Check'];
  return farm.water?['can','Water']:['drop','Refill']

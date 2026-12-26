@@ -175,6 +175,7 @@ function drawBed(i){
  if(!b){
   for(let dir of [0,1])softBox(p,0xffedb4,0,.213,0,dir?.458:.112,.056,dir?.112:.458,.017)
  }else crop(p,b.id,b.age);
+ soilCare.decorate(p,i);
  if(b&&husbandry.bonus(i,b.id))husbandry.rotationFlag(p);
  if(farm.level===2){
   tube(p,0x3b6c74,.57,.279,.55,.05,.05,.31);
@@ -222,17 +223,21 @@ function goal(){
  if(inTown())return ['town','Town guide',{kind:'guide'}];
  const find=kind=>places.find(s=>s.kind===kind);
  let n=farm.beds.findIndex(ready);
+ if(n!==-1&&soilCare.weeds(n))return ['weed','Pull weeds',plots[n]];
  if(n!==-1)return ['basket','Harvest '+seeds[farm.beds[n].id].name.toLowerCase(),plots[n]];
  n=farm.beds.findIndex(dry);
+ if(n!==-1&&soilCare.weeds(n))return ['weed','Pull weeds',plots[n]];
  if(n!==-1)return !farm.water?['drop','Refill at the river',find('water')]:['can','Water '+seeds[farm.beds[n].id].name.toLowerCase(),plots[n]];
+ n=farm.beds.findIndex((b,i)=>b&&soilCare.weeds(i));
+ if(n!==-1)return ['weed','Pull weeds',plots[n]];
  if(value())return ['basket','Harvest Market',doors.produce];
  if(farm.beds.some(Boolean))return ['moon','Sleep to grow crops',find('home')];
  return farm.stock.some(Boolean)?['sprout','Plant a seed',plots[0]]:['sprout','Visit seed shop',doors.seeds];
 }
 function morning(){
- tickVisit(true);
+ tickVisit(true);soilCare.overnight();
  for(let i=0;i<plots.length;i++){
-  let b=farm.beds[i];if(!b)continue;
+  let b=farm.beds[i];if(!b)continue
   if(!ready(b)&&b.wet)b.age++;
   b.wet=wetDay(farm.day+1)&&!ready(b);drawBed(i)
  }
@@ -243,7 +248,7 @@ function morning(){
  const bars=finishSmelt(true);saveFarm();
  if(expired)return tell((news?news+' · ':'')+expired+(expired===1?' order expired':' orders expired')+' · Packed goods returned','parcel');
  if(news)return tell(news,'heart');
- tell(dateOf(farm.day)+'  ·  '+skies[forecast(farm.day)]+(bars?'  ·  +'+bars:'')+(farm.houseTier>1?'  ·  +'+(farm.houseTier===3?3:1)+(farm.houseTier===3?' seeds':' seed'):'')+(husbandry.millReady()?'  ·  Farm goods ready!':farm.beds.some(ready)?'  ·  Harvest time!':''),weatherIcon(farm.day))
+ tell(dateOf(farm.day)+'  ·  '+skies[forecast(farm.day)]+(bars?'  ·  +'+bars:'')+(farm.houseTier>1?'  ·  +'+(farm.houseTier===3?3:1)+(farm.houseTier===3?' seeds':' seed'):'')+(soilCare.binReady()?'  ·  Compost ready!':'')+(husbandry.millReady()?'  ·  Farm goods ready!':farm.beds.some(ready)?'  ·  Harvest time!':''),weatherIcon(farm.day))
 }
 function plant(i,id){
  const seed=seeds[id];
@@ -255,19 +260,18 @@ function plant(i,id){
 function workBed(s){
  const i=s.index,b=farm.beds[i];
  if(!b){seedPanel(i);return}
+ if(soilCare.weeds(i))return soilCare.pull(i);
  const seed=seeds[b.id];
  if(ready(b)){
   perform(s,'harvest');
-  const {amount,meal,extra}=husbandry.collect(i,true);
-  tell('+'+amount+' '+seed.name+(extra?'  ·  Rotation bonus!':'')+(meal?'  ·  Meal bonus!':'')+(extra||meal?'':' in your bag'),seed.icon)
+  const {amount,meal,extra,quality,art}=husbandry.collect(i,true);
+  if(quality!=='Regular')celebrate(s,.82,art);
+  tell('+'+amount+' '+(quality==='Regular'?'':quality+' ')+seed.name+(extra?' · Rotation +1':'')+(meal?' · Meal +1':''),art)
  }else if(!b.wet){
   if(!farm.water){riverPanel();return}
   perform(s,'water');farm.water--;b.wet=true;
   tell('Watered for today','drop')
- }else{
-  const left=seed.days-b.age;
-  tell(seed.name+'  ·  '+left+' more '+(left===1?'night':'nights')+(husbandry.bonus(i,b.id)?'  ·  +1 at harvest':''),seed.icon);return
- }
+ }else return soilCare.inspect(i);
  drawBed(i);saveFarm()
 }
 function chore(s){

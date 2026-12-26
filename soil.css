@@ -1,0 +1,77 @@
+#panel.soilBook{width:min(94vw,460px)}
+.soilBook #content{gap:11px}
+.soilBook button{min-height:44px;line-height:1.16;height:auto}
+.soilBook p{font-size:.93rem;margin:2px}
+.scHead,.scHeap,.scStocks,.scHelp,.scCard,.scTile,.scHint,.scBack,.scTabs button{padding:11px 13px;border-radius:16px;border:1.5px solid #d3ae76;box-shadow:0 2px #b3834c66;background:#fffaf0}
+.scHead,.scHeap,.scStocks,.scHelp,.scCard strong,.scTile span{display:flex;align-items:center;gap:10px}
+.scHead,.scHeap{background:linear-gradient(122deg,#114d4b,#228164);color:#fff9d8;border-color:#176355}
+.scHeap{background:linear-gradient(124deg,#693827,#ad6028);border-color:#784023}
+.scHeap.done{background:linear-gradient(124deg,#126055,#357e4a)}
+.scHead .ico,.scHeap .ico{width:54px;height:54px;filter:drop-shadow(0 3px #243e3440);flex:none}
+.scHead div,.scHelp div,.scHeap div{flex:1}
+.scHead strong,.scHeap b{font-size:1.16rem;color:#ffe69d}
+.scHead small,.scHeap small,.scHelp small,.scCard small,.scTile small{display:block;font-size:.88rem;margin-top:3px;line-height:1.3}
+.scHead small,.scHeap small{color:#ffffef}
+.scHead .scInfo{background:#ffedb0;color:#573a14;border-color:#fff7d8;width:44px;border-radius:50%;font-size:1.36rem;padding:0}
+.scBar,.scBar i{border-radius:13px;height:8px;display:block}
+.scBar{background:#613b2326;overflow:hidden;margin:7px 0 2px;width:100%}
+.scBar i{background:linear-gradient(90deg,#52ada2,#278669)}
+.scHead .scBar{background:#103f3e}
+.scHead .scBar i{background:linear-gradient(90deg,#a5d855,#ffdc68)}
+.scGrid,.scTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.scTabs button,.scBack{color:#694121;background:linear-gradient(#fffef8,#ffe3a1);border:1px solid #ca8d42}
+.scTabs button{font-size:.82rem;border-radius:12px;padding:4px}
+.scTabs button.chosen{background:#16755d;color:white;border-color:#12634f}
+.scStocks{color:#1a5549;font-size:.92rem;gap:6px;justify-content:space-evenly;padding:8px 6px}
+.scStocks .ico{width:31px;height:31px}
+.scHint{background:#e4f9d7;color:#155a44;border-color:#84be94}
+.scHelp{align-items:flex-start}
+.scHelp .ico{width:37px;height:37px;flex:none}
+.scHelp small,.scCard small{color:#694b30}
+.scTile{display:block;background:linear-gradient(#fffdf5,#fceccd);color:#553523;text-align:left;padding:8px 9px;min-width:0;white-space:normal}
+.scTile span,.scCard strong{justify-content:space-between}
+.scTile .ico{height:34px;width:34px}
+.scTile b{color:#91673d;font-size:.87rem}
+.scTile strong{display:block;margin:4px 0 2px;font-size:.94rem}
+.scTile small{font-size:.78rem}
+.scTile .scBar{height:6px}
+.scTile em{font-style:normal;font-size:.8rem;display:block;margin-top:6px}
+.scCard{display:grid;gap:6px;color:#593b25}
+.scCard .scBar{height:11px;margin:0 0 6px}
+.scCard .scBar i{height:11px}
+.scCard.g1,.scTile.g1{background:linear-gradient(#f8ffff,#dfedf9);border-color:#86b5cc;color:#27566f}
+.scCard.g2,.scTile.g2{background:linear-gradient(#fffee8,#ffe6a4);border-color:#d69a38;color:#73420c}
+.scTile.scWeeds{background:linear-gradient(#fffafd,#eee0ff);border-color:#af8ace;color:#6c3674}
+.scTile.g2 .scBar i,.scCard.g2 .scBar i{background:#db9122}
+.scTile.g1 .scBar i,.scCard.g1 .scBar i{background:#4b91b4}
+.scTile:active{transform:translateY(2px)}
+.scBack,.soilBook .grainBtn{width:100%;padding:10px}
+@media(max-width:400px){
+ .scTile{padding:6px}
+ .scTile strong{font-size:.82rem}
+ .scTile small,.scTile em,.scTabs button{font-size:.75rem}
+ .scStocks{font-size:.82rem}
+ .scGrid,.scTabs{gap:5px}
+ .scHead,.scHeap{padding:10px}
+ .scHead .ico{width:39px;height:39px}
+ .scHead small{font-size:.8rem}
+}
+@media(max-width:355px){
+ .scTile strong{font-size:.74rem}
+ .scTile small{font-size:.69rem}
+ .scHead,.scTile span{gap:4px}
+ .scTile .ico{height:27px;width:27px}
+ .scStocks .ico{width:24px;height:24px}
+}
+@media(max-width:850px){
+ #acres #acTools button{min-width:0;padding:4px 6px;font-size:12px}
+}
+@media(max-width:620px){
+ #acres #acTools button{font-size:10px;min-width:0;padding:4px 1px;overflow-wrap:anywhere}
+ #acres #acTools .unowned span:before{content:''}
+ #acres #acRun{min-width:75px;max-width:25vw;font-size:13px}
+}
+@media(max-width:360px){
+ #acres #acTools button{font-size:9px}
+ #acTools{gap:2px}
+}

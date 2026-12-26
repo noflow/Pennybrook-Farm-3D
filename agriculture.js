@@ -32,13 +32,14 @@ const husbandry=(()=>{
   const b=beds[slot];
   if(!ready(b))return {amount:0};
   const {id}=b,extra=bonus(i,id),meal=manual&&farm.fullHarvests>0;
-  const amount=1+Number(meal)+Number(extra);
+  const amount=1+Number(meal)+Number(extra)+Number(soilCare.grade(i)===2);
   if(meal)farm.fullHarvests--;
   const last=history(i).at(-1);
   data.plots[i]=extra?[]:last!=null&&family[last]!==family[id]?[last,id]:[id];
   data.picked[id]=(data.picked[id]||0)+1;
-  farm.harvest++;farm.goods[id]+=amount;beds[slot]=null;
-  return {amount,meal,extra}
+  const result=soilCare.harvest(i,id,amount);
+  farm.harvest++;beds[slot]=null;
+  return {amount,meal,extra,...result}
  }
  function rotationFlag(root){
   rod(root,0x734429,[-.608,.19,.578],[-.608,.625,.578],.02,5);
@@ -268,6 +269,7 @@ const husbandry=(()=>{
   const streak=recent.map(k=>icon(seeds[k].icon)+seeds[k].name).join(' → ');
   const detail=recent.length===2?'Pick a seed marked +1 for a bonus crop.':recent.length?'Pick a different plant family to keep your streak.':'Harvest three different plant families here in a row to earn an extra crop.';
   el(content,'div','grainHint','<strong>Plot '+(i+1)+'  ·  '+(streak||'Fresh soil')+'</strong><p>'+detail+'</p>');
+  soilCare.seedLink(i);
   giftLink(()=>seedChoices(i));
   const grid=el(content,'div','grainSeeds','');
   seeds.forEach((s,id)=>{
@@ -299,8 +301,8 @@ const husbandry=(()=>{
     el(grid,'div','grainEntry','<div>'+icon(s.icon)+'<strong>'+s.name+'</strong>'+(picked?'<b title="Harvested">✓</b>':'')+'</div><p>'+family[id]+'</p><small>'+s.days+' nights · '+(s.price+3)+' coins</small><small>'+uses[id]+'</small>')
    }
   }
-  note('Prices are for one crop at Harvest Market. This guide counts crops you pick from now on.');
+  note('Prices are for regular crops. Silver earns 4 extra coins and gold earns 9 extra coins per item.');
   option('town','Clover Seeds','Buy seeds in town',()=>goTo('seeds'))
  }
- return {millArt,approach,blockedMill,tapMill,products,bakedIcon,drawCrop,rotationFlag,bonus,collect,dressMill,attachMill,positionMill,refreshMill,millReady,millPanel,millStatus,gift,marketLink,fieldLinks,seedChoices,guide}
+ return {family,millArt,approach,blockedMill,tapMill,products,bakedIcon,drawCrop,rotationFlag,bonus,collect,dressMill,attachMill,positionMill,refreshMill,millReady,millPanel,millStatus,gift,marketLink,fieldLinks,seedChoices,guide}
 })();

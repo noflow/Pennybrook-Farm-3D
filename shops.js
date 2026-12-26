@@ -90,6 +90,7 @@ function bagPanel(){
  dialog('Farm bag','bag');
  option('atlas','Valley map','Walk to a place or find a neighbour',openValleyMap);
  option('sprout','Crop fields',(farm.beds.length+farm.machinery.long.length)+' plots  ·  '+(husbandry.gift()?'Free seed pack waiting':husbandry.millStatus()),fieldPanel);
+ soilCare.link();
  option('cheese','Farm production',production.status(),production.open);
  deliveries.link();
  option('barn','Farmstead',farm.machinery.parked?'Tractor parked  ·  Barn and pastures':'Sunny Barn, pastures and equipment shed',()=>machinery.visit('barn'));
@@ -124,6 +125,7 @@ function supplyPanel(status='',bulk=1){
  dialog('Clover Seeds','sprout');
  note(counterName(2)+'  ·  '+farm.coins+' coins'+(status?'  ·  '+status:''));
  deliveries.customerLinks('seeds');
+ soilCare.buyLink(bulk);
  if(plots.length>6||farm.machinery.tractor){
   const next=bulk===1?6:bulk===6&&farm.machinery.long.length?12:1;
   option('sprout','Buying '+({1:'one',6:'six',12:'twelve'})[bulk]+' at a time',next===1?'Tap for single seeds':'Tap for packs of '+next,()=>supplyPanel('',next))

@@ -40,14 +40,14 @@ Open **Backpack → Neighbours** or use the town guide. Tap a portrait to see th
 | --- | --- |
 | Clover Seeds | Buy carrot, tomato, corn and wheat seeds year-round, plus two seasonal varieties. Hazel gives you a carrot seed if you run out of both seeds and money. |
 | Harvest Market | Visit Rosie to sell individual items or a whole basket. She buys vegetables, fruit, eggs, milk, wool, fish, shells, pearls and finished farm goods. |
-| Copper Tools | Buy the Rowan tractor and six separate attachments. Choose a horse for 90 coins or a fishing boat for 150. Buy boots to run faster and jump higher. Upgrade your watering can to eight pours, then add automatic irrigation. |
+| Copper Tools | Buy the Rowan tractor and seven separate attachments. Choose a horse for 90 coins or a fishing boat for 150. Buy boots to run faster and jump higher. Upgrade your watering can to eight pours, then add automatic irrigation. |
 
 ## Deliveries and contracts
 
 Check **Farm bag → Deliveries** or walk to the **Delivery board** near the town bridge. Each morning a neighbour, a restaurant and a shop post one offer each. Accept the ones you want before bed. Each ticket shows the goods, due date, coins and reputation you can earn.
 
 1. Tap **Accept order**. On the first morning, try gathering two eggs for Pip. Early delivery pays 50 coins, including a 10-coin bonus.
-2. Bring loose items in your bag or tap **Pack available goods** as you collect them. Packed goods are safe from cooking and **Sell all**. Take ingredients out of the pantry first. You can mix grades of animal products, flavours of preserves or varieties of orchard fruit. The ticket shows exactly which items will go.
+2. Bring loose items in your bag or tap **Pack available goods** as you collect them. Packed goods are safe from cooking and **Sell all**. Take ingredients out of the pantry first. You can mix grades of crops and animal products in regular orders, flavours of preserves or varieties of orchard fruit. The ticket shows exactly which items will go.
 3. Open the **Active** tab, tap your ticket and follow the customer button. Meet neighbours wherever they are, visit a shop counter, or take food to **Clover Café** by the north gate or **Willow Bistro** by the south gate. For a neighbour, choose **Deliver** in the conversation. Tap **Hand over** to finish.
 4. Deliver before the due date for **25% extra coins**, rounded up. On the due date you can earn the full base payment and reputation until bedtime at 10 PM. A neighbour also gains half a friendship heart, up to five hearts.
 5. Check **History** for your last 12 results. Cancelling or sleeping past a deadline returns the packed goods with their original grades and flavours. You keep your reputation.
@@ -138,6 +138,24 @@ Choose **Farms** on the valley map or open **Backpack → Neighbours → Farms**
 3. Enter the farmhouse, walk to the bed and sleep, or wait for bedtime at 10 PM. Watered plants grow one stage overnight. Dry plants wait. Carrots, tomatoes and corn need three, four and five watered nights respectively.
 4. Pick crops and bring them to Rosie in town. Tap **Backpack → Harvest Market** to walk there, then use the guide button to visit her counter.
 
+## Soil health and compost
+
+Open **Farm bag → Soil health** or use **Inspect soil** in the seed picker. In Broad Acres, tap the field name and choose **Soil health**. Select a field, then a plot to check moisture, nutrients, crop quality and remaining watered nights. All 48 plots use the same rules. Your old harvests stay in your bag and every farm starts with two portions of compost.
+
+| Nutrients without weeds | Crop grade | Market price per item | Harvest |
+|---|---|---|---|
+| 0–59 | Regular | Usual price | Usual yield |
+| 60–84 | Silver | 4 extra coins | Usual yield |
+| 85–100 | Gold | 9 extra coins | One extra item |
+
+- A new plot starts at 50. Try using one portion of compost before planting a carrot. Keep the plot clear and watered for three nights. Pick two gold carrots worth 24 coins each.
+- Harvesting uses 15 nutrients, or 25 when you repeat the same plant family. Plant a different family to add 15. Peas return 15 at harvest. Empty plots regain 5 per night up to 65. Even at zero nutrients you can grow food.
+- Purple weeds lower quality by one grade. Tap the plot in the garden or choose **Pull weeds** in the inspector. Clear the weeds before sending a neighbour or harvester to pick. Cleared plots stay clear through harvest.
+- Visit **My herd → Care** to fill the feeders. Open **Compost bin** from Care or Soil health, or tap the wooden bin to the right of Sunny Barn in Broad Acres. Collect one scoop of manure per fed adult once a day. Start a batch of up to 12 scoops, sleep, then collect one portion of compost per scoop.
+- Clover Seeds sells fertilizer for 3 coins per portion. Fertilizer and compost each add 40 nutrients, up to 100. Use them on bare or growing plots below 85.
+- Harvest Market buys each grade separately. Regular crop orders, gifts, recipes, animal feed and the windmill take lower grades first within each stack of a crop. Packed deliveries and pantry transfers preserve the original grade.
+- After your first gold harvest, check **Deliveries** on day 3 of each season for the chef’s gold order. Spring calls for carrots, summer tomatoes, autumn corn and winter wheat. The quote includes an extra 20 coins and 2 reputation points. The early bonus still applies.
+
 ## Crop rotation and the windmill
 
 Tap **Backpack → Crop fields** or a **+** on a plot. Claim the free seed pack once per farm for two wheat seeds and one of the new seasonal seeds. The crop guide tracks each kind you harvest starting with this update. Your existing crop totals, inventory and growing plants carry over.
@@ -150,7 +168,7 @@ Tap **Backpack → Crop fields** or a **+** on a plot. Claim the free seed pack 
 | Potato | Autumn | 5 | 36 | Crispy potatoes |
 | Leek | Winter | 4 | 27 | Leek chowder |
 
-- **Rotate crops.** Harvest three different plant families in a row on the same plot. Try carrot, peas, then wheat. The seed picker marks bonus options with **+1**. A green flag marks the planted crop. The third harvest gives one extra item and starts a fresh cycle. Repeating a family still gives the usual crop. Neighbours can pick the bonus too. Picking it yourself after a meal can yield three items.
+- **Rotate crops.** Harvest three different plant families in a row on the same plot. Try carrot, peas, then wheat. The seed picker marks bonus options with **+1**. A green flag marks the planted crop. The third harvest gives one extra item and starts a fresh cycle. Repeating a family still gives the usual crop. Neighbours can pick the bonus too. Combine rotation, a meal and gold soil to pick up to four items.
 - **Process a harvest.** Select **Windmill** in Crop fields or Map → Places. Bring harvested wheat or sunflowers in your bag. Grind wheat into flour or press sunflowers into oil. Choose up to three of one crop per batch. Sleep, then return to collect your order. It stays at the mill until you pick it up, even if you move the building. Collect six items in total to unlock batches of up to six.
 - **Bake or sell.** Rosie pays 32 coins per flour and 48 per sunflower oil. Try a country loaf with flour, honey rolls with flour and honey, or crispy potatoes with potato and sunflower oil. Store ingredients in your pantry to keep them out of **Sell all**.
 
@@ -176,11 +194,12 @@ Open **Farm bag → Farm production** to walk to the windmill. The five stations
 
 ## Tractors and Broad Acres
 
-- Visit **Copper Tools → Tractors & attachments** in town. The Rowan tractor costs 180 coins. The plow costs 25, seed drill 45 and harvester 75. Each purchase stays with your farm.
+- Visit **Copper Tools → Tractors & attachments** in town. The Rowan tractor costs 180 coins. The plow costs 25, seed drill 45, harvester 75 and spreader 55. Each purchase stays with your farm.
 - Tap **Farm bag → Crop fields → Enter Broad Acres** or visit the **Fields** sign. Anyone can walk around. Tap the green field name to travel to a field or buy land. The farm clock pauses here. **Farm** takes you back to the sign.
-- Drive with the stick, tap the ground, or use WASD or the arrow keys. Tap **Walk** to hop down and **Drive** to return to the seat. Choose a tool and tap the green action button for a guided pass. **Stop** keeps the rows you have already worked. The keyboard shortcuts are 1–3 for tools, E or Space for a pass, M for fields, H to get on or off, and Escape to stop or leave.
+- Drive with the stick, tap the ground, or use WASD or the arrow keys. Tap **Walk** to hop down and **Drive** to return to the seat. Choose a tool and tap the green action button for a guided pass. **Stop** keeps the rows you have already worked. The keyboard shortcuts are 1–3 for the basic crop or hay tools, 4 for the spreader, E or Space for a pass, M for fields, H to get on or off, and Escape to stop or leave.
 - Plow empty plots, load the drill with seeds from your bag, and plant up to three plots per row. One seed plants one plot. Only ripe crops get harvested. Rotation and meal bonuses still apply.
-- Your original garden and the first four fields share crops. You can still plant, water and harvest by hand in the garden. Watered crops grow one stage when you sleep. With irrigation and all three crop attachments, buy **Foxglove Flat** for 240 coins and **Sunset Ridge** for 360. They add 12 irrigated plots each in Broad Acres, for a maximum of 48. Clover Seeds offers packs of 12 once you own a long field.
+- Choose **Spreader**, load compost or fertilizer and tap **Spread**. It uses one portion per eligible plot and skips ripe or rich plots. It parks in bay 8. You can still buy new land with the original three crop tools and irrigation.
+- Your original garden and the first four fields share crops. You can still plant, water and harvest by hand in the garden. Watered crops grow one stage when you sleep. With irrigation, the plow, seed drill and harvester, buy **Foxglove Flat** for 240 coins and **Sunset Ridge** for 360. They add 12 irrigated plots each in Broad Acres, for a maximum of 48. Clover Seeds offers packs of 12 once you own a long field.
 
 ## Making hay
 

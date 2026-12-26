@@ -61,7 +61,7 @@ function careHorse(job){
  content.append(stage,hint);
  function done(treat=false){
   if(!stage.isConnected||pony[job]===farm.day||room||!nearby(stableStop))return;
-  if(treat){if(!farm.goods[0])return;farm.goods[0]--}
+  if(treat&&!soilCare.use(0))return
   const before=pony.bond;pony.bond=Math.min(10,before+(treat?2:1));pony[job]=farm.day;
   saveFarm();celebrate(stableStop.anchor,2.47,'heart');
   stablePanel(horseName()+(feed?treat?' crunches the carrot!':' munches happily!':' has a shiny coat!')+
@@ -70,7 +70,7 @@ function careHorse(job){
  if(feed){
   hint.textContent='Choose a meal for today.';
   option('corn','Fresh hay','Free  ·  +½ heart',()=>done());
-  option('carrot','Hay and a carrot','1 carrot from your bag  ·  +1 heart',()=>done(true),!farm.goods[0]);
+  option('carrot','Hay and a carrot','1 carrot from your bag  ·  +1 heart',()=>done(true),!soilCare.count(0));
   return
  }
  let cleaned=0;

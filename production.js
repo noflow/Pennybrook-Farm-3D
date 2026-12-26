@@ -67,6 +67,7 @@ const production=(()=>{
    return [[farm.pals[id],'count',key],...grades.map(name=>[farm.crate,name,name])]
   }
   const f=foodBins[key];
+  if(f.bin===farm.goods)return soilCare.stacks(f.key);
   return [[f.bin||farm.crate,f.key,key]]
  }
  const count=key=>stacks(key).reduce((n,[bin,k])=>n+(bin[k]||0),0);

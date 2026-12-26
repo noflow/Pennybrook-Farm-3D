@@ -212,6 +212,7 @@ const ranch=(()=>{
   option('drop',watered()?'Troughs full':'Fill water troughs','Use the pasture pump · Free for the whole herd',()=>{
    data.water=farm.day;saveFarm();book('care','Fresh water for everyone!')
   },watered());
+  soilCare.compostLink();
   haymaking.feed(msg=>book('care',msg));
   option('wheat',rich()?'Grain served':'Serve grain mix',data.grain+' portions · One feeds the whole herd today',()=>{
    if(rich()||!data.grain)return;
@@ -220,10 +221,10 @@ const ranch=(()=>{
   note('Water and pet for silver goods. Add grain or reach three hearts for gold. Care for them before collecting.');
   for(const i of [7,2]){
    const n=i===7?3:5;
-   option(seeds[i].icon,'Mix '+n+' portions of feed','Use 1 '+seeds[i].name.toLowerCase()+' · '+farm.goods[i]+' harvested',()=>{
-    if(!farm.goods[i])return;
-    farm.goods[i]--;data.grain+=n;saveFarm();book('care','Mixed '+n+' portions. Serve one to your herd.')
-   },!farm.goods[i])
+   option(seeds[i].icon,'Mix '+n+' portions of feed','Use 1 '+seeds[i].name.toLowerCase()+' · '+soilCare.count(i)+' harvested',()=>{
+    if(!soilCare.use(i))return;
+    data.grain+=n;saveFarm();book('care','Mixed '+n+' portions. Serve one to your herd.')
+   },!soilCare.count(i))
   }
   option('mower','Hay meadows',haymaking.summary()+' · Mow, bale and haul',machinery.hayMenu);
   note('Grow wheat or corn from Clover Seeds. Missed a day? No worries, your animals stay safe.')
