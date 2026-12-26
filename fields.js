@@ -6,6 +6,19 @@ const fields=[
  {name:'Meadow field',x:-14.409,z:3.43,price:95},
  {name:'West field',x:-14.409,z:-1.347,price:160}
 ];
+const fieldPaint=['#137865','#ad5837','#38669c','#84538c','#a84461','#99621c'];
+function fieldLabel(id){
+  const color=fieldPaint[id];
+  const panel=document.createElement('canvas');panel.width=128;panel.height=112;
+  const pen=panel.getContext('2d');
+  pen.fillStyle=color;pen.fillRect(0,0,128,112);
+  pen.strokeStyle='#fff1c4';pen.lineWidth=4;
+  pen.beginPath();(pen.roundRect||pen.rect).call(pen,5,5,118,102,12);pen.stroke();
+  pen.fillStyle='#fff6cc';pen.textAlign='center';pen.font='900 86px Arial';
+  pen.fillText(String(id+1),64,86);
+  const map=new T.CanvasTexture(panel);map.colorSpace=T.SRGBColorSpace;
+  return new T.MeshBasicMaterial({map})
+}
 const orchardRows=[-21.27,-25.11,-28.968],orchardBeds=[3.64,-1.012,-4.488];
 function reservedLane(x,z){
  return x< -6&&x> -17.94&&z>-3.45&&z<6.96||x< -17&&z>-6.5&&z<5.52
@@ -36,23 +49,34 @@ function addPlots(){
   const s={kind:'plot',x,z,r:1.86,h:.36,index:i,art:group(parent,x,0,z)};
   exterior.places.push(s);plots.push(s);drawBed(i)
  }
- fields.forEach(({outline},i)=>{outline.visible=i*6>=plots.length})
+ fields.forEach(({outline,marker},i)=>{outline.visible=i*6>=plots.length;marker.visible=!outline.visible})
 }
 function buildFields(){
  const fixed=group(scene);
  for(let [i,f] of fields.entries()){
   const outline=f.outline=group(scene,f.x,0,f.z);
-  // Open grass with mown stripes, survey stakes and a corner flag until purchased.
-  for(let j=-2;j<=2;j++)box(outline,j%2?0xa0cd62:0xa6d76e,j*.887,.007,0,.88,.014,2.92);
+  const paint=parseInt(fieldPaint[i].slice(1),16);
+  // Leave the turf visible on unclaimed land. Painted flags mark the next plots.
+  for(let j=0;j<15;j++){
+   const x=Math.sin(8.3*j+i)*1.93,z=Math.cos(5.4*j+i)*1.18;
+   tuft(outline,x,.016,z,.24);
+   if(j%3===0)daisy(outline,x,.164,z,.072,j%2?0xffce57:cream)
+  }
   for(let a of [-1,1])for(let b of [-1,1]){
    const x=a*2.214,z=b*1.451;
    tube(outline,honey,x,.19,z,.056,.064,.379,7);
    tube(outline,cream,x,.339,z,.063,.063,.062,7)
   }
   tube(outline,timber,2.213,.548,1.452,.026,.038,1.062,7);
-  box(outline,[0xedc548,0xf49741,0x2c9fa8,0xb86dc4][i],1.996,.94,1.452,.44,.269,.057);
+  box(outline,paint,1.996,.94,1.452,.44,.269,.057);
   box(outline,cream,2.117,.94,1.49,.038,.26,.012);
   bake(outline,false,foliage);
+  const marker=f.marker=group(scene,f.x+2.29,0,f.z+1.48);
+  box(marker,timber,0,.28,0,.088,.56,.085);
+  box(marker,0x915031,0,.54,0,.534,.476,.087);
+  box(marker,0xffd58a,0,.788,0,.576,.051,.123);
+  bake(marker,false,foliage);
+  shape(marker,geo('plane',()=>new T.PlaneGeometry()),fieldLabel(i),0,.542,.048,.485,.427,1);
   for(let s of [-1,1])for(let t of [-1,1]){
    const x=f.x+s*2.36,z=f.z+t*1.639;
    tuft(fixed,x,.021,z,.326);daisy(fixed,x,.187,z,.092,i%2?0xfff6cd:0xffaf42)
@@ -69,41 +93,66 @@ function overviewField(i){
  const f=fields[i];closePanel();if(room)leaveRoom();
  travel({x:f.x+.37,z:f.z+2.318,overview:true,view:0},true)
 }
-function fieldPanel(message=''){
- dialog('Crop fields','sprout','farmBook');
+function fieldPanel(message='',selected=null){
+ dialog('Crop fields','sprout','farmBook gardenBook');
  const n=plots.length/6;
- note(farm.coins+' coins  ·  '+plots.length+' of '+fields.length*6+' garden plots'+(farm.machinery.long.length?'  ·  '+farm.machinery.long.length+' more at Broad Acres':''));
+ // Start at the nearest owned field. Picking a tab never moves the player.
+ let current=selected??0;
+ if(selected===null&&!room)for(let i=1;i<n;i++){
+  if(dist(pos,fields[i])<dist(pos,fields[current]))current=i
+ }
+ const tabs=document.createElement('div'),map=document.createElement('div');
+ tabs.className='gardenTabs';map.className='gardenPlot';
+ tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Garden fields');
+ function show(i){
+  const f=fields[i],beds=farm.beds.slice(i*6,i*6+6);
+  for(const [j,tab] of [...tabs.children].entries())tab.setAttribute('aria-pressed',String(i===j));
+  const counts=[[beds.filter(ready).length,'ripe'],[beds.filter(dry).length,'dry'],[beds.filter(b=>b&&b.wet&&!ready(b)).length,'growing'],[beds.filter(b=>!b).length,'empty']];
+  const heading=document.createElement('button');
+  heading.className='gardenHead';heading.style.setProperty('--paint',fieldPaint[i]);
+  heading.innerHTML='<b>'+(i+1)+'</b><strong>'+f.name+'</strong><small>'+counts.filter(c=>c[0]).map(c=>c.join(' ')).join(' · ')+'</small>'+icon('next');
+  heading.setAttribute('aria-label','Walk to '+f.name);
+  heading.onclick=()=>overviewField(i);
+  const cells=document.createElement('div');cells.className='fieldMap';
+  for(let k=5;k>=0;k--){
+   const b=beds[k],spot=plots[i*6+k],tile=document.createElement('button');
+   const weeds=soilCare.weeds(spot.index),plowed=!b&&machinery.tilled(spot.index);
+   const label=weeds?'Weed':!b?'Plant':ready(b)?'Pick':dry(b)?'Water':'Growing';
+   tile.className=weeds?'weedy':!b?'free':ready(b)?'ripe':dry(b)?'dry':'growing';
+   const extra=b&&husbandry.bonus(spot.index,b.id);
+   const title=b?seeds[b.id].name:plowed?'Plowed':'Empty';
+   tile.innerHTML=(weeds?icon('weed'):b?icon(seeds[b.id].icon):'<b>+</b>')+
+    '<span>'+title+'<small>'+label+(b&&!ready(b)&&!weeds?' '+b.age+'/'+seeds[b.id].days:'')+'</small></span>'+(extra?'<i>+1</i>':'');
+   tile.setAttribute('aria-label',label+' '+title+' plot '+(spot.index+1)+(extra?' rotation bonus':''));
+   tile.onclick=()=>{closePanel();if(room)leaveRoom();travel(spot,true)};
+   cells.append(tile)
+  }
+  map.replaceChildren(heading,cells)
+ }
+ if(n>1){
+  for(let i=0;i<n;i++){
+   const tab=document.createElement('button');
+   tab.style.setProperty('--paint',fieldPaint[i]);
+   tab.innerHTML='<b>'+(i+1)+'</b>'+fields[i].name.split(' ')[0];
+   tab.onclick=()=>show(i);tabs.append(tab)
+  }
+  content.append(tabs)
+ }
+ content.append(map);show(current);
  if(message)note(message);
- workers.link();
- soilCare.link();
  machinery.fieldLink();
- husbandry.fieldLinks();
+ note(farm.coins+' coins  ·  '+plots.length+' of '+fields.length*6+' garden plots'+(farm.machinery.long.length?'  ·  '+farm.machinery.long.length+' more at Broad Acres':''));
  if(n<fields.length){
   const {name,price}=fields[n];
   option('coin','Add 6 plots  ·  '+price+' coins',name+(farm.coins<price?'  ·  Save '+(price-farm.coins)+' more coins':''),()=>{
    if(farm.coins<price||farm.beds.length!==6*n)return;
    farm.coins-=price;farm.beds.push(...Array(6).fill(null));
-   addPlots();gardenShade();saveFarm();fieldPanel(name+' is ready. Choose any + to plant.')
+   addPlots();gardenShade();saveFarm();fieldPanel(name+' is ready. Choose any + to plant.',n)
   },farm.coins<price)
  }
- fields.forEach((f,i)=>{
-  if(i>=n)return;
-  const beds=farm.beds.slice(i*6,i*6+6);
-  const report=beds.filter(ready).length+' ripe  ·  '+beds.filter(dry).length+' dry  ·  '+beds.filter(b=>!b).length+' empty';
-  option('sprout',f.name,report,()=>overviewField(i));
-  const cells=document.createElement('div');cells.className='fieldMap';
-  for(let k=5;k>=0;k--){
-   const b=beds[k],spot=plots[i*6+k],tile=document.createElement('button');
-   const label=soilCare.weeds(spot.index)?'Weed':!b?(machinery.tilled(spot.index)?'Plowed':'Plant'):ready(b)?'Pick':dry(b)?'Water':'Growing';
-   tile.className=!b?'free':ready(b)?'ripe':dry(b)?'dry':'growing';
-   const extra=b&&husbandry.bonus(spot.index,b.id);
-   tile.innerHTML=(soilCare.weeds(spot.index)?icon('weed'):b?icon(seeds[b.id].icon):'<b>+</b>')+'<small>'+label+(b&&!ready(b)?' '+b.age+'/'+seeds[b.id].days:'')+'</small>'+(extra?'<i>+1</i>':'');
-   tile.setAttribute('aria-label',label+' '+(b?seeds[b.id].name:'plot')+' '+(spot.index+1)+(extra?' rotation bonus':''));
-   tile.onclick=()=>{closePanel();if(room)leaveRoom();travel(spot,true)};
-   cells.append(tile)
-  }
-  content.append(cells)
- })
+ soilCare.link();
+ workers.link();
+ husbandry.fieldLinks()
 }
 const treeAvailable=i=>farm.land&&i<farm.orchard.length;
 const fruitReady=a=>!!a&&a.age>=4&&!a.rest;

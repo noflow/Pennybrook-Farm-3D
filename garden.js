@@ -157,23 +157,34 @@ function drawBed(i){
  const b=farm.beds[i],s=plots[i],p=s.art;
  p.children[0]?.geometry.dispose();p.clear();
  const wet=b?.wet,tilled=!b&&machinery.tilled(i);
- box(p,0x683c27,0,.06,0,1.396,.134,1.418);
- box(p,wet?0x633822:0xa85731,0,.112,0,1.355,.074,1.36);
- for(let j=-2;j<3;j++){
-  const c=tilled?(j%2?0x723d27:0x9b4a29):wet?(j%2?0x643828:0x764832):(j%2?0xbb6940:0xc7794c);
-  oval(p,c,0,.139,j*.263,1.474,.103,.354,8);
-  for(let k=0;k<3;k++)gem(p,wet?0x57301e:0x96542f,Math.sin(k*4+j)*.51,.19,j*.26,.074,.043,.054)
+ const ripe=ready(b),thirst=dry(b);
+ const rim=ripe?0xffc34c:thirst?0x66c7eb:tilled?0xa36741:0xd0955f;
+ box(p,0x643d2a,0,.06,0,1.433,.134,1.437);
+ box(p,wet?0x583827:tilled?0x77462e:0xa85934,0,.112,0,1.356,.077,1.364);
+ for(let j=-2;j<=2;j++){
+  const c=wet?0x70442e:tilled?0x8e4e30:0xb76139;
+  const ridge=oval(p,c,0,.134,j*.257,1.334,tilled?.128:.082,.268,8);
+  if(tilled)ridge.rotation.y=pi/2;
+  if(tilled)ridge.position.set(j*.257,.134,0);
+  for(let k=0;k<3;k++){
+   const x=Math.sin(k*5+j*13+i)*.536,z=j*.254+Math.cos(k*7+i)*.044;
+   gem(p,wet?0x4c3024:k%2?0x854129:0xd58a56,x,.179,z,.067,.052,.078)
+  }
  }
- for(let side of [-1,1]){
-  softBox(p,0xb87545,side*.666,.126,0,.076,.134,1.416,.023);
-  softBox(p,0xc08451,0,.127,side*.672,1.417,.144,.081,.023);
-  for(let j of [-1,1]){
-   softBox(p,0xd3944e,side*.648,.147,j*.657,.132,.147,.132,.014);
-   tube(p,0xffdc7e,side*.648,.231,j*.657,.037,.031,.022,7)
+ for(const side of [-1,1]){
+  softBox(p,0x985934,side*.674,.124,0,.087,.156,1.422,.021);
+  softBox(p,0x9d5e36,0,.123,side*.683,1.432,.156,.089,.019);
+  box(p,rim,side*.674,.211,0,.084,.027,1.401);
+  box(p,rim,0,.211,side*.683,1.409,.027,.085);
+  for(const j of [-1,1]){
+   softBox(p,0xad6c3f,side*.666,.148,j*.675,.125,.176,.126,.017);
+   tube(p,ripe||thirst?rim:0xffd290,side*.666,.242,j*.675,.046,.049,.018,7)
   }
  }
  if(!b){
-  for(let dir of [0,1])softBox(p,0xffedb4,0,.213,0,dir?.458:.112,.056,dir?.112:.458,.017)
+  tube(p,0x643c28,0,.203,0,.333,.361,.049,16);
+  tube(p,0x1c8068,0,.238,0,.298,.319,.047,16);
+  for(let dir of [0,1])softBox(p,0xfff1bd,0,.27,0,dir?.425:.111,.048,dir?.111:.425,.016)
  }else crop(p,b.id,b.age);
  soilCare.decorate(p,i);
  if(b&&husbandry.bonus(i,b.id))husbandry.rotationFlag(p);

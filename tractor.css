@@ -134,3 +134,91 @@
  #acres #acSide{max-width:calc(100vw - var(--acL) - var(--acR) - 133px);align-items:center}
  #acMode{order:-1}
 }
+
+/* Field directory and the north-up pass tracker share the in-world colours. */
+#panel.farmBook.acresBook{width:min(94vw,732px)}
+.acresBook #content>p:first-child{text-align:center;color:#78552d}
+.acFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:10px}
+.acField:only-child{grid-column:1/-1}
+.acFields button{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr auto;column-gap:6px;row-gap:4px;min-width:0;align-items:center;justify-items:start;text-align:left;height:auto;padding:10px 11px;background:linear-gradient(#fffef7,#ffefcc);border:2px solid #e6bd7a;border-radius:16px;box-shadow:0 2px #b48350;color:#603c24;line-height:1.2}
+.acFields [aria-current]{background:linear-gradient(#efffec,#cbefd5);color:#114e40;border-color:#1b896d;box-shadow:0 2px #17604e}
+.acField strong,.acCrop,.acField em{display:flex;gap:6px;align-items:center}
+.acField strong{grid-column:1/-1;font-size:16px}
+.acField strong b,#acMap .acNumber{background:var(--paint);border-radius:8px;display:grid;place-items:center;min-width:25px;height:25px;color:#fff9d4;font-size:15px;line-height:1;border:1px solid #ffedb7;box-shadow:0 1px 1px #6a3f2540}
+.acCrop{font-size:14px;gap:4px;min-height:30px;font-weight:800}
+.acCrop .ico{width:26px;height:26px}
+.acField small{font-size:12px;font-weight:700;color:#6e472e}
+.acField em{font-style:normal;justify-self:end;font-size:12px;color:#126050;gap:2px}
+.acField em .ico{width:13px;height:13px}
+.acGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;width:42px;justify-self:end;background:#6c4934;padding:3px;border-radius:7px;box-shadow:0 0 0 1px #fff8dc}
+.acGrid i{display:block;height:7px;border-radius:2px;background:#c37a4b}
+.acGrid .growing{background:#94d259}
+.acGrid .dry{background:#76daff}
+.acGrid .weedy{background:#cf92ee}
+.acGrid .ripe,.acGrid .todo{background:#ffda5d}
+.acGrid .plowed{background:repeating-linear-gradient(90deg,#9b512e 0 2px,#e7ab71 2px 4px)}
+#acMap .acNumber,#acMap .acGrid{grid-area:1/1/3/2}
+#acres #acMap.acWithMark{grid-template-columns:auto 1fr;column-gap:8px}
+#acMap .acGrid{background:#0d4239;box-shadow:none;padding:1px;width:36px}
+.acGrid .done{background:#70efb0;position:relative}
+.acGrid .done:after{content:'';position:absolute;left:34%;top:0;width:3px;height:5px;transform:rotate(43deg);border:solid #064737;border-width:0 1.5px 1.5px 0}
+.acGrid .skip{background:#4c8981}
+@media(max-height:480px) and (min-width:646px){
+ .acresBook #content{padding:8px 11px 14px;gap:8px}
+ .acFields{gap:8px}
+ .acFields button{padding:6px 9px;row-gap:2px}
+ .acCrop{min-height:26px}
+ .acField strong{font-size:15px}
+}
+@media(max-width:685px){
+ .acFields{grid-template-columns:repeat(auto-fit,minmax(149px,1fr));gap:8px}
+ .acFields button{padding:8px;column-gap:3px}
+ .acField strong{font-size:14px;gap:4px}
+ .acField strong b{min-width:22px;height:22px;font-size:13px}
+ .acCrop{font-size:12px;gap:3px}
+ .acCrop .ico{width:21px;height:21px}
+ .acField em,.acField small{font-size:11px}
+ .acField .acGrid{width:34px;gap:1px}
+ .acField .acGrid i{height:6px}
+}
+@media(max-width:365px){
+ .acFields{grid-template-columns:1fr}
+ .acField .acGrid{width:41px}
+ .acFields button{padding:6px 10px;row-gap:1px}
+}
+@media(max-width:420px){
+ #acMap .acNumber{min-width:21px;height:22px;font-size:13px}
+ #acres #acMap.acWithMark{column-gap:4px}
+ #acMap.acWithMark span{font-size:14px}
+}
+
+#panel.gardenBook{width:min(94vw,522px)}
+.gardenBook #content{gap:9px;padding-top:10px}
+.gardenTabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.gardenTabs button,.gardenHead{display:flex;align-items:center;min-width:0;gap:5px;font-size:14px;line-height:1.1;min-height:44px;height:auto;padding:4px;background:#fff6e3;border:2px solid #e9c28b;box-shadow:0 2px #c39054;border-radius:13px}
+.gardenTabs [aria-pressed=true]{background:var(--paint);color:#fffbee;box-shadow:0 2px #604133;border-color:#fff4bb}
+.gardenTabs b,.gardenHead b{display:grid;place-items:center;color:#fff6ce;background:var(--paint);width:23px;height:23px;border:1px solid #fff4bf;border-radius:7px}
+.gardenHead{width:100%;border:none;box-shadow:none;background:transparent;justify-content:start;min-height:40px;gap:7px;padding:0 1px}
+.gardenHead strong{font-size:16px}
+.gardenHead small{margin-left:auto;font-size:13px;color:#77522e}
+.gardenHead .ico{width:16px;height:16px}
+.gardenBook .fieldMap{margin:0;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.gardenBook .fieldMap button{min-width:0;height:65px;flex-direction:row;gap:6px;padding:4px;box-shadow:0 2px #8843184a}
+.gardenBook .fieldMap .free{border-color:#d5a164;background:linear-gradient(#fff7e7,#ffe6c2)}
+.gardenBook .fieldMap .weedy{background:#f5e3ff;border-color:#b385c9}
+.gardenBook .fieldMap .ico{width:30px;height:30px}
+.gardenBook .fieldMap span{display:flex;flex-direction:column;align-items:flex-start;gap:3px;font-weight:800}
+.gardenBook .fieldMap small{font-size:12px;font-weight:700}
+.gardenBook .fieldMap b{font-size:25px;color:#127257}
+@media(max-width:480px){
+ .gardenTabs button{font-size:12px;flex-direction:column;gap:2px}
+ .gardenBook .fieldMap button{flex-direction:column;height:78px;gap:1px;font-size:12px}
+ .gardenBook .fieldMap span{align-items:center;gap:1px}
+ .gardenBook .fieldMap small,.gardenHead small{font-size:11px}
+ .gardenHead strong{font-size:14px}
+ .gardenHead{gap:4px}
+}
+@media(max-height:480px) and (min-width:481px){
+ .gardenBook #content{gap:6px;padding-top:6px}
+ .gardenBook .fieldMap button{height:51px}
+}

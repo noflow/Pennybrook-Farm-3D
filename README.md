@@ -203,7 +203,9 @@ Open **Farm bag → Farm production** to walk to the windmill. The five stations
 ## Tractors and Broad Acres
 
 - Visit **Copper Tools → Tractors & attachments** in town. The Rowan tractor costs 180 coins. The plow costs 25, seed drill 45, harvester 75 and spreader 55. Each purchase stays with your farm.
-- Tap **Farm bag → Crop fields → Enter Broad Acres** or visit the **Fields** sign. Anyone can walk around. Tap the green field name to travel to a field or buy land. The farm clock pauses here. **Farm** takes you back to the sign.
+- Tap **Farm bag → Crop fields → Enter Broad Acres** or visit the **Fields** sign. Anyone can walk around. Tap the green field name to see your numbered fields, their crops and a map of every plot. Scroll down to buy land. The farm clock pauses here. **Farm** takes you back to the sign.
+- Tap a numbered sign or choose **Line up** on a field card to face down the rows. Select your field again at the end of a pass to turn around. The gold rails and arrows mark your working strip. On foot, choose **Walk here** to reach an entrance.
+- During a pass the small map at the top stays north-up. Gold marks the targets and green checks show completed plots. Stop and line up again if you missed a spot.
 - Tap the camera beside **Farm** or press **C** to switch between **Follow**, **High** and **Near**. Follow looks down the rows and into the shed. High gives a wider overhead view. Near brings you closer to the action. Drag left or right on the scenery to rotate 360° around your farmer or tractor. Drag up or down to tilt, and pinch or use the mouse wheel to zoom. The stick, WASD and arrow keys move you in the direction you see on screen. You can look around during guided passes and parking without changing the route. Tap **Reset** or press **C** to return to Follow facing north.
 - Tap **Cab** or press **V** for a driver's view in any tractor or combine. Push up to drive, down to reverse and left or right to steer, or use WASD or the arrow keys. Drag to look around, pinch or scroll to zoom and tap **Centre** or press **C** to look ahead. Tap **Outside** or press **V** again to restore your previous view. Switching cameras during field work keeps the pass going.
 - Drive with the stick, tap the ground, or use WASD or the arrow keys. Tap **Walk** to hop down and **Drive** to get back in.
@@ -291,7 +293,7 @@ The full daily wage comes out of your coins on the first successful task. Worker
 
 ## Expand the farm
 
-- Open **Backpack → Crop fields** or use the Fields sign. Each small map shows six plots. Tap a tile to walk to it and plant, check, water or harvest. Tap a field name to walk to its entrance.
+- Open **Backpack → Crop fields** or use the Fields sign. The closest garden field opens first. Switch fields with the numbered tabs. Each map matches the six plots on the ground. Blue edges mean the crop needs water, and gold means it is ripe. Tap a plot to walk to it and plant, check, water or harvest. Tap the field heading to walk to its entrance.
 - Start with six plots in Home field. Cottage, Meadow and West fields add six plots apiece for 45, 95 and 160 coins. All 24 plots work with irrigation. After your first expansion, Clover Seeds also sells packs of six at the usual per-seed price.
 - Open **Backpack → Farm projects → Visit West Orchard** or follow the path between the fields to the arch. The first row costs 85 coins and includes an apple sapling. Add two more rows for 70 and 125 coins, for nine trees in all.
 - Tap an open mound or choose a spot at the gate. Apple, pear, peach, plum, cherry and orange saplings cost 18 coins each. Trees take four nights to mature. Pick two fruits per tree every other day, either by tapping the tree or using the gate.
