@@ -15,7 +15,7 @@ const overlap=(a,b,gap=0)=>Math.abs(a.x-b.x)<a.w+b.w+gap&&Math.abs(a.z-b.z)<a.d+
 const rectAt=(x,z,w,d)=>({x,z,w,d});
 const protectedGround=[
  rectAt(-11.57,1.21,5.74,4.45),rectAt(-25.17,-.366,6.36,6.53),
- rectAt(.84,-1.05,4.63,2.36),rectAt(-9.37,6.92,1.06,.55),
+ rectAt(-9.37,6.92,1.06,.55),
  rectAt(-15.96,-9,1.16,1.16)
 ];
 // Keep through lanes usable even before the last field or orchard row is bought.
@@ -51,7 +51,7 @@ function yardError(yard,thing){
  const {type,x,z}=thing,move=!!sites[type],path=pathTile(type);
  const b=move?buildingBox(type,thing):itemBox(thing),limit=plotLimits;
  if(b.x-b.w<limit.left||b.x+b.w>limit.right||b.z-b.d<limit.top||b.z+b.d>limit.bottom)return 'Stay inside the gold border.';
- if(protectedGround.some(p=>overlap(p,b,.066)))return 'Leave room for the fields, trees and animals.';
+ if(protectedGround.some(p=>overlap(p,b,.066)))return 'Leave room for the crops, trees and paths.';
  const original=move&&initialSites[type].x===x&&initialSites[type].z===z;
  if(!original&&!path&&lanes.some(l=>overlap(l,b,.04)))return 'Keep the main trails open.';
  if(!path&&overlap(b,rectAt(farmX,5.65,.75,.75)))return 'Keep the starting path clear.';

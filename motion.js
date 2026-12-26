@@ -185,6 +185,10 @@ function stepThrough(dt){
   swingDoor(id,0);doorMotion=null;enterRoom(id,m.homeTask?.mineLevel);
   $('#hud').inert=false;$('#markers').hidden=false;
   if(m.homeTask?.ticket)deliveries.toCounter(m.homeTask.ticket);
+  if(id==='barn'&&m.homeTask?.animal){
+   const stall=places.find(s=>s.kind===m.homeTask.animal&&s.livestock);
+   if(stall)travel({...stall,resident:m.homeTask.animal},true)
+  }
   if(m.id==='tools'&&m.homeTask?.tractor)machinery.showroom();
   if(m.id==='produce'&&m.homeTask?.lesson)marketPanel();
   if(m.id==='produce'&&m.homeTask?.ranch)ranch.market();

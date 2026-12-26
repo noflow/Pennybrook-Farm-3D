@@ -157,8 +157,38 @@ function bridgeHeight(x,z){
  if(Math.abs(x-(riverX(2.2)-1.52))<1.16&&Math.abs(z-2.2)<.94)return .16;
  return 0
 }
+// A scalloped skirt and interleaved boughs break up the silhouettes in
+// the distance. Each tree shares this small mesh until its district bakes.
+function horizonPine(parent,x,z,scale,seed){
+ const g=group(parent,x,0,z);
+ g.rotation.y=seed*2.4;g.scale.setScalar(scale);
+ tube(g,0x86503a,0,.72,0,.15,.29,1.46,7);
+ const crown=geo('spruce-edge',()=>{
+  const ps=[],rgb=[],ix=[];
+  for(let i=0;i<4;i++){
+   const w=1.82-i*.297,y=.68+i*1.12;
+   const color=new T.Color([0x28654c,0x347854,0x46965c,0x71b45d][i]);
+   const point=(u,h,v,light)=>{
+    ps.push(u,y+h,v);rgb.push(color.r*light,color.g*light,color.b*light)
+   };
+   for(let j=0;j<10;j++){
+    const n=ps.length/3;
+    // Each facet ends in a drooping tip, with a darker folded underside.
+    const mid=tau*j/10+i*.73,r=(.97+.07*Math.cos(j*3.1+i))*w;
+    point(0,2.42,0,1.25);
+    for(const k of [-1,1])point(.73*w*Math.cos(mid+k*pi/10),.48,.73*w*Math.sin(mid+k*pi/10),.93);
+    point(r*Math.cos(mid),.12*Math.cos(j*5),r*Math.sin(mid),.76);
+    point(.708*w*Math.cos(mid),.765,.708*w*Math.sin(mid),1.09);
+    ix.push(n,n+4,n+1,n,n+2,n+4,n+4,n+3,n+1,n+4,n+2,n+3)
+   }
+  }
+  return geometry(ps,ix,rgb)
+ });
+ shape(g,crown,solid,0,0,0)
+}
 function tree(x,z,s,pine=false,details=true){
  let p=group(details?scene:farLayer,x,0,z);p.scale.setScalar(s);p.rotation.y=rnd()*tau;
+ if(!details&&pine){horizonPine(p,0,0,.785,x+z);return}
  tube(p,0x825033,0,1.07,0,.152,.276,2.22,8);
  if(pine){
   for(let i=0;i<3;i++)tube(p,[0x205e4b,0x317e55,0x54a557][i],0,1.72+i*.97,0,.025,1.263-i*.22,2.39,13)
@@ -239,6 +269,23 @@ function grassFringe(){
  const blades=paintMaterial(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),'grass');
  shape(scene,geometry(ps,idx,rgb),blades,0,0,0)
 }
+// A low flowering verge frames the lawn without limiting the space for yard designs.
+function meadowVerge(){
+ const r=brushSeed(48831);
+ for(const [x,z,angle,n] of [[-3.8,1.14,.3,12],[-3.96,-3.35,-.57,14],[4.73,-2.49,.44,11],[4.22,.99,-.43,14]]){
+  for(let i=0;i<n;i++){
+   const t=i/n-.5,u=x+Math.cos(angle)*t*1.33+(r()-.5)*.26,v=z+Math.sin(angle)*t*1.33+(r()-.5)*.38;
+   const height=.073+.17*r();
+   for(let j=-1;j<2;j++){
+    gem(plants,[0x438c48,0x67aa32,0x96bf4c][j+1],u+j*.043,height*.4,v,.067,height,.089).rotation.z=-j*.57
+   }
+   if(i%2)continue;
+   const c=[0xfffaf0,0xffbf23,0xc0a8ff,0xfff4b6][i/2%4];
+   for(let j=0;j<5;j++)gem(plants,c,u+.054*Math.cos(j*tau/5),height+.031*Math.sin(j*tau/5),v+.037*Math.sin(j*tau/5),.086,.063,.079);
+   gem(plants,0xe6861b,u,height+.018,v+.017,.06)
+  }
+ }
+}
 function meadow(){
  for(let i=0;i<3850;i++){
   const x=between(-51,19),z=between(-39,32);
@@ -263,7 +310,7 @@ function meadow(){
   for(const [x,z,s,pine] of [[-15.96,-9,1.24],[-31.9,8.8,1.31,1],[6.7,-12.8,1.32,1],[6.9,8.09,1.27,1],[14.5,-8,1.49,1],[15,4.3,1.14],[14.3,8.6,1.22,1]])tree(x,z,s,pine);
   wildTrails();
   farmRoads();
-  westernLandscape();grassFringe();
+  westernLandscape();grassFringe();meadowVerge();
  bake(farLayer,false,backdrop);bake(plants,false,foliage)
 }
 function landscape(){
@@ -288,10 +335,8 @@ function landscape(){
   fence([46,-2.15],[46,11],8,honey,true);
   districts.roads();
 
- for(const z of [-2.96,.86])fence([-3.48,z],[5.16,z],6,cream,true);
- for(const x of [-3.48,5.16])fence([x,-2.96],[x,.86],3,cream,true);
- block(.84,-1.05,8.64,3.82);blockers.at(-1).paddock=true;
- for(let i=0;i<15;i++)blooms(staticLayer,between(-3.45,4.42),0,between(1.01,1.32),between(.16,.32),pick([0xffe247,0xfffbde,0xff6a7c,0xff9880]));
+ // The former garden border used five samples per flower. Keep woodland saves stable.
+ for(let i=0;i<75;i++)rnd();
  const stars=terrain(),flow=stream();meadow();
  return {stars,flow}
 }

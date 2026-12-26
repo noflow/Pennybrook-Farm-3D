@@ -1,5 +1,5 @@
 'use strict';
-const env=landscape();buildings();const animateAnimals=livestock();
+const env=landscape();buildings();
 makeGarden();town();flowerBeds();fishingPier();farmProjects();fairGround();buildFarmsteads();districts.details();makerLand();buildShore();deliveries.build();raceBooth();aquarium.outside();fairgrounds.build();greenroads.build();
 let hero=farmer(farm.look);
 const dog=puppy(),dogPos=dog.root.position,pos=V(),crumbs=[];
@@ -682,7 +682,7 @@ function update(dt){
  for(let c of clouds)c.position.x+=dt*.12*Math.cos(clock*.042);
  if(room)room.tick?.(clock);
  else{
-  greenroads.stream();county.village(dt);roamWildlife(dt);westernMotion(clock);animateAnimals(clock);breeze(clock);trailMotion(clock);apiaryMotion(clock);shoreMotion(clock);farmLife(clock);
+  greenroads.stream();county.village();roamWildlife(dt);westernMotion(clock);breeze(clock);trailMotion(clock);apiaryMotion(clock);shoreMotion(clock);farmLife(clock);
   sprays.forEach((o,i)=>o.position.y=.776+.238*Math.abs(Math.sin(clock*5.45+i)))
  }
  light();view(dt);if(!room)greenroads.preview();markers();showGesture();refresh(active,clock);guidebook.update();

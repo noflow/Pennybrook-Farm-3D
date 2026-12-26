@@ -149,13 +149,9 @@ const sound=(()=>{
   if(now>=nextCall||now+20<nextCall){
    nextCall=now+9+Math.random()*11;
    const id=Math.random()>.5?'hen':'cow';
-   const s=places.find(s=>s.kind===id&&!s.away);
    if(barn)play(id,.77);
    else if(at){const v=1-easeInto(3,16,dist(at,{x:id==='hen'?0:-25,z:-34}));if(v>.05)play(id,.78*v)}
-   else if(!indoors&&s&&farm.minutes<1140){
-    const near=1-easeInto(2,11,dist(pos,s.anchor||s));
-    if(near>.06)play(id,.84*near)
-   }
+
   }
  }
  function choose(setting){

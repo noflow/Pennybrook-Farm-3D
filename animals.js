@@ -15,7 +15,7 @@ function productText(id,n){if(id==='sheep')return n+' fleece'+(n===1?'':'s');ret
 function carePanel(journal=false){
  const fed=farm.feed===farm.day;
  dialog(journal?'My animals':'Sunny Barn',journal?'dog':'barn','petPage');
- if(journal)note('Day '+farm.day+'  ·  '+ranch.choreText()+' done. '+(farm.minutes>=1140?'The animals are in the barn for the night.':'Visit each friend to care for them.'));
+ if(journal)note('Day '+farm.day+'  ·  '+ranch.choreText()+' done. '+(farm.minutes>=1140?'The animals are in the barn for the night.':'Visit Sunny Barn or the farmstead to care for the herd.'));
  else{
   note(fed?'The animals are fed! Choose a friend to help.':'Breakfast first! Feed the herd to unlock today’s chores.');
   if(!fed)option('corn','Fill the feeders','Hay and grain from the barn  ·  Free',()=>feedAnimals())
@@ -29,17 +29,16 @@ function carePanel(journal=false){
   const status=id==='dog'&&p.stay?'Waiting at home':id==='dog'?(p.played===farm.day?'Played fetch':'Play fetch'):
    p.collected===farm.day?'All done today':!fed?'Needs food':id==='cow'?'Ready to milk':id==='hen'?'Eggs to gather':'Ready for shearing';
   option(id,p.name+'  ·  '+(p.bond/2)+'/5 ♥',animalTypes[id].kind+'  ·  '+status,()=>{
-   if(journal&&id!=='dog'&&room?.id!=='barn'){
-    if(room)leaveRoom();
-    if(farm.minutes>=1140)return goTo('barn');
-    closePanel();return travel(places.find(s=>s.kind===id),true)
+   if(journal&&id!=='dog'&&room?.id!=='barn'&&!machinery.active){
+    closePanel();if(voyage)endVoyage();if(room)leaveRoom();
+    return travel({...doors.barn,homeTask:{animal:id}},true)
    }
    petPanel(id)
   })
  }
  ranch.link();
  skillNote();
- if(journal&&room?.id!=='barn')option('barn','Walk to the barn','Call the animals into their stalls',()=>goTo('barn'))
+ if(journal&&room?.id!=='barn')option('barn','Walk to the barn','Visit the animals in their stalls',()=>goTo('barn'))
 }
 function feedAnimals(id){
  if(farm.feed!==farm.day){farm.feed=farm.day;saveFarm()}

@@ -241,7 +241,8 @@ function town(){
  for(let i=0;i<23;i++){
   let x=between(17,38),z=i%2?between(-30.9,-14.47):between(7,23);
   x=x<26?15.236:74.4;
-  for(let j=0;j<3;j++)tube(rim,[0x418658,0x53a465,0x76b858][j],x,1.213+j*1.29,z,.045,1.977-.28*j,3.008,8)
+  // A loose spruce silhouette at the valley edge, using the same scenic batch.
+  horizonPine(rim,x,z,.99+.164*Math.cos(i*9),i)
  }
  bake(rim,false,backdrop);
  signpost(7.52,-2.616,-.93,'TOWN →');signpost(14.89,-6.212,1.21,'← FARM');

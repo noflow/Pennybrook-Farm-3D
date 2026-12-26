@@ -103,8 +103,7 @@ function valleyDrawing(){
   if(a&&(!a.cut||a.age))stamp('Oak',x,z,.35+.109*a.age);
   else disc(x,z,.6,.5,a?'#8d6442':'#b79d60')
  }
- rect(-3.47,-2.95,8.64,3.82,'#f9e7ac');
- rect(-3,-2.48,7.7,2.88,'#abc96b');
+
  for(const d of farm.yard.items)if(fenceTile(d.type)){
   const side=d.rot%2;
   rect(d.x-(side?.21:.5),d.z-(side?.5:.21),side?.42:1.02,side?1.02:.42,'#976342',.09)

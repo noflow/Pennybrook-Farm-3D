@@ -25,7 +25,7 @@ const horizon=(()=>{
   const entries=[
    iconBox('atlas','County roads','Drive, walk & use GPS',()=>county.map()),
    iconBox('star','Career',h.awards.length+' trophies · Level '+rank(),()=>career()),
-   iconBox('town','Town life','Mail, bus, café & events',()=>county.town()),
+   iconBox('town','Town life','Mail, café & events',()=>county.town()),
    iconBox('tractor','Machine controls','Hitch, lights & hydraulics',()=>motor.panel()),
    iconBox(weatherIcon(farm.day),'Forecast',outlook(farm.day+1)+' tomorrow',()=>weather()),
    iconBox('drop','Water network',h.water+' / '+capacity()+' stored',()=>water()),
@@ -94,7 +94,7 @@ const horizon=(()=>{
   farmworks.tabs(['Battery','Balanced','Detail'].map((s,i)=>[s,()=>{
    h.quality=i;saveFarm();quality();resize();dirty=true;settings('Display updated')
   },i===h.quality]));
-  note('Battery lowers resolution and removes distant traffic and dynamic shadows. Detail sharpens textures and reflections.');
+  note('Battery lowers resolution and turns off dynamic shadows. Detail sharpens textures and reflections.');
   option('hat','Change outfit','Hats, overalls and hair',()=>{if(machinery.active)machinery.leave();dressPanel()});
   option('build','Farm slots','Start another farm without losing this one',()=>slots());
   if(sandbox())option('coin','Refill sandbox supplies','Add 50,000 coins and 200 of each seed',()=>{

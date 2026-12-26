@@ -61,7 +61,7 @@ function selectSurface(id,objects,preview=false){
    }
   }
   for(let b of objects){
-   if(b.paddock||preview&&(b.custom||b.building))continue;
+   if(preview&&(b.custom||b.building))continue;
    if(b.w<.22&&b.d<.22){ovalShade(b.x,b.z,.65,.56,.92);continue}
    edge(b.x,b.z,b.w,b.d,b.low?.74:1.72,b.low?.56:.87);
    edge(b.x,b.z,b.w,b.d,.59,.73)
@@ -143,6 +143,11 @@ function paintMaterial(m,kind){
     float blades=texture2D(grain,base*vec2(.48,.31)).g;
     col*=mix(vec3(.68,.886,.89),vec3(.93,1.04,.82),smoothstep(.36,.63,m));
     col*=.97+(pat.r-.5)*.53+(m-.5)*.51-.28*pat.g+.134*pat.b-.204*blades;
+    // The mowing stops short of the rough verges. Let snow cover the stripes.
+    vec2 edge=abs(base-vec2(.42,-1.07))-vec2(3.52,1.31);
+    float turf=1.-smoothstep(.22,1.,length(max(edge,vec2(0.)))+.34*(pat.r-.5));
+    float stripe=smoothstep(-.44,.44,sin(dot(base,vec2(3.46,1.79))));
+    if(season!=3.)col*=mix(vec3(1.),mix(vec3(.76,.91,.83),vec3(1.08,1.055,1.01),stripe),turf);
    `: 
    'vec2 uv=mix(vec2(localP.x+localP.z,localP.y*2.35),localP.xz,level);vec3 pat=texture2D(grain,uv*.238).rgb;float rough=mix(.156,.39,low*level);col*=1.+(pat.r-.51)*rough+pat.b*.12*low*level;',
    (kind==='lawn'||kind==='foliage'||kind==='grass'||kind==='backdrop')?[

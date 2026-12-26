@@ -23,7 +23,9 @@ const greenroads=(()=>{
   if(room||voyage)return;
   const name=districts.focus(pos,init).name;
   // Keep the gateway from obstructing the camera after crossing it.
-  arch.visible=!(Math.abs(pos.x-X)<3.65&&pos.z<Z&&camera.position.z>Z&&pos.z>Z-8);
+  const dz=camera.position.z-pos.z;
+  const gateX=dz>0?mix(pos.x,camera.position.x,clamp((Z-pos.z)/dz,0,1)):pos.x;
+  arch.visible=!(pos.z<Z&&camera.position.z>Z&&Math.abs(gateX-X)<2.65+Math.min(4.3,(camera.position.z-Z)*camera.aspect*.52));
   if(Math.abs(pos.x-X)<9&&pos.z>2&&pos.z<15)machinery.prepare();
   if(driving&&riding)onFoot();
   if(init){current=name;chip.hidden=true}else announce(name)

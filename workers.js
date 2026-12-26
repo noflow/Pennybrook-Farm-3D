@@ -197,9 +197,7 @@ const workers=(()=>{
     if(!animal||farm.minutes>=1140)return {x:-12.1,z:-29.3,face:pi};
     return {x:animal.x,z:animal.z+(pen==='hen'?.86:1.45),face:pi}
    }
-   const v=exterior.places.find(s=>s.kind===pen);
-   if(farm.minutes>=1140)return {x:barnSite.x-.84,z:barnSite.z+3.58,face:pi};
-   return {x:v?.anchor?.x??-1,z:Math.max(.54,(v?.anchor?.z??-1)+1.65),face:pi}
+   return {x:doors.barn.x-.54,z:doors.barn.z+.46,face:pi}
   }
   if(a){
    const {x,z}=a.cells[k].position;

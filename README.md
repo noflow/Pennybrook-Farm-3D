@@ -4,6 +4,13 @@
 
 A third-person farm for touch screens and desktop browsers. Start with six garden plots, a small watering can, a few seed packets and Biscuit the puppy. Tap **Menu → Outfit** to design your farmer.
 
+## Home meadow and Sunny Barn
+
+- The home lawn is open for walking and decorating. Use **Menu → Build → Design farm** to place your own paths or furniture.
+- Find the herd in **Sunny Barn** or visit the pastures in **Broad Acres**. Choose your cow, sheep or hen in **My animals** to walk to their stall from the valley.
+- Look up for owls and robins in mature trees. Tap a perched bird to record it. If a tree is cut down, the bird can settle on another nearby mature tree. Watch for wild ducks swimming on the river and lake.
+- The roads are clear of background traffic. You can still drive your own machinery and arrange deliveries.
+
 ## Connected valley maps
 
 Walk east over the river bridge to reach Pennybrook Town. You can see the clock tower from the farm and the barn on your way home. Keep steering or let a map route take you across. The local map changes at the crest of the bridge without stopping you.
@@ -62,7 +69,7 @@ Open **Menu → Farm → County guide**. The guide also lives in the farm office
 
 - **Career** begins with Grandma’s letter and a broken fence on a fresh farm. Repair it, explore, harvest, deliver and claim trophies. Six levels unlock seeds, equipment, orchards, factories, crews and a gold finish. Farms made before this update retain their purchases and have open career gates.
 - **Display & saves** has four local slots. The original key remains slot 1. Start a new career or a sandbox with 50,000 coins and a fleet in an empty slot. Each browser keeps its own saves. Choose Battery, Balanced or Detail and try the new hats and overalls from the portrait.
-- **Town life** has daily parcels, lunch at the café and seasonal gatherings after 4 pm. Look for traffic, shoppers and neighbours working the land. Watch the roadside for wildlife.
+- **Town life** has daily parcels, lunch at the café and seasonal gatherings after 4 pm. Look for shoppers and neighbours around the square.
 - **County roads** connects the valley's farmstead to Granite Pass, Riverbend and Mariner Bay. Open **Menu → GPS** for a route or a nearby stop's services. The three regional fields add 108 plots for a maximum of 648. Cut and replant pines, saw boards and deliver them to Union freight or Port Penny.
 - Open **Menu → Machine controls** to check speed and fuel. Unhitch a tool and return to the yellow marks to couple it. Manual hookups can be enabled separately. Lift during a manual pass, fold wide implements for the road, switch on the lights, reverse, or use the differential lock to get through mud. Cycle the camera to Road for a trailing view with cab steering.
 - **Forecast** shows the next seven days. Cover fields before frost, hail or a flood. Tend a damaged crop for free or pay to repair the whole field. **Water network** connects pivots to stored rain and spring water. Install storage and a pump first. Each open field draws one unit per six plots on a dry morning. Check valves before a summer drought.
@@ -445,7 +452,7 @@ Walk the loop around the farm or pick a destination in **Menu → Explore → Ex
 - **Honey Meadow** has one wild harvest each day. Visit the meadow to unlock **Design → Decor → Beehive**. Leave space beside each hive. Every farm hive produces its own jar overnight. Use **Menu → Animals → Beehives** or the map to reach a full hive.
 - Tap or swipe across six golden drops while the bees move. Leave pale cells alone. Start pouring, then tap **Stop** when the honey reaches the green band. A missed pour keeps your drops and makes the next try easier. Your first jar unlocks **Honey carrots** at your stove. Sell honey at Harvest Market for 18 coins per jar.
 - **Pine Hollow** has a daily trail at the tent. Match three tracks with the animals that left them. Add six different stamps to your field journal over several visits. Each day's completed trail gives two wild berries and two mushrooms.
-- **Wildlife journal** records the first day you spot each species. Walk close and tap an animal to earn 5 XP the first time. Look for rabbits, deer, ducks, foxes, owls and bears in and around Pine Hollow. Watch for frogs by the water, robins in the meadow, squirrels among the flowers and raccoons by the pier. Matching a track and seeing its owner are separate discoveries.
+- **Wildlife journal** records the first day you spot each species. Walk close and tap an animal to earn 5 XP the first time. Look for rabbits, deer, foxes, owls and bears around Pine Hollow. Watch for frogs by the water, robins on branches, squirrels among the flowers and ducks and raccoons near Lily Lake. Matching a track and seeing its owner are separate discoveries.
 
 ### West of Pine Hollow
 
@@ -528,7 +535,7 @@ Open **Menu → Animals → Livestock market** to walk to the counter inside Har
 
 ## Animal life
 
-Tap a pasture animal or choose **Menu → Animals → Visit the barn → Animal care**. The animals come inside at 7 PM. A barn visit also calls them into their stalls during the day.
+Tap a pasture animal in Broad Acres or choose **Menu → Animals → Visit the barn → Animal care**. Visit the stalls at any time. The herd comes in from the farmstead pastures at 7 PM.
 
 - Fill the feeders for free each morning. Earn produce by finishing the games. Practice rounds are always available and give no items or XP.
 - **Milking** — Hold Squeeze and release in the green zone. Good timing fills the pail twice as fast.

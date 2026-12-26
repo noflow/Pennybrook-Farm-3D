@@ -180,33 +180,94 @@ function buildWildlife(){
  add(1,[[-44,-9.64],[-41.4,-12.6],[-39.8,-7.63],[-42.7,-6.7]],.815);
  add(3,[[-49.72,-2.26],[-51.5,-7.6],[-47.45,-8.3],[-49.6,-6]],1.18);
  add(5,[[-54.7,.63],[-59,3.85],[-56.85,6.49],[-52.73,3.42]],.78);
- add(4,[[-46.9,-9.22],[-41,-6.25],[-39,-12],[-46,-13]],2.05,'fly');
- add(2,[[-44.74,-.02],[-42.6,2.78],[-40,1.16],[-42.5,-.75]],.795);
+ perch(4,-44,-4.3);
  add(2,[[-70,-22.2],[-74,-25],[-68,-28],[-64,-25.9],[-65,-22]],.95,'swim');
  add(2,[[-65.4,-23.1],[-70,-24.2],[-71.55,-26.22],[-65,-26.7]],.68,'swim',.74);
  add(9,[[-63.9,-18.16],[-67,-16.92],[-66,-14.1],[-62.88,-14.82]],.864);
  add(7,[[-22.47,-32.36],[-20.4,-32.08],[-18.96,-31.24],[-21.7,-30.64]],.676);
- add(4,[[-85,-.18],[-80.7,-2],[-78,-4.4],[-82.7,1.03]],2.43,'fly');
+ perch(4,-83,-2);
  add(6,[[-64.1,19.1],[-62.25,15.13],[-67.1,17.44],[-67.29,19.62]],1.2);
  add(1,[[-77,10.54],[-80,13.5],[-75.16,16.78],[-73,12]],.945);
  add(5,[[-83,-18.53],[-85,-22.89],[-80,-24.25],[-79.36,-19.6]],.751);
  add(3,[[-37.52,8.65],[-34,9.65],[-34.86,14.6],[-37.3,13.68]],1.17);
- add(8,[[-19,24.31],[-16,26.02],[-14.49,23.6],[-18.26,22.94]],1.55,'fly');
+ perch(8,-19,26);
  add(9,[[-36.7,-25.9],[-33,-24.54],[-31,-21.53],[-33,-24.1]],.84);
  add(6,[[-18.7,1.51],[-18.08,-1],[-17.6,-3.41],[-17.41,3.8]],1.16);
  add(0,[[-32.6,8.08],[-33.58,6.16],[-34.11,6],[-32.49,5.86]],.873);
- add(8,[[23.9,.473],[28.64,.92],[27.59,3.71],[23.83,3.46]],1.61,'fly');
+ perch(8,24,.47);
  add(7,[[6.76,4.26],[7.295,1.369],[6.45,.44],[6.22,3.32]],.686);
  add(2,[[10.8,5.78],[11.43,10.5],[10.4,14.85],[9.61,12.6],[10.8,9.15]],.835,'swim');
  add(0,[[23.63,-24.12],[26.35,-23.43],[28,-26],[24.89,-26.36]],.87);
- add(8,[[59.42,16.12],[62.91,16.12],[63.8,18.87],[59,18.06]],1.7,'fly');
+ perch(8,59,16);
+ perch(8,5,5);
  add(1,[[-60.34,-32.4],[-66,-33.4],[-69,-35.08],[-64.4,-36.6]],.915);
  add(6,[[20,-1.25],[20,-5.84],[18,-4.05],[19,-2]],1.06)
 }
+// Perches are part of the wildlife layer so a tree can be felled, regrow
+// and fade past the camera without leaving a branch on its stump.
+function perch(id,x,z){
+ const a=wildModel(id),branch=group(wildLayer);
+ a.shade.visible=a.root.visible=branch.visible=false;
+ Object.assign(a,{id,branch,home:{x,z},mode:'perch',phase:animalsWild.length*1.573,x,z,h:id===4?1.12:.72});
+ animalsWild.push(a)
+}
+let nestRevision=-1;
+function seatBirds(){
+ nestRevision=treeRevision;
+ const birds=animalsWild.filter(a=>a.mode==='perch'),used=new Set();
+ for(const a of birds){
+  if(a.tree?.age===4)used.add(a.tree);
+  else {a.tree=null;a.root.visible=a.branch.visible=false}
+ }
+ for(const a of birds){
+  if(a.tree)continue;
+  let range=16;
+  for(const s of forest){
+   if(s.age!==4||used.has(s))continue;
+   const d=dist(s.anchor,a.home);
+   if(d<range){a.tree=s;range=d}
+  }
+  if(!a.tree)continue;
+  const s=a.tree,{x,z}=s.anchor,g=a.branch;
+  used.add(s);
+  const reach=(s.pine?1.6:2.15)*s.size+.28,y=1.65+s.size*.52;
+  const angle=Math.atan2(a.home.x-x,a.home.z-z);
+  a.x=x+Math.sin(angle)*reach;a.z=z+Math.cos(angle)*reach;a.turn=angle;
+  a.root.position.set(a.x,y+.067,a.z);a.root.rotation.y=angle;
+  if(g.children.length){g.children[0].geometry.dispose();g.clear()}
+  g.position.set(x,0,z);g.rotation.y=angle;
+  const fork=[0,y-.084,reach*.7];
+  rod(g,0x795038,[0,1.25*s.size,0],fork,.163,8,.104);
+  rod(g,0x835840,fork,[0,y,reach+.21],.102,7,.046);
+  rod(g,0x825136,[-.33,y,reach],[.35,y,reach],.069,8,.058);
+  for(const side of [-1,1]){
+   rod(g,0x73442d,fork,[side*.55,y+.07,reach-.18],.06,6,.023);
+   for(let i=0;i<3;i++)gem(g,[0x568237,0x82ad43,0xb7d75b][i],side*(.43+i*.105),y+.08+.049*i,reach-.19+.092*i,.31,.146,.249).rotation.z=.41*side
+  }
+  bake(g,false,foliage)
+ }
+}
+function onBranch(a,near){
+ const {tree,units,rig}=a;
+ const visible=near<32&&!!tree&&tree.model.visible&&tree.root.visible&&tree!==work?.s&&!(tree.cover.fade>.29);
+ a.root.visible=a.branch.visible=visible;
+ if(!visible||near>21)return;
+ const t=quietMotion.matches?0:clock+a.phase,owl=a.id===4;
+ const angle=Math.atan2(pos.x-a.x,pos.z-a.z)-a.turn;
+ const gaze=near<5.4?clamp(Math.atan2(Math.sin(angle),Math.cos(angle)),-1.1,1.1):0;
+ units.head.rotation.y=.74*gaze+.42*Math.sin(t*(owl?.89:1.65));
+ units.head.rotation.z=(owl?.19:.29)*Math.sin(t*2.3)*Math.pow(Math.max(0,Math.cos(t*1.14)),3);
+ units.head.rotation.x=.12*Math.cos(t*1.92)+.12;
+ units.tail.rotation.x=.16*Math.sin(t*3.42);
+ rig.scale.y=1+.017*Math.sin(t*2.83);
+ for(const side of [-1,1])units['wing'+side].rotation.z=side*(.086+.028*Math.sin(t*2.83))
+}
 function roamWildlife(dt){
+ if(nestRevision!==treeRevision)seatBirds();
  for(const a of animalsWild){
-  const {id,root,rig,units,mode}=a,fly=mode==='fly',swim=mode==='swim',hop=id===0||id===6||id===7;
+  const {id,root,rig,units,mode}=a,swim=mode==='swim',hop=id===0||id===6||id===7;
   const near=dist(a,pos);
+  if(mode==='perch'){onBranch(a,near);continue}
   // Wildlife outside the fog stays in its home range without updating joints.
   root.visible=near<32;
   if(!root.visible)continue;
@@ -229,19 +290,16 @@ function roamWildlife(dt){
     a.x=x;a.z=z;
     if(u>=1){
      a.stage=(a.stage+1)%a.legs.length;a.progress=0;
-     if(a.stops.includes(leg.to))a.pause=a.wait=fly?2.5+1.5*Math.cos(t):1.68+.765*Math.sin(t*.84)
+     if(a.stops.includes(leg.to))a.pause=a.wait=1.68+.765*Math.sin(t*.84)
     }
    }
   }
-  const gap=fly?a.legs[a.stage].len:1;
-  const arc=fly?Math.sin(pi*a.progress/gap):0;
-  const alt=fly?arc*((id===4?2.89:1.94)+.089*Math.sin(4.93*t)):0;
   const y=swim?(a.x>0?-.109:-.022)+.024*Math.cos(t*3.43):ground(a.x,a.z);
-  root.position.set(a.x,y+alt,a.z);
+  root.position.set(a.x,y,a.z);
   a.turn=nearAngle(a.turn,leg.angle,dt?1-Math.exp(-dt*6):1);
   root.rotation.y=a.turn;
-  a.shade.visible=!swim;a.shade.position.y=(.047-alt)/root.scale.x;
-  a.shade.scale.setScalar((fly?.91:1.52)/(1+alt*.28));
+  a.shade.visible=!swim;a.shade.position.y=.047/root.scale.x;
+  a.shade.scale.setScalar(1.52);
   if(near>21)continue;
   const swing=Math.sin(a.step)*a.stride;
   rig.position.y=a.hop*(id===7?.48:.289)+.014*Math.sin(t*2.61)+.041*Math.abs(swing);
@@ -250,20 +308,19 @@ function roamWildlife(dt){
   const turn=Math.atan2(pos.x-a.x,pos.z-a.z)-a.turn;
   if(units.head){
    units.head.rotation.y=near<3.65?clamp(Math.atan2(Math.sin(turn),Math.cos(turn)),-.93,.93):.32*Math.sin(1.51*t);
-   units.head.rotation.x=(fly?.185:.042)*Math.sin(3.12*t)+(fly?0:rest*(id===1?.77:.43))+.07*swing
+   units.head.rotation.x=.042*Math.sin(3.12*t)+rest*(id===1?.77:.43)+.07*swing
   }
   if(units.tail){
    units.tail.rotation.y=(id===3||id===9?.41:.16)*Math.sin(t*4.63);
    units.tail.rotation.x=(id===6?.28:.086)*Math.sin(t*4.4)
   }
   for(const {leg,s,f} of a.feet){
-   leg.rotation.x=fly?.88*a.stride:swim?.61+swing*.26:hop?f*a.hop*.786:s*f*swing*.64
+   leg.rotation.x=swim?.61+swing*.26:hop?f*a.hop*.786:s*f*swing*.64
   }
   for(const s of [-1,1]){
    const wing=units['wing'+s];
    if(wing){
-    wing.rotation.z=s*(fly?.12+a.stride*(1.22+.83*Math.sin(t*(id===4?10.4:16.52))):.104+.114*rest);
-    if(fly)wing.scale.y=1+a.stride*(id===4?1.53:.91)
+    wing.rotation.z=s*(.104+.114*rest)
    }
   }
  }
@@ -272,7 +329,7 @@ function visibleAnimal(a){
  if(room||!a.root.visible||dist(pos,a)>10.5)return false;
  const top=a.root.position.y+a.h*.58+a.rig.position.y;
  const p=project(a.x,top,a.z);
- return p.visible&&!pinObscured({x:a.x,z:a.z,h:top-.42})?p:null
+ return p.visible&&!pinObscured({x:a.x,z:a.z,h:top-.42,root:a.tree?.root})?p:null
 }
 function watchableAnimal(){
  if(room||work||doorMotion||panel.open)return null;
@@ -316,7 +373,7 @@ function wildJournal(){
  note(sightCount()+' of '+wildNotes.length+' species spotted. Tap an animal outdoors to record it. Pick a row to walk to its habitat.');
  for(const [id,[name,area,,home]] of wildNotes.entries()){
   const day=farm.sightings[id],print=id<6&&farm.tracks.seen.includes(id);
-  const row=option('critter'+id,name+(day?'  ✓':''),area+(day?'  ·  Seen day '+day:'')+(print?'  ·  Tracks matched':''),()=>goTo('trail'+home));
+  const row=option('critter'+id,name+(day?'  ✓':''),area+([4,8].includes(id)?'  ·  Look in the trees':'')+(day?'  ·  Seen day '+day:'')+(print?'  ·  Tracks matched':''),()=>goTo('trail'+home));
   if(day)row.classList.add('recorded')
  }
  option('compass','Explore the valley','Walk to a landmark',trailPanel)

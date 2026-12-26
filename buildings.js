@@ -13,6 +13,10 @@ function roof(p,w,d,y,peak,barn=false){
    for(let i=0;i<n;i++){
     const u=-side*(i*len/n-len/2+len/n/2);
     box(strip,barn?pick([0x415975,0x435570,0x546d89]):pick([0xdd4f2e,0xc53d25,0xd9472c,0xe25b30]),u,.127,0,len/n+.026,.122,d+.07,-side*.125);
+    if(barn)for(let k=-4;k<=4;k++){
+     const seam=k*.62+(i%2)*.31;
+     if(Math.abs(seam)<d/2-.06)box(strip,0x304860,u,.19,seam,len/n,.018,.024,-side*.125)
+    }
     if(!barn)for(let k=-5;k<=5;k++){
      const seam=k*.52+(i%2)*.26;
      if(Math.abs(seam)<d/2-.055)box(strip,0xaf3423,u,.186,seam,len/n,.011,.022,-side*.125)
@@ -137,6 +141,60 @@ function house(){
  housePaint(p);hangDoors(p,'home',f+.29,doorBlue,0x24928a);spot('home',x,z+f+1.02,2.15,1.42);
  return {x:x-1.95,z:z-.8}
 }
+// Timber braces, vented loft and side window gardens share the barn batch.
+function loftTrim(p,f,w){
+ const face=group(p,0,0,f);
+ for(const s of [-1,1]){
+  for(let j=0;j<4;j++){
+   const x=.89+j*.294;
+   box(face,j%2?0xa02a23:0xae2c20,s*x,4.01,0,.083,.85-j*.222,.107)
+  }
+  rod(face,cream,[s*.78,3.09,.128],[s*2.035,4.24,.128],.071,4);
+  rod(face,cream,[s*.68,4.54,.127],[0,5.06,.127],.068,4);
+  rod(face,0xf1cf98,[s*.78,3.09,.134],[s*.78,4.46,.134],.057,4);
+  box(face,0x7f2924,s*1.339,3.08,.104,1.054,.065,.12);
+  for(let y of [3.37,4.41])oval(face,0xc48a45,.638*s,y,.129,.083,.083,.04,7);
+  const wall=group(p,s*w/2,0,0);wall.rotation.y=s*pi/2;
+  box(wall,0xc37837,0,1.07,.208,1.37,.245,.318);
+  box(wall,0x974329,0,1.189,.21,1.44,.073,.371);
+  for(let j=-3;j<=3;j++){
+   const x=j*.183,y=1.242+.064*Math.cos(3.1*j);
+   gem(wall,j%2?0x568631:0x7dac39,x,y,.296,.33,.28,.281);
+   daisy(wall,x,y+.093,.399,.106,j%2?0xffcf33:0xfff3c6)
+  }
+  for(const k of [-1,1])box(wall,0xffcb86,k*.514,1.069,.373,.061,.24,.029);
+  box(p,0x435265,s*.532,5.76,-.41,.03,.51,.705);
+  for(let j=0;j<4;j++)box(p,cream,s*.57,5.552+j*.117,-.41,.095,.044,.737)
+ }
+ box(face,0x75432a,0,3.197,.189,1.763,.112,.477);
+ box(face,cream,0,3.261,.205,1.774,.084,.49);
+ box(face,0xf6c15f,0,4.77,.16,.201,.201,.102,pi*.25);
+ for(let j=-2;j<=2;j++)box(face,j%2?0xa3907a:0xb2a58f,j*.48,.046,.556,.462,.068,.532)
+}
+function siloTrim(p){
+ const steel=0x415d6e,zinc=0x9db8bc;
+ tube(p,0x81776b,0,.128,0,1.182,1.23,.257,16);
+ tube(p,0x447679,0,4.946,0,1.116,1.116,.48,16);
+ for(let y of [4.723,5.179])tube(p,0xffdfa2,0,y,0,1.136,1.136,.064,16);
+ for(let i=0;i<12;i++){
+  const a=i*tau/12,u=Math.cos(a),v=Math.sin(a);
+  rod(p,i%2?0xb4c1bb:zinc,[u*1.088,.19,v*1.088],[u*1.088,4.72,v*1.088],.03,5);
+  let start=[u*1.182,5.33,v*1.182];
+  for(let j=1;j<=4;j++){
+   const t=j*.35,r=1.193*Math.cos(t),end=[r*u,5.27+1.153*Math.sin(t),r*v];
+   rod(p,0x953425,start,end,.034,6);start=end
+  }
+ }
+ tube(p,steel,0,6.46,0,.241,.275,.266,10);
+ tube(p,0xe2b260,0,6.606,0,.312,.318,.069,12);
+ tube(p,deepRed,0,6.731,0,.055,.379,.219,12);
+ const ladder=group(p);ladder.rotation.y=1.02;
+ for(let s of [-1,1]){
+  box(ladder,steel,s*.227,2.959,1.171,.067,5.393,.078);
+  for(let j=0;j<5;j++)box(ladder,steel,s*.227,.341+j*1.17,1.107,.07,.091,.231)
+ }
+ for(let j=0;j<18;j++)rod(ladder,j%4===0?0xfbcf78:steel,[-.21,.34+j*.302,1.167],[.21,.34+j*.302,1.167],.031,6)
+}
 function barn(){
  const {x,z}=barnSite,f=2.31,w=5.43,p=group(scene,x,0,z);
  contact(scene,x,z,7.65,6.99);block(x,z,w,f*2);
@@ -157,7 +215,6 @@ function barn(){
  box(p,ink,0,1.34,f+.12,2.724,2.72,.106);
  for(let k of [-1,1]){
   box(p,cream,k*1.375,1.38,f+.29,.176,2.76,.153);
-  lantern(p,k*2.058,2.472,f+.142);
   for(const j of [-1,1])rod(p,0xfce1ae,[k*1.571,.52+j*.253,f+.11],[k*2.56,.52-j*.253,f+.11],.063)
  }
  entryTrim(p,f+.18,2.584,2.59,barnRed);
@@ -174,7 +231,7 @@ function barn(){
   for(const side of [-1,1])box(p,i===1?cream:0xffb630,.055+i*.065,7.002+side*(.092+depth/2),-.41+.067*Math.sin(i*.47),.073,.19-depth,.044)
  }
  oval(p,0xffcf5e,0,7.245,-.41,.16);
- barnFinish(p,f);
+ loftTrim(p,f,w);barnFinish(p,f);
  hideable(bake(p),x,z,w+.51,f*2+.5,6.36);
  hangDoors(p,'barn',f+.265,barnRed,0xb5231d);
  spot('barn',x,z+f+.69,2.25,1.55);
@@ -182,7 +239,8 @@ function barn(){
  tube(silo,0xc2c9bc,0,2.64,0,1.09,1.09,5.28,16);
  for(let i=0;i<10;i++)tube(silo,0x809298,0,.29+i*.55,0,1.122,1.122,.075,16);
  oval(silo,roofRed,0,5.26,0,2.36,2.26,2.36,16);tube(silo,deepRed,0,5.32,0,1.206,1.206,.162,16);
- hideable(bake(silo),x+3.03,z-1.81,2.22,2.22,6.4);block(x+3.03,z-1.81,2.18,2.18)
+ siloTrim(silo);
+ hideable(bake(silo),x+3.03,z-1.81,2.22,2.22,6.85);block(x+3.03,z-1.81,2.18,2.18)
 }
 function mill(){
  const m=group(scene,millSite.x,0,millSite.z);block(millSite.x,millSite.z,3.55,3.55);hideable(m,millSite.x,millSite.z,3.74,3.74,8);tube(m,0xfce0a5,0,3,0,1.26,1.92,6,12);

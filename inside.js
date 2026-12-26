@@ -120,10 +120,34 @@ function insideBarn(g,root){
  for(let j=-1;j<=1;j++){
   const x=j*5.2;
   windowBox(g,x,3.4,-6.24,2.47,1.84,false);
+  // Stall lining, timber braces and small kick boards all share the room mesh.
+  for(let n=0;n<5;n++)box(g,n%2?0xad6039:0xa25532,x,.552+n*.351,-6.387,5.02,.334,.158);
+  for(const s of [-1,1]){
+   rod(g,wood,[x+s*2.42,3.81,-6.185],[x+s*1.36,4.972,-6.185],.133,4);
+   box(g,0x653d2e,x+s*2.405,2.293,-6.139,.163,4.5,.146);
+   for(let n=0;n<4;n++){
+    box(g,n%2?0xf2d293:0xe8b974,x+s*1.989,.158+n*.253,-1.464,1.024,.237,.116)
+   }
+   for(const y of [.421,.939]){
+    box(g,0x664539,x+s*1.43,y,-1.255,.239,.153,.055);
+    oval(g,0xffce78,x+s*1.43,y,-1.219,.067,.067,.038,7)
+   }
+  }
+  for(const s of [-1,1]){
+   for(let k=0;k<3;k++){
+    box(g,[0xd29a4c,0xc88b3d,0xe4b558][k],x+s*1.175,.016,-5.51+k*1.57,2.338,.024,1.55)
+   }
+  }
+  // A curved drinking bucket tucks into the unused corner of each bay.
+  const pail=group(g,x+2.176,0,-3.87);
+  tube(pail,0x537379,0,.196,0,.301,.213,.392,11);
+  tube(pail,0xa2b9b5,0,.385,0,.327,.327,.059,11);
+  tube(pail,0x3d9fa9,0,.418,0,.278,.278,.016,11);
+  oval(pail,0xa8eeec,-.04,.431,.058,.286,.009,.047,7);
   block(x,-3.93,5.16,5.06);
   for(let k=0;k<89;k++){
    const n=Math.sin(k*541.7+j),m=Math.cos(k*84.3-j);
-   box(g,k%3?0xf1b239:trim,x+2.27*n,.028,-3.94+m*2.1,.06,.035,.39).rotation.y=k
+   box(g,k%3?0xf1b239:trim,x+2.27*n,.036,-3.94+m*2.1,.06,.035,.39).rotation.y=k
   }
   for(let y of [.43,.94])box(g,trim,x,y,-1.39,5.13,.16,.157);
   for(let side of [-1,1])box(g,wood,x+side*1.43,.615,-1.37,.154,1.23,.193);
@@ -136,6 +160,10 @@ function insideBarn(g,root){
  }
  for(const x of [-7.8,-2.6,2.6,7.8]){
   box(g,wood,x,2.55,-6.142,.27,5.18,.272);
+  for(let y of [.33,2.3,4.61])box(g,0x533e36,x,y,-6.142,.309,.166,.302);
+  if(Math.abs(x)<3)lantern(g,x,3.31,-5.98);
+  box(g,trim,x,1.58,-1.38,.281,.096,.299);
+  tube(g,0xc7853c,x,1.69,-1.38,.079,.187,.156,4).rotation.y=pi/4;
   for(let z of [-1.38,-3.94])box(g,wood,x,.784,z,.212,1.57,.235);
   for(let y of [.52,1.14])box(g,timber,x,y,-3.85,.175,.156,5.04)
  }
@@ -263,7 +291,10 @@ let mineClose=0;
 function indoorView(dt=.016){
  if(room.id==='aquarium')return aquarium.cameraView();
  if(room.id==='barn'){
-  const k=clamp(zoom/7.6,.82,1.34)*clamp(1.19/camera.aspect,1,1.52);
+  // Frame all three stall signs at the entrance on narrow screens, then
+  // ease in as the farmer walks up to either end of the aisle.
+  const extra=clamp(.93/camera.aspect-1.52,0,.67)*(1-easeInto(.24,4.15,Math.abs(pos.x)));
+  const k=clamp(zoom/7.6,.82,1.34)*(clamp(1.19/camera.aspect,1,1.52)+extra);
   const x=pos.x*(camera.aspect<1?.87:.49),z=-1.29+pos.z*.44;
   camera.position.set(x,1.1+8.48*k,z+10.4*k);
   camera.lookAt(x,1.05,z);camera.updateMatrixWorld();targetRing.visible=!!destination;

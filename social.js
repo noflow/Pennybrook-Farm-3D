@@ -148,7 +148,12 @@ function startVisitorJob(id,kind){
   from={x,z};t=arrive+wait
  }
  if(kind==='bring')step(x,z,pi/2,null,4);
- else if(kind==='feed')step(-4.54,-1.05,pi/2,null,5);
+ else if(kind==='feed'){
+  const barn={x:doors.barn.x,z:doors.barn.z+.41};
+  const path=walkingLeg(from,barn,.25,true,valleyWalkable);
+  for(const [i,p] of path.entries())step(p.x,p.z,pi,null,i===path.length-1?5:0);
+  for(const p of path.slice(0,-1).reverse())step(p.x,p.z,0,null,0)
+ }
  else{
   const todo=targets.slice();
   while(todo.length){
@@ -194,7 +199,7 @@ function tickVisit(sleep=false){
   if(j.kind==='bring'){
    const k=supplyFor[id];amount=j.bundle;craft.bag[k]=owned(k)+amount
   }else if(j.kind==='feed'){
-   if(farm.feed!==farm.day){farm.feed=farm.day;amount=1}
+   if(s.end>s.arrive&&farm.feed!==farm.day){farm.feed=farm.day;amount=1}
   }else if(b&&b.id===s.seed){
    if(j.kind==='water'&&dry(b)){b.wet=true;amount=1}
    if(j.kind==='pick'&&ready(b))amount=husbandry.collect(i,false).amount;

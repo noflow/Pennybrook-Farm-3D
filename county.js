@@ -11,7 +11,7 @@ const county=(()=>{
  const shopStops=[5,8,11];
  const woods=h.woods??={trees:Array(12).fill(0),logs:0,boards:0};
  let fence,cafeteria;
- const traffic=[],neighbours=[];
+ const neighbours=[];
  const buildings=[];
  const addBlock=(x,z,w,d)=>buildings.push({x,z,w,d});
  const blocked=(x,z)=>z>=438||z>=380&&x>58||z>270&&z<278&&Math.abs(x-10)>5.5||buildings.some(b=>Math.abs(b.x-x)<b.w&&Math.abs(b.z-z)<b.d);
@@ -115,72 +115,21 @@ const county=(()=>{
  function town(msg=''){
   head('Town life','town',dateOf(farm.day)+' · '+formatTime(),msg);
   const s=seasonIndex();
-  pay('orders','Open today’s mail',0,'The post van brought a seed parcel.',()=>{
+  pay('orders','Open today’s mail',0,'A neighbour sent you a seed parcel.',()=>{
    h.mail=farm.day;const id=3+s;farm.stock[id]+=2;horizon.add(3);return 'From '+villagers[farm.day%5].name+' · Two '+seeds[id].name+' seeds'
   },town,h.mail===farm.day?'Collected today':'');
-  note('The school bus runs in the morning and afternoon. Neighbours meet at the café for lunch. The '+eventNames[s]+' opens at 4 PM.');
+  note('Neighbours meet at the café for lunch. The '+eventNames[s]+' opens at 4 PM.');
   pay('star','Join '+eventNames[s],0,'Share one crop for 25 coins and 10 XP',()=>{
    const i=seeds.findIndex((_,i)=>soilCare.count(i));soilCare.use(i);farm.coins+=25;horizon.add(10);h.event=farm.day;return 'A plate for the whole table!'
   },town,h.event===farm.day?'See you tomorrow':farm.minutes<960?'Come back at 4 PM':!seeds.some((_,i)=>soilCare.count(i))?'Bring one crop':'');
   pay('apple','Lunch at the café',6,'A packed lunch adds two bonus harvests',()=>{farm.fullHarvests=(farm.fullHarvests||0)+2},town);
-  option('atlas','School bus','Get a ride to the town square',()=>{
+  option('atlas','Town square','Go straight to the fountain',()=>{
    if(machinery.active)machinery.leave();closePanel();if(voyage)endVoyage();if(room)leaveRoom();warp(22.7,-4.94,0,pi);saveFarm();tell('Town square · The next stop is the café.','town')
   });
   option('wagon','Parcel service','Deliveries and local contracts',()=>deliveries.boardPage('active'));
   for(let i=0;i<villagers.length;i++)note(villagers[i].name+' · '+nowAt(i));back()
  }
- function vehicle(parent,type,colour){
-  const g=group(parent),body=group(g),tractor=type==='tractor',bus=type==='bus',cab=tractor?1.32:bus?2.74:1.49;
-  box(body,colour,0,.84,0,1.92,.84,cab*1.98);
-  box(body,cream,0,1.876,-.24,1.93,.143,cab*1.61);
-  box(body,0x38576a,0,1.52,-.24,1.83,.712,cab*1.48);
-  box(body,ink,0,.77,cab,.93,.35,.13);
-  if(type==='post'||type==='van'){
-   box(body,cream,0,1.41,-1.07,2,1.79,1.64);
-   for(const s of [-1,1])box(body,colour,s*1.015,1.46,-1.05,.045,.36,1.63)
-  }
-  for(const s of [-1,1]){
-   box(body,0xfff2a7,s*.71,1.01,cab,.34,.21,.13);
-   box(body,red,s*.71,.92,-cab,.24,.18,.122);
-   for(let j=0;j<(bus?7:3);j++)box(body,colour,s*.922,1.55,-cab*.81+j*cab*1.47/(bus?6:2),.095,.67,.118);
-   for(const v of [-1,1]){
-    const r=tractor&&v<0?.79:.48;
-    tube(body,ink,s,r,v*cab*.67,r,r,.39,12).rotation.z=pi/2;
-    tube(body,cream,s*1.013,r,v*cab*.67,r*.48,r*.48,.414,11).rotation.z=pi/2
-   }
-  }
-  if(tractor){
-   box(body,green,0,.63,-2.31,3.9,.25,.73);
-   for(let i=-3;i<=3;i++)box(body,ink,i*.53,.47,-2.42,.095,.48,.116);
-   tube(body,ink,.65,1.7,.81,.09,.09,1.41,7);
-   oval(body,0xeaa076,0,1.91,-.37,.57,.62,.56);tube(body,gold,0,2.19,-.37,.42,.42,.14,10)
-  }
-  bake(body,false);contact(g,0,0,3.4,cab*3.25);return g
- }
- function loop(root,pts,rate,offset=0){
-  const legs=pts.map(([x,z],i)=>{const [u,v]=pts[(i+1)%pts.length];return {x,z,u,v,len:Math.hypot(x-u,z-v)}});
-  const len=legs.reduce((n,l)=>n+l.len,0);
-  return (t,focus,range=66)=>{
-   let travel=(t*rate+offset)%len;
-   for(const l of legs){
-    if(travel>l.len){travel-=l.len;continue}
-    const f=travel/l.len,x=mix(l.x,l.u,f),z=mix(l.z,l.v,f);
-    const clearance=Math.hypot(x-focus.x,z-focus.z);
-    root.position.set(x,.055,z);root.visible=clearance<range;
-    if(root.parent!==world&&clearance<5.7){
-     const side=x>=10?1:-1;
-     root.position.x+=side*1.55*(1-T.MathUtils.smoothstep(clearance,1.8,5.7))
-    }
-    root.rotation.y=nearAngle(root.rotation.y,Math.atan2(l.u-l.x,l.v-l.z),.32);break
-   }
-  }
- }
  function buildVillage(){
-  const lanes=[[26,-21.4],[49,-21.4],[49,13.4],[26,13.4],[49,13.4],[49,-21.4]];
-  for(const [i,type] of ['post','car','bus'].entries()){
-   const g=vehicle(world,type,[red,blue,gold][i]);g.scale.setScalar(.49);
-   traffic.push({g,run:loop(g,lanes,2.28,28*i),type})
-  }
   const g=cafeteria=group(world,20.1,0,3.6);
   for(let i=0;i<7;i++)box(g,i%2?cream:red,(i-3)*.315,2.03,0,.315,.15,1.58);
   for(const s of [-1,1])box(g,wood,s*.92,.99,0,.081,1.99,.081);
@@ -193,10 +142,9 @@ const county=(()=>{
   repair();
   for(const f of friendFarms){
    const root=group(world,f.x+(f.id%2?5.55:-5.55),0,f.z+f.dir*2.85);
-   const v=vehicle(root,'tractor',f.paint);v.scale.setScalar(.39);
    const plants=group(root);
    for(let j=-3;j<=3;j++)for(let s of [-1,1])gem(plants,f.accent,s*.94,.24,j*.4,.54,.65,.41);
-   bake(plants,false);neighbours.push({root,v,plants,f})
+   bake(plants,false);neighbours.push({root,plants})
   }
   dawn()
  }
@@ -212,23 +160,12 @@ const county=(()=>{
    mesh.material=mat([0x75af49,0x399354,0xf5ae31,0xe7f3ff][seasonIndex()])
   }
  }
- function village(dt){
-  const t=clock;
+ function village(){
   if(fence)fence.position.set(homeSite.x-2.53,0,homeSite.z+3.48);
-  for(const {g,run,type} of traffic){
-   run(t,pos,h.quality?36:19);
-   if(type==='bus'&&!(farm.minutes<=565||farm.minutes>=870&&farm.minutes<=1035))g.visible=false;
-   if(g.visible&&dist(g.position,pos)<1.6)g.visible=false
-  }
-  for(const {root,v,f} of neighbours){
-   const active=farm.minutes<1130&&seasonIndex()!==3;
-   const time=t*.66+f.id;
-   v.position.z=active?Math.sin(time)*1.28:0;v.rotation.y=nearAngle(v.rotation.y,active&&Math.cos(time)<0?pi:0,1-Math.exp(-dt*6));
-   root.visible=dist(root.position,pos)<37
-  }
+  for(const {root} of neighbours)root.visible=dist(root.position,pos)<57
  }
  function villageTap(x,y){
-  for(const g of [cafeteria,...traffic.filter(q=>q.g.visible).map(q=>q.g),fence]){
+  for(const g of [cafeteria,fence]){
    if(!g?.visible||dist(g.position,pos)>15)continue;
    const p=project(g.position.x,g===fence?.54:1,g.position.z);
    if(p.visible&&Math.hypot(x-p.x,y-p.y)<31){if(g===fence)h.fixed?careerOpen():horizon.repair();else town();return true}
@@ -280,7 +217,7 @@ const county=(()=>{
   return g
  }
  function mount(a){
-  const c=a.county={hits:[],traffic:[],wild:[],shimmer:[],billboards:[],chunks:[],machines:[]};
+  const c=a.county={hits:[],shimmer:[],billboards:[],chunks:[],machines:[]};
   buildings.length=0;
   const land=group(a.scene),r=brushSeed(1649),ice=seasonIndex()===3;
   const floor=(x,z,w,d,col,y=.017)=>box(land,col,x,y,z,w,.036,d);
@@ -304,8 +241,6 @@ const county=(()=>{
      if(!ice)gem(patch,[0x488443,0xe7b446,0xdc7c35][seasonIndex()],x,.54,z0,.91,1+r()*.54,.91)
     }
     batch(a,patch,horizon.leaves);
-    const v=vehicle(a.scene,'tractor',friendFarms[i].paint);a.batched.push(v.children[0]);
-    c.traffic.push(loop(v,[[-25,z-13],[-25,z+7],[-15,z+7],[-15,z-13]],2.15,i*23));
     sign(a,-17,z+10,villagers[i].name+' · '+machinery.sections[13+i].name,'#396039',9)
    }
   }
@@ -362,7 +297,7 @@ const county=(()=>{
    if(!i){tube(loco,ink,1.95,3.75,0,.48,.38,2);box(loco,gold,-2.12,3.52,0,2.78,2.96,3.56);box(loco,blue,-2.12,3.94,.01,2.65,.99,3.65)}
    for(let j of [-1,1])tube(loco,ink,-i*7.57+j*2.28,.79,0,.79,.79,3.57,12).rotation.x=pi/2
   }
-  batch(a,loco);c.train=loco;
+  loco.position.set(57,0,427);batch(a,loco);
   const boat=group(a.scene,70,0,405);
   box(boat,ink,0,.68,0,8,1.88,23);box(boat,cream,0,2.84,7,7,3.2,5);box(boat,blue,0,4.17,7,7.12,1,5.12);
   for(let i=0;i<3;i++)box(boat,i===0?red:gold,0,2.31,-8+4*i,6,2.96,3.7);
@@ -390,12 +325,7 @@ const county=(()=>{
    tube(land,blue,x,.36,f.south,.31,.31,.72);
    box(land,cream,x,.76,f.south,1.2,.1,.14)
   }
-  for(let i=0;i<5;i++){
-   const v=vehicle(a.scene,['bus','post','van','car','van'][i],[gold,red,green,blue,red][i]);
-   a.batched.push(v.children[0]);
-   const z=i<2?12:193+(i-2)*69;
-   c.traffic.push(loop(v,[[8,z],[8,z+(i<2?166:67)],[12,z+(i<2?166:67)],[12,z]],5.72,63*i))
-  }
+
   batch(a,land,farmstead.scenery);c.road=land;
   const particles=new T.BufferGeometry(),spots=new Float32Array(3*200);
   particles.setAttribute('position',new T.BufferAttribute(spots,3));
@@ -415,8 +345,7 @@ const county=(()=>{
  function tick(a,dt,speed){
   const p=a.p,t=a.time,c=a.county,weather=forecast(farm.day);
   surface.time.value=t;surface.windClock.value=quietMotion.matches?0:t*horizon.wind(farm.day);
-  for(const fn of c.traffic)fn(t,p,h.quality?59:29);
-  c.train.position.set((t*8)%211-74,0,427);c.boat.position.y=.17*Math.sin(t*1.31);
+  c.boat.position.y=.17*Math.sin(t*1.31);
   c.shimmer.forEach((o,i)=>{o.visible=h.quality>0;o.position.x=-41+1.3*Math.sin(i*13+t);o.scale.x=1.4+.76*Math.sin(t*1.8+i)});
   c.sky.visible=!!weather&&h.quality!==0&&!quietMotion.matches;
   if(c.sky.visible){
