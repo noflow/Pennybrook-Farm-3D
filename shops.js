@@ -86,38 +86,57 @@ function townPanel(){
 function seedPanel(i){
  husbandry.seedChoices(i)
 }
+// The full bag and the picture menu share the same live chore and stock data.
+const bagSections={
+ farm(){
+  option('sprout','Crop fields',machinery.plotCount()+' plots  ·  '+(husbandry.gift()?'Free seed pack waiting':husbandry.millStatus()),fieldPanel);
+  option('sprout','Walk to the garden',farm.harvest+' crops harvested',()=>goTo('garden'));
+  soilCare.link();
+  estate.link();
+  option('barn','Farmstead',farm.machinery.parked?'Tractor parked  ·  Barn and pastures':'Sunny Barn, pastures and equipment shed',()=>machinery.visit('barn'));
+  workers.link();
+  horizon.link();
+ },
+ animals(){
+  option('dog','My animals',farm.pals.dog.name+' and friends  ·  '+ranch.choreText()+' done',()=>carePanel(true));
+  option('cow','My herd',ranch.space()+' · Care & nursery',()=>ranch.book());
+  option('barn','Visit the barn',farm.feed===farm.day?'Milk, eggs and wool':'Feed the animals',()=>goTo('barn'));
+  ranch.link();
+  stableLink();apiaryLink();
+ },
+ build(){
+  option('home','My farmhouse','Kitchen, meals and furniture'+(farm.fullHarvests?'  ·  '+farm.fullHarvests+' bonus harvests':''),cottageMenu);
+  option('build','Design farm','Move buildings, lay paths and decorate',openStudio);
+  option('axe','Gather & craft',craft.built?'Materials, tools and recipes':'Build a workshop  ·  '+owned('wood')+'/6 wood  ·  '+owned('rock')+'/4 stone',()=>craftBook());
+  option('home','Farm projects','Upgrade your house and barn or expand your land',projectPanel);
+ },
+ town(){
+  option('town','Town guide','Shops and neighbours  ·  '+Object.keys(farm.friends).length+' of 5 met',townPanel);
+  friendsLink();
+  option('basket','Harvest Market','Walk to town  ·  '+(treasures.some(k=>owned(k))?'Sell harvest and minerals':'Sell for '+silos.basket()+' coins'),()=>goTo('produce'));
+  deliveries.link();
+  silos.marketLink();
+ },
+ travel(){
+  option('atlas','Valley map','Walk to a place or find a neighbour',openValleyMap);
+  option('compass','Explore the valley',foundCount()+' of '+landmarks.length+' landmarks  ·  Wildlife and farms',trailPanel);
+  option('fish','Willow Bend','Fish at the pier  ·  '+catchLimit()+' catches left',()=>goTo('fish'));
+  if(aquarium.ready().length)aquarium.link();
+  option('sun','Calendar','Weather, festivals and birthdays',almanac);
+  shoreLink();boatLink();
+ },
+ bag(){
+  const inBag=seeds.map((s,i)=>availableSeed(i)&&farm.stock[i]?farm.stock[i]+' '+s.name.toLowerCase():'').filter(Boolean);
+  note('Seeds  ·  '+(simpleUI.on?inBag.join('  ·  ')||'No seeds left. Visit town for more.':stockText()));
+  note('Harvest  ·  '+(items()||'Your basket is empty.'));
+  note(farm.coins+' coins  ·  '+['Small can','Large can','Irrigation'][farm.level]+(farm.boots?'  ·  Trail boots':''))
+  option('cheese','Farm production',production.status(),production.open);
+ }
+};
 function bagPanel(){
+ if(simpleUI.on)return simpleUI.inventory();
  dialog('Farm bag','bag');
- horizon.link();
- option('atlas','Valley map','Walk to a place or find a neighbour',openValleyMap);
- estate.link();
- option('sprout','Crop fields',machinery.plotCount()+' plots  ·  '+(husbandry.gift()?'Free seed pack waiting':husbandry.millStatus()),fieldPanel);
- workers.link();
- soilCare.link();
- silos.marketLink();
- option('cheese','Farm production',production.status(),production.open);
- deliveries.link();
- option('barn','Farmstead',farm.machinery.parked?'Tractor parked  ·  Barn and pastures':'Sunny Barn, pastures and equipment shed',()=>machinery.visit('barn'));
- option('cow','My herd',ranch.space()+' · Care & nursery',()=>ranch.book());
- ranch.link();
- note('Seeds  ·  '+stockText());
- note('Harvest  ·  '+(items()||'Your basket is empty.'));
- if(aquarium.ready().length)aquarium.link();
- friendsLink();
- option('axe','Gather & craft',craft.built?'Materials, tools and recipes':'Build a workshop  ·  '+owned('wood')+'/6 wood  ·  '+owned('rock')+'/4 stone',()=>craftBook());
- stableLink();shoreLink();boatLink();apiaryLink();
- option('home','My farmhouse','Kitchen, meals and furniture'+(farm.fullHarvests?'  ·  '+farm.fullHarvests+' bonus harvests':''),cottageMenu);
- option('build','Design farm','Move buildings, lay paths and decorate',openStudio);
- option('compass','Explore the valley',foundCount()+' of '+landmarks.length+' landmarks  ·  Wildlife and farms',trailPanel);
- option('home','Farm projects','Upgrade your house and barn or expand your land',projectPanel);
- option('town','Town guide','Shops and neighbours  ·  '+Object.keys(farm.friends).length+' of 5 met',townPanel);
- option('basket','Harvest Market','Walk to town  ·  '+(treasures.some(k=>owned(k))?'Sell harvest and minerals':'Sell for '+silos.basket()+' coins'),()=>goTo('produce'));
- option('sprout','Walk to the garden',farm.harvest+' crops harvested',()=>goTo('garden'));
- option('barn','Visit the barn',farm.feed===farm.day?'Milk, eggs and wool':'Feed the animals',()=>goTo('barn'));
- option('dog','My animals',farm.pals.dog.name+' and friends  ·  '+ranch.choreText()+' done',()=>carePanel(true));
- option('fish','Willow Bend','Fish at the pier  ·  '+catchLimit()+' catches left',()=>goTo('fish'));
- option('sun','Calendar','Weather, festivals and birthdays',almanac);
- note(farm.coins+' coins  ·  '+['Small can','Large can','Irrigation'][farm.level]+(farm.boots?'  ·  Trail boots':''))
+ for(const section of ['bag','farm','animals','build','town','travel'])bagSections[section]()
 }
 
 function openShop(id){

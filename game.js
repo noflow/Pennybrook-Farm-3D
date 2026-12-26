@@ -600,7 +600,7 @@ function markers(){
   const d=dist(pos,s),plot=s.kind==='plot';
   // Use the same eligibility rules for the shortcut, even behind the camera.
   const onScreen=a.visible&&a.y>innerHeight*.145&&a.y<innerHeight*.79&&d>.72;
-  let visible=d<15&&(onScreen||easyTap.on&&!room&&(d<10||!!doors[s.kind]));
+  let visible=d<15&&(onScreen||(easyTap.on||simpleUI.on)&&!room&&(d<10||!!doors[s.kind]));
   if(s.kind==='gather'){
    if(s.timber)visible=visible&&(d<4.15||s===focus||s===active);
    visible=visible&&!picked(s)&&s.root.visible&&d<(room?8:7.95);
@@ -629,7 +629,8 @@ function markers(){
   if(!room&&inTown()&&s.x<17)visible=false;
   if(!room&&pos.x<10&&s.x>17)visible=false;
   if(s.kind==='trail'||s.kind==='woods'||s.kind==='site')visible=visible&&d<11;
-  if(visible&&easyTap.on&&!room)easyTap.include(s,d);
+  if(visible&&(easyTap.on||simpleUI.on)&&!room)easyTap.include(s,d);
+  if(visible&&simpleUI.on&&!simpleUI.showPin(s,d,focus))visible=false;
   if(!onScreen||Math.abs(a.x-innerWidth*.5)<innerHeight*.093&&a.y>innerHeight*.457&&a.y<innerHeight*.79)visible=false;
   if(visible&&!room&&pinObscured(s))visible=false;
   if(visible&&s.model&&!s.model.visible)visible=false;
@@ -637,11 +638,12 @@ function markers(){
    const margin=s.livestock||s.kind==='friend'||s.kind==='host'||s.kind==='keeper'?43:easyTap.on?29:20;
    a.x=clamp(a.x,margin,innerWidth-margin);
    if(!room&&travelBounds&&a.y<travelBounds.bottom+22&&a.x>travelBounds.left-21)visible=false;
-   if(easyTap.on&&easyTap.blocked(a))visible=false;
+   if((easyTap.on||simpleUI.on)&&easyTap.blocked(a))visible=false;
    if(used.some(pt=>Math.hypot(pt.x-a.x,pt.y-a.y)<(easyTap.on?58:40)))visible=false
   }
-  if(visible)used.push(a);
-  const pin=s.pin;pin.hidden=!visible;
+  if(visible)used.push({...a,s,d});
+  const pin=s.pin;
+  if((!visible||!simpleUI.on)&&pin.hidden===visible)pin.hidden=!visible;
   if(!visible)continue;
   const [id,label]=offer(s);
   const person=!s.away&&(s.kind==='friend'||s.kind==='host'||s.kind==='keeper'),tag=person&&farm.friends[s.index]?who(s.index):s.livestock&&d<4?farm.pals[s.kind].name:'';
@@ -649,6 +651,7 @@ function markers(){
   pin.classList.toggle('focus',s===focus);
   pin.style.transform='translate('+Math.round(a.x)+'px,'+Math.round(a.y)+'px) translate(-50%,-50%)'
  }
+ if(simpleUI.on)simpleUI.trimPins(used,focus);
  easyTap.end();showTownChat();
 }
 function update(dt){

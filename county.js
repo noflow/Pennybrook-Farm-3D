@@ -450,7 +450,7 @@ const county=(()=>{
   const near=nearest(p),id=stops.indexOf(near);
   if(Math.hypot(p.x-near[1],p.z-near[2])<6){
    if(!h.visited.includes(id)&&!a.trip&&!a.utility)discover(id);
-   if(c.here!==id&&!a.utility&&!a.job&&!a.trip)a.ops.notice(near[0]+' · Tap GPS for services',2.5);
+   if(c.here!==id&&!a.utility&&!a.job&&!a.trip)a.ops.notice(near[0]+(simpleUI.on?' · Open Menu, then GPS':' · Tap GPS for services'),2.5);
    c.here=id
   }else c.here=null;
   if(!a.job&&!a.utility&&!a.trip&&!a.operator&&!a.tow&&p.z>208){

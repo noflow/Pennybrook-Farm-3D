@@ -45,6 +45,7 @@ function launchBoat(saved=null){
  pitch=voyage.isle?.46:.32;zoom=8.45;
  dog.root.visible=pawShade.visible=footShade.visible=targetRing.visible=false;
  $('#hud').classList.add('voyaging','hasMap');
+ if(simpleUI.on)$('#farmMenuLabel').textContent='Log';
  $('#showMap').title='Ocean chart (M)';$('#showMap').setAttribute('aria-label','Open ocean chart');
  $('#town').setAttribute('aria-label','Dock now at Pearl Pier');
  $('#center').setAttribute('aria-label','Look ahead');
@@ -57,7 +58,8 @@ function launchBoat(saved=null){
 function endVoyage(){
  if(!voyage)return;
  closePanel();voyage=null;delete fleet.trip;
- $('#hud').classList.remove('voyaging');updateText('#run',icon('boot'));$('#run').setAttribute('aria-label','Run');
+ if(simpleUI.on)$('#farmMenuLabel').textContent='Menu';
+ $('#hud').classList.remove('voyaging','onIsland');updateText('#run',icon('boot'));$('#run').setAttribute('aria-label','Run');
  $('#showMap').title='Valley map (M)';$('#showMap').setAttribute('aria-label','Open valley map');
  $('#center').setAttribute('aria-label','Face the garden');
  $('#stick').setAttribute('aria-label','Movement stick');
@@ -370,6 +372,7 @@ function drawRadar(){
 }
 function seaHud(){
  const [key,label]=seaIntent(),i=voyage.isle;
+ $('#hud').classList.toggle('onIsland',!!i);
  updateText('#time',icon(forecast(farm.day)?weatherIcon(farm.day):farm.minutes<1120?'sun':'moon')+'<span>Day '+farm.day+'<small>'+formatTime()+'</small></span>');
  updateText('#wallet',icon('coin')+farm.coins);updateText('#town',icon('skiff')+' Pier');
  updateText('#where',i?.name||waterAt(pos)?.name||'Pearl Sound');

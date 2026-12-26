@@ -1,0 +1,167 @@
+/* The simple layout keeps a status strip, a map and one main chore. */
+#panelBack{padding:0;flex:none;width:46px;height:46px;min-width:46px;border-radius:50%;box-shadow:0 2px #123f35;border-color:#ffedb1;color:#603e22}
+#panelBack .ico{transform:rotate(180deg);width:20px;height:20px}
+#panelBack:not([hidden]) + h1{margin-right:auto;font-size:1.18rem}
+#panel.picturePage{width:min(94vw,456px);max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+#panel.picturePage #content{gap:12px;padding:14px}
+#panel .pictureGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#panel .pictureTile{position:relative;min-width:0;min-height:88px;height:auto;padding:8px 3px;
+ font-size:15px;white-space:normal;overflow-wrap:anywhere;line-height:1.1;gap:5px;
+ flex-direction:column;border:1.5px solid #d7ab72;background:linear-gradient(#fffef8,#fff3da);box-shadow:0 3px #d4a66a,inset 0 2px white;border-radius:17px}
+#panel .pictureTile .ico{height:36px;width:36px;filter:drop-shadow(0 2px 0 #73452822)}
+#panel .pictureTile small{font-size:12px;color:#844321;margin:0}
+#panel .pictureTile[aria-pressed=true]{background:#d6f6de;border-color:#218270;box-shadow:0 3px #196659}
+#panel .pictureTile[aria-pressed=true] small{color:#166054}
+#panel .pictureTile:active{background:#ffe299;box-shadow:0 2px #b37331}
+#panel .taskRow{background:linear-gradient(#def8db,#bfebc5);border-color:#65af82;box-shadow:0 2px #408867;color:#135a47}
+#panel .taskRow small{color:#256451}
+#panel .questDot:after{content:"!";position:absolute;right:6px;top:6px;background:#ad4628;border-radius:14px;color:white;padding:3px 8px}
+#panel.picturePage p{line-height:1.4;overflow-wrap:anywhere}
+@media(max-width:370px){
+ #panel.picturePage #content{padding:10px}
+ #panel .pictureGrid{gap:8px}
+ #panel .pictureTile{font-size:13px;min-height:77px}
+ #panel .pictureTile .ico{height:32px;width:32px}
+}
+@media(max-height:525px) and (min-width:525px){
+ #panel.picturePage:has(.pictureGrid){width:min(94vw,710px)}
+ #panel .pictureGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+ #panel .pictureTile{font-size:13px;min-height:58px;gap:2px;padding-block:5px}
+ #panel .pictureTile .ico{height:28px;width:28px}
+ #panel.picturePage #content{padding:10px;gap:8px}
+ #panel.picturePage .taskRow{min-height:48px;padding:5px 12px}
+}
+html:not(.simple) .quickControl{display:none!important}
+.simple #hud{--dial:clamp(84px,13vmin,120px);--tool:clamp(46px,6.5vmin,54px);--btn:var(--tool);--row:calc(var(--gap) + var(--tool) + 10px)}
+.simple #hud:not(.voyaging) :is(#avatar,#design,#goal,#center,#menu,#kilnHud),
+.simple #hud:not(.voyaging):not(.isInside) #town,
+.simple #hud:not(.voyaging):not(.nearWater) #can,
+.simple #hud:not(.voyaging):not(.moving) #run,
+.simple #hud:not(.voyaging):not(.horseHere) #ride{display:none!important}
+.simple #hud .left{padding:0 3px;border-radius:25px;min-height:var(--btn)}
+.simple #hud .right{padding:0}
+.simple #hud header #time{padding-inline:6px;gap:4px;font-size:14px}
+.simple #hud header #time small{font-size:11px;min-width:0;letter-spacing:0}
+.simple #hud header #time .ico{display:block;width:23px}
+.simple #hud header :is(#can,#wallet){padding:0 6px;font-size:14px;gap:4px}
+.simple #hud header :is(#can,#wallet) .ico{display:block;width:20px}
+.simple #hud header #wallet:before{content:"";position:absolute;left:0;width:1px;height:52%;background:#dab983}
+.simple #hud #bag{width:auto;min-width:var(--dial);padding:0 11px 0 8px;gap:5px;font-size:15px;color:#603719}
+.simple #hud #bag:before{display:none}
+.simple #hud #bag .ico{height:28px;width:27px}
+.simple #hud:not(.voyaging) #travelStrip{top:var(--row);right:var(--gap);gap:10px}
+.simple #hud:not(.voyaging) #showMap{min-width:var(--tool);min-height:var(--tool)}
+.simple #hud:not(.voyaging) #nearbyList,.simple #hud:not(.voyaging) #town{
+ position:absolute;z-index:2;top:var(--row);left:var(--gap);height:var(--tool);border-radius:26px;
+ padding:0 12px 0 8px;gap:5px;background:linear-gradient(#ffffed,#ffe5a2);box-shadow:var(--edge);border:2px solid #fff8dc;font-size:15px}
+.simple #hud:not(.voyaging) #nearbyList:not([hidden]){display:flex}
+.simple #hud:not(.voyaging) #nearbyList .ico{width:24px;height:24px}
+.simple #hud:not(.voyaging) #town{position:static}
+.simple #hud:not(.voyaging).isInside #showMap{display:none}
+.simple #hud:not(.voyaging).isInside #travelStrip{right:var(--gap);top:var(--row)}
+.simple #hud:not(.voyaging).isInside :is(#furnish,#mineLift){left:calc(var(--gap) + 123px);right:auto;top:var(--row);height:var(--tool);margin:0}
+.simple #hud:not(.voyaging) #action{min-height:82px;min-width:82px;font-size:clamp(13px,1.8vmin,16px);line-height:1.06;gap:3px}
+.simple #hud:not(.voyaging) #action:not(.near){width:calc(var(--pad)*.97);height:calc(var(--pad)*.84);border-radius:38%}
+.simple #hud:not(.voyaging) #action span{white-space:normal;max-width:92%;overflow-wrap:anywhere;text-align:center}
+.simple #hud:not(.voyaging) #action .ico{height:37%;width:37%}
+.simple #hud:not(.voyaging) #action.near{width:calc(var(--pad)*.85);height:calc(var(--pad)*.85)}
+.simple #hud:not(.voyaging) :is(#jump,#run){
+ bottom:calc(var(--base) + 2px);right:calc(var(--inset) + var(--pad) + 9px);height:calc(var(--tool) + 6px);width:calc(var(--tool) + 6px);min-width:46px;z-index:2
+}
+.simple #hud:not(.voyaging) #run{bottom:calc(var(--base) + var(--tool) + 19px)}
+.simple #hud:not(.voyaging) #stick{opacity:.81}
+.simple #hud:not(.voyaging) #stick:active{opacity:1}
+.simple #hud :is(#messages,#where,#hint){pointer-events:none}
+.simple #hud:not(.voyaging) #messages{top:calc(var(--row) + var(--tool) + 14px);max-width:calc(100% - 36px);left:50%}
+.simple #hud:not(.voyaging) #where{max-width:42%;overflow:hidden;text-overflow:ellipsis}
+.simple #hud:not(.voyaging) #hint{bottom:calc(var(--base) + var(--pad) + 12px)}
+.simple #hud:not(.voyaging):has(#ride[aria-pressed=true]) #hint{display:none}
+.simple #hud:not(.voyaging) .marker{min-width:44px;min-height:44px}
+@media(max-width:740px),(max-height:540px){
+ .simple #hud:not(.voyaging){--gap:10px;--pad:108px;--inset:16px;--base:17px}
+ .simple #hud:not(.voyaging) #where{display:none}
+}
+@media(max-width:389px){
+ .simple #hud:not(.voyaging){--gap:8px;--inset:12px;--pad:102px}
+ .simple #hud header #time .ico{display:none}
+ .simple #hud header :is(#wallet,#can,#time){font-size:13px;padding-inline:4px;gap:3px}
+ .simple #hud header #can .ico{width:17px}
+ .simple #hud:not(.voyaging) #bag{font-size:14px;padding-inline:6px}
+ .simple #hud:not(.voyaging) #nearbyList,.simple #hud:not(.voyaging) #town{font-size:14px;gap:4px;padding-inline:6px}
+ .simple #hud:not(.voyaging).isInside :is(#furnish,#mineLift){left:calc(var(--gap) + 101px);padding-inline:6px;font-size:13px}
+}
+@media(max-width:350px){
+ .simple #hud header #can .ico{display:none}
+ .simple #hud header #wallet .ico{width:16px}
+ .simple #hud:not(.voyaging) #bag{min-width:76px}
+}
+@media(max-height:480px){
+ .simple #hud:not(.voyaging){--pad:98px;--base:12px;--gap:8px}
+ .simple #hud:not(.voyaging) #hint{bottom:var(--base);max-width:calc(100% - 320px)}
+ .simple #hud:not(.voyaging) #messages{top:var(--gap);max-width:calc(100% - 480px);min-width:152px;left:55%;padding:7px}
+}
+
+/* Keep hands on the stick and the current job. A single tap opens the tool rack. */
+.simple #acres :is(#acView,#acYard,#acGuide,#acMode,#acTools,#hzDrive button:first-child),
+.simple #acres:not(.hasLoad) #acGrain,.simple #acres.driving #acRide,
+.simple #acres #hzDrive button:nth-child(2):not(.hzWarn),
+.simple #acres:not(.manualPass) #hzDrive button:nth-child(3),
+.simple #acres #acBack:disabled{display:none!important}
+.simple #acres .acNav{flex-direction:column-reverse;gap:10px;align-items:end}
+.simple #acres .acTop{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.simple #acres #acMap{min-width:118px;max-width:calc(100vw - var(--acL) - var(--acR) - 196px);white-space:normal;line-height:1.1}
+.simple #acres :is(#acBack,#acCab,.quickControl){min-height:46px;min-width:46px;gap:5px;font-size:14px;padding:6px 9px}
+.simple #acres :is(#acCab,#acBack,.quickControl) .ico{width:24px;height:24px;display:block}
+.simple #acres #driveStyle{font-size:15px}
+.simple #acres #acBar{left:auto;gap:10px}
+.simple #acres #acSide{gap:10px;align-items:end;justify-content:end;flex-wrap:wrap;max-width:calc(100vw - var(--acL) - var(--acR) - 136px)}
+.simple #acres #acNotice{top:calc(var(--acT) + 72px);max-width:calc(100vw - var(--acR) - var(--acL) - 220px);left:50%;transform:translateX(-50%);text-align:center}
+.simple #acres #hzDrive{top:calc(var(--acT) + 64px);gap:8px;flex-direction:column;align-items:start;max-width:118px}
+.simple #acres #hzDrive button{min-height:46px;max-width:118px;white-space:normal}
+@media(max-width:600px){
+ .simple #acres #acStick{bottom:var(--acB);width:clamp(86px,27vw,111px);left:var(--acL)}
+ .simple #acres #acSide{flex-direction:column;max-width:calc(100vw - var(--acL) - var(--acR) - 112px)}
+ .simple #acres #acMap,.simple #acres #acMap[data-work]{max-width:calc(100vw - var(--acR) - var(--acL) - 126px)}
+ .simple #acres #acNotice{top:calc(var(--acT) + 122px);max-width:calc(100vw - 46px)}
+ .simple #acres :is(#driveMenu,#acBack){gap:0;font-size:0;padding-inline:6px}
+ .simple #acres #acCab{flex-direction:row;gap:3px;padding:4px;font-size:13px}
+ .simple #acres #acSide button{min-height:46px}
+ .simple #acres #hzDrive{top:calc(var(--acT) + 177px)}
+ .simple #acres #acRun,.simple #acres #acNext{min-width:83px;padding-inline:5px;max-width:28vw;white-space:normal;line-height:1.1}
+}
+@media(max-width:368px){
+ .simple #acres #acBar{gap:8px}
+ .simple #acres #pickKit{padding-inline:5px;font-size:13px}
+ .simple #acres #acRun{font-size:13px}
+ .simple #acres #acMap span{font-size:13px}
+}
+@media(max-height:480px){
+ .simple #acres #acSide{flex-direction:row;align-items:center}
+ .simple #acres #acNotice{top:calc(var(--acT) + 66px);max-width:calc(100vw - 262px)}
+ .simple #acres #hzDrive{top:calc(var(--acT) + 58px)}
+ .simple #acres #hzDrive button{padding:4px 5px;font-size:12px;min-height:44px}
+}
+/* One native area chooser, with room to zoom in either direction. */
+.simple #panel.atlas .atlasBar{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px}
+.simple #panel.atlas .atlasZoom{gap:7px}
+.simple #panel.atlas .atlasZoom button{width:46px;height:46px;flex:none}
+.simple #panel.atlas .regionPick{min-width:0;flex:1;max-width:208px;height:46px;font:inherit;font-size:16px;font-weight:bold;color:#174e40;background:#fffced;border:2px solid #cfa469;border-radius:14px;padding:0 6px}
+.simple #hud.voyaging :is(#avatar,#menu),.simple #hud.voyaging:not(.onIsland) #goal{display:none}
+.simple #hud.voyaging #bag{min-width:76px;gap:4px;font-size:14px;padding-inline:6px}
+.simple #hud.voyaging #town{min-width:70px;width:auto;padding-inline:9px}
+.simple #hud.voyaging #center{left:var(--gap);right:auto;top:var(--row);margin:0;width:var(--tool);height:var(--tool)}
+.simple #hud.voyaging.onIsland #center{top:calc(var(--row) + var(--tool) + 10px)}
+.simple #hud.voyaging.onIsland #goal{max-width:calc(100% - var(--dial) - 116px);font-size:14px;padding-inline:8px}
+.simple #hud.voyaging #messages{top:calc(var(--row) + var(--dial) + 34px)}
+@media(min-height:481px){
+ .simple #hud:not(.voyaging,.isInside) #messages{top:calc(var(--row) + var(--dial) + 12px)}
+}
+@media(max-height:480px){
+ .simple #hud.voyaging #messages{top:var(--gap)}
+ .simple #hud #messages,.simple #hud:not(.voyaging) #messages{left:calc(50% + 60px);min-width:0;max-width:calc(100% - 380px);font-size:12px;padding:6px 8px}
+}
+.simple #panel.picturePage{max-width:calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right))}
+@media(max-width:359px){
+ .simple #panel.atlas .atlasZoom{gap:5px}
+ .simple #panel.atlas .atlasZoom button{width:44px}
+}

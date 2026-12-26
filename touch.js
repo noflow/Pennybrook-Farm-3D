@@ -12,7 +12,7 @@ const easyTap=(()=>{
  apply();
  function setting(redraw){
   const row=option('boot','Easy taps  ·  '+(enabled?'On':'Off'),
-   enabled?'Larger buttons and a Nearby list. Tap to turn off.':'Tap for bigger buttons and a list of nearby chores.',()=>{
+   enabled?'Bigger buttons. Small finger slips still count.':'Tap for bigger buttons and easier aiming.',()=>{
     horizon.h.easyTap=enabled=!enabled;apply();saveFarm();redraw()
    });
   row.setAttribute('aria-pressed',String(enabled))
@@ -34,14 +34,14 @@ const easyTap=(()=>{
  let choices=[],garden=false;
  function begin(){
   choices.length=0;
-  garden=enabled&&!room&&plots.some(s=>dist(pos,s)<10)
+  garden=(enabled||simpleUI.on)&&!room&&plots.some(s=>dist(pos,s)<10)
  }
  function include(s,d){
-  if(!enabled||s.kind==='plot'||s.kind==='fields'||s.away||s.model&&!s.model.visible)return;
+  if(s.kind==='plot'||s.kind==='fields'||s.away||s.model&&!s.model.visible)return;
   if(d<10||s===active||doors[s.kind])choices.push(s)
  }
  function end(){
-  if(enabled&&room){
+  if((enabled||simpleUI.on)&&room){
    for(const s of places){
     if(s.kind==='exit'||s.kind==='mineLift'||s.kind==='host'&&s.away||s.livestock&&s.away)continue;
     if(s.kind==='jobTable'&&farm.friends[s.index]?.helpDay===farm.day)continue;
@@ -49,7 +49,7 @@ const easyTap=(()=>{
     choices.push(s)
    }
   }
-  const hide=!enabled||!!voyage||(!garden&&!choices.length);
+  const hide=!(enabled||simpleUI.on)||!!voyage||(!garden&&!choices.length);
   if(shortcut.hidden!==hide)shortcut.hidden=hide
  }
  const names={home:'Farmhouse',barn:'Sunny Barn',water:'River landing',fish:'Willow Bend',orchard:'Orchard',
@@ -69,10 +69,13 @@ const easyTap=(()=>{
    seen.add(key);
    const button=option(id,'','',()=>{closePanel();travel(s,true)});
    const name=button.querySelector('span');name.textContent=title;
-   if(label!==title){
+   if(s.kind==='furnace'&&craft.firing){
+    const hint=document.createElement('small');hint.textContent=$('#kilnHud').textContent+' left';name.append(hint)
+   }else if(label!==title){
     const hint=document.createElement('small');hint.textContent=label;name.append(hint)
    }
   }
+  if(simpleUI.on)simpleUI.nearbyLinks();
   if(garden)option('sprout','All crop fields','Fields, machinery and soil care',()=>fieldPanel());
   option('atlas','Valley map','Find more places',openValleyMap)
  }
@@ -89,7 +92,7 @@ const easyTap=(()=>{
   const presses=new Map();
   root.addEventListener('touchstart',e=>{
    const b=e.target.closest('button');
-   if(!b||b.id==='jump'||b.disabled||root!==hud&&!enabled)return;
+   if(!b||b.id==='jump'||b.disabled||root!==hud&&!enabled&&!simpleUI.on)return;
    for(const t of e.changedTouches)presses.set(t.identifier,{b,x:t.clientX,y:t.clientY,drag:false})
   },{passive:true});
   root.addEventListener('touchmove',e=>{
@@ -109,7 +112,7 @@ const easyTap=(()=>{
     const b=p.b,r=b.getBoundingClientRect();
     if(b.disabled||!r.width||(panel.open&&b.id!=='close')||(b.id==='close'&&requiredSleep))continue;
     const inside=t.clientX>=r.left-8&&t.clientX<=r.right+8&&t.clientY>=r.top-8&&t.clientY<=r.bottom+8;
-    if(enabled?(!p.drag&&(inside||Math.hypot(t.clientX-p.x,t.clientY-p.y)<=16)):inside)b.click()
+    if(enabled||simpleUI.on?(!p.drag&&(inside||Math.hypot(t.clientX-p.x,t.clientY-p.y)<=16)):inside)b.click()
    }
   },{passive:false})
  }

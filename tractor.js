@@ -1106,14 +1106,14 @@ const machinery=(()=>{
  }
  function guide(){
   halt();dialog('Driving at Broad Acres','tractor','farmBook');
-  note('Tap the barn icon to visit the farmstead. Park at the shed, or tap a pasture animal for daily care.');
+  note(simpleUI.on?'Open Menu for the farmstead, GPS, camera and machine controls. Pick Walk to hop out. Tap Tools to change attachments.':'Tap the barn icon to visit the farmstead. Park at the shed, or tap a pasture animal for daily care.');
   note('Tap the ground to move, drag the stick or use the arrow keys. Tap the field name for a crop map or to buy land.');
   note('Tap a numbered sign or field card to line up. Each strip is 3 rows wide. Gold marks the plots still to do. The outlined strips show your pass. The map faces north.');
-  note('Buy wide attachments at Copper Tools. Tap the row count beside Manual to change width before a job. The wings retract on the last pass if needed.');
+  note('Buy wide attachments at Copper Tools. '+(simpleUI.on?'Tap Tools, then Width':'Tap the row count beside Manual')+' to change width before a job. The wings retract on the last pass if needed.');
   note('Tap Cab or press V to sit behind the wheel. Tap Outside or press V again to switch back, even during a pass.');
-  note('In the cab, push up to drive, down to reverse and left or right to steer. Drag to look around. Tap Centre or press C to look ahead. The Road camera follows from behind and uses cab steering too.');
+  note('In the cab, push up to drive, down to reverse and left or right to steer. Drag to look around. '+(simpleUI.on?'Tap Menu, then Camera':'Tap Centre')+' or press C to look ahead. The Road camera follows from behind and uses cab steering too.');
   note('Outside, drag left or right to look all the way around. Drag up or down to tilt. Pinch or scroll to zoom. The stick and arrow keys follow your view.');
-  note('Tap Reset or press C to face north again. Tap the camera to switch between Follow, High and Near.');
+  note(simpleUI.on?'Tap Auto to switch to Manual. Tap Manual to go back to Auto. You can switch while working.':'Tap Reset or press C to face north again. Tap the camera to switch between Follow, High and Near.');
   note('Manual · Pick a crop tool, tap the green button, then steer over the gold markers. The plow and seed drill work behind you. A combine cuts in front.');
   note('At the end, turn yourself or tap Next pass (N). Line up brings you back for missed plots. Buy land adds up to two strips to each field.');
   note('Auto · The tractor steers and turns for you. Switch with F or tap either mode during a pass. Stop lifts the tool and keeps your work. Hay meadows use Auto.');
@@ -1406,7 +1406,8 @@ const machinery=(()=>{
   paintHay(area,btn,locked);showGrain(area,locked);markPlots(area);
   for(const [field,frame] of area.frames)frame.visible=field===f;
   guides(area,f);
-  fieldwork.sync(area,model);harvest.sync(area,model,fleet,locked);farmroutes.sync(area,model);motor.sync(area)
+  fieldwork.sync(area,model);harvest.sync(area,model,fleet,locked);farmroutes.sync(area,model);motor.sync(area);
+  simpleUI.tractor(area)
  }
  function loadSpreader(){
   halt();dialog('Fill the spreader','spreader','farmBook');
@@ -1471,7 +1472,7 @@ const machinery=(()=>{
    return choose(k)
   }
   if(!f.hay&&hay.tools.includes(id))return hayMenu();
-  if(!id)return crops.some(owned)?notice('Tap a tool to attach it.'):dealer();
+  if(!id)return crops.some(owned)?notice(simpleUI.on?'Tap Tools to pick an attachment.':'Tap a tool to attach it.'):dealer();
   if((a.p.z>205||f.remote)&&(a.p.z<f.north-8||a.p.z>f.south+8||Math.abs(a.p.x-f.x)>f.half+6))return target(f);
   const ids=available(f,id);
   if(!ids.length){
@@ -2218,7 +2219,7 @@ const machinery=(()=>{
   if(destination==='load')return grainPanel();
   if(destination==='silo'){saveFarm();return notice('Tap Silos for bulk storage and crop prices.')}
   if(destination==='meadow'&&kit.parked)return driveOut(f);
-  notice(!where&&f.hay?'Mow, bale, load, then haul to Sunny Barn.':produce.includes(where)?'Tap an animal or choose Care.':where==='barn'?'Tap the barn icon for pastures, the shed and fields.':kit.parked?'Your tractor is in bay 2. Tap Shed to choose a tool.':!kit.tractor?'Explore on foot or shop for a tractor in town.':!kit.tool?(tools.some(owned)?'Choose a tool to attach.':'Visit the shop for attachments.'):'Steer or tap a tool. Tap the field name to change fields.',4);
+  notice(!where&&f.hay?'Mow, bale, load, then haul to Sunny Barn.':produce.includes(where)?'Tap an animal or choose Care.':where==='barn'?simpleUI.on?'Tap Menu for pastures, the shed and fields.':'Tap the barn icon for pastures, the shed and fields.':kit.parked?'Your tractor is in bay 2. Tap Shed to choose a tool.':!kit.tractor?'Explore on foot or shop for a tractor in town.':!kit.tool?(tools.some(owned)?'Choose a tool to attach.':'Visit the shop for attachments.'):simpleUI.on?'Tap Tools to change equipment.':'Steer or tap a tool. Tap the field name to change fields.',4);
   saveFarm()
  }
  function leave(){

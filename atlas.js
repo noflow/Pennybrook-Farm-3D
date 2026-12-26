@@ -176,7 +176,7 @@ let dispose;
 leaveValleyMap=()=>{dispose?.();dispose=null};
 openValleyMap=(region='all')=>{
  if(doorMotion||requiredSleep||classic.active||studio||interiorEdit)return;
- const defaultHint='Tap a place, neighbour or path to '+(riding?'ride':'walk')+' there.';
+ const defaultHint=simpleUI.on?'Tap a pin or a path to '+(riding?'ride':'walk')+' there.':'Tap a place, neighbour or path to '+(riding?'ride':'walk')+' there.';
  const way=riding?'Ride to ':'Walk to ';
  const here=room?doors[room.id]:pos;
  const location=room?roomTitle(room.id):localFarm()?.name||(inTown()?'Town square':areaName()||'Your farm');
@@ -225,13 +225,18 @@ openValleyMap=(region='all')=>{
   }
  }
  for(const [id,title] of [['people','Neighbours'],['places','Places']]){
-  button(tabs,'',title,title,()=>{showList(id);draw()}).dataset.tab=id
+  button(tabs,'',title,title,()=>{
+   showList(id);
+   // A neighbour may be far outside the current region.
+   if(simple&&id==='people')jumpTo('all');else draw()
+  }).dataset.tab=id
  }
  for(const item of items){
   const pin=item.pin=button(pins,'atlasPin'+(item.person?' atlasPortrait':''),way+item.name+(item.detail?' · '+item.detail:''),icon(item.art)+'<span>'+item.name+'</span>',e=>{if(e.detail===0)walk(item)});
   pin.dataset.point=item.key;pin.tabIndex=-1
  }
- showList('people');
+ const simple=simpleUI.on;
+ showList(simple?'places':'people');
  const views={all:['Valley',-15,13,166,116],west:['Woods',-61,-3,76,57],farm:['Farm',-10,-1,49,42],town:['Town',26,-4,28,24],east:['Farms',39,-4,52,55]};
  let W,H,sx,sy,zoom=1,cx,cz,baseX,baseZ;
  let selected=views[region]?region:'all';
@@ -246,8 +251,13 @@ openValleyMap=(region='all')=>{
   if(k==='town')zoom=Math.max(3.73,zoom);
   draw()
  };
- const zones=make(toolbar,'div','atlasZones');
- for(const [k,[label]] of Object.entries(views))button(zones,'','Show '+label,label,()=>jumpTo(k)).dataset.zone=k;
+ const zones=make(toolbar,simple?'select':'div',simple?'regionPick':'atlasZones');
+ if(simple){
+  zones.setAttribute('aria-label','Map area');
+  make(zones,'option','','Map area').disabled=true;
+  for(const [k,[label]] of Object.entries(views))make(zones,'option','',label).value=k;
+  zones.onchange=()=>jumpTo(zones.value)
+ }else for(const [k,[label]] of Object.entries(views))button(zones,'','Show '+label,label,()=>jumpTo(k)).dataset.zone=k;
  const zoomer=make(toolbar,'div','atlasZoom');
  button(zoomer,'','Zoom out','−',()=>magnify(zoom/1.52));
  button(zoomer,'','Zoom in','+',()=>magnify(zoom*1.52));
@@ -271,7 +281,8 @@ openValleyMap=(region='all')=>{
   const limit=(v,min,max,r)=>2*r>=max-min?(min+max)/2:clamp(v,min+r,max-r);
   cx=limit(cx,bounds.x,bounds.x+bounds.w,dx);cz=limit(cz,bounds.z,bounds.z+bounds.h,dz);
   svg.setAttribute('viewBox',[cx-dx,cz-dz,dx*2,dz*2].join(' '));
-  for(const b of zones.children)b.setAttribute('aria-pressed',b.dataset.zone===selected);
+  if(simple)zones.value=selected||'Map area';
+  else for(const b of zones.children)b.setAttribute('aria-pressed',b.dataset.zone===selected);
   zoomer.children[0].disabled=zoom<=1;zoomer.children[1].disabled=zoom>=8;
   const player=projectPoint(here),busy=[],shown=[];
   const compact=W<650||H<303;
@@ -295,6 +306,9 @@ openValleyMap=(region='all')=>{
    const el=it.pin,p=projectPoint(it);
    el.hidden=true;
    if(p.x<0||p.x>W||p.y<0||p.y>H)continue;
+   // Match the visible pins to the chosen tab. The list still offers every stop.
+   if(simple&&!!it.person!==(listing==='people'))continue;
+   if(simple&&!it.person&&zoom<1.25&&!['square','farm','beach','mine','fish','trail0','trail1'].includes(it.key))continue;
    // At phone scale leave room for regional landmarks and all five portraits.
    if(!it.person&&compact&&zoom<1.25&&it.rank>0&&listing==='people'&&it.key!=='mine')continue;
    if(!it.person&&it.rank===2&&zoom<1.45&&listing==='people')continue;

@@ -299,19 +299,28 @@ const husbandry=(()=>{
   const recent=history(i);
   const streak=recent.map(k=>icon(seeds[k].icon)+seeds[k].name).join(' → ');
   const detail=recent.length===2?'Pick a seed marked +1 for a bonus crop.':recent.length?'Pick a different plant family to keep your streak.':'Harvest three different plant families here in a row to earn an extra crop.';
-  el(content,'div','grainHint','<strong>Plot '+(i+1)+'  ·  '+(streak||'Fresh soil')+'</strong><p>'+detail+'</p>');
-  soilCare.seedLink(i);
-  giftLink(()=>seedChoices(i));
+  const simple=simpleUI.on;
+  if(!simple){
+   el(content,'div','grainHint','<strong>Plot '+(i+1)+'  ·  '+(streak||'Fresh soil')+'</strong><p>'+detail+'</p>');
+   soilCare.seedLink(i);
+   giftLink(()=>seedChoices(i))
+  }else el(content,'div','grainHint','<strong>Plot '+(i+1)+'  ·  '+(streak||'Fresh soil')+'</strong><p>'+(recent.length?detail:'Pick a seed. Water it each day to help it grow.')+'</p>');
   const grid=el(content,'div','grainSeeds','');
   seeds.forEach((s,id)=>{
-   if(!availableSeed(id))return;
+   if(!availableSeed(id)||simple&&!farm.stock[id])return;
    const extra=bonus(i,id);
    const b=action(grid,'grainSeed'+(extra?' rotateCrop':''),icon(s.icon)+'<span>'+s.name+'<small>'+s.days+' nights'+(extra?' · +1':'')+'</small></span><b>×'+farm.stock[id]+'</b>',()=>plant(i,id),!farm.stock[id]);
    b.dataset.seed=id;
    b.setAttribute('aria-label',s.name+', '+farm.stock[id]+' seeds, '+s.days+' watered nights'+(extra?', one extra at harvest':''))
   });
+  if(simple){
+   if(!grid.childElementCount){
+    grid.remove();note(gift()?'Out of seeds? Claim your free pack below.':'Out of seeds? Visit Clover Seeds in town.')
+   }
+   giftLink(()=>seedChoices(i));soilCare.seedLink(i)
+  }
   const row=el(content,'div','grainButtons','');
-  action(row,'grainBtn',icon('town')+'Clover Seeds',()=>goTo('seeds'));
+  action(row,'grainBtn',icon('town')+(simple?'Buy seeds':'Clover Seeds'),()=>goTo('seeds'));
   action(row,'grainBtn',icon('wheat')+'Crop guide',()=>guide(i))
  }
  function guide(plot){

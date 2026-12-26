@@ -2,17 +2,25 @@
 
 [Play the farm prototype](https://noflow.github.io/Pennybrook-Farm-3D/) · [Play the original Pennybrook Farm](https://noflow.github.io/Pennybrook-Farm/)
 
-A third-person farm for touch screens and desktop browsers. Start with six garden plots, a small watering can, a few seed packets and Biscuit the puppy. Tap the portrait in the top left to design your farmer. The bar under the water count shows how much is left in your can.
+A third-person farm for touch screens and desktop browsers. Start with six garden plots, a small watering can, a few seed packets and Biscuit the puppy. Tap **Menu → Outfit** to design your farmer.
+
+## Simple screen
+
+- The big button at the bottom right shows a suggested task. Get close to an animal, crop or doorway and the button changes to match. Tap **Nearby** to pick from a list or choose a garden plot.
+- Start moving to see the running boot. The watering can appears when you need water. Tap **Menu → Water** to check it any time. Tap your coins to see your bag.
+- **Menu** opens picture buttons. The green task at the top takes you to your next chore. Use the back arrow to return to a previous page or **×** to get back to the game.
+- On the valley map, choose an area from the top left. **Places** shows destinations. **Neighbours** zooms out to find all five people. Tap a name to visit.
+- Each farm remembers **Menu → Settings → Simple screen**. Turn this off to bring back all the shortcuts. To switch it back on, use the three-line help button. **Easy taps** controls touch assistance separately.
 
 ## County guide
 
-Open **Farm bag → County guide**. The guide also lives in the farm office and help menu.
+Open **Menu → Farm → County guide**. The guide also lives in the farm office and help menu.
 
 - **Career** begins with Grandma’s letter and a broken fence on a fresh farm. Repair it, explore, harvest, deliver and claim trophies. Six levels unlock seeds, equipment, orchards, factories, crews and a gold finish. Farms made before this update retain their purchases and have open career gates.
 - **Display & saves** has four local slots. The original key remains slot 1. Start a new career or a sandbox with 50,000 coins and a fleet in an empty slot. Each browser keeps its own saves. Choose Battery, Balanced or Detail and try the new hats and overalls from the portrait.
 - **Town life** has daily parcels, lunch at the café and seasonal gatherings after 4 pm. Look for traffic, shoppers and neighbours working the land. Watch the roadside for wildlife.
-- **County roads** connects the valley's farmstead to Granite Pass, Riverbend and Mariner Bay. Tap GPS for a route or a nearby stop's services. The three regional fields add 108 plots for a maximum of 648. Cut and replant pines, saw boards and deliver them to Union freight or Port Penny.
-- **Machine controls** opens from the speed and fuel gauge. Unhitch a tool and return to the yellow marks to couple it. Manual hookups can be enabled separately. Lift during a manual pass, fold wide implements for the road, switch on the lights, reverse, or use the differential lock to get through mud. Cycle the camera to Road for a trailing view with cab steering.
+- **County roads** connects the valley's farmstead to Granite Pass, Riverbend and Mariner Bay. Open **Menu → GPS** for a route or a nearby stop's services. The three regional fields add 108 plots for a maximum of 648. Cut and replant pines, saw boards and deliver them to Union freight or Port Penny.
+- Open **Menu → Machine controls** to check speed and fuel. Unhitch a tool and return to the yellow marks to couple it. Manual hookups can be enabled separately. Lift during a manual pass, fold wide implements for the road, switch on the lights, reverse, or use the differential lock to get through mud. Cycle the camera to Road for a trailing view with cab steering.
 - **Forecast** shows the next seven days. Cover fields before frost, hail or a flood. Tend a damaged crop for free or pay to repair the whole field. **Water network** connects pivots to stored rain and spring water. Install storage and a pump first. Each open field draws one unit per six plots on a dry morning. Check valves before a summer drought.
 - **Fruit farms** has six rows. Plant any of six fruits, prune and fertilise before ripening, and use hives for pollination. Pick by hand or drive a harvester past all four trees. Unpack crates or haul them to the mill. Trees fruit again after three nights.
 - **Dairy & feed** opens the mixer, milking station, nursery and auction. Tap the green and blue machines inside Sunny Barn. Mix a diet before the first collection. Look for inherited markings and rare golden coats.
@@ -22,7 +30,7 @@ Open **Farm bag → County guide**. The guide also lives in the farm office and 
 
 ![The farmer with Pip, Hazel, Finn, Rosie, Gus and Biscuit in a posed render on the farm](pennybrook-neighbours.webp)
 
-Tap the farmer portrait in the top left. Choose Short, Braids or Curls, then tap **Turn** to see the outfit from every side. Your appearance saves with your farm.
+Tap **Menu → Outfit**. Choose Short, Braids or Curls, then tap **Turn** to see the outfit from every side. Your appearance saves with your farm.
 
 The farmer, neighbours and seasonal workers share an articulated 3D model with individually coloured eyes, shaped cheeks, layered hair and stitched work clothes. Biscuit’s ears move as he runs. Grass along the trails bends in the breeze, branches catch the light and the unpurchased fields change colour with the seasons. New detail uses a separate random sequence to keep existing woodland locations intact.
 
@@ -30,27 +38,27 @@ The farmer, neighbours and seasonal workers share an articulated 3D model with i
 
 - Tap the ground to walk, or steer with the left stick. The boot toggles running. Touch the arrow to jump, including while you move.
 - Drag to orbit outdoors. Pinch to zoom. Use the compass to face the garden or the shops.
-- Head past the barn and cross the bridge to reach Pennybrook Square. Tap **Town** to follow the path automatically and **Farm** to walk back.
+- Head past the barn and cross the bridge to reach Pennybrook Square. Choose **Menu → Go to town** to follow the path automatically and **Menu → Go home** to walk back.
 - Tap a marker or approach a door and choose **Enter**. Move around inside and use **Exit** or the doormat to leave.
 - On a computer use WASD or arrows, Shift to run, Space to jump, E to interact, B for the bag and C for the camera. Drag and use the mouse wheel to look around. G opens the designer. M opens the valley map.
 
 ### Valley map
 
 - The round map in the upper right turns with your camera. Your blue arrow points the way your farmer faces. Look for pink dots for neighbours, gold stars for landmarks and a blue trail when walking to a destination.
-- Tap the round map or press **M** to see the whole valley with north at the top. Indoors, tap the folded map to see the entrance. The clock pauses while you look.
+- Tap the round map or press **M** to see the whole valley with north at the top. Indoors, choose **Menu → Map** to see the entrance. The clock pauses while you look.
 - Tap a pin, roof, path or clear patch of grass to walk there. Use **Places** for a list of destinations. Reopen the map during a walk to see your route, change your destination or tap **Stop**.
 - Choose **Neighbours** to see all five portraits and what everyone is doing. Tap a portrait or a name to follow that neighbour, including when they visit your farm or go indoors. You’ll see each neighbour’s job until you meet them.
 - Pinch or use + and − to zoom. Drag to look around. The blue target centres on you. **Valley** restores the full view. **Woods**, **Farm**, **Town** and **Farms** take a closer look at each area.
 
 ## Visits and helping hands
 
-- Once you have met someone, a neighbour walks across the bridge once a day. Look near the fields around 12:40 pm. Your visitor heads home at 3 pm, after finishing any job you requested. Open **Backpack → Neighbours** to find them or choose **Invite for tomorrow** on a friend's profile.
+- Once you have met someone, a neighbour walks across the bridge once a day. Look near the fields around 12:40 pm. Your visitor heads home at 3 pm, after finishing any job you requested. Open **Menu → Town → Neighbours** to find them or choose **Invite for tomorrow** on a friend's profile.
 - Tap your visitor and choose **Ask for help** for one job per day. At two hearts they can water crops with their own can or bring supplies. Three hearts unlocks feeding animals, four unlocks picking ripe crops, and five lets them work on up to six beds. You still play the animal games yourself.
 - Look for a conversation at the south bench in the morning, the north garden before lunch or the market lane after 5 pm. Talk to either neighbour and choose **Listen in**.
 
 ## Town guide
 
-Open **Backpack → Neighbours** or use the town guide. Tap a portrait to see the neighbour’s routine. **Go say hello** or **Find** walks you to them, even if they head back to work on the way. Tap a walker or their speech bubble to talk. The three shops have self-service counters while their owners are outside.
+Open **Menu → Town → Neighbours** or use the town guide. Tap a portrait to see the neighbour’s routine. **Go say hello** or **Find** walks you to them, even if they head back to work on the way. Tap a walker or their speech bubble to talk. The three shops have self-service counters while their owners are outside.
 
 - Chat on a new day for half a heart. Bring a favourite gift once a day for another half. Birthdays and seasonal requests still count. At five hearts you become best friends.
 - Each neighbour has three personal quests. Accept one in person and check **Neighbours → Quests** for progress. A star on your bag means you can finish a quest. Visit your friend again to hand it in.
@@ -66,7 +74,7 @@ Open **Backpack → Neighbours** or use the town guide. Tap a portrait to see th
 
 ## Deliveries and contracts
 
-Check **Farm bag → Deliveries** or walk to the **Delivery board** near the town bridge. Each morning a neighbour, a restaurant and a shop post one offer each. Accept the ones you want before bed. Each ticket shows the goods, due date, coins and reputation you can earn.
+Check **Menu → Town → Deliveries** or walk to the **Delivery board** near the town bridge. Each morning a neighbour, a restaurant and a shop post one offer each. Accept the ones you want before bed. Each ticket shows the goods, due date, coins and reputation you can earn.
 
 1. Tap **Accept order**. On the first morning, try gathering two eggs for Pip. Early delivery pays 50 coins, including a 10-coin bonus.
 2. Bring loose items in your bag or tap **Pack available goods** as you collect them. Packed goods are safe from cooking and **Sell all**. Take ingredients out of the pantry first. You can mix grades of crops and animal products in regular orders, flavours of preserves or varieties of orchard fruit. The ticket shows exactly which items will go.
@@ -85,10 +93,10 @@ New slots open immediately. Tomorrow’s offers use your new prices. From Town f
 
 ## Horses and stables
 
-- Open **Backpack → Stable & horses** to find wood and stone. In **Design → Buildings → Stable**, tap a blue square, then save. The first build uses 8 wood and 4 stone. Moving your stable is free.
+- Open **Menu → Animals → Stable & horses** to find wood and stone. In **Design → Buildings → Stable**, tap a blue square, then save. The first build uses 8 wood and 4 stone. Moving your stable is free.
 - At **Copper Tools** in town, pick Maple, Pepper or Sunny. You can preview each horse before spending 90 coins. Your stable has room for one.
-- Tap **Ride** or press **H** outdoors. Steer, tap the ground or choose a destination on the map. Tap the boot to gallop and use Jump to clear low fences. **Hop off** sends your horse back to the stable. You also dismount for chores and when entering buildings.
-- Select your horse in **Backpack** to change its name or walk to the stable. Feed once a day with free hay for half a heart, or add one carrot for a full heart. Tap or swipe over all five dusty spots to brush your horse for another half heart. Its name, friendship, times and wins stay with your saved farm.
+- Tap **Ride** near the stable or use **Menu → Ride** or **H** outdoors. Steer, tap the ground or choose a destination on the map. Tap the boot to gallop and use Jump to clear low fences. **Hop off** sends your horse back to the stable. You also dismount for chores and when entering buildings.
+- Select your horse in **Menu → Animals** to change its name or walk to the stable. Feed once a day with free hay for half a heart, or add one carrot for a full heart. Tap or swipe over all five dusty spots to brush your horse for another half heart. Its name, friendship, times and wins stay with your saved farm.
 - Find the checkered flags in town or select **Map → Places → Pennybrook Derby**. Race two other riders over eight hurdles. Jump when the cue turns green and sprint between fences. On a keyboard, use Space to jump and Shift to sprint. Choose Gentle pace for more time to react.
 - Start with two sprints. Earn a third at two hearts and a fourth at five. Your first win each day pays 25 coins. Try again for a faster time as often as you like.
 
@@ -139,7 +147,7 @@ The boat, pier and freshwater spots share a daily limit. If you leave a line out
 
 ## Visit friends’ farms
 
-Choose **Farms** on the valley map or open **Backpack → Neighbours → Farms**. Tap a farm to walk there. The roads from the north and south town gates join the eastern lane. Tap a cottage door to enter. Use the doormat or **Exit** to leave.
+Choose **Farms** on the valley map or open **Menu → Town → Neighbours → Farms**. Tap a farm to walk there. The roads from the north and south town gates join the eastern lane. Tap a cottage door to enter. Use the doormat or **Exit** to leave.
 
 | Neighbour | Farm | Jobs in the yard | Jobs at the cottage table |
 | --- | --- | --- | --- |
@@ -158,11 +166,11 @@ Choose **Farms** on the valley map or open **Backpack → Neighbours → Farms**
 1. Tap a plus sign to pick from the seeds in your bag. Existing farms also get a starter pack of five carrot, two tomato and one corn seed.
 2. Water each planted plot once a day. The starter can holds three pours. Tap the can to find the river landing.
 3. Enter the farmhouse, walk to the bed and sleep, or wait for bedtime at 10 PM. Watered plants grow one stage overnight. Dry plants wait. Carrots, tomatoes and corn need three, four and five watered nights respectively.
-4. Pick crops and bring them to Rosie in town. Tap **Backpack → Harvest Market** to walk there, then use the guide button to visit her counter.
+4. Pick crops and bring them to Rosie in town. Tap **Menu → Town → Harvest Market** to walk there, then use the guide button to visit her counter.
 
 ## Soil health and compost
 
-Open **Farm bag → Soil health** or use **Inspect soil** in the seed picker. In Broad Acres, tap the field name and choose **Soil health**. Select a field, strip and plot to check moisture, nutrients, crop quality and remaining watered nights. All plots use the same rules. Your old harvests stay in your bag and every farm starts with two portions of compost.
+Open **Menu → Farm → Soil health** or use **Inspect soil** in the seed picker. In Broad Acres, tap the field name and choose **Soil health**. Select a field, strip and plot to check moisture, nutrients, crop quality and remaining watered nights. All plots use the same rules. Your old harvests stay in your bag and every farm starts with two portions of compost.
 
 | Nutrients without weeds | Crop grade | Market price per item | Harvest |
 |---|---|---|---|
@@ -180,7 +188,7 @@ Open **Farm bag → Soil health** or use **Inspect soil** in the seed picker. In
 
 ## Crop rotation and the windmill
 
-Tap **Backpack → Crop fields** or a **+** on a plot. Claim the free seed pack once per farm for two wheat seeds and one of the new seasonal seeds. The crop guide tracks each kind you harvest starting with this update. Your existing crop totals, inventory and growing plants carry over.
+Tap **Menu → Farm → Crop fields** or a **+** on a plot. Claim the free seed pack once per farm for two wheat seeds and one of the new seasonal seeds. The crop guide tracks each kind you harvest starting with this update. Your existing crop totals, inventory and growing plants carry over.
 
 | Crop | When Clover Seeds sells it | Watered nights | Usual market price | Try it in |
 | --- | --- | ---: | ---: | --- |
@@ -196,7 +204,7 @@ Tap **Backpack → Crop fields** or a **+** on a plot. Claim the free seed pack 
 
 ## Farm production
 
-Open **Farm bag → Farm production** to walk to the windmill. The five stations are available from the start and can all run on the same night. Tap a station, pick a recipe and use **+** or **−** to choose your batch. The recipe shows the exact ingredients and the total sale price before you start.
+Open **Menu → My bag → Farm production** to walk to the windmill. The five stations are available from the start and can all run on the same night. Tap a station, pick a recipe and use **+** or **−** to choose your batch. The recipe shows the exact ingredients and the total sale price before you start.
 
 | Station | Ingredients for one item | Finished item | Coins in town |
 |---|---|---|---:|
@@ -216,7 +224,7 @@ Open **Farm bag → Farm production** to walk to the windmill. The five stations
 
 ## Farm office
 
-Open **Farm bag → Farm office** in the valley or tap the field name in Broad Acres. Your existing crops, machines and animals carry over. Driving a machine uses a shared supply of fuel and adds wear and dirt. Work in the fields at your own pace. The clock waits while you are in Broad Acres.
+Open **Menu → Farm → Farm office** in the valley or tap the field name in Broad Acres. Your existing crops, machines and animals carry over. Driving a machine uses a shared supply of fuel and adds wear and dirt. Work in the fields at your own pace. The clock waits while you are in Broad Acres.
 
 - **Harvest crew** shows the tank, cart and wages. With an Amber or Summit and a trailer, pick a ripe field and hire Rowan for 24 coins per day. Tap **Crew** to match speed, steer yourself, fold the pipe, make a delivery or end the shift. Drive alongside the right of the combine to catch grain. You can rehire Rowan on the same day for free. Leaving Broad Acres ends the active run and keeps your load.
 - **Garage** offers fuel, service, paint, work lamps, a pressure washer, GPS and a snowplow. GPS adds a line and gently centres manual passes. Mud after rain slows travel and increases dirt. Snow builds up in winter and slows machines until you clear it. Tap the field name to unhitch a service tool. Tyre tracks last until morning. An empty tank allows slow driving and a free emergency top-up.
@@ -227,7 +235,7 @@ Open **Farm bag → Farm office** in the valley or tap the field name in Broad A
 
 ## South Plains and the country equipment update
 
-Use **Farm bag → Farm office** to reach six new pages. In Broad Acres, tap the field name and choose the office. You can steer each driving job with the stick or use **Auto work** or **Auto drive**. Tap **Stop** to take over. Tap the job name and **Finish job** to keep your progress. The farm clock runs again when you return to the valley.
+Use **Menu → Farm → Farm office** to reach six new pages. In Broad Acres, tap the field name and choose the office. You can steer each driving job with the stick or use **Auto work** or **Auto drive**. Tap **Stop** to take over. Tap the job name and **Finish job** to keep your progress. The farm clock runs again when you return to the valley.
 
 - **Forage yard**. Mow a meadow, turn grass with a tedder, then rake for double feed. Use a square or round baler. Wrap round hay for silage. The Amber and Summit combines leave straw after harvesting wheat, barley or oats. Plowing puts straw back into the soil. To save it for bedding, bale it first. Use **Load & stack bales** with a loader and hay trailer to pick up four at a time. Haul to Sunny Barn or a hay shed. Wrapped bales ferment overnight.
 - **Specialty crops**. Choose hardy or high-yield seeds before planting. Try a potato or beet harvester, chop ripe corn for silage, grow perennial grapes on trellises, or plant spare seeds in a greenhouse throughout winter. A power station adds four beds. Adding water and power together gives an extra greenhouse growth stage every second night.
@@ -238,11 +246,13 @@ Use **Farm bag → Farm office** to reach six new pages. In Broad Acres, tap the
 
 ## Tractors and Broad Acres
 
+Tap **Tools** to attach equipment. Tap the **Manual** or **Auto** button to switch driving modes. Open **Menu** for GPS, the camera, machine controls and a way to get out and walk.
+
 - Visit **Copper Tools → Tractors & attachments** in town. The Rowan tractor costs 180 coins. The plow costs 25, seed drill 45, harvester 75 and spreader 55. Each purchase stays with your farm.
-- Tap **Farm bag → Crop fields → Enter Broad Acres** or visit the **Fields** sign. Anyone can walk around. Tap the green field name to see your numbered fields, their crops and a map of every plot. Scroll down to buy land. The farm clock pauses here. **Farm** takes you back to the sign.
+- Tap **Menu → Farm → Crop fields → Enter Broad Acres** or visit the **Fields** sign. Anyone can walk around. Tap the green field name to see your numbered fields, their crops and a map of every plot. Scroll down to buy land. The farm clock pauses here. **Farm** takes you back to the sign.
 - Each field starts with three strips. Each strip is three plots across and two plots deep, or four deep on the long fields. Tap a numbered sign or choose **Line up** on a field card to face the first strip that needs your tool. On foot, choose **Walk here** to reach an entrance.
 - Follow the gold arrows. The map stays north-up, outlines the strips in your current pass and changes gold targets to green as you work. Turn at the end or tap **Next pass** (N) to line up for the return trip. If you missed plots, **Line up** takes you back for them. In the cab, drive forward after each turn. Outside with the default camera, alternate up and down.
-- Tap the camera beside **Farm** or press **C** to switch between **Follow**, **High** and **Near**. Follow looks down the rows and into the shed. High gives a wider overhead view. Near brings you closer to the action. Drag left or right on the scenery to rotate 360° around your farmer or tractor. Drag up or down to tilt, and pinch or use the mouse wheel to zoom. The stick, WASD and arrow keys move you in the direction you see on screen. You can look around during guided passes and parking without changing the route. Tap **Reset** or press **C** to return to Follow facing north.
+- Tap **Menu → Camera** or press **C** to switch between **Follow**, **High** and **Near**. Follow looks down the rows and into the shed. High gives a wider overhead view. Near brings you closer to the action. Drag left or right on the scenery to rotate 360° around your farmer or tractor. Drag up or down to tilt, and pinch or use the mouse wheel to zoom. The stick, WASD and arrow keys move you in the direction you see on screen. You can look around during guided passes and parking without changing the route. Tap **Reset** or press **C** to return to Follow facing north.
 - Tap **Cab** or press **V** for a driver's view in any tractor or combine. Push up to drive, down to reverse and left or right to steer, or use WASD or the arrow keys. Drag to look around, pinch or scroll to zoom and tap **Centre** or press **C** to look ahead. Tap **Outside** or press **V** again to restore your previous view. Switching cameras during field work keeps the pass going.
 - Drive with the stick, tap the ground, or use WASD or the arrow keys. Tap **Walk** to hop down and **Drive** to get back in.
 - **Manual** is the default for crop fields. Choose a tool and tap the green button to lower it. Steer over the gold markers. The plow, seed drill, spreader and basic harvester trail behind the tractor. A combine cuts in front. Each plot saves as you work. The tool lifts when you finish, run out of supplies or drive away from the field. **Stop** lifts it early and keeps your progress.
@@ -272,7 +282,7 @@ Visit **Copper Tools → Wide attachments** in town. Each upgrade applies to one
 | 9 rows | Cedar | 175 coins | 230 coins | Summit | 310 coins |
 
 - The shop gives full credit for the 6-row upgrade when you move to 9 rows. For example, upgrading the 6-row plow to 9 costs another 85 coins.
-- Choose the tool in Broad Acres. Tap the row count beside **Manual** before starting to switch widths for free. Each tool remembers its setting. The arrows and field cards change to match.
+- Choose the tool in Broad Acres. Tap **Tools → Width** before starting to switch widths for free. Each tool remembers its setting. The arrows and field cards change to match.
 - A 15-row field takes five passes at 3 rows, three passes at 6 rows or two passes at 9 rows. The wings retract on a narrower final pass. The map outlines all the strips in the current pass. The seed drill still uses one seed per planted plot. Overlapping a finished plot costs nothing.
 - In Manual, steer over the markers or use **Next pass** for the turn. In Auto, the tractor or combine steers through all remaining passes. Hay equipment and the spreader keep their original width.
 
@@ -300,13 +310,13 @@ Open **Copper Tools → Machinery & trade-ins** in town. Tap the next model to p
 Every farm starts with a free **48-unit silo** at the west end of Broad Acres. Wheat, corn, sunflowers, soybeans, canola, oats, rice and barley share the space. Build a second silo for 240 coins to hold 120 units in total, then a third for 480 coins to hold 240. Stored grain keeps its grade overnight.
 
 - **Unload a trailer.** Tap **Grain → Haul to grain silos** for a guided delivery. To drive yourself, choose **Tow it myself**, steer onto the blue marks by the silos and tap **Store**. You earn 3 coins per unit unloaded. If the silos fill up, the rest stays on the trailer. Sunny Barn's yellow marks still deliver to your bag.
-- **Manage your harvest.** Open **Farm bag → Crop prices & silos → Storage**. Pick a crop, grade and quantity to store or take out. Take grain out for cooking, milling or filling regular orders. Harvest contracts can use grain straight from storage.
+- **Manage your harvest.** Open **Menu → Town → Crop prices & silos → Storage**. Pick a crop, grade and quantity to store or take out. Take grain out for cooking, milling or filling regular orders. Harvest contracts can use grain straight from storage.
 - **Pick a day to sell.** Prices for all 12 field crops change each morning. Tap a crop to compare today's price with its usual price and see up to seven days of history. Silver adds 4 coins and gold adds 9 per unit. Contract rewards stay fixed.
 - **Sell in town.** At **Harvest Market**, open **Crop prices & silos** to sell a specific lot or review a sale of all stored grain. **Sell all in bag** leaves your silo stock untouched.
 
 ## Seasonal demand and harvest contracts
 
-Open **Farm bag → Crop prices & silos** and tap the seasonal bulletin for the market calendar. You can also reach the calendar from the clock. The price for each crop includes the usual price, daily changes, seasonal demand and any temporary event. Tap a crop for the breakdown in coins.
+Open **Menu → Town → Crop prices & silos** and tap the seasonal bulletin for the market calendar. You can also reach the calendar from the clock. The price for each crop includes the usual price, daily changes, seasonal demand and any temporary event. Tap a crop for the breakdown in coins.
 
 | Season | Favourites |
 | --- | --- |
@@ -342,29 +352,29 @@ The full daily wage comes out of your coins on the first successful task. Worker
 ## Making hay
 
 - Buy the **Mower** (55 coins), **Baler** (85) and **Hay trailer** (60) at **Copper Tools → Tractors & attachments**. They fit all three tractors. Each tool has a bay at the equipment shed.
-- Open **Farm bag → Crop fields → Hay meadows**. Pick **Clover Meadow** or **Buttercup Meadow**. Each has four rows of tall grass. Tap **Mow**, fit the baler and tap **Bale**, then fit the trailer and tap **Load**. Stop at any time to keep the rows you finished.
+- Open **Menu → Farm → Crop fields → Hay meadows**. Pick **Clover Meadow** or **Buttercup Meadow**. Each has four rows of tall grass. Tap **Mow**, fit the baler and tap **Bale**, then fit the trailer and tap **Load**. Stop at any time to keep the rows you finished.
 - A trailer holds four bales. Tap **Haul** for a guided drive to Sunny Barn, then **Unload** to move the bales to the hayloft. You can also drive to the yellow loading marks yourself. Parking or changing tools keeps bales on the trailer.
 - Tap **My herd → Care → Serve a hay bale**. One bale feeds everyone for the day. Fill the troughs and finish each adult's mini-game for one extra item per remaining chore. The usual free feed is still available.
 - Collected rows grow back three nights after mowing. Cut rows and tied bales wait for you in the meadow until you pick them up.
 
 ## The farmstead
 
-- Open **Farm bag → Farmstead** or tap the barn icon in Broad Acres. The new lane connects the crop fields to Sunny Barn, the shed and three fenced yards. The farm clock pauses outside in Broad Acres. Inside the barn it runs as usual.
+- Open **Menu → Farm → Farmstead** or tap **Menu → Farmstead** in Broad Acres. The new lane connects the crop fields to Sunny Barn, the shed and three fenced yards. The farm clock pauses outside in Broad Acres. Inside the barn it runs as usual.
 - Walk through the pasture gates to see your cow and sheep graze and your hen explore the run. Tap a friend or **Care** to feed, brush or play a chore. At 7 PM the animals sleep inside. The larger barn has three stalls, a shared feed bin and a side gate to the pastures. The original valley barn still leads to these stalls.
 - The roof fades as you approach the equipment shed. Find the numbered bays on the ground, with the tractor's bay **2** in gold. Tap a bay to open the shed menu when you’re nearby.
 - Choose **Farmstead → Park tractor** for a guided trip back to the shed. Your attachment goes into storage and the tractor backs into bay 2. The plow, seed drill and harvester each have a bay. Tap **Shed** to store or attach a tool, then **Drive out** to head back to the field. Parking and the selected tool are saved. The shed comes with the farm.
 
 ## Expand the farm
 
-- Open **Backpack → Crop fields** or use the Fields sign. The closest garden field opens first. Switch fields with the numbered tabs. Each map matches the six plots on the ground. Blue edges mean the crop needs water, and gold means it is ripe. Tap a plot to walk to it and plant, check, water or harvest. Tap the field heading to walk to its entrance.
+- Open **Menu → Farm → Crop fields** or use the Fields sign. The closest garden field opens first. Switch fields with the numbered tabs. Each map matches the six plots on the ground. Blue edges mean the crop needs water, and gold means it is ripe. Tap a plot to walk to it and plant, check, water or harvest. Tap the field heading to walk to its entrance.
 - Start with six garden plots in Home field. Cottage, Meadow and West fields add six garden plots apiece for 45, 95 and 160 coins. Each opens an 18-plot field in Broad Acres, including those same six plots. Irrigation covers your entire farm.
-- Open **Backpack → Farm projects → Visit West Orchard** or follow the path between the fields to the arch. The first row costs 85 coins and includes an apple sapling. Add two more rows for 70 and 125 coins, for nine trees in all.
+- Open **Menu → Build → Farm projects → Visit West Orchard** or follow the path between the fields to the arch. The first row costs 85 coins and includes an apple sapling. Add two more rows for 70 and 125 coins, for nine trees in all.
 - Tap an open mound or choose a spot at the gate. Apple, pear, peach, plum, cherry and orange saplings cost 18 coins each. Trees take four nights to mature. Pick two fruits per tree every other day, either by tapping the tree or using the gate.
 - **Farm projects** also offers free farmhouse colours and house and barn upgrades.
 
 ## Design your farm
 
-Tap the hammer or open **Backpack → Design farm**. The clock pauses while you work. Choose a building and tap a blue square inside the gold border, or drag the farmhouse, barn or windmill into place. Reset returns the selected building to its original spot if the space is free. Keep the doors and main lanes clear. The orchard, crop fields and pasture have reserved spaces so you can still expand later.
+Open **Menu → Build → Design farm**. The clock pauses while you work. Choose a building and tap a blue square inside the gold border, or drag the farmhouse, barn or windmill into place. Reset returns the selected building to its original spot if the space is free. Keep the doors and main lanes clear. The orchard, crop fields and pasture have reserved spaces so you can still expand later.
 
 - **Paths** offers dirt, stone, brick and wooden boards. Drag a line to lay several tiles.
 - **Fences** offers pickets and timber rails. Drag in either direction or use Turn.
@@ -374,7 +384,7 @@ Tap the hammer or open **Backpack → Design farm**. The clock pauses while you 
 
 ### Farm projects
 
-Buy each upgrade in order from **Backpack → Farm projects**. Existing barn wings already count as level 2.
+Buy each upgrade in order from **Menu → Build → Farm projects**. Existing barn wings already count as level 2.
 
 | Upgrade | Earliest day | Coins | Benefit |
 | --- | --- | --- | --- |
@@ -385,10 +395,10 @@ Buy each upgrade in order from **Backpack → Farm projects**. Existing barn win
 
 ### Woodland trail
 
-Walk the loop around the farm or pick a destination in **Backpack → Explore the valley**. Find Fern Falls to the north for a stone pool, Pine Hollow beyond the orchard for a tent and Honey Meadow to the south for a beehive. Each discovery unlocks a new piece in **Design → Decor**. Tap **Farm** on the trail to walk back.
+Walk the loop around the farm or pick a destination in **Menu → Explore → Explore the valley**. Find Fern Falls to the north for a stone pool, Pine Hollow beyond the orchard for a tent and Honey Meadow to the south for a beehive. Each discovery unlocks a new piece in **Design → Decor**. Tap **Farm** on the trail to walk back.
 
 - **Fern Falls** has a daily lily pad puzzle. Tap a white-ringed pad to hop, gather three fireflies, then take the frog to the pink crystals for 2 quartz and 8 XP. Use **Show my next hop** at any time. You can also fill your watering can at the spring.
-- **Honey Meadow** has one wild harvest each day. Visit the meadow to unlock **Design → Decor → Beehive**. Leave space beside each hive. Every farm hive produces its own jar overnight. Use **Backpack → Beehives** or the map to reach a full hive.
+- **Honey Meadow** has one wild harvest each day. Visit the meadow to unlock **Design → Decor → Beehive**. Leave space beside each hive. Every farm hive produces its own jar overnight. Use **Menu → Animals → Beehives** or the map to reach a full hive.
 - Tap or swipe across six golden drops while the bees move. Leave pale cells alone. Start pouring, then tap **Stop** when the honey reaches the green band. A missed pour keeps your drops and makes the next try easier. Your first jar unlocks **Honey carrots** at your stove. Sell honey at Harvest Market for 18 coins per jar.
 - **Pine Hollow** has a daily trail at the tent. Match three tracks with the animals that left them. Add six different stamps to your field journal over several visits. Each day's completed trail gives two wild berries and two mushrooms.
 - **Wildlife journal** records the first day you spot each species. Walk close and tap an animal to earn 5 XP the first time. Look for rabbits, deer, ducks, foxes, owls and bears in and around Pine Hollow. Watch for frogs by the water, robins in the meadow, squirrels among the flowers and raccoons by the pier. Matching a track and seeing its owner are separate discoveries.
@@ -403,7 +413,7 @@ Follow the fork west into Bramble Wood for more trees, stone, berries, flowers a
 
 ## Gathering and crafting
 
-Open **Backpack → Gather & craft → Build a workshop** or press **R** for the recipe book. Your basic axe and pickaxe equip automatically. Tap **Find wood** or **Find stone** to walk to a spot and gather. Two mature trees and two rocks give you at least **6 wood and 4 stone**. Return to the workshop plan to walk to the building lot south of your fields. Tap **Build now**, enter the workshop and use the workbench.
+Open **Menu → Build → Gather & craft → Build a workshop** or press **R** for the recipe book. Your basic axe and pickaxe equip automatically. Tap **Find wood** or **Find stone** to walk to a spot and gather. Two mature trees and two rocks give you at least **6 wood and 4 stone**. Return to the workshop plan to walk to the building lot south of your fields. Tap **Build now**, enter the workshop and use the workbench.
 
 - Tap **Strike** or press **E** in the green zone for one bonus item per gathering spot. The regular materials are yours when the swings finish. Moving away early cancels the action.
 - Tap any mature tree in the playable valley to chop it. Watch for wood chips on each hit. Tap a stump or young tree to see how much longer it needs. A cut tree grows from a stump to a shoot, a sapling, a young tree and finally a mature tree over four nights.
@@ -414,7 +424,7 @@ Open **Backpack → Gather & craft → Build a workshop** or press **R** for the
 
 ## Workshop furnace
 
-Every workshop has a furnace on the left. Tap it, or go to **Backpack → Gather & craft → Workshop furnace** and choose a metal. Use **Go to the furnace** if you’re away.
+Every workshop has a furnace on the left. Tap it, or go to **Menu → Build → Gather & craft → Workshop furnace** and choose a metal. Use **Go to the furnace** if you’re away.
 
 - Two matching ores make one bar of copper, iron, silver, gold or platinum. Each batch holds up to five bars and takes 12 farm minutes per bar.
 - Close the menu to let the clock run. You can leave the workshop. Finished bars go into your bag automatically, including overnight. A saved batch resumes when you reload.
@@ -424,7 +434,7 @@ Every workshop has a furnace on the left. Tap it, or go to **Backpack → Gather
 
 ## Starfall Mine
 
-Walk north of West Orchard or open **Backpack → Gather & craft → Starfall Mine**. Tap a seam to walk over and mine it. Start with the two orange copper seams and smelt the ore into bars for a better pickaxe at the workshop.
+Walk north of West Orchard or open **Menu → Build → Gather & craft → Starfall Mine**. Tap a seam to walk over and mine it. Start with the two orange copper seams and smelt the ore into bars for a better pickaxe at the workshop.
 
 Mine **two seams** on a level and meet the next level’s pickaxe requirement to go deeper. Tap **Lift** or the cage at the back to ride. Your progress carries over between visits and across days. You can revisit unlocked levels for free or use **Exit** to get back to the mountain trail from any depth.
 
@@ -443,7 +453,7 @@ Sell gems, silver and platinum one at a time at **Harvest Market → Mineral cou
 
 ## Inside the farmhouse
 
-Open **Backpack → My farmhouse** to go straight to the kitchen, get a meal or decorate. You can also walk in and tap the steaming pot, table, wardrobe or bed.
+Open **Menu → Build → My farmhouse** to go straight to the kitchen, get a meal or decorate. You can also walk in and tap the steaming pot, table, wardrobe or bed.
 
 - Tap **Furnish** inside the house. Drag pieces, or select one and tap a new spot. Mint dots suggest where the piece might fit. Use **Turn**, **Put away** and **Undo** to try new layouts. **Walls** and **Floors** preview four finishes each. **Save** keeps the layout. **Cancel** leaves your old room in place.
 - You start with a bed, a table, a plant and a rug. The stove, wardrobe and fireplace stay in place. Keep a path to the bed and door. Rugs can go under furniture.
@@ -454,7 +464,7 @@ Open **Backpack → My farmhouse** to go straight to the kitchen, get a meal or 
 
 ## Livestock and ranching
 
-Open **Farm bag → Livestock market** to walk to the counter inside Harvest Market. Tap an animal to see it in 3D, choose a name and confirm the purchase. Your original three animals, friendships and barn upgrades carry over.
+Open **Menu → Animals → Livestock market** to walk to the counter inside Harvest Market. Tap an animal to see it in 3D, choose a name and confirm the purchase. Your original three animals, friendships and barn upgrades carry over.
 
 | Animal | Coins | Daily activity | Regular sale per item |
 |---|---:|---|---:|
@@ -474,22 +484,22 @@ Open **Farm bag → Livestock market** to walk to the counter inside Harvest Mar
 
 ## Animal life
 
-Tap a pasture animal or choose **Backpack → Visit the barn → Animal care**. The animals come inside at 7 PM. A barn visit also calls them into their stalls during the day.
+Tap a pasture animal or choose **Menu → Animals → Visit the barn → Animal care**. The animals come inside at 7 PM. A barn visit also calls them into their stalls during the day.
 
 - Fill the feeders for free each morning. Earn produce by finishing the games. Practice rounds are always available and give no items or XP.
 - **Milking** — Hold Squeeze and release in the green zone. Good timing fills the pail twice as fast.
 - **Egg hunt** — Remember which three nests hold eggs before the straw covers them.
 - **Shearing** — Swipe over all seven wool puffs in three strokes for a perfect round. You can also tap them individually.
 - Three stars earn a bonus item. At Harvest Market milk sells for 17 coins, eggs for 7 and wool for 19. Friendship also boosts your harvest at three hearts for hens and sheep, and five for cows.
-- Tap your puppy or open **Backpack → My animals → your dog**. **Stay home** keeps the dog by your farmhouse steps. **Follow me** calls your dog back from anywhere. This choice carries over after sleep and reloads.
+- Tap your puppy or open **Menu → Animals → My animals → your dog**. **Stay home** keeps the dog by your farmhouse steps. **Follow me** calls your dog back from anywhere. This choice carries over after sleep and reloads.
 - Tap your dog for outdoor fetch or choose **Puppy games** for fetch, brushing, treasure hunting, a missing glove, lost chicks and a crystal code. In **Trick school**, remember three to seven moves in sequence. The first completed routine each day earns 10 coins and builds friendship.
-- **Backpack → My animals** shows daily progress. Select an animal to give it a nickname. The **Gentle pace** option slows timing and shows the eggs for longer. Games give farm skill XP and each 100 XP earns 10 coins.
+- **Menu → Animals → My animals** shows daily progress. Select an animal to give it a nickname. The **Gentle pace** option slows timing and shows the eggs for longer. Games give farm skill XP and each 100 XP earns 10 coins.
 
 ## A year in the valley
 
 Tap the clock for weather and the village calendar. Each season lasts seven days. Clover Seeds offers spring radishes, peas, oats, canola, rice and grapes, summer strawberries, sunflowers, soybeans, cotton and sugarcane, autumn pumpkins, potatoes, sugar beets and barley, and winter cabbages and leeks alongside carrots, tomatoes, corn and wheat. You keep unused seeds. Rain and storms water crops automatically. Snow still needs watering.
 
-- **Fishing** — Choose **Backpack → Willow Bend**. Pick Lily Cove, Deep Water or The Reeds. Cast in green, hook when the float dips, then hold to reel and release before the line goes red. Return to the same waters to resume an unfinished catch that day.
+- **Fishing** — Choose **Menu → Explore → Willow Bend**. Pick Lily Cove, Deep Water or The Reeds. Cast in green, hook when the float dips, then hold to reel and release before the line goes red. Return to the same waters to resume an unfinished catch that day.
 - **Fish portraits** — Tap a fish in either journal to see it swim. Use the arrows to browse the other species. Previewing a fish leaves your catch record untouched. The Megalodon casts a shadow before it bites, then breaches and lunges with its three pulls. Reduced motion keeps the artwork still.
 - **Fish journal** — Discover 28 freshwater and 22 ocean species, including 12 legends in all. Check the spot, season, hour and weather. Cast in green for legends, which can be caught once per year each. Five need the Star rod. Upgrade at Copper Tools to go from four to five and then six catches per day.
 - **Village life** — Each neighbour has an annual birthday and a new request each season. Bring the requested item for coins and friendship. On the seventh day visit the fountain in town and play the lantern memory game to earn a ribbon and 25 coins.
@@ -497,7 +507,7 @@ Tap the clock for weather and the village calendar. Each season lasts seven days
 ## Motion and sound
 
 - Tap the watering can and walk to the river with a partly empty can. The farmer dips it at the end of the dock. The meter updates when the scoop is complete. Walking away early cancels the scoop.
-- Tap to start sound. Open the top-right menu and choose **Valley sounds** to switch between On, Quiet and Off. Your choice stays on this device. Preview any sound in that menu, even at bedtime. Recording credits appear below the previews, along with a retry button if any recordings fail to load.
+- Tap to start sound. Choose **Menu → Settings → Sounds** to switch between On, Quiet and Off. Your choice stays on this device. Preview any sound in that menu, even at bedtime. Recording credits appear below the previews, along with a retry button if any recordings fail to load.
 - The sounds change near water, in the barn, at dusk and during storms. Shorter door transitions and a steady refill camera follow your device’s reduced motion setting.
 
 ## Running the game

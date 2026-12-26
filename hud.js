@@ -36,12 +36,14 @@ function tell(msg,id){
  clearTimeout(toastId);toastId=setTimeout(()=>messageBox.classList.remove('show'),2300)
 }
 function closePanel(){
+ $('#panelBack').hidden=true;
  if(race)endRace();
  if(panel.classList.contains('atlas'))leaveValleyMap();
  if(panel.open)panel.close();
  requiredSleep=false;content.replaceChildren();$('#close').hidden=false;panel.className=''
 }
 function dialog(title,id,style=''){
+ $('#panelBack').hidden=true;
  if(style==='atlas')releaseControls();else stopMoving();
  panel.className=style;panel.scrollTop=0;
  $('#title').innerHTML=icon(id)+title;content.replaceChildren();
@@ -83,18 +85,19 @@ function items(){
 }
 function helpPanel(){
  dialog('Pennybrook Farm 3D','home');
- easyTap.setting(helpPanel);
+ simpleUI.setting(helpPanel);easyTap.setting(helpPanel);
  horizon.link();horizon.settingsLink();
  option(sound.label()==='Off'?'mute':'speaker','Valley sounds  ·  '+sound.label(),'Change volume or mute',sound.show);
- if(easyTap.on)note('Tap Nearby to choose a plot, animal, shop or chore. Your farmer will walk over to it.');
+ if(easyTap.on||simpleUI.on)note('Tap Nearby to choose a plot, animal, shop or chore. Your farmer will walk over to it.');
+ if(simpleUI.on)note('Open Menu for your bag, travel and tools. Start walking to see the running boot. The big round button changes when you get close to something.');
  note('Tap a spot to walk there or use the stick. Drag the view to turn. Pinch to zoom. Tap the boot to run. Use the yellow arrow to jump.');
  note('Tap the little round map to see the whole valley. Your arrow points the way you face. Pink dots show neighbours and gold stars mark places to explore. Follow the blue trail to your stop.');
  note('Build a stable in Design, then buy a horse at Copper Tools. Tap the horse to ride and the boot to gallop. Find Honey Meadow to unlock farm hives.');
  note('On a keyboard, move with WASD or the arrows. Hold Shift to run, press Space to jump and E to interact. G opens Design and M opens the valley map. Press H to ride or hop off.');
  note('Tap a + to plant. Water once a day, refill at the landing and sleep at the cottage. Dry crops pause. Tap the puppy for a cuddle!');
- note('Use Crop fields in your bag to add plots. Walk west between fields to grow fruit trees. Sell at Harvest Market across the bridge. Visit Willow Bend for fishing and Sunny Barn for animal games.');
+ note((simpleUI.on?'Open Menu, then Farm and Crop fields':'Use Crop fields in your bag')+' to add plots. Walk west between fields to grow fruit trees. Sell at Harvest Market across the bridge. Visit Willow Bend for fishing and Sunny Barn for animal games.');
  estate.link();
- option('axe','Gather & craft','Open the bag or press R. Tap a material to find it.',()=>craftBook());
+ option('axe','Gather & craft',(simpleUI.on?'Open Menu, then Build':'Open the bag')+' or press R. Tap a material to find it.',()=>craftBook());
  option('build','Design farm','Move buildings and decorate',openStudio);
  option('atlas','Valley map','Tap a place or neighbour to walk there',openValleyMap);
  option('compass','Explore the valley','Find six landmarks',trailPanel);
@@ -147,13 +150,14 @@ function updateText(sel,html){
 function refresh(active,t){
  const striking=work?.type==='gather'&&work.tool;
  if(!striking)strikeMeter.hidden=true;
- const [id,name]=striking?[work.tool,'Strike']:offer(active),[type,task]=goal();
+ const [id,name]=striking?[work.tool,'Strike']:offer(active),[type,task,next]=goal();
  travelHud();updateMiniMap(t);
  updateText('#time',icon(forecast(farm.day)?weatherIcon(farm.day):farm.minutes<1120?'sun':'moon')+'<span>Day '+farm.day+'<small>'+formatTime()+'</small></span>');
  updateText('#can',icon('can')+(farm.level===2?'Auto':'<span style="--fill:'+Math.round(100*farm.water/capacity())+'%">'+farm.water+'/'+capacity()+'</span>'));
  updateText('#wallet',icon('coin')+(farm.coins>=10000&&innerWidth<551?Math.floor(farm.coins/1000)+'k':farm.coins));
  updateText('#goal',icon(type)+'<span>'+task+'</span>'+icon('next'));
- updateText('#action',icon(active||striking?id:type)+(active||striking?name:'Guide'));
+ if(simpleUI.on)simpleUI.refresh(active,striking,id,name,type,task,next);
+ else updateText('#action',icon(active||striking?id:type)+(active||striking?name:'Guide'));
  updateText('#hint',t<helpUntil?(mobile?'Tap to walk  ·  Drag to look':'WASD to walk  ·  Drag to look'):'');
  $('#action').classList.toggle('near',!!active)
 }
@@ -162,7 +166,8 @@ panel.oncancel=e=>{e.preventDefault();if(!requiredSleep)closePanel()};
 panel.onclick=e=>{if(e.target!==panel||requiredSleep)return;let r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePanel()};
 $('#time').onclick=()=>almanac();
 $('#can').onclick=riverPanel;
-$('#bag').onclick=$('#wallet').onclick=()=>bagPanel();
+$('#wallet').onclick=()=>bagPanel();
+$('#bag').onclick=()=>simpleUI.on?simpleUI.menu():bagPanel();
 $('#menu').onclick=helpPanel;
 $('#avatar').onclick=dressPanel;
 $('#goal').onclick=()=>travel(goal()[2],true);
