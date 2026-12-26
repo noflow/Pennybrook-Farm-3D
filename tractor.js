@@ -277,11 +277,12 @@ const machinery=(()=>{
   const grass=[0x95c561,0x9fc24d,0xcda451,0xe2f3ed][season],pale=[0xb1d968,0xb8d658,0xe8bd62,0xeefcfa][season];
   const wood=0x965834;
   const strip=(color,x,y,z,w,h,d)=>shape(g,geo('cube',()=>new T.BoxGeometry()),color,x,y,z,w,h,d);
-  strip(grass,5,-.19,-5,180,.36,140);
-  for(let j=-13;j<=15;j++)strip(pale,j*4,.002,-3,2,.005,61);
+  const ground=group(land);
+  box(ground,grass,5,-.19,-5,234,.36,186);
+  for(let j=-13;j<=15;j++)box(ground,pale,j*4,.002,-3,2,.005,61);
   for(let z of [10,-23]){
-   strip(0xdca562,4,.013,z,114,.016,4.2);
-   for(let s of [-1,1])strip(0xf2c783,4,.023,z+.79*s,114,.013,.72)
+   box(ground,0xdca562,4,.013,z,114,.016,4.2);
+   for(let s of [-1,1])box(ground,0xf2c783,4,.023,z+.79*s,114,.013,.72)
   }
   for(let z of [20]){
    for(let x=-54;x<60;x+=3){
@@ -305,6 +306,24 @@ const machinery=(()=>{
     for(let k=0;k<3;k++)tube(g,snow&&k===2?cream:[0x216956,0x38875c,0x65a544][k],X,h*(k*.72+1),Z,.08,h*(1.2-.19*k),h*1.89,8)
    }
    if(i%4===0)oval(g,cream,x,15+i%9,z-4,17,3,5,8)
+  }
+  // The south and side views open onto the other side of the valley.
+  // Keep the distant tree line outside the fence and off the game RNG.
+  const random=brushSeed(513);
+  for(const side of [-1,0,1]){
+   for(let i=0;i<(side?10:15);i++){
+    const x=side?3+side*(69+random()*4):i*10-66;
+    const z=side?i*10-56:33+random()*5;
+    const shade=snow?0xe4f4f8:i%2?0x66957a:0x83aa70;
+    oval(g,shade,x+side*11,-1,side?z:z+12,28,10+random()*12,26,8);
+    for(let j=0;j<3;j++){
+     const X=x+(side?random()*4:j*3),Z=z+(side?j*3:random()*5),h=3+random()*4;
+     tube(g,wood,X,1,Z,.13,.31,2.4,6);
+     const color=snow?0xeaf8ff:season===2?0xb8823d:0x508555;
+     tube(g,0x356950,X,1.1+h*.39,Z,.12,h*.46,h*.84,7);
+     tube(g,color,X,1.1+h*.73,Z,.05,h*.36,h*.72,7)
+    }
+   }
   }
   // Wind pump at the end of the grazing lane.
   tube(g,cream,64,4,-42,.81,1.67,8,9);
@@ -349,7 +368,7 @@ const machinery=(()=>{
     }
    }
   }
-  bake(g,false);a.batched=[g,a.mill]
+  bake(ground,false);bake(g,false,farmstead.scenery);a.batched=[ground,g,a.mill]
  }
  function redraw(i){
   const a=area,b=plantAt(i),wet=b?.wet,prepared=tilled(i);
@@ -744,7 +763,8 @@ const machinery=(()=>{
   halt();dialog('Driving at Broad Acres','tractor','farmBook');
   note('Tap the barn icon to visit the farmstead. Park at the shed, or tap a pasture animal for daily care.');
   note('Tap the ground to move, drag the stick or use the arrow keys. Tap the field name to travel between fields or buy more land.');
-  note('Tap the camera or press C for Auto, High or Near. Drag up or down to tilt. Pinch or scroll to zoom. Tap Reset to return to Auto.');
+  note('Drag left or right to look all the way around. Drag up or down to tilt. Pinch or scroll to zoom. The stick and arrow keys follow your view.');
+  note('Tap Reset or press C to face north again. Tap the camera to switch between Auto, High and Near.');
   note('Select a tool, then tap the green button to start a guided pass. Each row saves as you go. Stop anytime.');
   note('Tap Grain to haul corn, wheat and sunflowers. Blue marks at the west silos store grain. Yellow marks at Sunny Barn put it in your bag.');
   silos.farmLink();
@@ -987,7 +1007,7 @@ const machinery=(()=>{
   if(!area||panel.open)return;
   const v=area.view;
   v.mode=v.custom?0:(v.mode+1)%views.length;
-  v.custom=false;v.tilt=0;v.zoom=1;
+  v.custom=false;v.orbit=false;v.tilt=0;v.zoom=1;
   viewLabel()
  };
  function adjust(v,scale,tilt){
@@ -1019,7 +1039,14 @@ const machinery=(()=>{
    const q=[...points.values()].find(point=>point!==p);
    const span=(x,y)=>Math.max(18,Math.hypot(x-q.x,y-q.y));
    adjust(v,span(p.x,p.y)/span(x,y),0)
-  }else if(!v.pinching&&points.size===1&&y!==p.y)adjust(v,1,(y-p.y)*100/innerHeight);
+  }else if(!v.pinching&&points.size===1){
+   // Use the same horizontal drag distance and direction as the valley.
+   if(x!==p.x){
+    v.orbit=true;
+    v.yaw=T.MathUtils.euclideanModulo(v.yaw-(x-p.x)*.0068+pi,tau)-pi
+   }
+   adjust(v,1,(y-p.y)*100/innerHeight)
+  }
   p.x=x;p.y=y
  };
  ui.onpointercancel=ui.onlostpointercapture=e=>{
@@ -1096,6 +1123,13 @@ const machinery=(()=>{
   const j=a.job,p=a.p,old=p.clone();
   let dx=pressed('d','arrowright')-pressed('a','arrowleft'),dz=pressed('s','arrowdown')-pressed('w','arrowup');
   if(a.stick)({x:dx,z:dz}=a.stick);
+  // Only rotate manual input. Tapped destinations and guided passes
+  // already have world coordinates, including while backing into a bay.
+  if(!a.goal&&(dx||dz)){
+   const c=Math.cos(a.view.yaw),s=Math.sin(a.view.yaw);
+   const right=dx;
+   dx=right*c+dz*s;dz=dz*c-right*s
+  }
   const reversing=a.trip?.parking&&a.goal?.z===-42;
   const power=fleet.speed(hauling(a)?null:kit.tool);
   const speed=reversing?3.69:j?.working?4.25*power:a.driving?8.7*power:5.15;
@@ -1135,7 +1169,7 @@ const machinery=(()=>{
   }
   return p.distanceTo(old)/dt
  }
- // Keep north up so the stick, row lines and ground taps agree in every view.
+ // The camera bearing is independent of the farmer and the steering wheel.
  function frameAcres(a,dt){
   const lens=a.camera,v=a.view,p=a.p,f=a.field,aspect=innerWidth/innerHeight;
   const first=!v.focus,resize=lens.aspect!==aspect;
@@ -1205,14 +1239,23 @@ const machinery=(()=>{
    z=p.z+clamp(z-p.z,-span,span)
   }
   const ease=first||quietMotion.matches?1:1-Math.exp(-dt*6);
+  if(v.orbit){
+   // Orbit the active subject, not the centre of the field or shed.
+   x=p.x-rig*Math.sin(along);z=p.z-rig*Math.cos(along);
+   y=driving?(combine?1.52:1.14):.98
+  }else{
+   // yaw is bounded to ±pi. Reset takes the shorter way round.
+   v.yaw=mix(v.yaw,0,ease);
+   if(Math.abs(v.yaw)<.001)v.yaw=0
+  }
   // Mounting a distant tractor should not pan across unrelated fields.
   if(first||Math.hypot(v.focus.x-p.x,v.focus.z-p.z)>17)v.focus=V(x,y,z);
   const at=v.focus,follow=first||quietMotion.matches?1:1-Math.exp(-dt*10);
   at.x=mix(at.x,x,follow);at.y=mix(at.y,y,ease);at.z=mix(at.z,z,follow);
   v.distance=mix(v.distance??target,target,resize?1:ease);
   v.pitch=pitch;v.angle=mix(v.angle??pitch,clamp(pitch+v.tilt,25,79),ease);
-  const angle=v.angle*pi/180;
-  lens.position.set(at.x,at.y+v.distance*Math.sin(angle),at.z+v.distance*Math.cos(angle));
+  const angle=v.angle*pi/180,boom=v.distance*Math.cos(angle);
+  lens.position.set(at.x+Math.sin(v.yaw)*boom,at.y+v.distance*Math.sin(angle),at.z+Math.cos(v.yaw)*boom);
   lens.lookAt(at);lens.updateMatrixWorld();
   a.scene.fog.near=Math.max(23,v.distance+6);
   a.scene.fog.far=a.scene.fog.near+52;
@@ -1274,6 +1317,14 @@ const machinery=(()=>{
    }
   }
   const lens=frameAcres(a,dt);
+  farmstead.sightline(a);
+  const fadeTractor=!a.driving&&(a.view.orbit||a.view.yaw!==0);
+  if(kit.tractor&&!!a.walkingView!==fadeTractor){
+   a.walkingView=fadeTractor;
+   model.root.traverse(m=>{
+    if(m.material===solid||m.material===farmstead.scenery)m.material=a.walkingView?farmstead.scenery:solid
+   })
+  }
   const night=clamp((farm.minutes-990)/212,0,1);
   if(night)a.lamp.position.set(p.x,4,p.z);
   if(draw){
@@ -1292,7 +1343,7 @@ const machinery=(()=>{
   const where=Object.hasOwn(sites,destination)?destination:kit.parked?'shed':null;
   if(where)p.set(farmstead.stops[where][0],0,farmstead.stops[where][1]);
   const a=area={scene:sky,field:f,site:where,driving:!!kit.tractor&&!where,cells:[],fieldOf:[],frames:new Map(),tiles:new Map(),dust:[],
-   camera:new T.PerspectiveCamera(51,1,.1,132),p,view:{points:new Map(),mode:0,zoom:1,tilt:0},yaw:pi,time:0};
+   camera:new T.PerspectiveCamera(51,1,.1,132),p,view:{points:new Map(),mode:0,zoom:1,tilt:0,yaw:0,orbit:false},yaw:pi,time:0};
   viewLabel();
   sky.background=new T.Color(forecast(farm.day)?0xb6d4e3:0x98ddff).lerp(new T.Color(0x363d76),night);
   sky.fog=new T.Fog(sky.background,23,75);
@@ -1339,6 +1390,7 @@ const machinery=(()=>{
   halt();closePanel();sound.motor(null);
   scene.add(hero.root);hero.root.position.copy(pos);hero.root.rotation.y=heading;
   hero.animate(.09,clock,0,false,{});
+  if(a.walkingView)model.root.traverse(m=>{if(m.material===farmstead.scenery)m.material=solid});
   model?.root.removeFromParent();
   for(let g of a.batched)g.children[0].geometry.dispose();
   for(let tile of a.tiles.values())tile.geometry.dispose();

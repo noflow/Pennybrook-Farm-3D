@@ -21,26 +21,28 @@ const farmstead=(()=>{
   for(const x of [-6.91,6.91])for(const s of [-1,1])slab(base,blue,x,.078,10.8+s*.45,.29,.055,1.38).rotation.y=s*Math.sign(x)*.66;
   slab(base,slate,-3.22,.08,10.8,3.24,.08,3.28);
   for(let i=-5;i<=5;i++)slab(base,iron,-3.22+i*.284,.131,10.8,.123,.059,3.12);
+  bake(base,false);a.batched.push(base);
   // Intake elevator and overhead conveyor.
+  const lift=group(complex);
   for(let s of [-1,1]){
-   slab(base,sea,-3.18+s*.43,4.51,4.04,.23,8.99,.35);
-   slab(base,trim,-3.18+s*.43,1.01,4.04,.318,.382,.49)
+   slab(lift,sea,-3.18+s*.43,4.51,4.04,.23,8.99,.35);
+   slab(lift,trim,-3.18+s*.43,1.01,4.04,.318,.382,.49)
   }
-  for(let i=0;i<9;i++)slab(base,iron,-3.18,i+.615,4.04,.923,.132,.197).rotation.z=i%2?.74:-.74;
-  slab(base,sea,-3.18,9.21,4.04,1.52,1.38,1.38);
-  slab(base,gold,-3.18,9.99,4.04,1.71,.224,1.57);
-  slab(base,trim,-3.18,9.18,4.762,.97,.67,.089);
-  slab(base,sea,-3.18,.663,4.716,1.83,1.29,1.49);
-  slab(base,bright,-3.18,1.339,4.716,1.988,.13,1.54);
-  rod(base,sea,[-3.18,9.6,4.06],[0,8.51,0],.171,10);
-  slab(base,sea,.16,.912,5.11,3.63,1.53,.33);
-  slab(base,trim,.16,1.757,5.11,3.761,.155,.436);
+  for(let i=0;i<9;i++)slab(lift,iron,-3.18,i+.615,4.04,.923,.132,.197).rotation.z=i%2?.74:-.74;
+  slab(lift,sea,-3.18,9.21,4.04,1.52,1.38,1.38);
+  slab(lift,gold,-3.18,9.99,4.04,1.71,.224,1.57);
+  slab(lift,trim,-3.18,9.18,4.762,.97,.67,.089);
+  slab(lift,sea,-3.18,.663,4.716,1.83,1.29,1.49);
+  slab(lift,bright,-3.18,1.339,4.716,1.988,.13,1.54);
+  rod(lift,sea,[-3.18,9.6,4.06],[0,8.51,0],.171,10);
+  slab(lift,sea,.16,.912,5.11,3.63,1.53,.33);
+  slab(lift,trim,.16,1.757,5.11,3.761,.155,.436);
   for(let i=0;i<3;i++){
    const x=.16+(i-1)*.91;
-   slab(base,gold,x,.952,5.318,.087,1.063,.094);
-   for(let j=0;j<3;j++)for(const s of [-1,1])gem(base,bright,x+s*.157,.776+j*.226,5.37,.23,.33,.128).rotation.z=-s*.68
+   slab(lift,gold,x,.952,5.318,.087,1.063,.094);
+   for(let j=0;j<3;j++)for(const s of [-1,1])gem(lift,bright,x+s*.157,.776+j*.226,5.37,.23,.33,.128).rotation.z=-s*.68
   }
-  bake(base,false);a.batched.push(base);
+  bake(lift,false,scenery);a.batched.push(lift);
   return [0,5.5,-5.5].map((x,k)=>{
    const root=group(complex,x,0,0),b=group(root);
    const h=[6.85,7.48,8.16][k],c=[sea,jade,0xc45533][k];
@@ -58,8 +60,10 @@ const farmstead=(()=>{
    for(let j=0;j<=5;j++)slab(b,trim,.167,h*(.19+.128*j),2.477,.31,.063,.065);
    for(let j=0;j<=k;j++)oval(b,c,-.39+(j-k/2)*.395,h-.218,2.276,.339,.355,.139);
    if(k)rod(b,iron,[0,h+1.98,0],[-x,8.99,0],.144,9);
-   bake(b,false);a.batched.push(b);
-   const gauge=slab(root,bright,-.45,.19*h,2.475,.842,1,.09);
+   bake(b,false,scenery);a.batched.push(b);
+   const gauge=group(root,-.45,.19*h,2.475);
+   slab(gauge,bright,0,0,0,.842,1,.09);
+   bake(gauge,false,scenery);a.batched.push(gauge);
    return {root,gauge,h}
   })
  }
@@ -72,27 +76,56 @@ const farmstead=(()=>{
    gauge.scale.y=h*.64*fraction;gauge.position.y=h*.19+gauge.scale.y/2
   })
  }
+ // Use a single material for scenery between the lens and the farmer.
+ // Fade a wider area near the camera, where one roof can fill the screen.
+ const subject={value:new T.Vector4()};
+ const scenery=paintMaterial(new T.MeshLambertMaterial({vertexColors:true,transparent:true}),'finish');
+ const finish=scenery.onBeforeCompile;
+ scenery.customProgramCacheKey=()=>'farmstead-view';
+ scenery.onBeforeCompile=shader=>{
+  finish(shader);
+  shader.uniforms.subject=subject;
+  shader.fragmentShader='uniform vec4 subject;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+   if(subject.w>0.){
+    vec3 gaze=subject.xyz-cameraPosition;
+    vec3 rel=worldP-subject.xyz;
+    float len=max(.01,length(gaze));
+    float front=-dot(rel,gaze)/len;
+    if(front>0.){
+     float span=length(rel+gaze*(front/len));
+     float radius=subject.w+front*.29;
+     float cut=smoothstep(.06,.85,front)*(1.-smoothstep(radius,radius+1.45,span));
+     if(cut>.995)discard;
+     diffuseColor.a*=1.-cut;
+    }
+   }
+   #include <opaque_fragment>`)
+ };
+ function sightline(a){
+  const v=a.view;
+  subject.value.set(a.p.x,a.driving?1.34:1,a.p.z,v.orbit||v.yaw?(a.driving?2.85:1.29):0)
+ }
  // Only one farmstead is rendered at a time. Keep the fading canopy
  // independent from the shared opaque material used for the rest of the farm.
  const canopy=paintMaterial(new T.MeshLambertMaterial({vertexColors:true,transparent:true}),'finish');
  const shedBounds=new T.Box3(V(3.28,0,-47.15),V(59.87,5,-38.97));
  const bayNumbers=new T.Box3(V(3.28,0,-39),V(59.87,.17,-37.75));
  function buildRanch(a,model){
-  const g=group(a.scene),roof=group(a.scene),rng=brushSeed(6603);
+  const ground=group(a.scene),g=group(a.scene),roof=group(a.scene),rng=brushSeed(6603);
   const strip=(p,c,x,y,z,w,h,d,tilt=0)=>{
    const m=shape(p,geo('cube',()=>new T.BoxGeometry()),c,x,y,z,w,h,d);m.rotation.z=tilt;return m
   };
   // Gravel paths and the dirt apron in front of the equipment bays.
-  strip(g,0xe6b675,3,.009,-26,112,.018,3.7);
-  strip(g,0xd4a068,31.5,.015,-35.7,55.9,.031,16.3);
-  strip(g,0xe4b876,-11,.014,-34,5,.03,13.5);
+  strip(ground,0xe6b675,3,.009,-26,112,.018,3.7);
+  strip(ground,0xd4a068,31.5,.015,-35.7,55.9,.031,16.3);
+  strip(ground,0xe4b876,-11,.014,-34,5,.03,13.5);
   for(let k=-1;k<=1;k+=2){
-   strip(g,0xffda93,14+k*.98,.043,-34,.46,.012,14.2);
-   strip(g,0xf1c98f,-11+k*.94,.034,-33,.53,.016,13.3)
+   strip(ground,0xffda93,14+k*.98,.043,-34,.46,.012,14.2);
+   strip(ground,0xf1c98f,-11+k*.94,.034,-33,.53,.016,13.3)
   }
   for(let i=0;i<250;i++){
    const x=rng()*71-32,z=-26+rng()*2.9-1.45;
-   gem(g,i%2?0xc6935c:0xf4cf91,x,.024,z,.17+rng()*.19,.047,.13)
+   gem(ground,i%2?0xc6935c:0xf4cf91,x,.024,z,.17+rng()*.19,.047,.13)
   }
   // Working barn with hayloft and extra silos for each upgrade.
   const b=group(g,-11,0,-46);
@@ -165,22 +198,22 @@ const farmstead=(()=>{
   bake(pile,false);a.batched.push(pile);
   // Keep every overhead piece in the same cutaway, including the front posts.
   for(let x of Object.values(bay)){
-   strip(g,0xd2bb90,x,.046,-43,6.94,.087,7.95);
+   strip(ground,0xd2bb90,x,.046,-43,6.94,.087,7.95);
    for(let j=-6;j<=6;j++)strip(g,j%2?0x18635c:jade,x+.535*j,2.47,-46.85,.521,4.99,.156);
    for(let y of [.42,2.52,4.31])strip(g,wood,x,y,-46.69,7,.16,.128);
-   strip(g,slate,x,.112,-42,5.87,.048,3.27);
+   strip(ground,slate,x,.112,-42,5.87,.048,3.27);
    for(let side of [-1,1]){
-    strip(g,gold,x+2.84*side,.14,-42,.126,.026,3.29);
+    strip(ground,gold,x+2.84*side,.14,-42,.126,.026,3.29);
     strip(roof,wood,x+side*3.11,4.03,-39.36,.171,1.59,.211,side*-.73)
    }
    // Paint the bay number on the apron so it stays visible in the cutaway.
    const n=x/7;
-   strip(g,slate,x,.104,-38.61,1.82,.033,1.67);
-   strip(g,n===2?gold:jade,x,.126,-38.61,1.66,.019,1.51);
+   strip(ground,slate,x,.104,-38.61,1.82,.033,1.67);
+   strip(ground,n===2?gold:jade,x,.126,-38.61,1.66,.019,1.51);
    const bars=[[0,-.54], [.35,-.27], [.35,.27], [0,.54], [-.35,.27], [-.35,-.27], [0,0]];
    for(const j of ['12','01643','01623','5612','05623','056423','012','0123456'][n-1]){
     const [dx,dz]=bars[j];
-    strip(g,n===2?slate:trim,x+dx-(n===1?.35:0),.145,-38.61+dz,dx?.16:.856,.021,dx?.69:.16)
+    strip(ground,n===2?slate:trim,x+dx-(n===1?.35:0),.145,-38.61+dz,dx?.16:.856,.021,dx?.69:.16)
    }
    strip(roof,0xfdd982,x,4.12,-39.42,1.8,.113,.51)
   }
@@ -210,7 +243,10 @@ const farmstead=(()=>{
    rack.position.set(bay[id],.142,combine?-43.15:id==='trailer'?-45.91:id==='baler'?-44.19:-42);
    rack.rotation.y=combine?0:pi;
    if(combine)rack.scale.setScalar(.899);
-   rack.traverse(o=>{if(o.name==='eject')o.visible=false});
+   rack.traverse(o=>{
+    if(o.name==='eject')o.visible=false;
+    if(o.material===solid)o.material=scenery
+   });
    a.scene.add(rack)
   }
   // Pasture gates line up so a tap can take the farmer between paddocks.
@@ -240,7 +276,7 @@ const farmstead=(()=>{
   const meadow=[0x94c54e,0x87bb40,0xd8ad5a,0xdcf2ec][seasonIndex()];
   for(const [id,[x,z,w,d]] of Object.entries(animalYard)){
    const hen=id==='hen';
-   strip(g,meadow,x,.014,hen?-34:z,hen?7.97:13.94,.024,hen?11.89:12.48);
+   strip(ground,meadow,x,.014,hen?-34:z,hen?7.97:13.94,.024,hen?11.89:12.48);
    for(let i=0;i<125;i++){
     const X=x+(rng()-.5)*(hen?7.55:13.57),Z=z+(rng()-.5)*11.55;
     for(let j=-1;j<=1;j++)strip(g,j?0x6eab41:0x4d963c,X+.065*j,.108,Z,.06,.234,.048,-j*.41);
@@ -285,7 +321,7 @@ const farmstead=(()=>{
    oval(g,0x629674,x,0,-70,29,19+rng()*12,21,8);
    for(let j=0;j<3;j++)tube(g,[0x226355,0x32825c,0x66a654][j],x,2.1+j*1.97,-56,.07,2.76-.55*j,5.7,8)
   }
-  bake(g,false);bake(roof,false,canopy);a.batched.push(g,roof);
+  bake(ground,false);bake(g,false,scenery);bake(roof,false,canopy);a.batched.push(ground,g,roof);
   return {gates,racks,roof,troughs,pile,animals:herd(a),silos:grainYard(a)}
  }
  // Reuse the actual animals and gait rigs, without registering a second set
@@ -429,13 +465,23 @@ const farmstead=(()=>{
   return [x,z]
  }
  function hit(a,ray){
+  // Ground seen through a cutaway should also be reachable by tapping it.
+  const focus=subject.value;
+  const sight=V(focus.x,focus.y,focus.z).sub(ray.ray.origin).normalize();
+  function visible(point){
+   if(!point)return false;
+   if(!focus.w)return true;
+   const offset=point.clone().sub(focus),front=-offset.dot(sight);
+   return front<.45||offset.addScaledVector(sight,front).length()>focus.w+front*.29+.725
+  }
+  const hits=box=>visible(ray.ray.intersectBox(box,V()));
   if(a.p.z< -13&&a.p.x< -24){
    for(const {root,h} of a.ranch.silos){
-    if(root.visible&&ray.ray.intersectsBox(new T.Box3().setFromCenterAndSize(V(root.position.x-42,h/2,-34.8),V(4.62,h+3,4.62))))return 'silo'
+    if(root.visible&&hits(new T.Box3().setFromCenterAndSize(V(root.position.x-42,h/2,-34.8),V(4.62,h+3,4.62))))return 'silo'
    }
-   if(ray.ray.intersectsBox(new T.Box3().setFromCenterAndSize(V(-43,.94,-30),V(6,2,2))))return 'silo'
+   if(hits(new T.Box3().setFromCenterAndSize(V(-43,.94,-30),V(6,2,2))))return 'silo'
   }
-  if(a.p.z< -17&&ray.ray.intersectsBox(new T.Box3().setFromCenterAndSize(V(-6.53,.883,-34),V(3.19,1.86,2.58))))return 'compost';
+  if(a.p.z< -17&&hits(new T.Box3().setFromCenterAndSize(V(-6.53,.883,-34),V(3.19,1.86,2.58))))return 'compost';
   if(herdGroup.visible&&a.p.z< -17){
    let first=Infinity,found;
    for(const [id,{rig,radius}] of Object.entries(a.ranch.animals)){
@@ -447,11 +493,11 @@ const farmstead=(()=>{
    for(const water of a.ranch.troughs)if(ray.ray.intersectsBox(new T.Box3().setFromCenterAndSize(water.position,V(1.37,1.87,3.28))))return 'trough'
   }
   // A steep sightline can pass above the entrance before it hits a tool.
-  if(a.p.z< -13&&(ray.ray.intersectsBox(shedBounds)||ray.ray.intersectsBox(bayNumbers)))return 'shed';
+  if(a.p.z< -13&&(hits(shedBounds)||ray.ray.intersectsBox(bayNumbers)))return 'shed';
   const wall=ray.ray.intersectPlane(new T.Plane(V(0,0,1),39.9),V());
-  if(wall&&wall.y>=0&&a.p.z< -13){
+  if(visible(wall)&&wall.y>=0&&a.p.z< -13){
    if(wall.x> -17.36&&wall.x< -4.72&&wall.y<9.9)return 'barn';
   }
  }
- return {ranch:buildRanch,animate,sync,limit,site,hit,stops,bay}
+ return {ranch:buildRanch,animate,sync,limit,site,hit,stops,bay,sightline,scenery}
 })();
