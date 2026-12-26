@@ -127,6 +127,7 @@ function hearthDetails(root){
  return t=>{
   hands[0].rotation.z=-farm.minutes*pi/360;
   hands[1].rotation.z=-farm.minutes*pi/30;
+  flames.visible=familyHome.h.fire;
   flames.scale.y=1+.13*Math.sin(t*7)+.098*Math.cos(t*11);
   flames.rotation.z=.09*Math.sin(t*5)
  }
@@ -185,6 +186,7 @@ function stepThrough(dt){
   $('#hud').inert=false;$('#markers').hidden=false;
   if(m.homeTask?.ticket)deliveries.toCounter(m.homeTask.ticket);
   if(m.id==='tools'&&m.homeTask?.tractor)machinery.showroom();
+  if(m.id==='produce'&&m.homeTask?.lesson)marketPanel();
   if(m.id==='produce'&&m.homeTask?.ranch)ranch.market();
   if(m.id==='produce'&&m.homeTask?.production)production.counter();
   if(m.id==='produce'&&m.homeTask?.grainMarket)silos.board();

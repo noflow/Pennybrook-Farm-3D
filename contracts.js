@@ -513,5 +513,11 @@ const deliveries=(()=>{
  function bedtime(){
   if(due())note('Due tonight · '+book.active.filter(t=>t.due===farm.day).map(t=>customer(t).name).join(', ')+'. Sleeping ends these orders and returns packed goods.')
  }
- return {sign,slots,link,customerLinks,boardPage,build,tap,visit,townLinks,placesInfo,arrival,toCounter,refresh,bedtime,badge,due}
+ function plan(){
+  for(const t of book.active.slice().sort((a,b)=>a.due-b.due)){
+   const c=customer(t);
+   option(c.icon,t.title,when(t)+' · '+(ready(t)?'Deliver to '+c.name:'See missing items'),()=>ready(t)&&!atCustomer(t)?walkTo(t):detail(t))
+  }
+ }
+ return {plan,sign,slots,link,customerLinks,boardPage,build,tap,visit,townLinks,placesInfo,arrival,toCounter,refresh,bedtime,badge,due}
 })();

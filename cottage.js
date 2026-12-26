@@ -37,6 +37,7 @@ const pantryOpen=()=>farm.cottage.pieces.some(p=>p.type==='chest');
 const homePatterns=()=>Object.keys(furnishings).filter(t=>!indoorRecipes[t]||craft.made[t]);
 function cottageMenu(){
  dialog('My farmhouse','home','kit');
+ option('home','House rooms','Family room, bedrooms and bath',familyHome.menu);
  option('cookpot','Farm kitchen',cookCount()+' recipes ready  ·  Cook with your harvest',()=>homeTrip('stove'));
  option('sofa','Furnish the house',homePatterns().length+' designs  ·  Move furniture, change walls and floors',()=>homeTrip('furnish'));
  option('chair','Craft furniture','See workshop recipes',()=>craftBook('furniture'));
@@ -52,6 +53,8 @@ function homeTrip(task){
  travel({...doors.home,homeTask:task},true)
 }
 function beginHomeTask(task){
+ if(task.startsWith('room-'))return familyHome.move(task.slice(5));
+ if(!room.interior)familyHome.move('home');
  if(task==='furnish')return editCottage();
  if(task.endsWith('Design'))return editCottage(task.slice(0,-6));
  const target=places.find(p=>p.kind===task);

@@ -1,5 +1,5 @@
 'use strict';
-const offers={pasture:['barn','Farmstead'],farmVisit:['home','Visit'],helpFarm:['heart','Help'],fields:['sprout','Fields'],tree:['apple','Tree'],fish:['fish','Fish'],orchard:['apple','Trees'],festival:['star','Fair'],water:['can','Refill'],trail:['compass','Explore'],home:['home','Enter'],barn:['barn','Enter'],
+const offers={stall:['basket','My stall'],showTent:['star','Fair'],pasture:['barn','Farmstead'],farmVisit:['home','Visit'],helpFarm:['heart','Help'],fields:['sprout','Fields'],tree:['apple','Tree'],fish:['fish','Fish'],orchard:['apple','Trees'],festival:['star','Fair'],water:['can','Refill'],trail:['compass','Explore'],home:['home','Enter'],barn:['barn','Enter'],
  seeds:['sprout','Enter'],produce:['basket','Enter'],tools:['can','Enter'],bed:['moon','Sleep'],
  stove:['cookpot','Cook'],chest:['chest','Store'],dining:['supper','Eat'],wardrobe:['hat','Dress'],exit:['exit','Exit'],feed:['heart','Feed']};
 function townOffer(s){
@@ -39,6 +39,7 @@ function goTo(kind){
  if(room?.id==='aquarium'&&kind==='aquarium')return aquarium.goDesk();
  if(room?.id==='mine'&&kind==='mine')return minePanel();
  if(room?.id==='workshop'&&kind==='workshop')return travel(benchSpot,true);
+ if(kind==='home'&&room?.id==='home'&&room.section!=='home')return familyHome.move('home');
  if(room?.id===kind)return travel(places.find(s=>s.kind===(roomType(kind)?'keeper':kind==='home'?'bed':'feed')),true);
  if(room)leaveRoom();
  if(kind.startsWith?.('trail'))return travel(landmarks[Number(kind.slice(5))].place,true);
@@ -72,7 +73,7 @@ $('#jump').onclick=e=>{if(e.detail===0)jump()};
 function townPanel(){
  dialog('Town guide','town');
  note('Pick a place to walk there. You’ve met '+Object.keys(farm.friends).length+' of 5 neighbours.');
- workers.link();
+ fairgrounds.links();workers.link();
  deliveries.townLinks();
  aquarium.link();
  ranch.link();
@@ -111,6 +112,7 @@ const bagSections={
   option('home','Farm projects','Upgrade your house and barn or expand your land',projectPanel);
  },
  town(){
+  fairgrounds.links();
   option('town','Town guide','Shops and neighbours  ·  '+Object.keys(farm.friends).length+' of 5 met',townPanel);
   friendsLink();
   option('basket','Harvest Market','Walk to town  ·  '+(treasures.some(k=>owned(k))?'Sell harvest and minerals':'Sell for '+silos.basket()+' coins'),()=>goTo('produce'));
@@ -180,7 +182,8 @@ function marketPanel(status=''){
  ranch.link();
  counterLink(3);
  if(aquarium.ready().length)aquarium.link();
- option('coin',total?'Sell all in bag  ·  '+total+' coins':'Your basket is empty',total?items():'Bring crops, farm goods, animal products or fish.',()=>silos.sellBag(),!total);
+ const sellNow=option('coin',total?'Sell all in bag  ·  '+total+' coins':'Your basket is empty',total?items():'Bring crops, farm goods, animal products or fish.',()=>silos.sellBag(),!total);
+ if(total)guidebook.mark(sellNow,'sell');
  const stones=treasures.reduce((n,k)=>n+owned(k),0);
  option('diamond','Mineral counter',stones?stones+' to sell  ·  Kept separate from your harvest':'Buyers for gemstones, silver and platinum',()=>mineralCounter());
  for(const id of produce){

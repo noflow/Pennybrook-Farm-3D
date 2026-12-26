@@ -1,7 +1,7 @@
 'use strict';
 const rooms={};
 const roomType=id=>shops.find(s=>s.id===id);
-const roomTitle=id=>cottageAt(id)?cottageAt(id).name+' cottage':roomType(id)?.title||({workshop:'Workshop',mine:'Starfall Mine',aquarium:'Pennybrook Aquarium'})[id]||(id==='home'?'Farmhouse':'Sunny Barn');
+const roomTitle=id=>id==='home'?familyHome.names[familyHome.here()]:cottageAt(id)?cottageAt(id).name+' cottage':roomType(id)?.title||({workshop:'Workshop',mine:'Starfall Mine',aquarium:'Pennybrook Aquarium'})[id]||(id==='home'?'Farmhouse':'Sunny Barn');
 function rug(g,x,z,w,d,c){
  if(d>2)fancyRug(g,x,z,w,d);
  box(g,c,x,.027,z,w,.052,d);
@@ -181,16 +181,19 @@ function insideShop(g,root,people,d){
  neighbour(root,people,d.keeper,0,-2.471,0,'keeper');
  const s=places.at(-1);s.z=-.316;s.h=1.366;s.r=1.74
 }
-function buildRoom(id){
+function buildRoom(id,section='home'){
  const root=group(scene),g=group(root),people=[],d=roomType(id);
  blockers=[];places=[];
  if(id!=='mine'&&id!=='aquarium'&&id!=='barn')roomShell(g,id,cottageAt(id)?.paint||d?.paint||(id==='home'?0x56a297:0xbf4d36));
  let tick=null;
  let interior;
  if(id==='home'){
-  insideHouse(g);interior=fitCottage(root);
-  const clockTick=hearthDetails(root),steam=stoveSteam(root);
-  tick=t=>{clockTick(t);steam(t)}
+  const home=section==='home';
+  if(home)insideHouse(g);
+  const animate=familyHome.add(root,g,section);
+  if(home)interior=fitCottage(root);
+  const clockTick=home&&hearthDetails(root),steam=home&&stoveSteam(root);
+  tick=t=>{if(home){clockTick(t);steam(t)}animate(t)}
  }
  else if(id==='barn')tick=insideBarn(g,root);
  else if(id==='workshop')tick=workroom(g,root);
@@ -199,14 +202,16 @@ function buildRoom(id){
  else if(cottageAt(id))tick=insideNeighbour(g,root,people,cottageAt(id));
  else insideShop(g,root,people,d);
  bake(g,false);g.children[0].receiveShadow=false;
- if(id==='home')housePaint(g);
+ if(id==='home'&&section==='home')housePaint(g);
  root.visible=false;
- return {id,root,people,places,blockers,tick,interior,lights:id==='mine'?null:indoorLights(root,id)}
+ return {id,section,root,people,places,blockers,tick,interior,lights:id==='mine'?null:indoorLights(root,id==='home'?section:id)}
 }
-function selectRoom(id){
+function selectRoom(id,section='home'){
+ if(!Object.hasOwn(familyHome.names,section))section='home';
+ farm.homeSection=id==='home'?section:'home';
  if(room)room.root.visible=false;
- const key=id==='mine'?'mine'+mining.level:id;
- room=id?(rooms[key]??=buildRoom(id)):null;
+ const key=id==='mine'?'mine'+mining.level:id==='home'&&section!=='home'?'home-'+section:id;
+ room=id?(rooms[key]??=buildRoom(id,section)):null;
  world.visible=!room;
  if(!room)renderer.shadowMap.needsUpdate=true;
  const area=room||exterior;
@@ -222,8 +227,8 @@ function selectRoom(id){
  scene.background=underground?new T.Color(mineFloors[mining.level].sky):room?roomBackdrop:null;
  scene.fog.density=room?.006:.022;
  if(id!=='barn')delete farm.fromAcres;
- farm.room=id||null;selectSurface(farm.room,blockers);syncPeople();
- $('#furnish').hidden=id!=='home';
+ farm.room=id||null;selectSurface(id?key:null,blockers);syncPeople();
+ $('#furnish').hidden=id!=='home'||section!=='home';
  active=null;dirty=true;resize()
 }
 function enterRoom(id,level=0){
@@ -243,6 +248,7 @@ function enterRoom(id,level=0){
 }
 function leaveRoom(useDoor=false){
  if(!room)return;
+ if(useDoor&&room.id==='home'&&room.section!=='home')return familyHome.move(room.section==='loft'||room.section==='guest'?'den':'home');
  const id=room.id,p=doors[id],shop=roomType(id),backToYard=useDoor&&id==='barn'&&farm.fromAcres;
  messageBox.classList.remove('show');
  selectRoom(null);

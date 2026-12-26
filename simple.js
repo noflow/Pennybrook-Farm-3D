@@ -51,7 +51,7 @@ const simpleUI=(()=>{
   if(key==='bag'){
    option('can','Watering can',farm.level===2?'Irrigation is on':farm.water+' of '+capacity()+' pours left',riverPanel)
   }
-  if(key==='build'&&room?.id==='home')option('sofa','Furnish','Move furniture in your home',use('#furnish'));
+  if(key==='build'&&room?.interior)option('sofa','Furnish','Move furniture in your home',use('#furnish'));
   if(key==='travel')option('home','Walk home','Return to the farm path',()=>goTo('farm'));
   bagSections[key]();
   linkBack(()=>section(key))
@@ -81,16 +81,19 @@ const simpleUI=(()=>{
   }
   tile('hat','Outfit',()=>{dressPanel();returnTo(menu)});
   tile('compass','Camera',use('#center'));
-  tile('menu','Settings',settings);
+  tile('menu','System',settings);
   if(!room){
    tile(inTown()||inWilds()?'home':'town',inTown()||inWilds()?'Go home':'Go to town',use('#town'));
    if(myHorse())tile(farm.horse,riding?'Hop off':'Ride',use('#ride'))
-  }else tile('atlas','Map',openValleyMap);
-  tile('can','Water',()=>{riverPanel();returnTo(menu)});
+  }else if(room.id==='home')tile('home','Rooms',familyHome.menu);
+  else tile('atlas','Map',openValleyMap);
+  tile('orders','My day',()=>guidebook.planner());
   if(room||!myHorse())tile('boot',running?'Walk':'Run',use('#run'))
  }
  function settings(){
-  dialog('Settings','menu','picturePage');if(on())returnTo(menu);
+  dialog('System','menu','picturePage');if(on())returnTo(menu);
+  option('menu','Difficulty & controls',play.names[play.mode()]+' · Speed, controls and backups',play.open);
+  option('talk','Grandma’s lessons','Five steps to your first tractor',guidebook.lesson);
   setting(settings);easyTap.setting(settings);
   option(sound.label()==='Off'?'mute':'speaker','Sounds',sound.label(),sound.show);
   option('hat','Display & saves','Graphics and farm slots',()=>horizon.settings());
@@ -101,7 +104,7 @@ const simpleUI=(()=>{
   linkBack(settings)
  }
  function nearbyLinks(){
-  if(room?.id==='home')option('sofa','Furnish','Move furniture',use('#furnish'));
+  if(room?.interior)option('sofa','Furnish','Move furniture',use('#furnish'));
   if(room?.id==='mine')option('mineLift','Mine lift','Change floors',use('#mineLift'));
   if(!room&&myHorse())option(farm.horse,riding?'Hop off':'Ride','',use('#ride'))
  }
@@ -175,6 +178,7 @@ const simpleUI=(()=>{
    add('#hzDrive button:nth-child(2)','tractor','Machine controls');
    return
   }
+  tile('menu','System',play.open);
   add('#acYard','barn','Farmstead');
   add('#hzDrive button:first-child','atlas','GPS');
   add('#acRide',a.driving?'boot':'tractor');
@@ -187,5 +191,5 @@ const simpleUI=(()=>{
   add('#acBack','home','Leave fields')
  }
  apply();
- return {get on(){return on()},menu,inventory:()=>section('bag'),setting,refresh,showPin,trimPins,nearbyLinks,tractor}
+ return {get on(){return on()},returnTo,menu,inventory:()=>section('bag'),setting,refresh,showPin,trimPins,nearbyLinks,tractor}
 })();

@@ -71,6 +71,7 @@ const horizon=(()=>{
    h.rails=n+1;if(h.rails===3){h.fixed=true;add(12);farm.coins+=10}
    saveFarm();if(h.fixed){county.repair();career('Fence restored! +12 XP and 10 coins')}else repair()
   });
+  option('talk','Learn with Grandma','Plant your first crop and save for a tractor',guidebook.start);
   option('sprout','Start farming',easyTap.on||simpleUI.on?'Tap Nearby to pick a plot. You can finish the fence in Career.':'Tap a garden plot to plant. You can finish the fence in Career.',closePanel);
   settingsLink()
  }
@@ -87,6 +88,8 @@ const horizon=(()=>{
  }
  function settings(msg=''){
   head('Display & saves','hat','Farm '+(activeSlot+1)+' · '+farm.journeyMode+' · Saved on this device',msg);
+  option('menu','System',play.names[play.mode()]+' · Change difficulty',play.open);
+  option('bag','Backups & transfer','Save a file or import a farm',()=>play.backups());
   simpleUI.setting(settings);easyTap.setting(settings);
   farmworks.tabs(['Battery','Balanced','Detail'].map((s,i)=>[s,()=>{
    h.quality=i;saveFarm();quality();resize();dirty=true;settings('Display updated')
@@ -208,10 +211,10 @@ const horizon=(()=>{
  }
  function night(){
   const event=hazard(farm.day);
-  if(['Frost','Flood','Hail'].includes(event))for(const f of machinery.ownedFields()){
+  if(play.pressure&&['Frost','Flood','Hail'].includes(event))for(const f of machinery.ownedFields()){
    if(shield(f.index)||event==='Flood'&&south.drained(f.first))continue;
    for(const i of f.ids){
-    const b=machinery.plantAt(i);if(!b||b.stress||ready(b)||(i+farm.day)%3||b.strain==='hardy'&&event==='Frost')continue;
+    const b=machinery.plantAt(i);if(!b||b.stress||ready(b)||(i+farm.day)%(play.mode()===2?2:3)||b.strain==='hardy'&&event==='Frost')continue;
     b.stress=event==='Frost'?'Frost':event==='Flood'?'Flooded':'Hail damage'
    }
   }

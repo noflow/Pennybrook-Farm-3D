@@ -223,8 +223,9 @@ const sound=(()=>{
    const size=Math.floor(ctx.sampleRate*.4),buffer=ctx.createBuffer(1,size,ctx.sampleRate),samples=buffer.getChannelData(0);
    const random=brushSeed(3275);
    for(let i=0;i<size;i++){
-    const phase=(i*5/size)%1;
-    samples[i]=(random()-.5)*(.2+Math.exp(-phase*6)*Math.min(1,phase*70))
+    const angle=i*2*Math.PI/size,phase=(i*5/size)%1;
+    const thump=Math.exp(-phase*6)*Math.min(1,phase*70);
+    samples[i]=(random()-.5)*(.16+thump*.82)+(.09+.113*thump)*Math.sin(angle*20+.29*Math.sin(angle*5))+.041*Math.sin(angle*35)+.024*Math.sin(angle*46)
    }
    const node=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
    node.buffer=buffer;node.loop=true;gain.gain.value=0;
@@ -235,7 +236,7 @@ const sound=(()=>{
   }
   const load=clamp(speed*.079+(working?.35:0),0,1);
   engine.filter.frequency.setTargetAtTime(395+voice*65+load*165,ctx.currentTime,.11);
-  engine.node.playbackRate.setTargetAtTime(1.02-voice*.085+load,ctx.currentTime,.14);
+  engine.node.playbackRate.setTargetAtTime(1.02-voice*.085+load-(speed>9?.17:speed>5?.1:0),ctx.currentTime,.14);
   engine.gain.gain.setTargetAtTime(.18+load*.21,ctx.currentTime,.1)
  }
  return {update,play,label,show,motor}

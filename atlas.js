@@ -136,6 +136,8 @@ function directory(){
  landmarks.forEach((s,i)=>add('trail'+i,s.title,trailIcons[i],s,'Trails',undefined,0));
  for(const p of deliveries.placesInfo)add(p.id,p.name,p.icon,p.stop,'Town',undefined,2);
  add('aquarium','Pennybrook Aquarium','aquarium',doors.aquarium,'Town');
+ add('stall','My market stall','basket',spot('stall'),'Town');
+ add('showTent','County fair','star',spot('showTent'),'Town');
  add('derby','Pennybrook Derby','raceFlag',derbyStop,'Town');
  add('beach','Shell Beach','shell',beachStop,'Trails',undefined,0);
  add('pier',fleet.owned?'Pearl Pier & boat':'Pearl Pier',fleet.owned?'skiff':'seaRod',pierStop,'Trails',undefined,0);

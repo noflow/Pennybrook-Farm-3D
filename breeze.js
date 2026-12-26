@@ -26,6 +26,17 @@ function movingWater(){
    'float wave=sin(17.*p.y+1.97*t+8.*a.r+sin(5.*p.x+2.*t))*smoothstep(.4,.61,b.r);',
    'river+=vec3(.37,.46,.55)*fresnel*(1.+.39*wave);',
    'river+=vec3(.121,.21,.19)*smoothstep(.38,.92,wave);',
+   // Distort the sky and tree line in view space rather than re-render the valley on mobile.
+   'vec3 ray=reflect(normalize(-vViewPosition),normal);',
+   'vec3 mirrorRay=normalize(ray*mat3(viewMatrix));',
+   'float elevation=mirrorRay.y+.061*wave+.139*(a.r-b.r);',
+   'float bank=mix(p.y,dot(p,vec2(.75,.35)),lake)+mirrorRay.x*2.6+.19*wave;',
+   'float canopy=.167+.068*sin(bank*3.61)+.049*sin(bank*7.87);',
+   'vec3 skyImage=mix(vec3(.81,.88,.94),vec3(.125,.43,.81),smoothstep(.02,.94,elevation));',
+   'skyImage=mix(skyImage,vec3(.99,.51,.24),sin(3.14*dusk)*(1.-elevation*.66));',
+   'vec3 treeline=mix(vec3(.029,.17,.126),skyImage,smoothstep(canopy-.032,canopy+.041,elevation));',
+   'river=mix(river,treeline,(.081+.52*fresnel+.12*shore)*(1.-.57*wetSky));',
+   'river+=vec3(1.,.79,.46)*(.35+.22*wave)*pow(max(0.,dot(mirrorRay,normalize(vec3(-.64,.73,.21)))),58.);',
    'river*=1.-(1.-lake)*.28*(1.-smoothstep(1.13,1.8,abs(p.y+3.9)));',
    'float shine=(a.b*.72+b.b*.7)*(.24+.76*pow(.5+.5*sin(t*2.+p.y*4.+p.x*5.),2.));',
    'float foam=smoothstep(.67,.94,edge)*smoothstep(.87,.99,sin(57.*edge-1.55*t+b.r*6.));',
@@ -80,7 +91,7 @@ function indoorLights(root,id){
  return (t,minutes)=>{
   const amount=clamp(1-(minutes-978)/243,.18,1);
   for(let g of sunlit)g.material.opacity=amount*.417;
-  if(fire)fire.material.opacity=.72+.103*Math.sin(t*8.31)+.061*Math.cos(t*17)
+  if(fire)fire.material.opacity=familyHome.h.fire?.72+.103*Math.sin(t*8.31)+.061*Math.cos(t*17):0
  }
 }
 function streetGlow(){

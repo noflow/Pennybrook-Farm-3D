@@ -214,7 +214,7 @@ addEventListener('keydown',e=>{
 function raceFrame(step){
  const r=race,{lens,field}=course;
  const p=r.racers[0],before=r.time;
- r.time+=step*(farm.gentle?.73:1);
+ r.time+=step*play.timing*(farm.gentle?.73:1);
  const running=r.time>=0,dt=Math.max(0,r.time)-Math.max(0,before);
  const burst=Math.min(r.boost,dt);r.boost-=burst;
  const boost=r.boost>0;

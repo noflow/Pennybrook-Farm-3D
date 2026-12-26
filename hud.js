@@ -66,7 +66,8 @@ function sleepPanel(forced=false){
  workers.bedtime(forced);
  deliveries.bedtime();
  if(!forced&&deliveries.due())option('orders','Review deliveries','Check orders due tonight',()=>deliveries.boardPage('active'));
- option('sun','Sleep until morning','Day '+(farm.day+1)+'  ·  7 AM',morning);
+ const nextDay=option('sun','Sleep until morning','Day '+(farm.day+1)+'  ·  7 AM',morning);
+ guidebook.mark(nextDay,'sleep');
  if(forced)option(sound.label()==='Off'?'mute':'speaker','Valley sounds  ·  '+sound.label(),'Listen or change volume',sound.show)
 }
 function riverPanel(){
@@ -85,6 +86,7 @@ function items(){
 }
 function helpPanel(){
  dialog('Pennybrook Farm 3D','home');
+ guidebook.links();
  simpleUI.setting(helpPanel);easyTap.setting(helpPanel);
  horizon.link();horizon.settingsLink();
  option(sound.label()==='Off'?'mute':'speaker','Valley sounds  ·  '+sound.label(),'Change volume or mute',sound.show);

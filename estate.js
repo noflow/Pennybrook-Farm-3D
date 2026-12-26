@@ -18,12 +18,13 @@ const estate=(()=>{
     const b=machinery.plantAt(i);
     if(!b||ready(b))continue;
     if(horizon.wet(i,farm.day))b.wet=true;
+    if(b.wet&&b.stress==='Wilt')delete b.stress;
+    if(!play.pressure)continue;
     if(!b.stress&&!b.wet&&drought(farm.day)&&(!d.pivots[f.index]||!horizon.flow(f.index)))b.stress='Wilt';
-    if(!b.stress&&b.age>0&&((i+farm.day)%4===0)){
+    if(!b.stress&&b.age>0&&((i+farm.day)%play.pressure===0)){
      if(forecast(farm.day)===2&&!horizon.shield(f.index))b.stress='Storm damage';
      else if((risk===1||risk===2)&&(!d.pivots[f.index]||(i+farm.day)%8===0))b.stress=risk===1?'Aphids':'Leaf spot'
     }
-    if(b.wet&&b.stress==='Wilt')delete b.stress
    }
   }
  }
@@ -354,5 +355,5 @@ const estate=(()=>{
   for(const r of d.badges.slice(-5).reverse())note('★ '+seasons[r.season%4]+' · '+r.name+' · '+r.score);
   back()
  }
- return {d,link,office,harvesting,livestock,auction,garage,business,condition,crops,wet,drought,climate,bedtime,calendar,warning,overnight,dawn,inherit,yieldBonus,milk,deliver,head,pay,refresh}
+ return {show,d,link,office,harvesting,livestock,auction,garage,business,condition,crops,wet,drought,climate,bedtime,calendar,warning,overnight,dawn,inherit,yieldBonus,milk,deliver,head,pay,refresh}
 })();

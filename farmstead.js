@@ -272,7 +272,7 @@ const farmstead=(()=>{
   for(let z of [-40,-27.9])gate(-25,z,7);
   for(let x of [-4,4])fence(x,-40,x,-28);
   fence(-4,-40,4,-40);gate(0,-28,4);
-  const troughs=[];
+  const troughs=[],rations=[];
   const meadow=[0x94c54e,0x87bb40,0xd8ad5a,0xdcf2ec][seasonIndex()];
   for(const [id,[x,z,w,d]] of Object.entries(animalYard)){
    const hen=id==='hen';
@@ -282,6 +282,12 @@ const farmstead=(()=>{
     for(let j=-1;j<=1;j++)strip(g,j?0x6eab41:0x4d963c,X+.065*j,.108,Z,.06,.234,.048,-j*.41);
     if(i%5===0)gem(g,i%2?trim:gold,X,.245,Z,.157,.127,.145)
    }
+   const rack=x+w+.73;
+   strip(g,wood,rack,.29,z,.815,.421,2.67);
+   for(let i=-3;i<=3;i++)strip(g,pale,rack-.421,.416,z+i*.383,.097,.496,.087,-.165);
+   const food=group(a.scene,rack,.524,z);
+   for(let i=-4;i<=4;i++)gem(food,hen?0xe2ad47:i%2?0x9bb635:0xe4bc48,0,.026,i*.244,.696,.287,.44,1);
+   bake(food,false);rations.push(food);food.visible=farm.feed===farm.day;
    const trough=x-w-.86;
    strip(g,wood,trough,.285,z,1.11,.56,3.09);
    strip(g,0x553627,trough,.574,z,.924,.051,2.92);
@@ -322,7 +328,7 @@ const farmstead=(()=>{
    for(let j=0;j<3;j++)tube(g,[0x226355,0x32825c,0x66a654][j],x,2.1+j*1.97,-56,.07,2.76-.55*j,5.7,8)
   }
   bake(ground,false);bake(g,false,scenery);bake(roof,false,canopy);a.batched.push(ground,g,roof);
-  return {gates,racks,roof,troughs,pile,animals:herd(a),silos:grainYard(a)}
+  return {gates,racks,roof,troughs,rations,pile,animals:herd(a),silos:grainYard(a)}
  }
  // Reuse the actual animals and gait rigs, without registering a second set
  // of touch targets or producing a second daily supply of milk, eggs or wool.
@@ -367,35 +373,60 @@ const farmstead=(()=>{
    const p=root.position,t=a.time+z+index*1.6,hen=rig.bird||id==='hen',cow=id==='cow';
    const near=dist(p,a.p)<2.2&&!a.driving;
    let pace=0;
+   // Stagger visits to the racks. Calves, lambs and chicks stay with a parent.
+   const parents=farm.pals[id].parents;
+   const parent=!ranch.adult(id)&&parents?.map(k=>a.ranch.animals[k]).find(q=>q&&q.pen===pen);
+   const stage=Math.floor((a.time+index*12+(pen==='hen'?5:pen==='sheep'?15:0))/14)%6;
+   const act=parent?'follow':stage===1&&ranch.watered()?'drink':stage===3&&farm.feed===farm.day?'eat':stage===4?'play':stage===5?'nap':'graze';
+   const visit=act==='drink'||act==='eat',rest=!near&&act==='nap',playful=act==='play';
+   if(animal.act!==act){animal.act=act;target.copy(p);animal.wait=0}
+   const side=act==='drink'?-1:1;
+   if(visit)target.set(x+side*(w-(hen?.04:.5)),.035,z+((index+1)%3-1)*.82);
+   else if(parent){
+    const q=parent.rig.root.position,angle=dist(q,parent.target)>.3?Math.atan2(parent.target.x-q.x,parent.target.z-q.z):parent.rig.root.rotation.y;
+    const gap=animal.radius+parent.radius+.27;
+    target.set(clamp(q.x-gap*Math.sin(angle),x-w,x+w),.035,clamp(q.z-gap*Math.cos(angle),z-d,z+d))
+   }
+   const eating=visit&&dist(target,p)<.14;
    if(near)root.rotation.y=nearAngle(root.rotation.y,Math.atan2(a.p.x-p.x,a.p.z-p.z),1-Math.exp(-dt*3));
-   else if((animal.wait-=dt)<=0){
+   else if(eating)root.rotation.y=nearAngle(root.rotation.y,side*pi/2,1-Math.exp(-dt*4));
+   else if(!rest&&(animal.wait-=dt)<=0){
     const length=dist(p,target);
     if(length<.08){
-     if(animal.step++)animal.wait=1.8+3.2*rng();
+     if(!parent){
+     if(animal.step++)animal.wait=playful?.18:1.8+3.2*rng();
      target.set(x+w*(farmlife.pastureSide(pen)+rng()*.84-.42),.035,z+(pen==='hen'?.61:0)+d*(rng()*1.74-.87));
+     }
     }else{
      const angle=Math.atan2(target.x-p.x,target.z-p.z);
      root.rotation.y=nearAngle(root.rotation.y,angle,1-Math.exp(-dt*(hen?6:3.8)));
      pace=clamp(Math.cos(angle-root.rotation.y),0,1);
-     const step=Math.min(length,pace*dt*(cow?.86:hen?1.21:1.08));
-     const nx=p.x+(target.x-p.x)*step/length,nz=p.z+(target.z-p.z)*step/length;
+     const step=Math.min(length,pace*dt*(cow?.96:hen?1.21:1.08)*(playful?1.86:parent?1.52:1));
+     let nx=p.x+(target.x-p.x)*step/length,nz=p.z+(target.z-p.z)*step/length;
      let blocked=false;
      for(const other of Object.values(a.ranch.animals)){
       if(other===animal||other.pen!==pen)continue;
       const q=other.rig.root.position;
       if(Math.hypot(nx-q.x,nz-q.z)<Math.min(dist(p,q),animal.radius+other.radius)){
-       blocked=true;break
+       // Walk around another animal instead of waiting nose-to-nose.
+       const away=Math.atan2(p.x-q.x,p.z-q.z),dir=Math.sin(angle-away)<0?-1:1;
+       const side=away+dir*1.34;
+       const sx=p.x+Math.sin(side)*step,sz=p.z+Math.cos(side)*step;
+       if((visit||parent)&&Math.abs(sx-x)<=w+.02&&Math.abs(sz-z)<=d+.02){
+        nx=sx;nz=sz;root.rotation.y=nearAngle(root.rotation.y,side,1-Math.exp(-dt*2))
+       }else{blocked=true;break}
       }
      }
-     if(blocked){pace=0;target.copy(p);animal.wait=.37}
+     if(blocked){pace=0;target.copy(p);animal.wait=.37;if(!parent&&!visit)animal.step=0}
      else{p.x=nx;p.z=nz;animal.phase+=step*(hen?11:5.7)}
     }
    }
-   p.y=.033+pace*Math.abs(Math.sin(animal.phase))*(hen?.112:.041);
+   p.y=.033+pace*Math.abs(Math.sin(animal.phase))*(playful?.243:hen?.112:.041);
+   root.scale.y=mix(root.scale.y,root.scale.x*(rest?.71+.021*Math.sin(t*2):1),1-Math.exp(-dt*3));
+   const nibble=near?0:rest?.86:eating?.76+.089*Math.sin(t*5):playful?.12:(1-pace)*(.5+.5*Math.sin(t*2.86));
    shade.position.set(p.x,.051,p.z);
-   if(index){herdArt.animate(rig,t,animal.phase,pace,near?0:(1-pace)*(.5+.5*Math.sin(t*2.86)));continue}
+   if(index){herdArt.animate(rig,t,animal.phase,pace,nibble);continue}
    for(const [leg,s] of rig.legs||[])leg.rotation.x=s*Math.sin(animal.phase)*.369*pace;
-   const nibble=near?0:(1-pace)*(.5+.5*Math.sin(t*2.86));
    if(cow){
     rig.tail.rotation.z=.75*Math.sin(t*2.31);
     rig.h.rotation.x=.11+.86*nibble;rig.h.position.y=1.34-.524*nibble;
@@ -412,6 +443,8 @@ const farmstead=(()=>{
  function animate(a,dt){
   const {gates,roof,pile}=a.ranch;
   pile.scale.y=soilCare.binReady()?1.08:farm.soil.batch ? .92 : .44;
+  herdGroup.visible=farm.minutes<1140;
+  for(const food of a.ranch.rations)food.visible=farm.feed===farm.day;
   for(const water of a.ranch.troughs)water.visible=ranch.watered();
   for(let gate of gates){
    const open=!a.driving&&dist(gate,a.p)<3.55;

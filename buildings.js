@@ -121,6 +121,17 @@ function house(){
  for(let i=0;i<4;i++)box(p,0xffbd92,-1.95+(i%2?.125:-.122),4.31+i*.27,-.439,.034,.242,.028);
  box(p,rust,-1.95,5.22,-.8,.906,.286,.89);
  for(let k of [-1,1])for(let j=0;j<4;j++)gem(p,j%2?0x458335:0x709a28,k*(2.86-j*.393),.373,f+.378,.797,.722,.692,1);
+ // Scalloped porch trim and small pots either side of the step.
+ for(let i=-6;i<=6;i++)oval(p,i%2?0xffd68b:0xffefbe,i*.19,2.397,f+.918,.194,.149,.109);
+ for(const s of [-1,1]){
+  const x=s*1.212,z=f+.87;
+  tube(p,0xa54b2c,x,.23,z,.211,.16,.419);tube(p,0xe27746,x,.432,z,.241,.234,.087);
+  for(let j=0;j<6;j++){
+   const ax=x+Math.sin(j*2.4)*.137,az=z+Math.cos(j*2.4)*.137;
+   gem(p,0x43914d,ax,.531,az,.179,.296,.131).rotation.z=.32*Math.sin(j);
+   oval(p,j%2?0xf14d42:0xffcd35,ax,.653+.054*Math.cos(j*3),az,.148,.134,.16,6)
+  }
+ }
  cottageFinish(p,f);
  hideable(bake(p),x,z,w+.56,d+.57,4.8);
  housePaint(p);hangDoors(p,'home',f+.29,doorBlue,0x24928a);spot('home',x,z+f+1.02,2.15,1.42);
@@ -145,7 +156,9 @@ function barn(){
  roof(p,w+.54,f*2+.76,2.91,5.35,true);
  box(p,ink,0,1.34,f+.12,2.724,2.72,.106);
  for(let k of [-1,1]){
-  box(p,cream,k*1.375,1.38,f+.29,.176,2.76,.153)
+  box(p,cream,k*1.375,1.38,f+.29,.176,2.76,.153);
+  lantern(p,k*2.058,2.472,f+.142);
+  for(const j of [-1,1])rod(p,0xfce1ae,[k*1.571,.52+j*.253,f+.11],[k*2.56,.52-j*.253,f+.11],.063)
  }
  entryTrim(p,f+.18,2.584,2.59,barnRed);
  box(p,white,0,2.68,f+.27,2.96,.155,.198);

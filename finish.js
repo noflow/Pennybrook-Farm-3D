@@ -63,8 +63,8 @@ function selectSurface(id,objects,preview=false){
   for(let b of objects){
    if(b.paddock||preview&&(b.custom||b.building))continue;
    if(b.w<.22&&b.d<.22){ovalShade(b.x,b.z,.65,.56,.92);continue}
-   edge(b.x,b.z,b.w,b.d,b.low?.59:1.47,b.low?.65:1);
-   edge(b.x,b.z,b.w,b.d,.47,.82)
+   edge(b.x,b.z,b.w,b.d,b.low?.74:1.72,b.low?.56:.87);
+   edge(b.x,b.z,b.w,b.d,.59,.73)
   }
   if(indoor){
    for(let side of [-1,1]){
@@ -104,7 +104,7 @@ function paintMaterial(m,kind){
   Object.assign(shader.uniforms,surface);
   if(kind==='backdrop')shader.uniforms.focusPoint=backdropFocus;
   shader.vertexShader='varying vec3 worldP; varying vec3 localP;\n'+shader.vertexShader.replace('#include <project_vertex>',
-  (kind==='fieldLeaves'?'transformed.x+=max(0.,position.y-.23)*(.065*sin(position.z*1.4+windClock*1.91)+.034*sin(position.x*2.+windClock*3.));':kind==='grass'?'transformed.x+=transformed.y*(.154*sin(position.x*1.155+position.z*1.41+windClock*1.78)+.093*sin(3.2*windClock+position.z));':'')+
+  (kind==='fieldLeaves'?'vec2 fieldXZ=position.xz+modelMatrix[3].xz;float gust=sin(dot(fieldXZ,vec2(.52,.88))+windClock*1.91);float lift=max(0.,position.y-.234);transformed.x+=lift*(.08*gust+.036*sin(fieldXZ.x*2.+windClock*3.));transformed.z+=lift*.039*sin(fieldXZ.y*1.66+gust+windClock*2.);':kind==='grass'?'transformed.x+=transformed.y*(.154*sin(position.x*1.155+position.z*1.41+windClock*1.78)+.093*sin(3.2*windClock+position.z));':'')+
   'localP=transformed;worldP=(modelMatrix*vec4(transformed,1.)).xyz;\n#include <project_vertex>');
   if(kind==='grass'||kind==='fieldLeaves')shader.vertexShader='uniform float windClock;\n'+shader.vertexShader;
   shader.fragmentShader=[
@@ -134,7 +134,7 @@ function paintMaterial(m,kind){
    'float low=1.-smoothstep(.05,1.45,worldP.y);',
    'float level=smoothstep(.58,.94,wn.y);',
    'float lit=groundLight.y*(dusk+inside*.28)*(1.-smoothstep(.2,3.2,worldP.y));',
-   'float strength=inside>.5?.59:.71;',
+   'float strength=inside>.5?.59:mix(.68,.45,wetSky);',
    'float contact=groundLight.x*low*strength*mix(.33,1.,level);',
    kind==='lawn'?
    `

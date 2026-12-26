@@ -28,7 +28,7 @@ const gradient=(name,list,radial=false)=>{
  const S={
   get rod(){return farm.rod},get day(){return farm.day},get minute(){return farm.minutes},
   get fish(){return farm.line},set fish(v){farm.line=v},
-  get slow(){return farm.gentle},get calm(){return quietMotion.matches},
+  get slow(){return play.mode()===0||farm.gentle},get calm(){return quietMotion.matches},
   get found(){return Object.fromEntries(speciesIds.map(id=>[id,farm.catches[goods[id].name]]))},
   get elapsed(){return farm.fishTime||0},
   get starDue(){return farm.starDue},set starDue(v){farm.starDue=v},
@@ -279,6 +279,7 @@ const lakeGame=(()=>{
   W=w/scale;H=h/scale;minHit=44/scale;
   left=safe.width?X(10,(safe.left-box.left)/scale):14;right=W-(safe.width?X(10,(box.right-safe.right)/scale):14);
   top=safe.height?X(9,(safe.top-box.top)/scale):14;bottom=H-(safe.height?X(12,(box.bottom-safe.bottom)/scale):17);
+  dialog.querySelector('.sysCog').style.top=(top*scale+Math.max(44,45*scale)+7)+'px';
   cx=(left+right)/2;
   const width=M(right-left,wide?772:446),x=cx-width/2,d=wide?94:159,y=bottom-d-4;
   deck=[x,y,width,d];
@@ -696,6 +697,7 @@ const barnGame=(()=>{
   W=width/s;H=height/s;hit=44/s;
   l=safe.width?X(11,(safe.left-box.left)/s):14;r=W-(safe.width?X(11,(box.right-safe.right)/s):14);
   u=safe.height?X(10,(safe.top-box.top)/s):14;b=H-(safe.height?X(14,(box.bottom-safe.bottom)/s):17);
+  dialog.querySelector('.sysCog').style.top=(u*s+Math.max(44,45*s)+7)+'px';
   c=(l+r)/2;
   svg.setAttribute('viewBox','0 0 '+W+' '+H);
   back=[l,u,87,43];spots=[];
@@ -971,6 +973,7 @@ return {
  startLake(i){if(catchLimit()<1||!canFishSpot(S.fish?.spot??i))return;stopMoving();lakeGame.start(i)},
  startBarn(id,practice=false,key=id){stopMoving();barnGame.open(id,practice,key)},
  tick(dt){
+  dt*=play.timing;
   if(lakeGame.active){farm.fishTime=S.elapsed+dt;lakeGame.tick(dt)}
   else if(barnGame.active)barnGame.tick(dt)
  }

@@ -4,13 +4,24 @@
 
 A third-person farm for touch screens and desktop browsers. Start with six garden plots, a small watering can, a few seed packets and Biscuit the puppy. Tap **Menu → Outfit** to design your farmer.
 
+## A day on the farm
+
+- Tap the gear on a menu or go to **Menu → System → Difficulty & controls**. Press **P** on a keyboard. You can switch mid-game, even during a tractor pass. Changing difficulty leaves your Career or Sandbox choice in place.
+- **Little Farmer** starts with Grandma’s hints, automatic passes, free fuel and service, slower games, protection from new weather damage and no fee on new loans. **Family Farmer** is the default. **Farm Simulator** starts with manual steering, more crop risks, higher fuel and service costs, faster games and a 12% fee on new loans. You can override steering in the field.
+- Choose half, normal or double clock speed. Switch on left-handed controls to swap the stick and actions. **Backups & transfer** downloads your farm as a JSON file. Import it on a second device into another slot, then open that slot under **Display & saves**. Sleeping also keeps a local copy of the previous day.
+- **My day** shows the chores and orders that need attention. Tap a row to go there. Find Grandma’s five lessons here or in System. You can turn off the morning checklist.
+- On Broad Acres, follow the cut stalks, furrows and windblown grain. Watch the engine, exhaust, steering and working rollers. Take a walk to see your animals visit feed racks and troughs, graze, play and rest. Young animals follow a parent.
+- Enter the farmhouse and open **Rooms**. Watch TV, change the lights, use the fireplace, take a bath, read a story or sleep upstairs.
+- In **Town**, walk to **My market stall**. Tap each shelf to display a product and set its price. Seven visitors come per day. A sale uses one item from your bag. Each customer has different favourites.
+- Visit the **County fair** for the tractor pull, precision plowing, giant vegetables and livestock judging. Give a growing vegetable two extra days of care to enter a giant. Keep your best scores and earn at least 260 across all four before the season ends. Claim a cup and 100 coins at the tent.
+
 ## Simple screen
 
 - The big button at the bottom right shows a suggested task. Get close to an animal, crop or doorway and the button changes to match. Tap **Nearby** to pick from a list or choose a garden plot.
 - Start moving to see the running boot. The watering can appears when you need water. Tap **Menu → Water** to check it any time. Tap your coins to see your bag.
 - **Menu** opens picture buttons. The green task at the top takes you to your next chore. Use the back arrow to return to a previous page or **×** to get back to the game.
 - On the valley map, choose an area from the top left. **Places** shows destinations. **Neighbours** zooms out to find all five people. Tap a name to visit.
-- Each farm remembers **Menu → Settings → Simple screen**. Turn this off to bring back all the shortcuts. To switch it back on, use the three-line help button. **Easy taps** controls touch assistance separately.
+- Each farm remembers **Menu → System → Simple screen**. Turn this off to bring back all the shortcuts. To switch it back on, use the three-line help button. **Easy taps** controls touch assistance separately.
 
 ## County guide
 
@@ -507,7 +518,7 @@ Tap the clock for weather and the village calendar. Each season lasts seven days
 ## Motion and sound
 
 - Tap the watering can and walk to the river with a partly empty can. The farmer dips it at the end of the dock. The meter updates when the scoop is complete. Walking away early cancels the scoop.
-- Tap to start sound. Choose **Menu → Settings → Sounds** to switch between On, Quiet and Off. Your choice stays on this device. Preview any sound in that menu, even at bedtime. Recording credits appear below the previews, along with a retry button if any recordings fail to load.
+- Tap to start sound. Choose **Menu → System → Sounds** to switch between On, Quiet and Off. Your choice stays on this device. Preview any sound in that menu, even at bedtime. Recording credits appear below the previews, along with a retry button if any recordings fail to load.
 - The sounds change near water, in the barn, at dusk and during storms. Shorter door transitions and a steady refill camera follow your device’s reduced motion setting.
 
 ## Running the game

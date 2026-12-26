@@ -504,13 +504,15 @@ function livestock(parent=scene,inside=false,meadow=false){
   if(!both.visible)return;
   const small=inside?.41:1,calm=sleepy?.08:1,pace=t*.355;
   const stroll=small*calm*Math.sin(pace);
+  cow.scale.y=cow.scale.x*(sleepy?.72+.021*Math.sin(2*t):1);
+  hen.scale.y=hen.scale.x*(sleepy?.78+.028*Math.sin(2*t+.9):1);
   const approach=dining?.22:0;
   cow.position.set(cx+stroll*.521,.018*Math.abs(Math.sin(t*3))*calm,cz+.162*Math.cos(pace*2)+approach);
   cow.rotation.y=inside?.33+.21*stroll:-.534+.382*Math.cos(pace);
   cowShadow.position.x=cow.position.x;cowShadow.position.z=cow.position.z;
   for(const [leg,s] of legs)leg.rotation.x=Math.sin(t*3)*s*.213*calm*Math.abs(Math.cos(pace));
-  tail.rotation.z=Math.sin(t*2.385)*.61;
-  h.rotation.y=Math.sin(.72*t)*.314;h.rotation.x=sleepy?.76:.084+.539*Math.max(0,Math.sin(t*.91));
+  tail.rotation.z=Math.sin(t*2.385)*.61*calm;
+  h.rotation.y=Math.sin(.72*t)*.314*calm;h.rotation.x=sleepy?.76:.084+.539*Math.max(0,Math.sin(t*.91));
   h.position.y=sleepy?1.09:1.347-.184*Math.max(0,Math.sin(t*.91));
   const flap=Math.max(0,Math.cos(t*.797))**9*calm;
   for(const [wing,s] of wings)wing.rotation.z=s*(.261+flap*(.71+.31*Math.sin(t*19)));

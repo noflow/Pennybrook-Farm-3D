@@ -86,7 +86,9 @@ const silos=(()=>{
    }
   }
   if(!amount)return;
-  marketPanel(commit(moves,amount)?'Earned '+amount+' coins':failed)
+  const paid=commit(moves,amount);
+  if(paid){guidebook.event('sell');saveFarm()}
+  marketPanel(paid?'Earned '+amount+' coins':failed)
  }
  function receive(stacks){
   let space=free(),n=0;

@@ -239,6 +239,7 @@ const fieldwork=(()=>{
   }
  }
  function consume(distance){
+  distance*=play.costs;
   d.fuel=Math.max(0,d.fuel-distance*.079);d.wear=Math.min(100,d.wear+distance*(farmworks.d.sites.shed?.018:.024));
   d.dirt=Math.min(100,d.dirt+distance*(mud()?.27:.072))
  }

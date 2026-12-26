@@ -48,7 +48,8 @@ const husbandry=(()=>{
   data.plots[i]=extra?[]:last!=null&&family[last]!==family[id]?[last,id]:[id];
   data.picked[id]=(data.picked[id]||0)+1;
   const result=soilCare.harvest(i,id,amount,fleet);
-  farm.harvest++;beds[slot]=null;farmworks.residue(i,id,fleet);
+  if(b.sizeCare>=2&&result.loaded<amount)fairgrounds.record(b,soilCare.grade(i));
+  farm.harvest++;guidebook.event('pick');beds[slot]=null;farmworks.residue(i,id,fleet);
   return {amount,meal,extra,grain,...result}
  }
  function rotationFlag(root){
@@ -311,6 +312,7 @@ const husbandry=(()=>{
    const extra=bonus(i,id);
    const b=action(grid,'grainSeed'+(extra?' rotateCrop':''),icon(s.icon)+'<span>'+s.name+'<small>'+s.days+' nights'+(extra?' · +1':'')+'</small></span><b>×'+farm.stock[id]+'</b>',()=>plant(i,id),!farm.stock[id]);
    b.dataset.seed=id;
+   if(!grid.querySelector('.lessonPick')&&farm.stock[id])guidebook.mark(b,'plant');
    b.setAttribute('aria-label',s.name+', '+farm.stock[id]+' seeds, '+s.days+' watered nights'+(extra?', one extra at harvest':''))
   });
   if(simple){

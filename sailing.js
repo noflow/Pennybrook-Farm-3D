@@ -332,6 +332,7 @@ function seaChart(){
 }
 function islandLog(){
  dialog('Island treasures','isle');
+ option('menu','System','Difficulty, controls and backups',play.open);
  note('Open each island’s treasure chest once for 20 coins. Find all three to earn a pearl. Smaller finds return every morning.');
  for(const i of isles)option(i.key,i.name+(fleet.visits.includes(i.name)?'  ✓':''),i.item+'  ·  '+i.sites.filter(s=>!s.chest&&siteReady(s)).length+' left today',()=>setCourse(i));
  option('atlas','Ocean chart','Choose a fishing ground or return home',seaChart)

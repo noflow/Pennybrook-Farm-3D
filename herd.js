@@ -178,7 +178,9 @@ const herdArt=(()=>{
    let i=0;
    for(const rig of rigs.values()){
     const phase=t+i++*1.16;
-    animate(rig,phase,0,0,farm.minutes>=1140?.59:.215+.188*Math.sin(phase*.876))
+    const nap=farm.minutes>=1140;
+    rig.root.scale.y=rig.root.scale.x*(nap?.71+.023*Math.sin(phase*1.9):1);
+    animate(rig,nap?phase*.09:phase,0,0,nap?.85:.215+.188*Math.sin(phase*.876))
    }
   }
  }

@@ -85,9 +85,9 @@ const farmworks=(()=>{
   head('Farm bank','coin','One bank loan and one equipment plan at a time',msg);
   note('Payments come out each morning while coins are available. Missed amounts wait, with no extra charges or loss of your farm.');
   for(const n of [250,750,1500]){
-   const total=n*1.08;
+   const total=Math.round(n*[1,1.08,1.12][play.mode()]);
    pay('coin','Borrow '+n+' coins',0,'Return '+total+' over 14 days · Fixed fee '+(total-n),()=>{
-    record().loans+=n;d.last+=n;farm.coins+=n;d.loans.push({name:'Farm loan',left:total,payment:Math.ceil(total/14),cash:true});return 'Loan received'
+    record().loans+=n;d.last+=n;farm.coins+=n;d.loans.push({name:'Farm loan',left:total,outstanding:n,payment:Math.ceil(total/14),cash:true});return 'Loan received'
    },bank,d.loans.some(l=>l.cash)?'Repay your current bank loan first':'')
   }
   for(const l of d.loans){
@@ -149,9 +149,12 @@ const farmworks=(()=>{
  }
  const extra=b=>Number(b.strain==='abundant');
  function residue(i,id,fleet){
+  if([7,13,14].includes(id))(d.stubble??={})[i]=true;
+  else if(d.stubble)delete d.stubble[i];
   if(fleet&&kit.headerTier>=2&&[7,13,14].includes(id))d.straw[i]=true
  }
  function mulch(i){
+  if(d.stubble)delete d.stubble[i];
   if(d.straw[i]){delete d.straw[i];const s=farm.soil.plots[i];if(s)s.n=Math.min(100,s.n+8)}
  }
  function forage(msg='',f=field(),m=haymaking.meadows[0]){

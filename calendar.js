@@ -11,6 +11,7 @@ Object.assign(art,{
 function almanac(){
  dialog(dateOf(farm.day)+'  ·  Year '+(1+Math.floor((farm.day-1)/28)),weatherIcon(farm.day));
  note('Day '+farm.day+'  ·  '+formatTime()+'  ·  '+estate.climate(farm.day));
+ guidebook.links();
  note('Next two days  ·  '+[1,2].map(n=>dateOf(farm.day+n)+' '+estate.climate(farm.day+n)).join('  /  '));
  note('Rain and storms water all plots. In snow or drought, water by hand or use irrigation. Crops keep growing through the seasons.');
  const seed=seeds[seasonCrop()];

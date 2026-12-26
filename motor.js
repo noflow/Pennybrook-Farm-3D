@@ -94,6 +94,12 @@ const motor=(()=>{
   b.lift=make('Lift','build',()=>lift(a));
   if(!b.m)return;
   const g=b.kit=group(m.root);
+  b.chimney=group(g,-1.12,2.72,-2.008);
+  tube(b.chimney,0x454852,0,.392,0,.081,.098,1.21);
+  tube(b.chimney,0xa8b3b8,0,.854,0,.111,.114,.077);
+  bake(b.chimney,false);
+  b.smoke=group(g);
+  for(let i=0;i<5;i++)gem(b.smoke,i%2?0x9ea5a1:0xc7c4af,0,0,0,.08);
   b.beacon=gem(g,0xffca26,.638,3.23,-1.078,.32,.32,.32);
   const lights=b.lights=group(g),rear=b.rear=group(g),trim=b.trim=group(g),arm=b.arm=group(g,0,.68,-1);
   for(const s of [-1,1]){
@@ -125,6 +131,21 @@ const motor=(()=>{
   b.lights.position.set(0,m.usingCombine?.89:0,m.usingCombine?.21:0);
   b.lights.visible=!!k.headlamps;b.rear.visible=brake||!!k.headlamps||a.backing;
   b.beam.visible=!!k.headlamps&&h.quality!==0;
+  b.beam.position.y=m.usingCombine?2.244:1.38;
+  b.beam.position.z=m.usingCombine?2.49:2.13;
+  b.chimney.visible=m.usingCombine;
+  const smoke=b.smoke;
+  smoke.visible=h.quality!==0&&!quietMotion.matches&&!a.view.cab;
+  if(smoke.visible){
+   if(m.usingCombine)smoke.position.set(-1.12,3.74,-2.008);
+   else smoke.position.set(-.554*m.frame.scale.x,2.5*m.frame.scale.y,.582*m.frame.scale.z);
+   for(let i=0;i<5;i++){
+    const u=(a.time*(1.15+speed*.062)+i*.2)%1,p=smoke.children[i];
+    p.position.set(u*(.29+.17*Math.sin(5*u+a.time*3)),1.26*u,-u*(.39+speed*.21));
+    const size=(.048+.19*Math.sin(u*pi))*(1-u*u)*(a.job?.working?1:.61);
+    p.scale.set(size,size*.93,size)
+   }
+  }
   b.beacon.visible=!!k.flash&&(quietMotion.matches||Math.sin(a.time*5)>0);
   b.trim.visible=!!k.trim&&m.frame.visible;
   b.arm.visible=!!k.tool&&m.frame.visible;b.arm.rotation.x=mix(b.arm.rotation.x,b.raised?.63:-.14,1-Math.exp(-dt*8));

@@ -46,7 +46,8 @@ function trail(points,width,y=.01){
  const edge=new T.Color(0xbc8959),dust=new T.Color(0xe9b97f),sand=new T.Color(0xf2c788);
  // A warm worn centre grades into two darker, irregular verges. Keep
  // the old random samples and the same centreline for saves and routing.
- const grain=brushSeed(len*117+valleyRoads.length),shades=[edge,dust,sand,dust,sand,dust,edge];
+ const grain=brushSeed(len*117+valleyRoads.length),verge=brushSeed(len*827),rut=new T.Color(0xd49d64);
+ const shades=[edge,dust,sand,rut,sand,dust,sand,rut,sand,dust,edge];
  for(let i=0;i<=len;i++){
   const p=curve.getPointAt(i/len),t=curve.getTangentAt(i/len);
   const widths=[];
@@ -55,7 +56,16 @@ function trail(points,width,y=.01){
    widths.push(w);
    if(rnd()<.37)oval(staticLayer,pick([0xcf914f,0xe4ab6a,0xffde94]),p.x-t.z*w*.89,y+.007,p.z+t.x*w*.89,.16,.018,.11,6)
   }
-  const row=[widths[0]-.039,widths[0]*.89,widths[0]*.56,0,widths[1]*.56,widths[1]*.89,widths[1]+.039];
+  const row=[widths[0]-.039,widths[0]*.89,widths[0]*.66,widths[0]*.55,widths[0]*.39,0,widths[1]*.39,widths[1]*.55,widths[1]*.66,widths[1]*.89,widths[1]+.039];
+  if(i>2&&i<len-3&&verge()<.23){
+   const offset=(width*.5+.132+.16*verge())*(i%2?1:-1),x=p.x-t.z*offset,z=p.z+t.x*offset;
+   for(let k=-1;k<=1;k++)gem(staticLayer,k?0x86b949:0x508d32,x+k*.071,.132,z,.073,.29,.097).rotation.z=-k*.51;
+   if(verge()<.57){
+    const c=verge()<.42?0xffbc31:0xfff2cf;
+    for(let j=0;j<5;j++)gem(staticLayer,c,x+.048*Math.cos(j*tau/5),.265,z+.048*Math.sin(j*tau/5),.081,.068,.083);
+    gem(staticLayer,0xff952e,x,.287,z,.069)
+   }else oval(staticLayer,0xcbaf83,x+.116,.065,z,.234,.164,.182,6)
+  }
   for(let j=0;j<row.length;j++){
    const u=row[j],k=arr.length/3,n=row.length;
    arr.push(p.x-t.z*u,y,p.z+t.x*u);
