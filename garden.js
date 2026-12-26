@@ -235,7 +235,9 @@ function goal(){
  return farm.stock.some(Boolean)?['sprout','Plant a seed',plots[0]]:['sprout','Visit seed shop',doors.seeds];
 }
 function morning(){
- tickVisit(true);soilCare.overnight();
+ tickVisit(true);
+ const wages=workers.finishDay();
+ soilCare.overnight();
  for(let i=0;i<plots.length;i++){
   let b=farm.beds[i];if(!b)continue
   if(!ready(b)&&b.wet)b.age++;
@@ -247,8 +249,8 @@ function morning(){
  closePanel();if(room)selectRoom(null);warp(homeSite.x+.07,homeSite.z+3.9,0,pi);syncPeople();
  const bars=finishSmelt(true);saveFarm();
  if(expired)return tell((news?news+' · ':'')+expired+(expired===1?' order expired':' orders expired')+' · Packed goods returned','parcel');
- if(news)return tell(news,'heart');
- tell(dateOf(farm.day)+'  ·  '+skies[forecast(farm.day)]+trading.morning()+(bars?'  ·  +'+bars:'')+(farm.houseTier>1?'  ·  +'+(farm.houseTier===3?3:1)+(farm.houseTier===3?' seeds':' seed'):'')+(soilCare.binReady()?'  ·  Compost ready!':'')+(husbandry.millReady()?'  ·  Farm goods ready!':farm.beds.some(ready)?'  ·  Harvest time!':''),weatherIcon(farm.day))
+ if(news)return tell(news+wages,'heart');
+ tell(dateOf(farm.day)+'  ·  '+skies[forecast(farm.day)]+wages+trading.morning()+(bars?'  ·  +'+bars:'')+(farm.houseTier>1?'  ·  +'+(farm.houseTier===3?3:1)+(farm.houseTier===3?' seeds':' seed'):'')+(soilCare.binReady()?'  ·  Compost ready!':'')+(husbandry.millReady()?'  ·  Farm goods ready!':farm.beds.some(ready)?'  ·  Harvest time!':''),weatherIcon(farm.day))
 }
 function plant(i,id){
  const seed=seeds[id];

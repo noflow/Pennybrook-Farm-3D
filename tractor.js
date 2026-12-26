@@ -403,7 +403,7 @@ const machinery=(()=>{
   if(!area||area.job||area.trip)return;
   halt();dialog('Farmstead','barn','farmBook');
   note('Broad Acres  ·  '+formatTime()+'  ·  '+(nighttime()?'Animals are in for the night.':'Tap an animal to say hello.'));
-  silos.farmLink();grainLink();hayLink();
+  workers.link();silos.farmLink();grainLink();hayLink();
   option('tractor','Equipment shed',!kit.tractor?'Browse equipment at Copper Tools':(kit.parked?'Tractor parked':'Tractor out')+'  ·  '+tools.filter(k=>kit[k]&&kit.tool!==k).length+' tools stored',()=>journey('shed'));
   if(kit.tractor&&!kit.parked)option('tractor','Park tractor','Drive into the shed and store the attachment',park);
   soilCare.compostLink();
@@ -714,6 +714,7 @@ const machinery=(()=>{
   halt();dialog('Broad Acres','sprout','farmBook');
   note(dateOf(farm.day)+'  ·  '+formatTime()+'  ·  '+farm.coins+' coins  ·  '+(farm.beds.length+kit.long.length)+' / 48 plots');
   option('earth','Soil health',soilCare.summary(),()=>soilCare.book(a.field.hay?sections[0]:a.field)).classList.add('acresLink');
+  workers.link();
   option('barn','Farmstead','Equipment shed, Sunny Barn and pastures',farmMenu);
   silos.farmLink();grainLink();hayLink();
   for(const f of sections){
@@ -1085,7 +1086,7 @@ const machinery=(()=>{
   if(!a.nextMotor||a.time>=a.nextMotor){
    sound.motor(a.driving?speed:null,!!a.job?.working);a.nextMotor=a.time+.09
   }
-  a.time+=dt;farmstead.animate(a,dt);updateSite(a);
+  a.time+=dt;farmstead.animate(a,dt);updateSite(a);workers.tick(dt,a);
   a.mill.rotation.z=-a.time*.48;
   if(a.timer>0&&(a.timer-=dt)<=0)button('Notice').hidden=true;
   let height=0;

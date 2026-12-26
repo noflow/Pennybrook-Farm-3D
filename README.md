@@ -245,6 +245,23 @@ Favourites get 18% extra in their season and 10% less the following season. A **
 3. **Protect the harvest.** Open **Deliveries → Active** or **Contracts** to compare today's price with your signed price. Tap **Pack available goods** to put crops aside. Bulk sales warn you if they would leave you short. Unload trailers first.
 4. **Get paid at Harvest Market.** Deliver any time from the next day through bedtime on the due date. The contract uses packed goods first, then available crops from your bag and silos, starting with the lowest grade. Earn the locked price plus 4 per silver crop or 9 per gold crop and 3–5 reputation per contract. Regular orders keep their separate early and rank bonuses. Cancelling or missing a deadline returns packed crops to your bag with their grades intact.
 
+## Seasonal farm workers
+
+Open **Farm Bag → Farm workers**, the Town Guide or the Broad Acres map to hire help. Choose one chore per person, set a field and plot limit for crop jobs, and pick a seed for planting. You can schedule one day or repeat through the seventh day of the season. Hire a new team each season.
+
+| Worker | Coins per working day | Specialty |
+| --- | ---: | --- |
+| Nell | 5 | Plant up to 12 plots |
+| Kit | 4 | Water up to 12 plots |
+| Jasper | 8 | Harvest up to 12 plots |
+| Bea | 6 | Feed, water and pet the whole herd |
+
+Everyone can switch jobs. Non-specialists handle up to six plots or pet up to six animals. Paid shifts finish before changes take effect tomorrow. Use the worker’s card to change jobs, give time off or end a contract.
+
+New hires start after the menu closes. Repeating shifts start at 8 AM. Workers harvest ripe crops into your bag, plant from your seed stock, water dry crops with their own cans and tend animals, in that order. Harvest grades and crop rotation still count. You keep the animal collection games and special feed choices. Sleeping finishes pending chores before crops grow.
+
+The full daily wage comes out of your coins on the first successful task. Workers wait for free if there is nothing to do or you cannot afford the shift. Check **Wages** for today’s progress, harvests, the last seven workdays and lifetime pay.
+
 ## Making hay
 
 - Buy the **Mower** (55 coins), **Baler** (85) and **Hay trailer** (60) at **Copper Tools → Tractors & attachments**. They fit all three tractors. Each tool has a bay at the equipment shed.

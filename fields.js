@@ -74,6 +74,7 @@ function fieldPanel(message=''){
  const n=plots.length/6;
  note(farm.coins+' coins  ·  '+plots.length+' of '+fields.length*6+' garden plots'+(farm.machinery.long.length?'  ·  '+farm.machinery.long.length+' more at Broad Acres':''));
  if(message)note(message);
+ workers.link();
  soilCare.link();
  machinery.fieldLink();
  husbandry.fieldLinks();

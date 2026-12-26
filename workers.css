@@ -1,0 +1,55 @@
+/* Seasonal hiring and wage book */
+#panel.wkBook{width:min(94vw,460px)}
+.wkBook #content{gap:9px;padding:12px}
+.wkBook #content>*{flex-shrink:0}
+.wkBook #content button{min-width:0;height:auto;min-height:44px;white-space:normal;line-height:1.18}
+.wkBook small{font-size:13px;font-weight:650;line-height:1.24;display:block;margin-top:3px}
+.wkNav,.wkGroup,.wkList,.wkHead,.wkReport{display:grid;gap:8px}
+.wkNav,.wkGroup{grid-template-columns:repeat(2,minmax(0,1fr))}
+.wkSizes{grid-auto-flow:column;grid-auto-columns:1fr;grid-template-columns:none}
+.wkBook button:not(#close){background:linear-gradient(#fffef7,#fff1ce);color:#663d20;border:1px solid #d8a65c;border-radius:13px;box-shadow:0 2px #c78d50;padding:8px;font-size:15px}
+.wkBook .wkGroup button:not(#close){font-size:14px;gap:5px;padding:6px}
+.wkGroup .ico,.wkNav .ico{width:24px;height:24px}
+.wkBook button.on:not(#close),.wkBook .wkSave:not(#close){background:linear-gradient(125deg,#258567,#106351);border-color:#126352;box-shadow:0 2px #104a41;color:#fffcef}
+.wkBook .wkSave:not(#close){padding:13px 10px;font-size:16px}
+.wkBook .wkLink:not(#close){box-shadow:none;background:none;color:#90412e;text-decoration:underline;border:none}
+.wkBook .wkList{gap:10px}
+.wkBook .wkCard:not(#close),.wkReport,.wkHint,.wkTip{border:1.5px solid #dfb36d;border-radius:16px;padding:11px;background:#fffdf5;box-shadow:0 2px #e8c48780;line-height:1.2}
+.wkBook .wkCard.hired:not(#close),.wkTip{background:linear-gradient(125deg,#d9f2db,#f8fff0);border-color:#83bc86;color:#154f45}
+.wkHead{background:linear-gradient(125deg,#166955,#174952);color:#fffbf0;padding:13px;border-radius:16px;gap:5px}
+.wkHead small{color:#ddf7e7}
+.wkHead .wkLine>b{color:#ffe18d;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.wkLine,.wkCard{display:flex;align-items:center;gap:9px;justify-content:space-between;text-align:left}
+.wkLine strong{font-size:16px}
+.wkLine .ico{width:23px;height:23px}
+.wkStats{margin-top:5px;border-top:1px dashed #9cd4b3;padding-top:9px;font-size:12px;color:#dbf6e7;gap:7px}
+.wkStats b{font-size:18px;display:block;color:#fff1bd;margin-top:3px}
+.wkCard .ico{width:44px;height:44px}
+.wkCard span:first-of-type,.wkEntry span{flex:1}
+.wkCard strong{font-size:17px}
+.wkCard span+span{text-align:center}
+.wkCard span+span b{color:#815013;font-size:14px;display:block;background:#ffe5a3;border-radius:10px;padding:6px 9px}
+.wkCard .wkStatus{color:#186750}
+.wkEntry{border-top:1px dashed #e0be89;padding-top:8px;font-size:15px}
+.wkEntry .ico{width:35px;height:35px}
+.wkEntry b{color:#935130}
+.wkEntry small,.wkHeading small,.wkCard small{color:#745433}
+.wkHeading{padding:1px 3px 0;font-size:15px}
+.wkHeading small{margin:0}
+.wkHint,.wkTip{font-size:14px;line-height:1.33}
+.wkHint{background:#fff2cf;padding:9px 11px}
+.wkInfo .ico{width:32px;height:32px}
+.wkBook .wkSeeds button:not(#close){justify-content:flex-start;font-size:13px}
+@media(max-width:380px){
+ .wkBook #content{padding:10px;gap:9px}
+ .wkBook .wkCard:not(#close){gap:6px;padding:9px}
+ .wkBook .wkGroup button:not(#close){font-size:13px;padding:5px 3px}
+ .wkBook .wkSeeds button:not(#close){font-size:12px;gap:3px}
+ .wkCard .ico{width:36px;height:36px}
+ .wkBook .wkGroup .ico{width:19px;height:19px}
+ .wkBook small,.wkHeading small,.wkStats{font-size:12px}
+ .wkHead{padding:10px}
+ .wkHead .wkLine{font-size:14px}
+ .wkLine strong,.wkCard strong{font-size:15px}
+ .wkCard span+span b{font-size:12px}
+}

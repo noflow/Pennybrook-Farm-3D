@@ -199,6 +199,7 @@ function tapWorld(x,y){
   if(Math.abs(x-a.x)<Math.max(21,Math.abs(b.y-a.y)*.4)&&y>a.y-8&&y<b.y+4)
    return travel(places.find(s=>s.kind==='mineLift'),true)
  }
+ if(!room&&workers.tap(x,y))return;
  if(!room&&(tapCoast(x,y)||spotAnimal(x,y)||tapOuting(x,y)))return;
  if(tapGather(x,y))return;
  if(!room&&pos.x<-13&&tapTree(x,y))return;
@@ -630,7 +631,7 @@ function update(dt){
  if(doorMotion){stepThrough(dt);light();view(dt);return}
  farm.minutes=Math.min(1320,farm.minutes+dt*3);
  if(farm.minutes>=1320){if(voyage)endVoyage();saveFarm();sleepPanel(true);return}
- finishSmelt();tickVisit();
+ finishSmelt();tickVisit();workers.tick(dt);
  if(voyage){sailFrame(dt);if((saveIn-=dt)<=0)saveFarm();return}
  syncPeople(dt);followNeighbour();
  walk(dt);

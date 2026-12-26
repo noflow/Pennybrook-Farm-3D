@@ -72,6 +72,7 @@ $('#jump').onclick=e=>{if(e.detail===0)jump()};
 function townPanel(){
  dialog('Town guide','town');
  note('Pick a place to walk there. You’ve met '+Object.keys(farm.friends).length+' of 5 neighbours.');
+ workers.link();
  deliveries.townLinks();
  aquarium.link();
  ranch.link();
@@ -89,6 +90,7 @@ function bagPanel(){
  dialog('Farm bag','bag');
  option('atlas','Valley map','Walk to a place or find a neighbour',openValleyMap);
  option('sprout','Crop fields',(farm.beds.length+farm.machinery.long.length)+' plots  ·  '+(husbandry.gift()?'Free seed pack waiting':husbandry.millStatus()),fieldPanel);
+ workers.link();
  soilCare.link();
  silos.marketLink();
  option('cheese','Farm production',production.status(),production.open);
