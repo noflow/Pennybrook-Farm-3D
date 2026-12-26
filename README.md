@@ -40,7 +40,7 @@ Open **Backpack → Neighbours** or use the town guide. Tap a portrait to see th
 | --- | --- |
 | Clover Seeds | Buy carrot, tomato, corn and wheat seeds year-round, plus two seasonal varieties. Hazel gives you a carrot seed if you run out of both seeds and money. |
 | Harvest Market | Visit Rosie to sell individual items or a whole basket. She buys vegetables, fruit, eggs, milk, wool, fish, shells and pearls. |
-| Copper Tools | Buy the Rowan tractor and three separate attachments. Choose a horse for 90 coins or a fishing boat for 150. Buy boots to run faster and jump higher. Upgrade your watering can to eight pours, then add automatic irrigation. |
+| Copper Tools | Buy the Rowan tractor and six separate attachments. Choose a horse for 90 coins or a fishing boat for 150. Buy boots to run faster and jump higher. Upgrade your watering can to eight pours, then add automatic irrigation. |
 
 ## Horses and stables
 
@@ -141,7 +141,15 @@ Tap **Backpack → Crop fields** or a **+** on a plot. Claim the free seed pack 
 - Tap **Farm bag → Crop fields → Enter Broad Acres** or visit the **Fields** sign. Anyone can walk around. Tap the green field name to travel to a field or buy land. The farm clock pauses here. **Farm** takes you back to the sign.
 - Drive with the stick, tap the ground, or use WASD or the arrow keys. Tap **Walk** to hop down and **Drive** to return to the seat. Choose a tool and tap the green action button for a guided pass. **Stop** keeps the rows you have already worked. The keyboard shortcuts are 1–3 for tools, E or Space for a pass, M for fields, H to get on or off, and Escape to stop or leave.
 - Plow empty plots, load the drill with seeds from your bag, and plant up to three plots per row. One seed plants one plot. Only ripe crops get harvested. Rotation and meal bonuses still apply.
-- Your original garden and the first four fields share crops. You can still plant, water and harvest by hand in the garden. Watered crops grow one stage when you sleep. With irrigation and all three attachments, buy **Foxglove Flat** for 240 coins and **Sunset Ridge** for 360. They add 12 irrigated plots each in Broad Acres, for a maximum of 48. Clover Seeds offers packs of 12 once you own a long field.
+- Your original garden and the first four fields share crops. You can still plant, water and harvest by hand in the garden. Watered crops grow one stage when you sleep. With irrigation and all three crop attachments, buy **Foxglove Flat** for 240 coins and **Sunset Ridge** for 360. They add 12 irrigated plots each in Broad Acres, for a maximum of 48. Clover Seeds offers packs of 12 once you own a long field.
+
+## Making hay
+
+- Buy the **Mower** (55 coins), **Baler** (85) and **Hay trailer** (60) at **Copper Tools → Tractors & attachments**. They use the Rowan tractor. Each tool has a bay at the equipment shed.
+- Open **Farm bag → Crop fields → Hay meadows**. Pick **Clover Meadow** or **Buttercup Meadow**. Each has four rows of tall grass. Tap **Mow**, fit the baler and tap **Bale**, then fit the trailer and tap **Load**. Stop at any time to keep the rows you finished.
+- A trailer holds four bales. Tap **Haul** for a guided drive to Sunny Barn, then **Unload** to move the bales to the hayloft. You can also drive to the yellow loading marks yourself. Parking or changing tools keeps bales on the trailer.
+- Tap **My herd → Care → Serve a hay bale**. One bale feeds everyone for the day. Fill the troughs and finish each adult's mini-game for one extra item per remaining chore. The usual free feed is still available.
+- Collected rows grow back three nights after mowing. Cut rows and tied bales wait for you in the meadow until you pick them up.
 
 ## The farmstead
 

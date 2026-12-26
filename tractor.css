@@ -64,3 +64,16 @@
  #acres #acGuide{display:none}
  #acres #acYard{min-width:44px}
 }
+
+.hayCard{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:6px 0 11px}
+.hayCard>div{display:flex;gap:9px;align-items:center;justify-content:center;border:2px solid #dea552;background:linear-gradient(#fffce8,#ffe6a3);border-radius:16px;padding:12px 5px;color:#723d1c;font-weight:800;font-size:15px}
+.hayCard>div+div{background:linear-gradient(#eaffea,#c4edd6);border-color:#83ba91;color:#155545}
+.hayCard .ico{width:34px;height:34px}
+.hayCard small{display:block;font-size:13px;margin-top:3px;font-weight:700}
+#acres #acHaul{background:linear-gradient(#ffea96,#ffbf56);color:#592f18;border-color:#fff6d0}
+#acres #acRun:disabled{opacity:1}
+@media(max-width:365px){
+ .hayCard>div{gap:5px;font-size:14px}
+ .hayCard .ico{width:27px;height:27px}
+ .hayCard small{font-size:12px}
+}

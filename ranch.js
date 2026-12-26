@@ -64,7 +64,7 @@ const ranch=(()=>{
   return love&&(rich()||pals[id].bond>=6)?2:love||rich()||pals[id].bond>=2?1:0
  };
  const quality=id=>['Regular','Silver','Gold'][grade(id)];
- const yieldFor=id=>(kind(id).family==='hen'?3:kind(id).family==='duck'?2:1)+(farm.barnTier>=2?1:0)+(pals[id].bond>=(kind(id).family==='cow'?10:6)?1:0);
+ const yieldFor=id=>(kind(id).family==='hen'?3:kind(id).family==='duck'?2:1)+(farm.barnTier>=2?1:0)+(haymaking.served()&&watered()?1:0)+(pals[id].bond>=(kind(id).family==='cow'?10:6)?1:0);
  const areaName={cow:'Clover pasture',sheep:'Cloud pasture',hen:'Hen run'};
  // Spread particularly large flocks into spare paddocks, keeping the original residents in place.
  function pens(){
@@ -197,6 +197,7 @@ const ranch=(()=>{
   if(tab==='family')return nursery();
   if(data.news?.length)note(data.news.join(' '));
   const needs=!fed()||!watered();
+  if(haymaking.served())note(watered()?'Meadow hay · +1 item on each remaining chore today.':'Fill the troughs for your meadow hay bonus!');
   option(needs?'drop':'wheat',needs?'Feed & water':'Daily care',(!fed()?'Fill feeders':rich()?'Grain served':'Fed')+' · '+(watered()?'Troughs full':'Fill troughs'),()=>book('care'));
   for(const id of ids()){
    const p=pals[id];
@@ -211,6 +212,7 @@ const ranch=(()=>{
   option('drop',watered()?'Troughs full':'Fill water troughs','Use the pasture pump · Free for the whole herd',()=>{
    data.water=farm.day;saveFarm();book('care','Fresh water for everyone!')
   },watered());
+  haymaking.feed(msg=>book('care',msg));
   option('wheat',rich()?'Grain served':'Serve grain mix',data.grain+' portions · One feeds the whole herd today',()=>{
    if(rich()||!data.grain)return;
    data.grain--;data.meal=farm.day;farm.feed=farm.day;saveFarm();book('care','Grain served. Fill the troughs and pet an animal for gold goods.')
@@ -223,6 +225,7 @@ const ranch=(()=>{
     farm.goods[i]--;data.grain+=n;saveFarm();book('care','Mixed '+n+' portions. Serve one to your herd.')
    },!farm.goods[i])
   }
+  option('mower','Hay meadows',haymaking.summary()+' · Mow, bale and haul',machinery.hayMenu);
   note('Grow wheat or corn from Clover Seeds. Missed a day? No worries, your animals stay safe.')
  }
  function readyParent(id){
