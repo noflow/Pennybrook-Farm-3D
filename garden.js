@@ -242,7 +242,7 @@ function morning(){
  closePanel();if(room)selectRoom(null);warp(homeSite.x+.07,homeSite.z+3.9,0,pi);syncPeople();
  const bars=finishSmelt(true);saveFarm();
  if(news)return tell(news,'heart');
- tell(dateOf(farm.day)+'  ·  '+skies[forecast(farm.day)]+(bars?'  ·  +'+bars:'')+(farm.houseTier>1?'  ·  +'+(farm.houseTier===3?3:1)+(farm.houseTier===3?' seeds':' seed'):'')+(husbandry.millReady()?'  ·  Mill order ready!':farm.beds.some(ready)?'  ·  Harvest time!':''),weatherIcon(farm.day))
+ tell(dateOf(farm.day)+'  ·  '+skies[forecast(farm.day)]+(bars?'  ·  +'+bars:'')+(farm.houseTier>1?'  ·  +'+(farm.houseTier===3?3:1)+(farm.houseTier===3?' seeds':' seed'):'')+(husbandry.millReady()?'  ·  Farm goods ready!':farm.beds.some(ready)?'  ·  Harvest time!':''),weatherIcon(farm.day))
 }
 function plant(i,id){
  const seed=seeds[id];

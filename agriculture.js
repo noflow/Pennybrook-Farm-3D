@@ -159,6 +159,14 @@ const husbandry=(()=>{
    box(shop,cream,s*.734,1.013,.042,.136,2.015,.21);
    box(shop,timber,0,.878+s*.561,.122,1.342,.136,.086);
    lantern(shop,1.028*s,1.602,-.417);
+   if(s>0){
+    const stall=group(shop,1.344,0,-.473);stall.rotation.y=.574;
+    for(const x of [-.421,.392])for(const z of [-.17,.17])box(stall,0xa6562c,x,.232,z,.091,.464,.093);
+    box(stall,0x8b4728,0,.229,0,.88,.086,.076);
+    box(stall,0xdf9345,0,.475,0,1.084,.109,.563);
+    production.display(stall,true);
+    continue
+   }
    const sack=group(shop,1.11*s,0,-.263);sack.rotation.y=.2*s;
    oval(sack,0xe0ac64,0,.32,0,.576,.725,.526,9);
    tube(sack,0x89502b,0,.614,0,.126,.17,.075,8);
@@ -181,7 +189,7 @@ const husbandry=(()=>{
   Object.assign(millSpot,{model:m,placeName:'Windmill'});
   refreshMill()
  }
- function refreshMill(){signal.visible=millReady()}
+ function refreshMill(){signal.visible=production.readyCount()>0}
  function approach(site,access,live=false){
   // Prefer the counter, then look on all sides of older, decorated farms.
   for(const d of [2.58,2.28,2.98])for(const lateral of [0,1,-1,1.85,-1.85]){
@@ -208,12 +216,8 @@ const husbandry=(()=>{
   if(!q.visible||pos.z<millSite.z+1.8||Math.abs(q.x-x)>Math.max(19,Math.abs(q.x-side.x))||Math.abs(q.y-y)>Math.max(16,.39*Math.abs(q.x-side.x)))return false;
   travel(millSpot,true);return true
  }
- const millReady=()=>!!data.job&&farm.day>=data.job.due;
- function millStatus(){
-  if(!data.job)return 'Crop guide and windmill';
-  const p=products.find(p=>p.id===data.job.id);
-  return p.product+(millReady()?' ready to collect':' ready tomorrow')
- }
+ const millReady=()=>production.readyCount()>0;
+ function millStatus(){return production.activeCount()?production.status():'Crop guide and windmill'}
  function el(parent,tag,cls,html){
   const node=document.createElement(tag);node.className=cls;node.innerHTML=html;parent.append(node);return node
  }
@@ -232,47 +236,7 @@ const husbandry=(()=>{
    '<g class="grainSails">'+[0,90,180,270].map(a=>'<g transform="rotate('+a+' 58 45)"><rect x="57" y="1" width="3" height="44" rx="1" fill="#613b2d"/><path fill="#fffadf" d="M60 2h10l-3 30h-7Z" stroke="#995b32" stroke-width="1.5"/><path d="M60 12h9m-9 10h8" stroke="#cf964a" stroke-width="2"/></g>').join('')+
    '<circle fill="#d65432" stroke="#723923" stroke-width="2" cx="58" cy="45" r="6"/></g></svg>'
  }
- function millPanel(status=''){
-  if(room||!nearby(millSpot))return goTo('mill');
-  dialog('Windmill','mill','farmBook');
-  const job=data.job,done=millReady(),limit=data.milled>=6?6:3;
-  const title=done?'Your order is ready!':job?'Working overnight':'From field to kitchen';
-  const sub=job?(done?'Take your order home or sell it in town.':'Come back after you sleep.'):
-   'Pick up to '+limit+' wheat or sunflowers. Collect your order tomorrow morning.';
-  el(content,'div','grainHead','<div><strong>'+title+'</strong><p>'+sub+'</p></div>'+millArt());
-  if(status)el(content,'p','grainSuccess',status);
-  for(const p of products){
-   if(job&&job.id!==p.id)continue;
-   const seed=seeds[p.id],have=farm.goods[p.id],n=job?.qty||1;
-   const card=el(content,'section','grainCard','<div class="grainFlow"><span>'+icon(seed.icon)+seed.name+'</span><b>→</b><span>'+icon(p.icon)+p.product+'</span></div>');
-   el(card,'p','',p.use+' or sell for '+p.price+' coins each.');
-   if(job){
-    el(card,'p','grainTime',n+' × '+p.product+'  ·  '+(done?'Ready':dateOf(job.due)+' at 7 AM'));
-    if(done)action(card,'grainBtn',icon('bag')+'Collect '+n+' × '+p.product,()=>{
-     if(data.job!==job||!millReady()||!nearby(millSpot))return;
-     pack(p.product,n);data.milled+=n;data.job=null;saveFarm();
-     if(!canSave){farm.crate[p.product]-=n;data.milled-=n;data.job=job;return millPanel('Couldn’t save. Your order is still here.')}
-     refreshMill();millPanel('Packed '+n+' × '+p.product+' in your bag.')
-    })
-   }else{
-    el(card,'p','grainTime',have?'In your bag  ·  '+have+' '+seed.name.toLowerCase()+(p.id===9&&have!==1?'s':''):'Grow '+seed.name.toLowerCase()+' first. '+(p.id===7?'Sold all year.':'Buy seeds in summer.'));
-    if(have){
-     const row=el(card,'div','grainButtons grainQty','');
-     for(let qty=1;qty<=Math.min(limit,have);qty++)action(row,'grainBtn',p.verb+' '+qty,()=>{
-      if(data.job||farm.goods[p.id]<qty||!nearby(millSpot))return;
-      farm.goods[p.id]-=qty;data.job={id:p.id,qty,due:farm.day+1};saveFarm();
-      if(!canSave){farm.goods[p.id]+=qty;data.job=null;return millPanel('Couldn’t save. Your crops are still in your bag.')}
-      refreshMill();millPanel()
-     }).setAttribute('aria-label',p.verb+' '+qty+' '+seed.name)
-    }
-   }
-  }
-  const progress=el(content,'div','grainProgress','<span>'+(limit===6?'Large hopper unlocked · 6 per night':'Collect 6 items to double mill capacity')+'</span><b>'+Math.min(6,data.milled)+' / 6</b>');
-  for(let j=0;j<6;j++)el(progress,'i',j<data.milled?'filled':'','');
-  if(products.some(p=>foodCount(p.product)>0))option('cookpot','Go to the kitchen','Cook with your milled ingredients',()=>homeTrip('stove'));
-  option('sprout','Crop fields','Plant, check your crops or buy land',fieldPanel);
-  if(!job)option('town','Clover Seeds','Buy seeds in town',()=>goTo('seeds'))
- }
+ function millPanel(){return production.book()}
  function claimPack(back){
   if(!gift())return;
   const seasonal=8+seasonIndex();
@@ -289,17 +253,13 @@ const husbandry=(()=>{
   const crop=seeds[8+seasonIndex()],name=crop.name==='Peas'?'pea':crop.name.toLowerCase();
   action(content,'grainGift',icon('wheat')+'<span>Free seed pack<small>2 wheat + 1 '+name+' seed</small></span><b>Claim</b>',()=>claimPack(back))
  }
- function marketLink(){
-  if(data.job)return;
-  const crops=products.filter(p=>farm.goods[p.id]).map(p=>p.id===7?'flour':'oil');
-  if(crops.length)option('mill','Visit the windmill','Make '+crops.join(' or ')+' before you sell',()=>goTo('mill'))
- }
+ function marketLink(){production.marketLink()}
  function fieldLinks(){
   giftLink(()=>fieldPanel('New seeds in your bag. Tap an empty plot to plant.'));
   const row=el(content,'div','grainButtons','');
   action(row,'grainBtn',icon('wheat')+'Crop guide',()=>guide());
   action(row,'grainBtn'+(millReady()?' gold':''),icon('mill')+(millReady()?'Collect':'Windmill'),()=>goTo('mill'));
-  if(data.job)el(content,'p','grainTime',millStatus())
+  if(production.activeCount())el(content,'p','grainTime',millStatus())
  }
  function seedChoices(i){
   if(farm.beds[i])return;
@@ -342,5 +302,5 @@ const husbandry=(()=>{
   note('Prices are for one crop at Harvest Market. This guide counts crops you pick from now on.');
   option('town','Clover Seeds','Buy seeds in town',()=>goTo('seeds'))
  }
- return {approach,blockedMill,tapMill,products,bakedIcon,drawCrop,rotationFlag,bonus,collect,dressMill,attachMill,positionMill,refreshMill,millReady,millPanel,millStatus,gift,marketLink,fieldLinks,seedChoices,guide}
+ return {millArt,approach,blockedMill,tapMill,products,bakedIcon,drawCrop,rotationFlag,bonus,collect,dressMill,attachMill,positionMill,refreshMill,millReady,millPanel,millStatus,gift,marketLink,fieldLinks,seedChoices,guide}
 })();

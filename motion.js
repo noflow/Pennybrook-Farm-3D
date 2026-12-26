@@ -185,6 +185,7 @@ function stepThrough(dt){
   $('#hud').inert=false;$('#markers').hidden=false;
   if(m.id==='tools'&&m.homeTask?.tractor)machinery.showroom();
   if(m.id==='produce'&&m.homeTask?.ranch)ranch.market();
+  if(m.id==='produce'&&m.homeTask?.production)production.counter();
    if(m.id==='workshop'&&m.homeTask)toStation(m.homeTask);
   if(m.id==='home'&&m.homeTask)beginHomeTask(m.homeTask);
   if(m.homeTask?.job!=null)walkToJob(friendFarms[m.homeTask.job]);

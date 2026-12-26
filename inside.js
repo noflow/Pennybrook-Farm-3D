@@ -175,6 +175,7 @@ function insideShop(g,root,people,d){
  pot(g,-1.519,1.056,-1.404,.684);
  box(g,timber,1.225,1.252,-1.44,.617,.391,.528);
  box(g,ink,1.225,1.546,-1.467,.521,.207,.283);box(g,0xb8eab5,1.225,1.555,-1.317,.385,.132,.036);
+ if(d.id==='produce')production.display(g);
  block(0,-1.363,3.968,1.103);
  neighbour(root,people,d.keeper,0,-2.471,0,'keeper');
  const s=places.at(-1);s.z=-.316;s.h=1.366;s.r=1.74

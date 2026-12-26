@@ -74,7 +74,7 @@ function townPanel(){
  note('Pick a place to walk there. You’ve met '+Object.keys(farm.friends).length+' of 5 neighbours.');
  aquarium.link();
  ranch.link();
- for(const d of shops)option(d.icon,d.title,(farm.friends[d.keeper]?who(d.keeper)+'  ·  ':'')+({seeds:'Buy seeds',produce:'Sell produce, wool and fish',tools:'Tractors, boats, horses and tools'})[d.id],()=>goTo(d.id));
+ for(const d of shops)option(d.icon,d.title,(farm.friends[d.keeper]?who(d.keeper)+'  ·  ':'')+({seeds:'Buy seeds',produce:'Sell harvests, farm goods and fish',tools:'Tractors, boats, horses and tools'})[d.id],()=>goTo(d.id));
  boatLink();
  option('raceFlag','Pennybrook Derby','Race your horse in town',()=>goTo('derby'));
  friendsLink();friendFarmLink();
@@ -88,6 +88,7 @@ function bagPanel(){
  dialog('Farm bag','bag');
  option('atlas','Valley map','Walk to a place or find a neighbour',openValleyMap);
  option('sprout','Crop fields',(farm.beds.length+farm.machinery.long.length)+' plots  ·  '+(husbandry.gift()?'Free seed pack waiting':husbandry.millStatus()),fieldPanel);
+ option('cheese','Farm production',production.status(),production.open);
  option('barn','Farmstead',farm.machinery.parked?'Tractor parked  ·  Barn and pastures':'Sunny Barn, pastures and equipment shed',()=>machinery.visit('barn'));
  option('cow','My herd',ranch.space()+' · Care & nursery',()=>ranch.book());
  ranch.link();
@@ -140,10 +141,10 @@ function marketPanel(status=''){
  dialog('Harvest Market','basket');
  const bonus=3,total=value()+countGoods()*bonus;
  note(counterName(3)+'  ·  '+farm.coins+' coins'+(status?'  ·  '+status:''));
+ husbandry.marketLink();
  ranch.link();
  counterLink(3);
  if(aquarium.ready().length)aquarium.link();
- husbandry.marketLink();
  function sell(i){
   const amount=i<0?value()+countGoods()*bonus:seeds[i].price+bonus;
   if(!amount||(i>=0&&!farm.goods[i]))return;
@@ -151,7 +152,7 @@ function marketPanel(status=''){
   else farm.goods[i]--;
   farm.coins+=amount;saveFarm();marketPanel('Earned '+amount+' coins')
  }
- option('coin',total?'Sell all  ·  '+total+' coins':'Your basket is empty',total?items():'Bring crops, fruit, milk, eggs, wool or fish.',()=>sell(-1),!total);
+ option('coin',total?'Sell all  ·  '+total+' coins':'Your basket is empty',total?items():'Bring crops, farm goods, animal products or fish.',()=>sell(-1),!total);
  const stones=treasures.reduce((n,k)=>n+owned(k),0);
  option('diamond','Mineral counter',stones?stones+' to sell  ·  Kept separate from your harvest':'Buyers for gemstones, silver and platinum',()=>mineralCounter());
  for(const id of produce){

@@ -1,0 +1,92 @@
+/* Farm production at the windmill */
+#panel.prodBook{width:min(94vw,492px)}
+.prodBook #content{gap:11px}
+.prodIntro,.prodMessage,.prodFlow,.prodRecipe,.prodLine,.prodStepper{display:flex;align-items:center;gap:10px;border-radius:15px;line-height:1.25}
+.prodIntro{justify-content:space-between;background:#e8efdc;color:#194f43;font-size:.92rem;padding:9px 12px}
+.prodIntro span{font-size:.84rem}
+.prodMessage{background:#d4f2d7;border:1px solid #84c18f;padding:10px 13px;font-size:.88rem;color:#185744}
+.prodGrid,.prodOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.prodBook p{margin:0}
+.prodStation,.prodPick,.prodLine,.prodRecipe,.prodFlow,.prodBack{border:1.5px solid #daba7e;background:#fffdf6;box-shadow:0 2px #c08b514d}
+.prodStation{min-width:0;height:auto;flex-direction:column;align-items:stretch;padding:5px 5px 9px;gap:4px;justify-content:flex-start}
+.prodPic{display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,color-mix(in srgb,var(--tint),white 50%),var(--tint));background-color:var(--tint);position:relative;border-radius:12px;height:clamp(60px,9.6dvh,84px);overflow:hidden}
+.prodPic .prodMachine,.prodPic .grainMill{height:96%;width:auto}
+.prodPic>.ico{position:absolute;right:4px;bottom:4px;background:#fff9e3;border-radius:50%;width:33px;height:33px;padding:3px;box-shadow:0 2px #83562342}
+.prodTown .prodPic>.ico{position:static;background:transparent;box-shadow:none;width:60px;height:60px}
+.prodStation strong{margin-top:3px;font-size:.99rem}
+.prodStation span{color:#745032;font-weight:700;font-size:.82rem;line-height:1.1;margin-bottom:auto}
+.prodStation b{align-self:center;font-size:.81rem;margin-top:3px;border-radius:15px;padding:4px 11px;background:#f5e8d1;color:#704922}
+.prodStation.stocked b,.prodTown b{background:#d6f3de;color:#0f5949}
+.prodStation.working b{background:#e2e8ff;color:#374988}
+.prodStation.finished{border-color:#d39320;background:#fff5d7}
+.prodStation.finished b{background:#ffd459;color:#593809}
+.prodRecipe{padding:8px 14px 8px 8px;gap:14px;background:linear-gradient(100deg,var(--tint),#fffdf3 92%)}
+.prodRecipe svg{width:28%;max-width:108px;flex:none}
+.prodRecipe strong{font-size:1.2rem;line-height:1.05}
+.prodRecipe p{margin:.3em 0}
+.prodRecipe b,.prodFlow small,.prodLine small,.prodPick small{color:#1b614e}
+.prodRecipe b{font-size:.9rem}
+.prodFlow{justify-content:space-evenly;padding:11px 7px;font-size:.94rem;gap:6px}
+.prodFlow .ico,.prodLine .ico{width:33px;height:33px}
+.prodFlow .ico:nth-child(3){width:18px;color:#b47d3b}
+.prodStepper{justify-content:center;gap:20px;padding:4px 0}
+.prodStepper button,.prodBack{height:auto;min-height:44px;padding:7px 12px;border:1px solid #c98e48;background:linear-gradient(#fffcf1,#ffeabb);box-shadow:0 2px #b68245;color:#663713}
+.prodStepper button{width:48px;height:48px;font-size:1.5rem}
+.prodStepper div{text-align:center;min-width:44%}
+.prodStepper strong{font-size:1.14rem}
+.prodStepper small{font-size:.85rem;color:#1b614e}
+.prodOptions{gap:8px}
+.prodPick{height:auto;min-width:0;min-height:57px;display:grid;grid-template-columns:auto 1fr auto;font-size:.88rem;text-align:left;padding:7px;gap:5px;border-radius:12px}
+.prodPick .ico{width:29px;height:29px}
+.prodPick.stocked{border-color:#6cb18d;background:#eaf9e8}
+.prodPick small{font-size:.78rem}
+.prodPick b{color:#75411a;font-size:.86rem}
+.prodLine{padding:8px;gap:8px}
+.prodLine span{flex:1;line-height:1.2}
+.prodLine .prodBack{font-size:.86rem;padding:7px 9px;min-width:48px;border-radius:12px}
+.prodBook .grainBtn{padding:10px;min-height:48px}
+.prodBook .grainProgress{padding:4px 0}
+.prodBook .grainProgress b{white-space:nowrap}
+.prodBook .grainProgress span{line-height:1.2}
+@media(max-width:411px){
+ .prodGrid{gap:8px}
+ .prodStation strong{font-size:.9rem}
+ .prodStation span{font-size:.77rem}
+ .prodFlow{font-size:.83rem;gap:4px}
+ .prodPick{font-size:.82rem;grid-template-columns:auto 1fr;position:relative;padding:6px}
+ .prodPick b{font-size:.7rem;position:absolute;bottom:2px;left:4px;border-radius:6px;padding:1px 3px;background:#ffe4a6}
+ .prodPick .ico{align-self:start;width:25px;height:25px}
+ .prodPick small{font-size:.74rem}
+ .prodLine{font-size:.87rem;gap:5px}
+ .prodLine .prodBack{padding:6px}
+}
+@media(max-width:354px){
+ .prodGrid{gap:7px}
+ .prodStation strong{font-size:.84rem}
+ .prodStation span,.prodStation b{font-size:.71rem}
+ .prodPic>.ico{width:25px;height:25px}
+ .prodFlow .ico,.prodLine .ico{width:26px;height:26px}
+ .prodFlow .ico:nth-child(3){width:13px}
+ .prodIntro{font-size:.86rem;padding:9px}
+ .prodIntro span{font-size:.76rem}
+ .prodRecipe{gap:10px}
+ .prodPick{font-size:.77rem}
+ .prodPick .ico{width:22px;height:22px}
+}
+@media(min-width:700px) and (max-height:650px){
+ #panel.prodBook{width:min(92vw,635px)}
+ .prodGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .prodPic{height:49px}
+ .prodStation{gap:2px;padding-bottom:5px}
+ .prodRecipe svg{max-width:74px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .prodRecipe .pressPart,.working .pressPart{animation:pressCheese 2.6s ease-in-out infinite alternate}
+ .prodRecipe .dashPart,.working .dashPart{animation:churnMilk .84s ease-in-out infinite alternate}
+ .prodRecipe .spinPart,.working .spinPart{transform-origin:49px 49px;animation:spinYarn 4s linear infinite}
+ .prodRecipe .steamPart,.working .steamPart{animation:jamSteam 2s ease-out infinite}
+}
+@keyframes pressCheese{0%,18%{transform:translateY(-4px)}85%,100%{transform:translateY(5px)}}
+@keyframes churnMilk{to{transform:translateY(18px)}}
+@keyframes spinYarn{to{transform:rotate(360deg)}}
+@keyframes jamSteam{from{transform:translateY(7px);opacity:0}35%{opacity:1}to{transform:translateY(-8px);opacity:0}}

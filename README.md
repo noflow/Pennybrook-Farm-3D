@@ -39,7 +39,7 @@ Open **Backpack → Neighbours** or use the town guide. Tap a portrait to see th
 | Shop | What to do |
 | --- | --- |
 | Clover Seeds | Buy carrot, tomato, corn and wheat seeds year-round, plus two seasonal varieties. Hazel gives you a carrot seed if you run out of both seeds and money. |
-| Harvest Market | Visit Rosie to sell individual items or a whole basket. She buys vegetables, fruit, eggs, milk, wool, fish, shells and pearls. |
+| Harvest Market | Visit Rosie to sell individual items or a whole basket. She buys vegetables, fruit, eggs, milk, wool, fish, shells, pearls and finished farm goods. |
 | Copper Tools | Buy the Rowan tractor and six separate attachments. Choose a horse for 90 coins or a fishing boat for 150. Buy boots to run faster and jump higher. Upgrade your watering can to eight pours, then add automatic irrigation. |
 
 ## Horses and stables
@@ -134,6 +134,26 @@ Tap **Backpack → Crop fields** or a **+** on a plot. Claim the free seed pack 
 - **Rotate crops.** Harvest three different plant families in a row on the same plot. Try carrot, peas, then wheat. The seed picker marks bonus options with **+1**. A green flag marks the planted crop. The third harvest gives one extra item and starts a fresh cycle. Repeating a family still gives the usual crop. Neighbours can pick the bonus too. Picking it yourself after a meal can yield three items.
 - **Process a harvest.** Select **Windmill** in Crop fields or Map → Places. Bring harvested wheat or sunflowers in your bag. Grind wheat into flour or press sunflowers into oil. Choose up to three of one crop per batch. Sleep, then return to collect your order. It stays at the mill until you pick it up, even if you move the building. Collect six items in total to unlock batches of up to six.
 - **Bake or sell.** Rosie pays 32 coins per flour and 48 per sunflower oil. Try a country loaf with flour, honey rolls with flour and honey, or crispy potatoes with potato and sunflower oil. Store ingredients in your pantry to keep them out of **Sell all**.
+
+## Farm production
+
+Open **Farm bag → Farm production** to walk to the windmill. The five stations are available from the start and can all run on the same night. Tap a station, pick a recipe and use **+** or **−** to choose your batch. The recipe shows the exact ingredients and the total sale price before you start.
+
+| Station | Ingredients for one item | Finished item | Coins in town |
+|---|---|---|---:|
+| Cheese press | 2 milk | Cheese | 68 |
+| Butter churn | 1 milk | Butter | 32 |
+| Grain mill | 1 wheat | Flour | 32 |
+| Grain mill | 1 sunflower | Sunflower oil | 48 |
+| Preserves kettle | 1 apple, pear, peach, plum, cherry or orange | A jar of that fruit's preserves | 28–31 |
+| Preserves kettle | 1 strawberry | Strawberry preserves | 45 |
+| Preserves kettle | 1 wild berry | Wild berry preserves | 26 |
+| Spinning wheel | 1 wool | Yarn | 38 |
+
+- Bring ingredients in your bag. The press and churn accept cow, Jersey and goat milk. All milk and wool grades work. Regular milk or wool goes first, followed by the least expensive alternatives. Your pantry stays untouched.
+- Each station handles one recipe per night, up to three items. Collect six items from a station to raise its batch size to six. Flour and sunflower oil share the grain mill and its existing upgrades.
+- Sleep and return to the windmill. Tap a ready station or **Collect all**. Completed batches wait until you pick them up.
+- Choose **Walk to Harvest Market** to visit the counter in town. **Farm goods** lets you sell one item, a whole stack or only finished goods. This includes flour and sunflower oil. The main counter's **Sell all** still sells your whole harvest basket.
 
 ## Tractors and Broad Acres
 
