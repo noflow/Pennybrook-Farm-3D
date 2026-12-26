@@ -141,10 +141,10 @@ function fieldPanel(message='',selected=null){
  content.append(map);show(current);
  if(message)note(message);
  machinery.fieldLink();
- note(farm.coins+' coins  ·  '+plots.length+' of '+fields.length*6+' garden plots'+(farm.machinery.long.length?'  ·  '+farm.machinery.long.length+' more at Broad Acres':''));
+ note(farm.coins+' coins  ·  '+plots.length+' of '+fields.length*6+' garden plots  ·  '+(machinery.plotCount()-plots.length)+' more at Broad Acres');
  if(n<fields.length){
   const {name,price}=fields[n];
-  option('coin','Add 6 plots  ·  '+price+' coins',name+(farm.coins<price?'  ·  Save '+(price-farm.coins)+' more coins':''),()=>{
+  option('coin','Add 6 plots  ·  '+price+' coins',name+'  ·  18 plots in Broad Acres'+(farm.coins<price?'  ·  Save '+(price-farm.coins)+' more coins':''),()=>{
    if(farm.coins<price||farm.beds.length!==6*n)return;
    farm.coins-=price;farm.beds.push(...Array(6).fill(null));
    addPlots();gardenShade();saveFarm();fieldPanel(name+' is ready. Choose any + to plant.',n)

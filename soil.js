@@ -1,12 +1,12 @@
 'use strict';
-// Stable plot numbers are shared with Broad Acres, including plots 25–48.
+// Each strip shares its permanent plot IDs with Broad Acres.
 const soilCare=(()=>{
  const data=farm.soil??={plots:{},compost:2,manure:0,fertilizer:0,swept:0,batch:null,gold:0};
  const names=['Regular','Silver','Gold'],prices=[0,4,9];
  const graded=(id,g)=>names[g]+' '+seeds[id].name;
  const artwork=(id,g)=>g?'soilGrade'+id+'_'+g:seeds[id].icon;
- const bed=i=>i<24?farm.beds[i]:farm.machinery.long[i-24];
- const groups=()=>machinery.sections.filter(f=>!f.hay&&bed(f.first)!==undefined);
+ const bed=i=>machinery.plantAt(i);
+ const groups=()=>machinery.ownedFields();
  const allIds=()=>groups().flatMap(f=>f.ids);
  const state=i=>data.plots[i]??={n:50,weed:false};
  const tier=i=>state(i).n>=85?2:state(i).n>=60?1:0;
@@ -143,7 +143,7 @@ const soilCare=(()=>{
    if(room?.id!=='seeds')return openSeeds();
    dialog('Fertilizer','fertilizer','farmBook soilBook');
    note('One portion adds 40 nutrients to a plot. Use it before harvest, by hand or with the spreader.');
-   for(const n of [1,6,12])option('fertilizer',n+(n===1?' portion':' portions')+' · '+n*3+' coins',farm.coins+' coins in your bag',()=>{
+   for(const n of [...new Set([1,6,12,24,...groups().map(f=>f.count)])].sort((a,b)=>a-b))option('fertilizer',n+(n===1?' portion':' portions')+' · '+n*3+' coins',farm.coins+' coins in your bag',()=>{
     if(room?.id!=='seeds'||farm.coins<n*3)return;
     commit(()=>{farm.coins-=n*3;data.fertilizer+=n},()=>supplyPanel('Bought '+n+' fertilizer · '+data.fertilizer+' in store',bulk))
    },farm.coins<n*3);
@@ -184,7 +184,7 @@ const soilCare=(()=>{
  }
  function meter(n){return '<i class="scBar"><i style="width:'+n+'%"></i></i>'}
  const flag=i=>weeds(i)?'Weeds':names[grade(i)];
- function book(f=groups()[0],msg=''){
+ function book(f=groups()[0],msg='',lane=0){
   dialog('Soil health','earth','farmBook soilBook');
   const fs=groups(),ids=f.ids,av=Math.round(ids.reduce((n,i)=>n+state(i).n,0)/ids.length);
   const row=elm(content,'div','scHead',icon('earth')+'<div><strong>'+f.name+'</strong><small>Average nutrients · '+av+'/100</small>'+meter(av)+'</div>');
@@ -195,8 +195,10 @@ const soilCare=(()=>{
   }
   if(msg)hint(msg);
   elm(content,'div','scStocks',icon('compost')+'<strong>'+data.compost+' compost</strong>'+icon('fertilizer')+'<strong>'+data.fertilizer+' fertilizer</strong>');
+  const passes=elm(content,'div','scTabs scPasses','');
+  for(let l=0;l<f.passes;l++)btn(passes,l===lane?'chosen':'','Pass '+(l+1),()=>book(f,'',l)).setAttribute('aria-pressed',String(l===lane));
   const grid=elm(content,'div','scGrid','');
-  for(const i of [...ids].reverse()){
+  for(const i of ids.slice(lane*f.size,(lane+1)*f.size).reverse()){
    const b=bed(i),s=state(i),name=b?seeds[b.id].name:machinery.tilled(i)?'Plowed':'Empty';
    const tile=btn(grid,'scTile g'+grade(i)+(weeds(i)?' scWeeds':''),'<span><b>#'+(i+1)+'</b>'+icon(weeds(i)?'weed':b?artwork(b.id,grade(i)):'earth')+'</span><strong>'+name+'</strong><small>'+moisture(b)+' · '+s.n+'</small>'+meter(s.n)+'<em>'+flag(i)+'</em>',()=>inspect(i));
    tile.dataset.soil=i;tile.setAttribute('aria-label','Inspect plot '+(i+1)+', '+name+', '+moisture(b)+', '+s.n+' nutrients, '+flag(i))
@@ -212,7 +214,7 @@ const soilCare=(()=>{
   const s=state(i),b=bed(i),g=grade(i),f=fieldFor(i);
   const name=b?seeds[b.id].name:machinery.tilled(i)?'Plowed soil':'Empty soil';
   dialog('Plot '+(i+1),'earth','farmBook soilBook');
-  const back=()=>book(f),again=m=>{if(plotsAtHome(i))drawBed(i);machinery.soilChanged(i);inspect(i,seed,m)};
+  const back=()=>book(f,'',Math.floor(f.ids.indexOf(i)/f.size)),again=m=>{if(plotsAtHome(i))drawBed(i);machinery.soilChanged(i);inspect(i,seed,m)};
   elm(content,'div','scHead',icon(b?artwork(b.id,g):'earth')+'<div><strong>'+name+'</strong><small>'+f.name+' · '+moisture(b)+(b&&!ready(b)?' · '+b.age+'/'+seeds[b.id].days+' nights':'')+'</small></div>');
   if(msg)hint(msg);
   if(b&&!ready(b)){

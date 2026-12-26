@@ -103,8 +103,8 @@ const trading=(()=>{
   else note('No seeds or crops on hand. Visit Clover Seeds in '+seasons[seeds[id].season??id-3]+' to start a contract.')
  }
  const active=id=>farm.deliveries.active.find(t=>t.forward&&t.crop===id);
- const planted=id=>[...farm.beds,...farm.machinery.long].filter(b=>b&&b.id===id);
- const plotsOwned=()=>farm.beds.length+farm.machinery.long.length;
+ const planted=id=>machinery.allCrops().filter(b=>b&&b.id===id);
+ const plotsOwned=()=>machinery.plotCount();
  function supply(id){
   const crop=planted(id),bag=soilCare.count(id);
   const sum=bin=>soilCare.stacks(id).reduce((n,[,,k])=>n+(bin?.[k]||0),0);

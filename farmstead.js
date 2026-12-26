@@ -428,14 +428,18 @@ const farmstead=(()=>{
   for(const [id,mesh] of Object.entries(a.ranch.racks))mesh.visible=!!farm.machinery[id]&&(id!==farm.machinery.tool||farm.machinery.parked||a.tow||!!a.trip?.grain||!!a.unloading?.grain)
  }
  function site(p){
-  if(p.z> -21)return '';
+  if(p.z> -21||p.x>59)return '';
   if(p.x< -32.1)return p.x< -34?'silo':'';
   if(p.x< -17.9)return p.z< -40?'sheep':'cow';
   if(p.x>4.04)return 'shed';
   return p.x> -4.04?'hen':'barn'
  }
  function limit(p,x,z,driving,parking){
-  x=clamp(x,-49.8,56);z=clamp(z,-51.6,15);
+  x=clamp(x,-49.8,89);z=clamp(z,-51.6,52);
+  if(z< -26.85&&x>56){
+   if(p.z>=-26.85)return [x,-26.85];
+   x=56
+  }
   if(z>=-26.85)return [x,z];
   if(x< -32.1&&p.z>=-27.25)return [x,-26.85];
   if(driving){

@@ -66,7 +66,7 @@ function option(id,title,subtitle,call,disabled=false){
 function sleepPanel(forced=false){
  dialog(forced?'Bedtime!':'End the day?','moon');
  requiredSleep=forced;$('#close').hidden=forced;
- const thirsty=farm.beds.filter(dry).length+farm.machinery.long.filter(dry).length;
+ const thirsty=machinery.allCrops().filter(dry).length;
  note((forced?'It’s 10 PM. Time to rest. ':'')+(thirsty?thirsty+' dry '+(thirsty===1?'plot':'plots')+' right now. Only watered crops grow overnight.':'Watered crops grow one stage while you sleep.'));
  note('Tomorrow  ·  '+dateOf(farm.day+1)+'  ·  '+skies[forecast(farm.day+1)]);
  workers.bedtime(forced);

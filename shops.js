@@ -89,7 +89,7 @@ function seedPanel(i){
 function bagPanel(){
  dialog('Farm bag','bag');
  option('atlas','Valley map','Walk to a place or find a neighbour',openValleyMap);
- option('sprout','Crop fields',(farm.beds.length+farm.machinery.long.length)+' plots  ·  '+(husbandry.gift()?'Free seed pack waiting':husbandry.millStatus()),fieldPanel);
+ option('sprout','Crop fields',machinery.plotCount()+' plots  ·  '+(husbandry.gift()?'Free seed pack waiting':husbandry.millStatus()),fieldPanel);
  workers.link();
  soilCare.link();
  silos.marketLink();
@@ -130,8 +130,9 @@ function supplyPanel(status='',bulk=1){
  option('quotes','Crop prices & contracts',trading.headline(),()=>silos.board());
  soilCare.buyLink(bulk);
  if(plots.length>6||farm.machinery.tractor){
-  const next=bulk===1?6:bulk===6&&farm.machinery.long.length?12:1;
-  option('sprout','Buying '+({1:'one',6:'six',12:'twelve'})[bulk]+' at a time',next===1?'Tap for single seeds':'Tap for packs of '+next,()=>supplyPanel('',next))
+  const sizes=[...new Set([1,6,12,...machinery.ownedFields().map(f=>f.count)])].sort((a,b)=>a-b);
+  const next=sizes[(sizes.indexOf(bulk)+1)%sizes.length];
+  option('sprout','Buying '+bulk+' at a time',next===1?'Tap for single seeds':'Tap for packs of '+next,()=>supplyPanel('',next))
  }
  seeds.forEach((s,i)=>{
   if(!seedForSale(i))return;
@@ -186,7 +187,10 @@ function toolsPanel(status=''){
  if(farm.level<2)option('can',(farm.level?'Irrigation':'Large watering can')+'  ·  '+cost+' coins',farm.level?'Water all plots automatically, every day.':'Holds '+(craft.made.flask?10:8)+' pours per refill.',()=>{
   if(farm.coins<cost||farm.level===2)return;
   farm.coins-=cost;farm.level++;farm.water=capacity();
-  if(farm.level===2)plots.forEach((s,i)=>{if(dry(farm.beds[i]))farm.beds[i].wet=true;drawBed(i)});
+  if(farm.level===2){
+   for(const b of machinery.allCrops())if(dry(b))b.wet=true;
+   plots.forEach((s,i)=>drawBed(i))
+  }
   saveFarm();toolsPanel('Upgrade installed!')
  },farm.coins<cost);
  else note('Irrigation installed. All plots water themselves.');

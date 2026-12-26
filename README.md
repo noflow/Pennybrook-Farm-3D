@@ -148,7 +148,7 @@ Choose **Farms** on the valley map or open **Backpack → Neighbours → Farms**
 
 ## Soil health and compost
 
-Open **Farm bag → Soil health** or use **Inspect soil** in the seed picker. In Broad Acres, tap the field name and choose **Soil health**. Select a field, then a plot to check moisture, nutrients, crop quality and remaining watered nights. All 48 plots use the same rules. Your old harvests stay in your bag and every farm starts with two portions of compost.
+Open **Farm bag → Soil health** or use **Inspect soil** in the seed picker. In Broad Acres, tap the field name and choose **Soil health**. Select a field, pass and plot to check moisture, nutrients, crop quality and remaining watered nights. All plots use the same rules. Your old harvests stay in your bag and every farm starts with two portions of compost.
 
 | Nutrients without weeds | Crop grade | Market price per item | Harvest |
 |---|---|---|---|
@@ -204,16 +204,27 @@ Open **Farm bag → Farm production** to walk to the windmill. The five stations
 
 - Visit **Copper Tools → Tractors & attachments** in town. The Rowan tractor costs 180 coins. The plow costs 25, seed drill 45, harvester 75 and spreader 55. Each purchase stays with your farm.
 - Tap **Farm bag → Crop fields → Enter Broad Acres** or visit the **Fields** sign. Anyone can walk around. Tap the green field name to see your numbered fields, their crops and a map of every plot. Scroll down to buy land. The farm clock pauses here. **Farm** takes you back to the sign.
-- Tap a numbered sign or choose **Line up** on a field card to face down the rows. Select your field again at the end of a pass to turn around. The gold rails and arrows mark your working strip. On foot, choose **Walk here** to reach an entrance.
-- During a pass the small map at the top stays north-up. Gold marks the targets and green checks show completed plots. Stop and line up again if you missed a spot.
+- Each field starts three passes wide. One pass covers three plots across and two rows deep, or four rows on the long fields. Tap a numbered sign or choose **Line up** on a field card to face the first strip that needs your tool. On foot, choose **Walk here** to reach an entrance.
+- Follow the gold arrows. The map stays north-up, outlines your current strip and changes gold targets to green as you work. Turn at the end or tap **Next pass** (N) to line up for the return trip. If you missed plots, **Line up** takes you back for them. In the cab, drive forward after each turn. Outside with the default camera, alternate up and down.
 - Tap the camera beside **Farm** or press **C** to switch between **Follow**, **High** and **Near**. Follow looks down the rows and into the shed. High gives a wider overhead view. Near brings you closer to the action. Drag left or right on the scenery to rotate 360° around your farmer or tractor. Drag up or down to tilt, and pinch or use the mouse wheel to zoom. The stick, WASD and arrow keys move you in the direction you see on screen. You can look around during guided passes and parking without changing the route. Tap **Reset** or press **C** to return to Follow facing north.
 - Tap **Cab** or press **V** for a driver's view in any tractor or combine. Push up to drive, down to reverse and left or right to steer, or use WASD or the arrow keys. Drag to look around, pinch or scroll to zoom and tap **Centre** or press **C** to look ahead. Tap **Outside** or press **V** again to restore your previous view. Switching cameras during field work keeps the pass going.
 - Drive with the stick, tap the ground, or use WASD or the arrow keys. Tap **Walk** to hop down and **Drive** to get back in.
 - **Manual** is the default for crop fields. Choose a tool and tap the green button to lower it. Steer over the gold markers. The plow, seed drill, spreader and basic harvester trail behind the tractor. A combine cuts in front. Each plot saves as you work. The tool lifts when you finish, run out of supplies or drive away from the field. **Stop** lifts it early and keeps your progress.
-- Choose **Auto** for a guided pass. Switch between **Manual** and **Auto** at any time during crop work. The game remembers your choice. Hay meadows still use guided passes. Press F to switch, 1–3 for the basic crop or hay tools, 4 for the spreader, E or Space to start or stop, M for fields, H to get on or off, and Escape to stop or leave.
+- Choose **Auto** to drive each remaining strip and turn at the ends. Switch between **Manual** and **Auto** at any time during crop work. The game remembers your choice. Hay meadows still use guided passes. Press F to switch, 1–3 for the basic crop or hay tools, 4 for the spreader, E or Space to start or stop, M for fields, H to get on or off, and Escape to stop or leave.
 - Plow empty plots, load the drill with seeds from your bag, and plant up to three plots per row. One seed plants one plot. Only ripe crops get harvested. Rotation and meal bonuses still apply.
 - Choose **Spreader**, load compost or fertilizer and tap **Spread**. It uses one portion per eligible plot and skips ripe or rich plots. It parks in bay 8. You can still buy new land with the original three crop tools and irrigation.
-- Your original garden and the first four fields share crops. You can still plant, water and harvest by hand in the garden. Watered crops grow one stage when you sleep. With irrigation, the plow, seed drill and harvester, buy **Foxglove Flat** for 240 coins and **Sunset Ridge** for 360. They add 12 irrigated plots each in Broad Acres, for a maximum of 48. Clover Seeds offers packs of 12 once you own a long field.
+- The first pass of each garden field shares its six plots with the garden. Existing crops, furrows and soil stay in the first strip. Use **Water** in Broad Acres, hire a worker or rely on rain or irrigation. Watered crops grow one stage when you sleep.
+
+### Buying land
+
+Tap the green field name in Broad Acres and choose **Buy land**. Pick a field to see the new strip, plot total and coins left before you buy. You can also tap an orange flag on the field’s east edge. Each strip adds a pass for plowing, planting and harvesting.
+
+| Fields | Starting plots | Fourth pass | Fifth pass | Full size |
+| --- | ---: | ---: | ---: | ---: |
+| Home, Cottage, Meadow and West | 18 each | 90 coins | 150 coins | 30 each |
+| Foxglove Flat and Sunset Ridge | 36 each | 180 coins | 300 coins | 60 each |
+
+With a tractor, plow, seed drill, harvester and irrigation, you can open **Foxglove Flat** for 240 coins, then **Sunset Ridge** for 360. Fully expanding all six fields gives you 240 plots. At Clover Seeds, tap **Buying** to cycle through seed packs, including quantities that match your field sizes.
 
 ## Larger machines and trade-ins
 
@@ -294,7 +305,7 @@ The full daily wage comes out of your coins on the first successful task. Worker
 ## Expand the farm
 
 - Open **Backpack → Crop fields** or use the Fields sign. The closest garden field opens first. Switch fields with the numbered tabs. Each map matches the six plots on the ground. Blue edges mean the crop needs water, and gold means it is ripe. Tap a plot to walk to it and plant, check, water or harvest. Tap the field heading to walk to its entrance.
-- Start with six plots in Home field. Cottage, Meadow and West fields add six plots apiece for 45, 95 and 160 coins. All 24 plots work with irrigation. After your first expansion, Clover Seeds also sells packs of six at the usual per-seed price.
+- Start with six garden plots in Home field. Cottage, Meadow and West fields add six garden plots apiece for 45, 95 and 160 coins. Each opens an 18-plot field in Broad Acres, including those same six plots. Irrigation covers your entire farm.
 - Open **Backpack → Farm projects → Visit West Orchard** or follow the path between the fields to the arch. The first row costs 85 coins and includes an apple sapling. Add two more rows for 70 and 125 coins, for nine trees in all.
 - Tap an open mound or choose a spot at the gate. Apple, pear, peach, plum, cherry and orange saplings cost 18 coins each. Trees take four nights to mature. Pick two fruits per tree every other day, either by tapping the tree or using the gate.
 - **Farm projects** also offers free farmhouse colours and house and barn upgrades.

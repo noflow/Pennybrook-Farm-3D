@@ -26,11 +26,9 @@ const workers=(()=>{
  const hired=()=>keys.filter(roster);
  const paid=()=>keys.reduce((n,i)=>n+(shift(i)?.pay||0),0);
  const label=p=>p.job==='plant'?'Plant '+seeds[p.seed].name.toLowerCase():jobs[p.job][1];
- const fieldsOpen=()=>machinery.sections.filter(f=>!f.hay&&f.first<(f.first<24?farm.beds.length:24+farm.machinery.long.length));
+ const fieldsOpen=machinery.ownedFields;
  const fieldName=p=>p.job==='care'?'Whole herd':p.field===-1?'All fields':machinery.sections[p.field].name;
- const beds=k=>k<24?farm.beds:farm.machinery.long;
- const slot=k=>k<24?k:k-24;
- const bed=k=>beds(k)[slot(k)];
+ const {beds,slot,plantAt:bed}=machinery;
  const current=i=>shift(i)||roster(i);
  const due=i=>!shift(i)?.done&&!!current(i)?.job&&current(i).from<=farm.day;
  const nextPlan=i=>{const p=roster(i);return p?.job&&(p.repeat||p.from>farm.day)?p:null};
@@ -197,8 +195,10 @@ const workers=(()=>{
    if(farm.minutes>=1140)return {x:barnSite.x-.84,z:barnSite.z+3.58,face:pi};
    return {x:v?.anchor?.x??-1,z:Math.max(.54,(v?.anchor?.z??-1)+1.65),face:pi}
   }
-  const i=k<24?k%6:(k-24)%12;
-  if(a)return {x:a.fieldOf[k].x+(1-i%3)*2+.72,z:1.6-4.8*Math.floor(i/3)+.39,face:-2.08,y:.153};
+  if(a){
+   const {x,z}=a.cells[k].position;
+   return {x:x+.72,z:z+.39,face:-2.08,y:.153}
+  }
   if(k>=24)return null;
   return {x:plots[k].x+.67,z:plots[k].z+.23,face:-1.91,y:.146}
  }
