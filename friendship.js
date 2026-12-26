@@ -51,12 +51,18 @@ art.starClock='<path fill="#c5763e" d="M4 29V14a12 12 0 0 1 24 0v15Z"/><circle f
 function portraitArt(v){
  const color=c=>'#'+c.toString(16).padStart(6,'0');
  const skin=color(skins[v.skin]),hair=color(hairColors[v.hair]),hat=color(v.hat);
+ const glasses=v.name==='Hazel'||v.name==='Kit';
+ const cap=v.style?
+  '<ellipse cx="16" cy="5.7" rx="6" ry="4" fill="'+hair+'"/><path d="M5 11Q16 -2 27 11L26 13Q16 4 6 13Z" fill="'+hat+'"/><path d="M9 7Q1 0 4 10L9 8Q15 11 13 4Z" fill="'+hat+'"/><circle fill="#ffce6c" cx="8.4" cy="7" r="1.6"/>':
+  '<path d="M5 11C5 0 26-1 27 11Z" fill="'+hat+'"/><rect x="3" y="9" width="26" height="3.2" rx="1.8" fill="'+hat+'"/><path stroke="#fff1bc" stroke-width="1.6" d="M15 6l1 1 1-1"/>';
  return '<circle cx="16" cy="16" r="15.5" fill="#ffe4a6" stroke="none"/><path d="M6 31q1-10 10-10t10 10" fill="'+color(clothColors[v.shirt])+'" stroke-width="1"/>'+
- '<g stroke="#55301e" stroke-width="1.1" fill="'+hair+'">'+(v.style?'<circle cx="6" cy="22" r="4"/><circle cx="26" cy="22" r="4"/>':'')+
- '<rect x="5" y="6" width="22" height="17" rx="8"/><ellipse fill="'+skin+'" cx="16" cy="17" rx="10" ry="9"/><path d="M6 17V9h20v7q-5-2-6-5-3 4-14 6Z"/>'+
- '<path d="M6 10C6 0 25-2 26 10Z" fill="'+hat+'"/><rect x="3" y="9" width="26" height="3.6" rx="1.8" fill="'+hat+'"/>'+
- '<path d="M12 18v1m8-1v1" stroke-width="2"/><path d="M14 22q2 2 4 0" fill="none"/>'+
- '<path stroke="#ff9a83" stroke-width="2" d="M9 21h1m12 0h1"/><circle fill="#fff1af" cx="21" cy="6.5" r="2"/></g>'
+ '<path d="M10 27l6 2 6-2" stroke="'+hat+'" stroke-width="3"/>'+
+ '<g stroke="#513226" stroke-width=".9" fill="'+hair+'">'+(v.style?'<path d="M6 18q-5 5 0 6-3 3 1 4l2-6m17-4q5 5 0 6 3 3-1 4l-2-6"/>':'')+
+ '<rect x="5" y="6" width="22" height="17" rx="8"/><path d="M6 17q0-10 10-10t10 10c0 12-20 12-20 0Z" fill="'+skin+'"/><path d="M6 17V9h20v7q-4-1-6-5-1 4-6 3l1-1q-3 2-6 1Z"/>'+cap+
+ '<path d="M10 16q1-1 3-.6m6 0q2-.4 3 .6"/><path d="M12 18v1m8-1v1" stroke-width="2.35" stroke="#321e24"/><path stroke="#fff9dd" d="M11.7 17.8h.2m7.8 0h.2"/>'+
+ '<path d="M14 22q2 2 4 0" fill="none"/><path stroke="#ec7d62" stroke-width="1.5" d="M9 21h1m12 0h1"/>'+
+ (glasses?'<g fill="none" stroke="#432c23"><circle cx="11.8" cy="18.5" r="3.3"/><circle cx="20.2" cy="18.5" r="3.3"/><path d="M15 18h2"/></g>':'')+
+ (v.name==='Gus'?'<path d="M12 22q2-3 4-1 2-2 4 1l-4-.5Z"/>':'')+'</g>'
 }
 function keepsakeModel(p,type){
  const gold=0xffc34b,mint=0x388a86,red=0xeb7052;

@@ -108,21 +108,27 @@ function helpPanel(){
  option('compass','Return to the path','Walk again from the starting spot',()=>{closePanel();if(room)selectRoom(null);warp(farmX,5.65,pi,0);saveFarm()});
  note(canSave?'Your 3D farm saves automatically in this browser.':'Saving is unavailable in this browser session.')
 }
-function dressPanel(){
- dismount();hero.animate(0,clock,0,false);
+function dressPanel(turn=0){
+ if(!Number.isInteger(turn))turn=0;
+ dismount();
  dialog('My farmer','hat','wardrobe');
- const thumb=document.createElement('canvas');thumb.width=144;thumb.height=164;thumb.className='portrait';content.append(thumb);
+ const thumb=document.createElement('canvas');thumb.width=304;thumb.height=348;thumb.className='portrait';
+ const photo=document.createElement('div');photo.className='lookPreview';content.append(photo);
+ const rotate=()=>{turn=(turn+1)%4;previewLook(thumb,false,-.22-turn*pi*.5)};
+ const spin=document.createElement('button');spin.className='lookTurn';spin.type='button';spin.textContent='↻ Turn';spin.onclick=rotate;
+ thumb.onclick=rotate;thumb.setAttribute('aria-label','Preview of your farmer');
+ photo.append(thumb,spin);
  const rows=document.createElement('div');content.append(rows);
- for(let [prop,title,colors] of [['skin','Skin',skins],['hair','Hair',hairColors],['shirt','Shirt',clothColors],['style','Style',['Short','Braids']]]){
+ for(let [prop,title,colors] of [['skin','Skin',skins],['hair','Hair',hairColors],['shirt','Shirt',clothColors],['style','Style',['Short','Braids','Curls']]]){
   let el=document.createElement('div');el.className='swatches';el.innerHTML='<b>'+title+'</b>';rows.append(el);
   colors.forEach((c,i)=>{
    let b=document.createElement('button');el.append(b);
    if(typeof c==='number')b.style.background='#'+c.toString(16).padStart(6,'0');else b.innerText=c;
-   b.setAttribute('aria-label',title+' '+(i+1));b.setAttribute('aria-pressed',farm.look[prop]===i);
-   b.onclick=()=>{farm.look[prop]=i;changeLook();saveFarm();dressPanel()}
+   b.setAttribute('aria-label',typeof c==='string'?c:title+' '+(i+1));b.setAttribute('aria-pressed',farm.look[prop]===i);
+   b.onclick=()=>{farm.look[prop]=i;changeLook();saveFarm();dressPanel(turn)}
   })
  }
- previewLook(thumb);
+ previewLook(thumb,false,-.22-turn*pi*.5);
  option('sprout','Back to the farm','',closePanel)
 }
 function formatTime(){

@@ -50,24 +50,54 @@ function flowerBeds(){
  bake(bed,false,foliage)
 }
 function dressTree(p,pine){
+ const wild=brushSeed((p.position.x*7919+p.position.z*10753)|0);
+ // Flared roots and a few vertical furrows break up the smooth trunks.
+ for(let j=0;j<6;j++){
+  const a=j*tau/6,dx=Math.cos(a),dz=Math.sin(a);
+  rod(p,j%2?0x77432e:0x925b3a,[dx*.46,.027,dz*.46],[dx*.186,.51,dz*.186],.087,5,.052);
+  rod(p,j%2?0x683927:0xa46a40,[dx*.263,.32,dz*.263],[dx*.171,1.68,dz*.171],.024,4,.01)
+ }
+ const tips=[],colors=[],faces=[];
+ function spray(a,r,y,w,l,c,fall){
+  const u=Math.cos(a),v=Math.sin(a),x=u*r,z=v*r;
+  const b=tips.length/3,color=new T.Color(c);
+  tips.push(x,y,z,x+u*l*.47+v*w,y-fall*.39,z+v*l*.47-u*w,x+u*l,y-fall,z+v*l,
+   x+u*l*.47-v*w,y-fall*.39,z+v*l*.47+u*w,x+u*l*.49,y-fall*.37+w*.48,z+v*l*.49);
+  for(const k of [.65,.96,1.15,.97,1.08])colors.push(color.r*k,color.g*k,color.b*k);
+  for(let i=0;i<4;i++)faces.push(b+i,b+4,b+(i+1)%4)
+ }
+
  if(pine){
   for(let k=0;k<3;k++)for(let j=0;j<13;j++){
-   const a=j*tau/13+.26*k,r=.971-.148*k,y=.808+.936*k+fleck()*.192;
-   const branch=gem(p,[0x33844f,0x4da55b,0x77b94b][k],Math.cos(a)*r,y,Math.sin(a)*r,.531,.792,.451);
-   branch.rotation.order='YXZ';branch.rotation.y=-a;branch.rotation.z=.374
+   const a=j*tau/13+.26*k,r=1.029-.157*k,y=.917+.939*k+fleck()*.192;
+   const shade=[0x296e54,0x398a59,0x65ab54][k];
+   const branch=gem(p,shade,Math.cos(a)*r,y,Math.sin(a)*r,.846,.452,.61);
+   branch.rotation.order='YXZ';branch.rotation.y=-a;branch.rotation.z=-.785;
+   for(let i=-1;i<=1;i++){
+    const tilt=a+i*.115;
+    spray(tilt,r-.378,y+.334,.186,.74+wild()*.18,i?shade:[0x44895d,0x549f59,0x82bd5b][k],.56+wild()*.266);
+    spray(tilt+.104,r-.697,y+1.051,.202,.66+wild()*.088,shade,.51+wild()*.264)
+   }
   }
  }else{
   for(let k=0;k<3;k++)for(let j=0;j<13;j++){
    const a=(j+fleck()*.67)*tau/13+k*1.11,r=[1.281,1.102,.65][k]+fleck()*.336;
    const h=2.189+k*.891+fleck()*.85;
    const color=[[0x398752,0x449c4f],[0x6ebc53,0x539e39],[0x88c33d,0xa5d641]][k][j%2];
-   gem(p,color,Math.cos(a)*r,h,Math.sin(a)*r,.91,.815,.87,1);
+   const branch=gem(p,color,Math.cos(a)*r,h,Math.sin(a)*r,.93,.61+wild()*.36,1.078,1);
+   branch.rotation.order='YXZ';branch.rotation.y=-a;branch.rotation.z=wild()*.6-.3;
+   for(let l=0;l<7;l++){
+    const t=a+(wild()-.5)*.78;
+    spray(t,r+.11,h+.348*(wild()-.26),.074+wild()*.09,.289+wild()*.239,l%2?color:[0x6eae45,0x8fc749,0xbbdb52][k],.292*wild()-.16)
+   }
    for(let f of [fleck()*.31-.155]){
     let l=gem(p,j%2?0xadd848:0x87cc47,Math.cos(a+f)*(r+.398),h+.097,Math.sin(a+f)*(r+.398),.094,.231,.169);
     l.rotation.order='YXZ';l.rotation.y=-a;l.rotation.x=f*6
    }
   }
  }
+ if(pine)for(let i=1;i<tips.length;i+=3)tips[i]=1.06+.85*(tips[i]-.55);
+ shape(p,geometry(tips,faces,colors),white,0,0,0);
  for(let j=0;j<7;j++)tuft(p,.402*Math.cos(j),.014,.402*Math.sin(j),.39)
 }
 function apple(p,c,x,y,z){

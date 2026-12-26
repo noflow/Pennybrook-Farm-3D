@@ -36,7 +36,7 @@ function tileSurface(){
  return map
 }
 const paintMap=tileSurface(),surface={
- season:{value:0},wetSky:{value:0},grain:{value:paintMap},contactMap:{value:null},area:{value:new T.Vector4()},dusk:{value:0},inside:{value:0},time:{value:0}
+ windClock:{value:0},walker:{value:new T.Vector4()},season:{value:0},wetSky:{value:0},grain:{value:paintMap},contactMap:{value:null},area:{value:new T.Vector4()},dusk:{value:0},inside:{value:0},time:{value:0}
 };
 const areas=new Map();
 function selectSurface(id,objects,preview=false){
@@ -104,10 +104,12 @@ function paintMaterial(m,kind){
   Object.assign(shader.uniforms,surface);
   if(kind==='backdrop')shader.uniforms.focusPoint=backdropFocus;
   shader.vertexShader='varying vec3 worldP; varying vec3 localP;\n'+shader.vertexShader.replace('#include <project_vertex>',
+  (kind==='grass'?'transformed.x+=transformed.y*(.154*sin(position.x*1.155+position.z*1.41+windClock*1.78)+.093*sin(3.2*windClock+position.z));':'')+
   'localP=transformed;worldP=(modelMatrix*vec4(transformed,1.)).xyz;\n#include <project_vertex>');
+  if(kind==='grass')shader.vertexShader='uniform float windClock;\n'+shader.vertexShader;
   shader.fragmentShader=[
    'varying vec3 worldP;varying vec3 localP;',
-   'uniform sampler2D grain,contactMap; uniform vec4 area;uniform float dusk,inside,time,season,wetSky;',
+   'uniform sampler2D grain,contactMap; uniform vec4 area,walker;uniform float dusk,inside,time,season,wetSky;',
    kind==='backdrop'?'uniform vec3 focusPoint;':'',
    shader.fragmentShader
   ].join('\n').replace('#include <opaque_fragment>',[
@@ -135,11 +137,24 @@ function paintMaterial(m,kind){
    'float strength=inside>.5?.59:.71;',
    'float contact=groundLight.x*low*strength*mix(.33,1.,level);',
    kind==='lawn'?
-   'vec3 pat=texture2D(grain,base*.139).rgb;float m=texture2D(grain,base*.062+.61).r;col*=vec3(.77,.968,.97)*(.97+(pat.r-.5)*.63+(m-.5)*.54-.32*pat.g+.14*pat.b);':
+   `
+    vec3 pat=texture2D(grain,base*.139).rgb;
+    float m=texture2D(grain,base*.052+.61).r;
+    float blades=texture2D(grain,base*vec2(.48,.31)).g;
+    col*=mix(vec3(.68,.886,.89),vec3(.93,1.04,.82),smoothstep(.36,.63,m));
+    col*=.97+(pat.r-.5)*.53+(m-.5)*.51-.28*pat.g+.134*pat.b-.204*blades;
+   `: 
    'vec2 uv=mix(vec2(localP.x+localP.z,localP.y*2.35),localP.xz,level);vec3 pat=texture2D(grain,uv*.238).rgb;float rough=mix(.156,.39,low*level);col*=1.+(pat.r-.51)*rough+pat.b*.12*low*level;',
-   (kind==='lawn'||kind==='foliage'||kind==='backdrop')?[
+   (kind==='lawn'||kind==='foliage'||kind==='grass'||kind==='backdrop')?[
     'float leaf=smoothstep(.005,.088,diffuseColor.g-diffuseColor.r*.64);',
     'float warm=.5+.5*sin(worldP.x*.57+worldP.z*.753+worldP.y*.524);',
+    kind==='foliage'?`
+      vec3 dapples=texture2D(grain,(localP.xz+vec2(.47,.91)*localP.y)*.44).rgb*.55+pat*.45;
+      float crown=smoothstep(.24,2.1,worldP.y)*leaf;
+      float glaze=clamp(.62+wn.y*.32+(dapples.r-.5)*1.6,0.,1.);
+      col*=mix(vec3(1.),mix(vec3(.41,.58,.77),vec3(1.22,1.08,.92),glaze),crown);
+      col+=diffuseColor.rgb*crown*smoothstep(.59,.73,dapples.r)*(.22+.18*level)*(1.-dusk);
+    `:'',
     'if(season==1.) col*=mix(vec3(1.),vec3(.87,.93,.87),leaf);',
     'if(season==2.) col=mix(col,col.g*mix(vec3(1.32,.78,.157),vec3(1.74,.313,.062),warm),leaf*.93);',
     'if(season==3.){float snow=leaf*smoothstep(-.08,.53,wn.y);col=mix(col,col.g*vec3(.47,.89,.95),leaf*.64);',
@@ -152,8 +167,31 @@ function paintMaterial(m,kind){
     'col*=mix(vec3(.76,.87,.99),vec3(1.11,1.04,.93),sunlit);',
     'col+=vec3(.062,.072,.029)*sunlit*sunlit*level*(1.-dusk)*(1.-wetSky);'
    ].join('\n'):'',
+   // Keep the sun map cached. The farmer's soft projected shadow follows
+   // the walking surface and fades while airborne or in overcast weather.
+   kind==='lawn'||kind==='finish'||kind==='grass'?`
+    vec2 rel=base-walker.xz;
+    if(walker.w>.0 && dot(rel,rel)<6.76 && abs(worldP.y-walker.y)<.15 && inside<.5){
+     float along=dot(rel,vec2(.94,-.342));
+     float across=dot(rel,vec2(.342,.94));
+     float body=1.-smoothstep(.17,.43,length(vec2(across,along-clamp(along,.15,1.61))));
+     float hat=1.-smoothstep(.33,.61,length(vec2(across,(along-2.05)*1.13)));
+     col*=vec3(1.)-vec3(.48,.404,.25)*max(body,hat)*walker.w*level*(1.-dusk);
+    }
+   `:'',
    'col*=vec3(1.-contact,1.-contact*.92,1.-contact*.74);',
-   'col+=vec3(1.,.79,.43)*rim*rim*rim*(.041+.088*max(0.,wn.y))*(1.-.82*dusk);',
+   kind==='grass'?'col*=mix(vec3(.93,1.03,.86),vec3(1.62,1.48,1.28),smoothstep(.015,.126,worldP.y));':'',
+   kind==='finish'?`
+    // Horizontal fibres and water-darkened grain in timber and packed earth.
+    float timberMask=smoothstep(.05,.18,diffuseColor.r-diffuseColor.g)*step(diffuseColor.b,diffuseColor.g*.62);
+    vec2 boardUV=mix(vec2(localP.x+localP.z,localP.y),localP.xz,level);
+    float grainLine=texture2D(grain,boardUV*vec2(.101,.915)+pat.r*.036).r;
+    float board=timberMask*(1.-smoothstep(.55,.93,level)*.78*low);
+    col*=1.+(grainLine-.5)*board*.43;
+    col*=1.-.106*wetSky*(1.-inside)*timberMask*level;
+   `:'',
+   'col*=mix(vec3(.78,.84,.92),vec3(1.),smoothstep(-.79,.21,wn.y));',
+   'col+=vec3(1.,.79,.43)*rim*rim*rim*(.045+.103*max(0.,wn.y))*(1.-.82*dusk);',
    'col+=dusk*(rim*rim*vec3(.045,.084,.14)+.036*diffuseColor.rgb)*(1.-level);',
    'col+=lit*(diffuseColor.rgb*vec3(1.,.64,.25)*.78+vec3(.112,.05,.009));',
    'outgoingLight=col;',
@@ -162,6 +200,24 @@ function paintMaterial(m,kind){
  };
  return m
 }
+// A softer fill for skin, fabric and fur. This material also serves
+// the farmer preview, which has its own lights and no landscape.
+const figurePaint=new T.MeshLambertMaterial({vertexColors:true});
+figurePaint.customProgramCacheKey=()=> 'figure';
+figurePaint.onBeforeCompile=shader=>{
+ shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+  vec3 facing=normalize(vViewPosition);
+  float bevel=1.-clamp(dot(normal,facing),0.,1.);
+  vec3 worldN=inverseTransformDirection(normal,viewMatrix);
+  float glow=smoothstep(-.39,.92,worldN.y);
+  vec3 light=outgoingLight;
+  // Soft sky fill on curved silhouettes, warm ground bounce under chins.
+  light*=mix(vec3(.81,.74,.79),vec3(1.035,1.026,1.028),smoothstep(-1.,.16,worldN.y));
+  light+=vec3(.118,.091,.065)*(glow+.28)*bevel*bevel*sqrt(max(light,vec3(.0)));
+  outgoingLight=light+diffuseColor.rgb*vec3(.064,.047,.048);
+  #include <opaque_fragment>
+ `)
+};
 paintMaterial(solid,'finish');
 const foliage=paintMaterial(new T.MeshLambertMaterial({vertexColors:true}),'foliage');
 const backdrop=paintMaterial(new T.MeshLambertMaterial({vertexColors:true,transparent:true}),'backdrop');

@@ -4,6 +4,14 @@
 
 A third-person farm for touch screens and desktop browsers. Start with six garden plots, a small watering can, a few seed packets and Biscuit the puppy. Tap the portrait in the top left to design your farmer. The bar under the water count shows how much is left in your can.
 
+## Character and landscape art
+
+![The farmer with Pip, Hazel, Finn, Rosie, Gus and Biscuit in a posed render on the farm](pennybrook-neighbours.webp)
+
+Tap the farmer portrait in the top left. Choose Short, Braids or Curls, then tap **Turn** to see the outfit from every side. Your appearance saves with your farm.
+
+The farmer, neighbours and seasonal workers share an articulated 3D model with individually coloured eyes, shaped cheeks, layered hair and stitched work clothes. Biscuit’s ears move as he runs. Grass along the trails bends in the breeze, branches catch the light and the unpurchased fields change colour with the seasons. New detail uses a separate random sequence to keep existing woodland locations intact.
+
 ## Getting around
 
 - Tap the ground to walk, or steer with the left stick. The boot toggles running. Touch the arrow to jump, including while you move.

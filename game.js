@@ -22,14 +22,15 @@ function changeLook(){
  scene.remove(hero.root);hero.root.traverse(o=>{if(o.isMesh)o.geometry.dispose()});
  hero=farmer(farm.look);hero.root.position.copy(pos);hero.root.rotation.y=heading;previewLook($('#face'),true)
 }
-function previewLook(thumb,badge=false){
+function previewLook(thumb,badge=false,angle=-.22){
  const model=hero.root,oldPosition=model.position.clone(),oldTurn=model.rotation.y;
+ hero.animate(.3,1.56,0,false,{portrait:true});
  const photo=new T.Scene(),lens=new T.PerspectiveCamera(34,thumb.width/thumb.height,.05,10);
- photo.background=new T.Color(badge?0x62c7b1:0xade6cd);
+ photo.background=new T.Color(badge?0x52bfa9:0xabe3ce);
  const key=new T.DirectionalLight(0xfff1cf,2.25);key.position.set(-3,5,4);
  photo.add(new T.HemisphereLight(0xffffff,0xffdca5,2),key,model);
- lens.position.set(0,badge?1.88:1.64,badge?2.18:4.28);lens.lookAt(0,badge?1.58:1.12,0);
- model.position.set(0,0,0);model.rotation.y=-.22;
+ lens.position.set(0,badge?1.818:1.68,badge?1.985:4.24);lens.lookAt(0,badge?1.627:1.134,0);
+ model.position.set(0,0,0);model.rotation.y=angle;
  const w=canvas.width,h=canvas.height,s=Math.min(w/thumb.width,h/thumb.height);
  renderer.setViewport(0,0,s*thumb.width/renderer.getPixelRatio(),s*thumb.height/renderer.getPixelRatio());
  renderer.render(photo,lens);thumb.getContext('2d').drawImage(canvas,0,h-s*thumb.height,s*thumb.width,s*thumb.height,0,0,thumb.width,thumb.height);
@@ -512,6 +513,9 @@ for(const side of [-1,1]){
 }
 function light(){
  surface.time.value=clock;surface.dusk.value=0;
+ const shade=walkerShadow;
+ shade.set(pos.x,footShade.position.y,pos.z,0);
+ if(!room&&!voyage&&footShade.visible&&!riding)shade.w=clamp(1-lift*.46,0,1)*(forecast(farm.day)?.19:1);
  if(room?.id==='mine'){
   const f=mineFloors[mining.level];
   ambient.color.setHex(0xfff5ff).lerp(mineLight.setHex(f.tint),.23);
@@ -531,14 +535,15 @@ function light(){
  const dawn=clamp((616-farm.minutes)/220,0,1);
  const gold=Math.sin(k*pi*.78)+.367*dawn;
  surface.dusk.value=k;
- sun.color.setHex(0xffefd5).lerp(sunset,gold).lerp(nightBlue,late);sun.intensity=2.6-k*1.46;
- ambient.color.setHex(0xe1efff).lerp(dusk,gold*.33).lerp(nightBlue,late*.86);ambient.groundColor.setHex(0xffdbcc).lerp(nightBlue,late*.9);
- ambient.intensity=1.79-.084*k;
+ sun.color.setHex(0xfff0d4).lerp(sunset,gold).lerp(nightBlue,late);sun.intensity=3.21-k*1.93;
+ ambient.color.setHex(0xdcecff).lerp(dusk,gold*.23).lerp(nightBlue,late*.86);ambient.groundColor.setHex(0xf4d5c7).lerp(nightBlue,late*.9);
+ ambient.intensity=1.52+.21*k;
  if(late)ambient.color.lerp(moonlight,late*.58);
  const uniforms=sky.material.uniforms;
  const orbit=clamp((farm.minutes-390)/786,0,1)*pi;
- uniforms.top.value.setHex(0x278fee).lerp(dusk,.32*k+.09*dawn).lerp(night,late);
- uniforms.low.value.setHex(0xb1edfc).lerp(sunset,k+.27*dawn).lerp(nightBlue,late);
+ uniforms.haze.value=paintMap;uniforms.clockSky.value=surface.windClock.value=quietMotion.matches?0:clock;
+ uniforms.top.value.setHex(0x298cdb).lerp(dusk,.37*k+.068*dawn).lerp(night,late);
+ uniforms.low.value.setHex(0xbcecf5).lerp(sunset,k+.26*dawn).lerp(nightBlue,late);
  uniforms.orb.value.set(Math.cos(orbit),.112+.9*Math.sin(orbit),-.515).normalize();
  if(farm.minutes>1176)uniforms.orb.value.set(.82,.068+.00128*(farm.minutes-1176),-.59).normalize();
  uniforms.clearSky.value=forecast(farm.day)?0:clamp(Math.abs(farm.minutes-1176)/29,0,1);
@@ -546,7 +551,7 @@ function light(){
  env.stars.position.copy(camera.position);
  env.stars.material.opacity=late;env.stars.visible=late>0;
  weatherFX(clock,late);scene.fog.color.copy(uniforms.low.value);
- scene.fog.density=forecast(farm.day)?.023:.0175;
+ scene.fog.density=forecast(farm.day)?.023:.0158;
  for(let o of windows){o.visible=k>0;o.material.opacity=.76*k}
 }
 // Skip pins on the far side of a building or tree. Leave room for the door itself.
@@ -663,6 +668,11 @@ function frame(now){
 }
 // Keep outdoor geometry together and swap only the room currently in use.
 world=group(scene);
+// Only the playable outdoor scene gets the projected player shadow.
+const walkerShadow=surface.walker.value;
+scene.onBeforeRender=()=>{if(world.visible&&!studio)surface.walker.value=walkerShadow};
+const noWalkerShadow=new T.Vector4(0,0,0,0);
+scene.onAfterRender=()=>{surface.walker.value=noWalkerShadow};
 const persistent=new Set([world,sun,sun.target,ambient,hero.root,dog.root,footShade,pawShade,drops,targetRing]);
 for(const o of [...scene.children])if(!persistent.has(o)&&!o.userData.debris)world.add(o);
 installYard();buildWildlife();

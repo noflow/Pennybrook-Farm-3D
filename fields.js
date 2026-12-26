@@ -52,14 +52,14 @@ function buildFields(){
   tube(outline,timber,2.213,.548,1.452,.026,.038,1.062,7);
   box(outline,[0xedc548,0xf49741,0x2c9fa8,0xb86dc4][i],1.996,.94,1.452,.44,.269,.057);
   box(outline,cream,2.117,.94,1.49,.038,.26,.012);
-  bake(outline,false);
+  bake(outline,false,foliage);
   for(let s of [-1,1])for(let t of [-1,1]){
    const x=f.x+s*2.36,z=f.z+t*1.639;
    tuft(fixed,x,.021,z,.326);daisy(fixed,x,.187,z,.092,i%2?0xfff6cd:0xffaf42)
   }
  }
  for(const k of [-1,1])box(fixed,timber,-9.37+k*.426,.465,6.976,.105,.93,.124);
- bake(fixed);
+ bake(fixed,true,foliage);
  const sign=group(scene,-9.37,0,6.976);
  board(sign,'FIELDS',0,.922,0,1.453,.485,0x238275,'FIELDS',.19);
  block(-9.37,6.976,1.49,.188);spot('fields',-9.37,6.32,1.23,1.39).model=sign;

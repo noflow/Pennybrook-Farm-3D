@@ -10,24 +10,27 @@ function woollyFriend(parent,inside,meadow=false){
   const x=meadow?0:a*.253,z=meadow?0:b*.327,y=meadow?-.556:0;
   tube(leg,foot,x,y+.281,z,.104,.082,.553,8);
   oval(leg,ink,x,y+.087,z,.212,.149,.235);
-  if(meadow)legs.push([bake(leg,false),a*b])
+  if(meadow)legs.push([bake(leg,false,figurePaint),a*b])
  }
  oval(fur,wool,0,.787,0,1.143,1.101,1.466,14);
  for(let j=0;j<3;j++)for(let k=0;k<8;k++){
   const a=tau*(k+.33*j)/8;
   oval(fur,j%2?0xfff0d8:wool,.387*Math.cos(a),.827+.371*Math.sin(a),-.422+.422*j,.465,.46,.433,8)
  }
- oval(fur,wool,0,.866,-.794,.304);bake(fur,false);
+ oval(fur,wool,0,.866,-.794,.304);bake(fur,false,figurePaint);
  oval(face,0x68463f,0,.016,.033,.741,.764,.649,16);
  oval(face,0xca8873,0,-.153,.297,.364,.215,.127);
  for(let s of [-1,1]){
   oval(face,foot,s*.412,.058,0,.331,.174,.194).rotation.z=s*.357;
-  oval(face,ink,s*.15,.049,.331,.095,.125,.065);
+  oval(face,0xe19582,s*.437,.062,.067,.222,.079,.094).rotation.z=s*.373;
+  oval(face,0x291c25,s*.15,.049,.331,.1,.132,.066);
+  oval(face,0xe5a086,s*.227,-.04,.273,.084,.044,.047);
   oval(face,white,s*.15-.013,.082,.359,.034);
   oval(face,foot,s*.073,-.156,.352,.046);
   oval(face,wool,s*.176,.29,.164,.39,.341,.343)
  }
- oval(face,wool,0,.351,.237,.374,.311,.32);bake(face,false);
+ oval(face,wool,0,.351,.237,.374,.311,.32);
+ for(let j=-1;j<=1;j++)oval(face,wool,j*.112,.292,.381,.127,.139,.118,8);bake(face,false,figurePaint);
  if(meadow)return {root,face,legs};
  const shade=contact(parent,x,z,1.86,1.72);
  const s=spot('sheep',x,inside?-.45:1.56,1.54,1.68);s.anchor=root.position;s.livestock=true;

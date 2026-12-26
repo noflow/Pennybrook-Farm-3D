@@ -18,7 +18,11 @@ function roof(p,w,d,y,peak,barn=false){
      if(Math.abs(seam)<d/2-.055)box(strip,0xaf3423,u,.186,seam,len/n,.011,.022,-side*.125)
     }
    }
-   for(let z of [-d/2-.036,d/2+.036])box(strip,cream,0,.036,z,len+.147,.25,.19);
+   for(let z of [-d/2-.036,d/2+.036]){
+    box(strip,0x703c2a,0,-.054,z,len+.149,.192,.148);
+    box(strip,cream,0,.036,z,len+.147,.211,.19);
+    box(strip,barn?0x405473:0x9d3923,0,.174,z,len+.121,.068,.222)
+   }
    // Match the gable to the roof profile.
    const coords=[side*x1,y,0,side*x2,y,0,side*x1,y1,0,side*x2,y2,0];
    for(let k of [-1,1]){
@@ -32,11 +36,12 @@ function roof(p,w,d,y,peak,barn=false){
 }
 function windowBox(p,x,y,z,w=1,h=1.12,flower=true){
  const a=group(p,x,y,z);
- box(a,timber,0,0,0,w+.14,h+.16,.125);box(a,0x416778,0,0,.066,w,h,.06);
+ box(a,timber,0,0,0,w+.14,h+.16,.125);box(a,0x2d505c,0,0,.066,w,h,.06);
  for(let i of [-1,1]){
-  for(let j of [-1,1])box(a,j>0?0x76bbcf:0xffc96b,i*w*.228,j*h*.22,.105,w*.403,h*.388,.05);
+  for(let j of [-1,1])box(a,j>0?0x5498b2:0xf7b566,i*w*.228,j*h*.22,.105,w*.403,h*.388,.05);
   // A cool reflection above a warm pane, with a narrow painted frame.
   const u=i*w*.228;
+  box(a,0x38697f,u,.385*h,.134,.401*w,.066*h,.011);
   box(a,0xc3f6f4,u-.046*w,.258*h,.136,.225*w,.046*h,.012,.81);
   box(a,0x9ad7df,u+.057*w,.211*h,.136,.156*w,.024*h,.012,.81);
   box(a,0xfbd393,u,-.346*h,.136,.376*w,.045*h,.012);
@@ -49,19 +54,38 @@ function windowBox(p,x,y,z,w=1,h=1.12,flower=true){
  box(a,cream,0,h*.5,.133,w+.27,.14,.16);box(a,cream,0,-h*.5,.13,w+.3,.13,.26);
  if(flower){
   box(a,0xa94f26,0,-h*.64,.21,w*1.19,.22,.34);
+  box(a,0xd58144,0,-h*.586,.228,w*1.24,.077,.365);
+  for(const s of [-1,1])box(a,0x65392a,w*.42*s,-h*.653,.385,.052,.194,.03);
   for(let j=-2;j<3;j++){oval(a,0x5d9730,j*w*.21,-h*.46,.31,.31,.24,.27,6);oval(a,j%2?0xff5f79:0xffcd3c,j*w*.21,-h*.4,.42,.159,.145,.158,6)}
  }
  return a
 }
 function lantern(p,x,y,z){
  box(p,ink,x,y+.28,z,.07,.09,.37);box(p,ink,x,y,z+.125,.28,.44,.26);
- box(p,0xffd36a,x,y,z+.17,.22,.316,.255);tube(p,timber,x,y+.24,z+.131,.072,.235,.14,4).rotation.y=pi/4
+ box(p,0xffdf83,x,y,z+.17,.22,.316,.255);
+ for(const s of [-1,1])box(p,0x513225,x+s*.093,y,z+.299,.024,.339,.023);
+ box(p,honey,x,y-.18,z+.147,.293,.052,.304);
+ oval(p,0xfcb75c,x,y-.244,z+.143,.089,.118,.088,7);
+ tube(p,timber,x,y+.24,z+.131,.072,.235,.14,4).rotation.y=pi/4
 }
 function house(){
  const {x,z}=homeSite,p=group(scene,x,0,z),d=4.55,w=5.87,f=d*.5;
  contact(scene,x,z,8,6.6);block(x,z,w,d);
  box(p,0xc28b61,0,.285,0,w+.16,.57,d+.16);
- box(p,0xffda91,0,1.61,0,w,2.57,d);
+ box(p,0xf3bd78,0,1.61,0,w,2.57,d);
+ // Lapped clapboard and a stone sill sit behind the working shutters.
+ for(const s of [-1,1]){
+  const side=group(p,0,0,0);side.rotation.y=s*pi*.5;
+  for(let i=0;i<9;i++){
+   const y=.677+i*.234,color=[0xffda97,0xffdf9d,0xffd690][i%3];
+   box(p,color,0,y,s*(f+.013),w-.23,.222,.038);
+   box(side,color,0,y,w/2+.012,d-.16,.221,.036)
+  }
+  for(let i=0;i<8;i++){
+   box(p,[0xb99072,0xe3b793,0xd79b75][i%3],(i-3.5)*.72,.273,s*(f+.088),.698,.413,.094)
+  }
+  box(p,0x925137,0,.491,s*(f+.079),w+.087,.094,.155)
+ }
  for(let k of [-1,1]){
   for(let s of [-1,1])box(p,timber,k*(w*.5-.059),1.5,s*f,.22,2.94,.21);
   const a=group(p,k*w/2,1.59,0);a.rotation.y=k*pi/2;
@@ -91,8 +115,10 @@ function house(){
  ring(p,cream,0,3.555,f+.174,.561,.033);
  oval(p,0x376879,0,3.555,f+.053,1.02,1.02,.096);
  for(let t of [0,pi/2])box(p,cream,0,3.555,f+.16,.87,.067,.084,t);
+ for(let k=0;k<2;k++)box(p,k?0x79b8c0:0xa5d4dd,-.177-.099*k,3.728,f+.107,.166-.046*k,.03,.029,.851);
  box(p,0xbe6241,-1.95,4.013,-.8,.684,2.43,.72);
  for(let i=0;i<4;i++)box(p,0xffc08a,-1.95,4.18+i*.27,-.8,.722,.048,.741);
+ for(let i=0;i<4;i++)box(p,0xffbd92,-1.95+(i%2?.125:-.122),4.31+i*.27,-.439,.034,.242,.028);
  box(p,rust,-1.95,5.22,-.8,.906,.286,.89);
  for(let k of [-1,1])for(let j=0;j<4;j++)gem(p,j%2?0x458335:0x709a28,k*(2.86-j*.393),.373,f+.378,.797,.722,.692,1);
  cottageFinish(p,f);
@@ -163,7 +189,11 @@ function mill(){
 function bale(p,x,z){
  for(let n=0;n<3;n++){
   const y=n===2?1.122:.379,u=n===2?0:n?.562:-.562;
-  box(p,0xffc251,x+u,y,z,1.083,.741,.817);
+  box(p,0xf6b532,x+u,y,z,1.083,.741,.817);
+  for(let j=0;j<8;j++){
+   const pos=x+u+.207*Math.sin(7.3*j+1.56*n);
+   box(p,j%2?0xffda72:0xe69d29,pos,y-.282+j*.078,z+.409,.447+.136*Math.sin(3*j),.026,.016,.052*Math.cos(j))
+  }
   for(let i of [-1,1])box(p,0xbe7a23,x+u+i*.281,y,z,.078,.757,.826)
  }
 

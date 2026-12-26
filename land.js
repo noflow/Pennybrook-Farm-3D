@@ -11,8 +11,8 @@ function terrain(){
   const idx=zi*(cols+1)+xi;
   const y=Math.min(1,Math.max(0,Math.max(-x-92.6,x-62,-z-40,x> -44&&x<6?0:z-33)/9))*(1.4+Math.sin(x*.4)*.8+Math.sin(z*.36));
   pos.push(x,y,z);
-  const c=new T.Color(0x68bf70).lerp(new T.Color(0xaddf64),clamp(.5+.21*Math.sin(x*1.2+z*.75)+.12*Math.sin(z*2.4)+(xi>=58&&xi<=214?between(-.18,.19):.17*Math.sin(71*x+33*z)),0,1));
-  if(Math.hypot(x-farmX,z)<10)c.lerp(new T.Color(0xc4e76e),.25);
+  const c=new T.Color(0x5eac6a).lerp(new T.Color(0xa2d15f),clamp(.5+.21*Math.sin(x*1.2+z*.75)+.12*Math.sin(z*2.4)+(xi>=58&&xi<=214?between(-.18,.19):.17*Math.sin(71*x+33*z)),0,1));
+  if(Math.hypot(x-farmX,z)<10)c.lerp(new T.Color(0xbed770),.25);
   rgb.push(c.r,c.g,c.b);
   if(xi&&zi)indices.push(idx-cols-2,idx-1,idx,idx-cols-2,idx,idx-cols-1)
  }
@@ -29,7 +29,7 @@ function terrain(){
  bake(backHills,false,backdrop);
  for(let i=0;i<17;i++){
   let a=i*tau/17,c=group(scene,Math.cos(a)*43,between(8,16),Math.sin(a)*43);
-  for(let j=-2;j<3;j++)oval(c,0xfffdf1,j*2,.6*(2-Math.abs(j)),between(-1,1),between(3.6,6.5),between(2,4),4,8);
+  for(let j=-2;j<3;j++)oval(c,0xfffdf1,j*2.04,.52*(2-Math.abs(j)),between(-1,1),between(4.7,7.5),between(1.32,3.04),4,12);
   c.rotation.y=-a;c.scale.setScalar(between(.6,1.35));clouds.push(bake(c,false))
  }
  const st=[];
@@ -150,7 +150,7 @@ function tree(x,z,s,pine=false,details=true){
  let p=group(details?scene:farLayer,x,0,z);p.scale.setScalar(s);p.rotation.y=rnd()*tau;
  tube(p,0x825033,0,1.07,0,.152,.276,2.22,8);
  if(pine){
-  for(let i=0;i<3;i++)tube(p,[0x24734d,0x39914d,0x57ae52][i],0,1.72+i*.97,0,.07,1.33-i*.22,2.39,9)
+  for(let i=0;i<3;i++)tube(p,[0x205e4b,0x317e55,0x54a557][i],0,1.72+i*.97,0,.025,1.263-i*.22,2.39,13)
  }else{
   const c=pick([[0x528d34,0x75ad30,0x99c638],[0x448938,0x65a738,0x95c941],[0x308455,0x4f9c44,0x82bb43]]);
   for(let i=0;i<5;i++){
@@ -185,6 +185,49 @@ function blooms(p,x,y,z,size,color){
  }
  gem(p,0xffb92e,x,y+h+.025,z+.02,size*.4)
 }
+// Tufts along trails and pasture edges. Use independent random streams
+// so the positions and keys of harvestable trees stay stable in all saves.
+function grassFringe(){
+ const r=brushSeed(4812),ps=[],rgb=[],idx=[];
+ // Keep trail intersections and entrances clear of the neighbouring verge.
+ const roads=valleyRoads.map(({points,width})=>{
+  const curve=new T.CatmullRomCurve3(points.map(([x,z])=>V(x,0,z)));
+  return {curve,width,centers:curve.getSpacedPoints(Math.ceil(curve.getLength()*3))}
+ });
+ function clump(x,z,h){
+  const count=3+(r()*4|0);
+  const angle=r()*tau,base=new T.Color(r()<.55?0x46864b:0x629e42),tip=new T.Color(r()<.73?0xbad752:0x94ca56);
+  for(let j=0;j<count;j++){
+   const a=angle+j*2.4,w=h*(.065+r()*.119),dx=Math.cos(a),dz=Math.sin(a);
+   const u=x+h*(r()-.5)*1.64,v=z+h*(r()-.5)*1.49,t=h*(.6+r()*.61),l=h*(.25+r()*.43),k=ps.length/3;
+   ps.push(u-w*dx,.006,v-w*dz,u+w*dx,.006,v+w*dz,u+l*dz,t,v-l*dx);
+   rgb.push(...base.toArray(),...base.toArray(),...tip.toArray());
+   idx.push(k,k+1,k+2)
+  }
+ }
+ for(const {curve,width} of roads){
+  const total=Math.ceil(curve.getLength()*3.65);
+  for(let i=0;i<total;i++){
+   const t=(i+r())/total,p=curve.getPoint(t),axis=curve.getTangent(t);
+   if(p.x>19||p.x< -39||p.z>22||p.z< -21)continue;
+   for(const s of [-1,1]){
+    if(r()<.26)continue;
+    const offset=s*(width*.5+.042+r()*.271);
+    const x=p.x-axis.z*offset,z=p.z+axis.x*offset;
+    if(Math.abs(x-riverX(z))<1.88||fields.some(f=>Math.abs(f.x-x)<2.26&&Math.abs(f.z-z)<1.49))continue;
+    if(roads.some(road=>road.curve!==curve&&road.centers.some(q=>(x-q.x)**2+(z-q.z)**2<(road.width*.54)**2)))continue;
+    clump(x,z,.064+r()*.116)
+   }
+  }
+ }
+ for(let i=0;i<1540;i++){
+  const x=r()*34-19,z=r()*26-13;
+  if(reservedLane(x,z)||Math.abs(x-riverX(z))<2||Math.abs(x+5.3)<1.22||Math.abs(z-2.27)<1.15||Math.abs(z+4.45)<1.72||Math.abs(z+3.95)<1.55&&x>0||x< -6&&z<6.9)continue;
+  if(r()<.38+.34*Math.sin(x*3+z*2))clump(x,z,.092+r()*.138)
+ }
+ const blades=paintMaterial(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),'grass');
+ shape(scene,geometry(ps,idx,rgb),blades,0,0,0)
+}
 function meadow(){
  for(let i=0;i<3850;i++){
   const x=between(-51,19),z=between(-39,32);
@@ -209,7 +252,7 @@ function meadow(){
   for(const [x,z,s,pine] of [[-15.96,-9,1.24],[-31.9,8.8,1.31,1],[6.7,-12.8,1.32,1],[6.9,8.09,1.27,1],[14.5,-8,1.49,1],[15,4.3,1.14],[14.3,8.6,1.22,1]])tree(x,z,s,pine);
   wildTrails();
   farmRoads();
-  westernLandscape();
+  westernLandscape();grassFringe();
  bake(farLayer,false,backdrop);bake(plants,false,foliage)
 }
 function landscape(){
