@@ -28,18 +28,19 @@ const husbandry=(()=>{
   const recent=history(i);
   return recent.length===2&&recent.every(prev=>family[prev]!==family[id])
  }
- function collect(i,manual,beds=farm.beds,slot=i){
+ function collect(i,manual,beds=farm.beds,slot=i,fleet=null){
   const b=beds[slot];
   if(!ready(b))return {amount:0};
   const {id}=b,extra=bonus(i,id),meal=manual&&farm.fullHarvests>0;
-  const amount=1+Number(meal)+Number(extra)+Number(soilCare.grade(i)===2);
+  const grain=fleet?fleet.extra(id):0;
+  const amount=1+grain+Number(meal)+Number(extra)+Number(soilCare.grade(i)===2);
   if(meal)farm.fullHarvests--;
   const last=history(i).at(-1);
   data.plots[i]=extra?[]:last!=null&&family[last]!==family[id]?[last,id]:[id];
   data.picked[id]=(data.picked[id]||0)+1;
-  const result=soilCare.harvest(i,id,amount);
+  const result=soilCare.harvest(i,id,amount,fleet);
   farm.harvest++;beds[slot]=null;
-  return {amount,meal,extra,...result}
+  return {amount,meal,extra,grain,...result}
  }
  function rotationFlag(root){
   rod(root,0x734429,[-.608,.19,.578],[-.608,.625,.578],.02,5);
@@ -52,6 +53,7 @@ const husbandry=(()=>{
  // Deterministic geometry keeps the valley's random stream unchanged on reload.
  // Four watered nights for wheat, peas and leeks. Sunflowers and potatoes take five.
  function drawCrop(root,id,age){
+  age=Math.min(age,seeds[id].days);
   const ripe=age>=seeds[id].days;
   function leaf(p,x,y,z,angle,length,color,bend=.34,wide=1){
    const g=group(p,x,y,z);g.rotation.y=angle;

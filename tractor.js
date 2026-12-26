@@ -3,6 +3,7 @@
 // separate storage. Plot numbers stay stable even if the garden expands later.
 const machinery=(()=>{
  const kit=farm.machinery??={plowed:{},long:[],seed:0};
+ const fleet=createFleet(kit);
  const gear={
   tractor:['Rowan tractor',180,'Steer around Broad Acres. Attachments sold separately.'],
   plow:['Plow',25,'Cut furrows in empty soil for the seed drill.'],
@@ -12,6 +13,11 @@ const machinery=(()=>{
  };
  const basics=['plow','drill','header'],crops=[...basics,'spreader'],hay=haymaking,tools=[...crops,...hay.tools];
  Object.assign(gear,hay.gear);
+ function equipment(id){
+  if(id==='tractor'&&kit.tractor)return fleet.current('tractor');
+  if(id==='header'&&fleet.combined())return fleet.current('header');
+  return gear[id]
+ }
  const toolbar=f=>f.hay?hay.tools:crops;
  const owned=id=>!!kit[id];
  const sections=[...fields.map(f=>({name:f.name})),{name:'Foxglove Flat',price:240},{name:'Sunset Ridge',price:360}];
@@ -64,7 +70,14 @@ const machinery=(()=>{
   travel({...places.find(s=>s.kind==='tools'),homeTask:{tractor:true}},true)
  }
  function shopLink(){
-  option('tractor','Tractors & attachments',kit.tractor?'Rowan tractor owned  ·  '+tools.filter(owned).length+' of 7 attachments':'Rowan tractor  ·  180 coins',dealer)
+  option('tractor','Tractors & attachments',kit.tractor?equipment('tractor')[0]+'  ·  '+tools.filter(owned).length+' of 7 attachments':'Rowan tractor  ·  180 coins',dealer)
+ }
+ function tradeLink(){
+  option('combine','Machinery & trade-ins','Bigger tractors, combines and grain trailers',tradeIn).classList.add('acresLink')
+ }
+ function tradeIn(){
+  if(room?.id!=='tools')return dealer();
+  fleet.catalogScreen(preview,()=>showroom(),()=>{model=null})
  }
  function fieldLink(){
   const n=kit.long.filter(ready).length;
@@ -77,8 +90,9 @@ const machinery=(()=>{
   dialog('Copper Tools','tractor','farmBook');
   const total=tools.filter(owned).length;
   note(farm.coins+' coins  ·  '+(message||(kit.tractor?total+' of 7 attachments owned':'Buy a tractor first, then choose your tools.')));
-  preview(kit.tool||'plow');
-  for(const [id,[name,cost,detail]] of Object.entries(gear)){
+  preview(kit.tool||'plow');tradeLink();
+  for(const id of Object.keys(gear)){
+   const [name,cost,detail]=equipment(id);
    const locked=id!=='tractor'&&!kit.tractor;
    if(id==='mower')note('Hay equipment · A full set costs 200 coins.');
    option(id,name+'  ·  '+(owned(id)?'Owned':cost+' coins'),detail,()=>{
@@ -87,8 +101,11 @@ const machinery=(()=>{
     if(id==='drill'&&!kit.plow)note('You will also need the plow to prepare the soil.');
     option('coin','Buy for '+cost+' coins',farm.coins-cost+' coins left after purchase',()=>{
      if(room?.id!=='tools'||owned(id)||farm.coins<cost||id!=='tractor'&&!kit.tractor)return;
+     const previous=kit.tool;
      farm.coins-=cost;kit[id]=true;if(id!=='tractor'&&!kit.parked)kit.tool=id;
-     saveFarm();showroom(name+' delivered to Broad Acres!')
+     saveFarm();
+     if(!canSave){farm.coins+=cost;delete kit[id];kit.tool=previous;return showroom('Saving unavailable. Purchase cancelled.')}
+     showroom(name+' delivered to Broad Acres!')
     });
     option('exit','Back to machinery','',()=>showroom())
    },owned(id)||locked||farm.coins<cost)
@@ -102,13 +119,15 @@ const machinery=(()=>{
  const red=0xe64427,berry=0x9b2a23,cream=0xffedbb,ink=0x283747,black=0x202936,
   gold=0xffb72e,brass=0xffdb76,steel=0x9ab2ba,pine=0x15776d;
  let model;
- function buildTractor(){
-  if(model)return model;
-  const root=group(null),body=group(root),wheels=[],implementsById={};
+ const tractors={};
+ function buildTractor(tier=fleet.level('tractor')||1){
+  if(tractors[tier])return tractors[tier];
+  const root=group(null),frame=group(root),body=group(frame),wheels=[],implementsById={};
+  const red=[0,0xe64427,0x118875,0x265ab6][tier];
   const metal=(x,y,z,w,h,d,c=red)=>box(body,c,x,y,z,w,h,d);
   metal(0,.68,.1,1.24,.45,3,ink);
   metal(0,1.12,.92,1.23,.83,1.67);
-  metal(0,1.564,.95,1.21,.146,1.63,0xff6141);
+  metal(0,1.564,.95,1.21,.146,1.63,tier===1?0xff6141:red);
   metal(0,1.126,1.773,1.018,.64,.085,black);
   for(let i=-3;i<=3;i++)metal(i*.112,1.15,1.825,.041,.51,.04,steel);
   metal(0,.673,1.85,1.54,.24,.32,ink);
@@ -129,7 +148,7 @@ const machinery=(()=>{
    metal(s*.69,2.838,-1.164,.305,.143,.109,cream);
    for(const [r,z] of [[.672,-.789],[.467,1.159]]){
     const x=s*(r>.5?1.012:.889),y=r+.045;
-    const hub=group(root,x,y,z);
+    const hub=group(frame,x,y,z);
     const drum=(c,dx,rad,w)=>rod(hub,c,[s*(dx-w/2),0,0],[s*(dx+w/2),0,0],rad,20);
     drum(black,0,r,.443);drum(ink,.18,r*.88,.15);drum(gold,.249,r*.641,.076);
     drum(0xd48824,.291,r*.457,.046);drum(brass,.316,r*.312,.089);drum(ink,.381,r*.13,.057);
@@ -150,8 +169,9 @@ const machinery=(()=>{
   tube(body,gold,.638,3.212,-1.078,.094,.126,.164);
   rod(body,black,[0,1.07,.205],[0,1.582,-.045],.048);
   ring(body,ink,0,1.575,-.01,.232,.037).rotation.x=.89;
+  fleet.tractorTrim(body,wheels,frame,tier);
   bake(body,false);
-  contact(root,0,.1,4.5,5.9,.17);
+  contact(frame,0,.1,4.5,5.9,.17);
   for(let id of crops){
    const mount=group(root,0,0,-2.22),p=group(mount);
    implementsById[id]=mount;
@@ -207,26 +227,46 @@ const machinery=(()=>{
    for(let j=0;j<3;j++){const arm=group(r);arm.rotation.y=j*pi/3;box(arm,gold,0,.067,0,1.65,.115,.076)}
    bake(r,false);return r
   });
-  function attach(id){for(let key of tools)implementsById[key].visible=key===id}
   const rig=hay.machines(root,implementsById);
-  return model={root,wheels,implementsById,reel,spinners,attach,hay:rig}
+  // Only the active vehicle and hitch are drawn. Workshop previews share
+  // the same geometry but never touch saved equipment or inventory.
+  const m={root,frame,wheels,implementsById,reel,spinners,hay:rig};
+  m.attach=(id,tow=false)=>{
+   m.usingCombine=!!m.combine&&id==='header'&&!tow;
+   frame.visible=!m.usingCombine;
+   if(m.combine)m.combine.root.visible=m.usingCombine;
+   for(let key of tools)implementsById[key].visible=!m.usingCombine&&!tow&&key===id
+  };
+  return tractors[tier]=m
  }
- function preview(id){
+ function preview(id,tier){
   const photo=document.createElement('canvas');photo.width=760;photo.height=236;photo.className='acresPreview';
   const display=new T.Scene(),lens=new T.PerspectiveCamera(29,photo.width/photo.height,.05,55);
   display.background=new T.Color(0xc7e8db);
   const sun=new T.DirectionalLight(0xfff3ce,2.32);sun.position.set(3,7,4);
-  const m=buildTractor();m.attach(id);if(tools.includes(id))m.implementsById[id].position.y=.09;m.root.position.set(0,0,0);m.root.rotation.y=0;
-  for(let i=0;i<4;i++)m.hay.cargo[i].visible=id==='trailer';
-  m.implementsById.trailer.rotation.y=0;m.hay.press.visible=false;
-  display.add(m.root,sun,new T.HemisphereLight(0xfffafa,0xffdda4,2.25));
-  if(hay.tools.includes(id)){lens.position.set(9.05,5.16,3.36);lens.lookAt(0,1.285,-1.86)}
-  else{lens.position.set(8.6,4.54,4.66);lens.lookAt(0,1.31,-.42)}
+  const m=buildTractor(id==='tractor'?tier:undefined);
+  const combine=id==='header'&&(tier||fleet.combined()),wagon=id==='wagon';
+  let subject=m.root;
+  if(combine||wagon){
+   subject=fleet.machine(id,tier).root.clone();
+   subject.visible=true
+  }else{
+   m.attach(id);if(tools.includes(id))m.implementsById[id].position.y=.09;
+   for(let i=0;i<4;i++)m.hay.cargo[i].visible=id==='trailer';
+   m.implementsById.trailer.rotation.y=0;m.hay.press.visible=false
+  }
+  subject.position.set(0,0,0);subject.rotation.y=0;
+  display.add(subject,sun,new T.HemisphereLight(0xfffafa,0xffdda4,2.25));
+  if(combine){lens.position.set(11.4,6.92,8.36);lens.lookAt(0,1.45,.52)}
+  else if(wagon){lens.position.set(8.98,5.19,1.58);lens.lookAt(0,1.189,-2.95)}
+  else if(hay.tools.includes(id)){lens.position.set(9.05,5.16,3.36);lens.lookAt(0,1.285,-1.86)}
+  else if(id==='tractor'){lens.position.set(7.68,4.69,6.114);lens.lookAt(0,1.698,.18)}
+  else{lens.position.set(8.6,4.54,4.66);lens.lookAt(0,1.46,-.42)}
   const w=canvas.width,h=canvas.height,s=Math.min(w/photo.width,h/photo.height),r=renderer.getPixelRatio();
   renderer.setViewport(0,0,s*photo.width/r,s*photo.height/r);
   renderer.render(display,lens);
   photo.getContext('2d').drawImage(canvas,0,h-s*photo.height,s*photo.width,s*photo.height,0,0,photo.width,photo.height);
-  renderer.setViewport(0,0,innerWidth,innerHeight);renderer.render(scene,camera);display.remove(m.root);
+  renderer.setViewport(0,0,innerWidth,innerHeight);renderer.render(scene,camera);display.remove(subject);
   content.append(photo)
  }
  // Scenery is local to this valley. Batch static details and reuse one crop
@@ -338,8 +378,8 @@ const machinery=(()=>{
   '<button id="acMap"><span></span><small></small></button><div class="acNav"><button id="acYard" aria-label="Farmstead">'+icon('barn')+'<span>Farmstead</span></button><button id="acGuide" aria-label="How to play">?</button></div></div>'+
   '<div id="acNotice" role="status"></div>'+
   '<div id="acStick" aria-label="Steer"><i></i></div>'+
-  '<div id="acSide"><button id="acHaul"></button><button id="acRide"></button><button id="acWater"></button></div>'+
-  '<div id="acBar"><div id="acTools">'+tools.map(k=>'<button id="ac'+k+'">'+icon(k)+'<span>'+gear[k][0]+'</span></button>').join('')+'</div>'+
+  '<div id="acSide"><button id="acGrain"></button><button id="acHaul"></button><button id="acRide"></button><button id="acWater"></button></div>'+
+  '<div id="acBar"><div id="acTools">'+tools.map(k=>'<button id="ac'+k+'">'+icon(k)+'<span>'+equipment(k)[0]+'</span></button>').join('')+'</div>'+
   '<button id="acRun"></button></div>';
  document.body.append(ui);
  const button=id=>$('#ac'+id);
@@ -363,7 +403,7 @@ const machinery=(()=>{
   if(!area||area.job||area.trip)return;
   halt();dialog('Farmstead','barn','farmBook');
   note('Broad Acres  ·  '+formatTime()+'  ·  '+(nighttime()?'Animals are in for the night.':'Tap an animal to say hello.'));
-  hayLink();
+  grainLink();hayLink();
   option('tractor','Equipment shed',!kit.tractor?'Browse equipment at Copper Tools':(kit.parked?'Tractor parked':'Tractor out')+'  ·  '+tools.filter(k=>kit[k]&&kit.tool!==k).length+' tools stored',()=>journey('shed'));
   if(kit.tractor&&!kit.parked)option('tractor','Park tractor','Drive into the shed and store the attachment',park);
   soilCare.compostLink();
@@ -378,23 +418,23 @@ const machinery=(()=>{
   const a=area;
   if(!a||a.trip||a.job)return;
   halt();dialog('Equipment shed','tractor','farmBook');
-  note(kit.tractor?(kit.parked?'Rowan is parked in bay 2.':'Your tractor is out.')+' '+(kit.tool?gear[kit.tool][0]+' attached.':'Hitch empty.'):'Your shed is ready. Buy a tractor and tools in town.');
+  note(kit.tractor?(kit.parked?equipment('tractor')[0]+' is parked in bay 2.':'Your tractor is out.')+' '+(kit.tool?equipment(kit.tool)[0]+' attached.':'Hitch empty.'):'Your shed is ready. Buy a tractor and tools in town.');
   if(kit.tractor){
    if(kit.parked)option('tractor','Drive out','Leave the bay and drive to '+a.field.name,()=>{closePanel();driveOut(a.field)});
    else option('tractor','Park tractor','Store the attached tool and park in bay 2',park);
-   if(kit.tool)option(kit.tool,'Store '+gear[kit.tool][0].toLowerCase(),'Return it to bay '+farmstead.bay[kit.tool]/7,()=>hitch(null));
+   if(kit.tool)option(kit.tool,'Store '+equipment(kit.tool)[0].toLowerCase(),'Return it to bay '+farmstead.bay[kit.tool]/7,()=>hitch(null));
    for(const id of tools)if(kit[id]&&id!==kit.tool){
-    option(id,'Attach '+gear[id][0].toLowerCase(),'Stored in bay '+farmstead.bay[id]/7+(kit.tool?'  ·  Swaps with '+gear[kit.tool][0].toLowerCase():''),()=>hitch(id))
+    option(id,'Attach '+equipment(id)[0].toLowerCase(),'Stored in bay '+farmstead.bay[id]/7+(kit.tool?'  ·  Swaps with '+equipment(kit.tool)[0].toLowerCase():''),()=>hitch(id))
    }
   }
-  hayLink();
+  grainLink();hayLink();
   option('town','Visit Copper Tools','Shop for a tractor or more attachments',dealer);
   option('barn','Around the farmstead','Barn, animals and fields',farmMenu)
  }
  function hitch(id){
   if(!kit.tractor||id&&!kit[id])return;
-  kit.tool=id;paint();saveFarm();closePanel();
-  notice(id?gear[id][0]+' attached.':'Tool stored in the shed.')
+  area.tow=false;kit.tool=id;paint();saveFarm();closePanel();
+  notice(id?equipment(id)[0]+' attached.':'Tool stored in the shed.')
  }
  function trip(points,label,done){
   const a=area;
@@ -409,6 +449,7 @@ const machinery=(()=>{
  function journey(id){
   if(!area||area.job||area.trip)return;
   const a=area,[x,z]=farmstead.stops[id];
+  a.tow=false;
   if(id!=='shed'&&a.driving)ride();
   if(id===a.site&&dist(a.p,{x,z})<.72){closePanel();return siteAction(id)}
   const path=routeLane(a);
@@ -422,6 +463,7 @@ const machinery=(()=>{
   const a=area;
   if(!a||!kit.tractor||kit.parked||a.trip||a.job)return;
   if(!a.driving)ride();
+  a.tow=false;
   const path=a.site==='shed'?[V(a.p.x,0,-31)]:[...routeLane(a),V(14,0,-25.7)];
   path.push(V(14,0,-33.5),V(14,0,-42));
   trip(path,'Parking',()=>{
@@ -437,7 +479,7 @@ const machinery=(()=>{
   a.p.set(14,0,-42);a.yaw=0;a.driving=true;
   const points=[V(14,0,-34),V(14,0,-25.7)];
   if(f){select(f);points.push(V(f.x,0,8))}
-  trip(points,'Driving out',()=>notice(kit.tool?gear[kit.tool][0]+' attached.':'Choose a tool when you reach a field.'));
+  trip(points,'Driving out',()=>notice(kit.tool?equipment(kit.tool)[0]+' attached.':'Choose a tool when you reach a field.'));
   a.trip.exiting=true;kit.parked=false;saveFarm()
  }
  function nextLeg(a){
@@ -487,7 +529,7 @@ const machinery=(()=>{
   if(farm.hay.loft||hay.served())option('cow','Feed the herd',hay.served()?'Meadow hay served today':'One bale feeds everyone for a day',()=>ranch.book('care'));
   for(const f of hay.meadows){
    const k=hay.next(f);
-   option('hay',f.name,status(f)+(k?' · '+(owned(k)?'Use ':'Buy ')+gear[k][0].toLowerCase():''),()=>meadow(f))
+   option('hay',f.name,status(f)+(k?' · '+(owned(k)?'Use ':'Buy ')+equipment(k)[0].toLowerCase():''),()=>meadow(f))
   }
   note('Mow the tall grass, bale the cut rows, then load your trailer. Haul the bales to Sunny Barn and tap Unload. Grass grows back three nights after mowing.');
   option('tractor','Visit Copper Tools',kit.tractor?hay.tools.filter(owned).length+' of 3 hay tools · '+farm.coins+' coins':'Rowan tractor required · 180 coins',dealer);
@@ -495,6 +537,7 @@ const machinery=(()=>{
  }
  function meadow(f){
   closePanel();
+  if(area)area.tow=false;
   const id=hay.next(f);
   if(id&&owned(id))kit.tool=id;
   kit.field=sections.indexOf(f);
@@ -511,7 +554,7 @@ const machinery=(()=>{
   const a=area;
   if(a.trip||a.job||a.unloading)return;
   if(!a.driving&&!kit.parked)ride();
-  kit.tool='trailer';
+  a.tow=false;kit.tool='trailer';
   const path=[];
   if(kit.parked){
    kit.parked=false;a.driving=true;a.p.set(14,0,-42);a.yaw=0;
@@ -530,10 +573,101 @@ const machinery=(()=>{
   halt();notice('');
   a.unloading={start:a.time,total:hay.load()};paint()
  }
+ function grainLink(){
+  if(!kit.wagon)return;
+  option('wagon',fleet.current('wagon')[0]+' · '+fleet.count()+'/'+fleet.capacity(),
+   fleet.count()?'Haul to Sunny Barn · +'+fleet.fee()+' coins':kit.directGrain?'Grain goes straight to your bag':'Loads corn, wheat and sunflowers',grainPanel)
+ }
+ function grainPanel(){
+  const a=area;
+  if(!a||!kit.wagon||a.job||a.trip||a.unloading)return;
+  halt();dialog(fleet.current('wagon')[0],'wagon','farmBook');
+  const n=fleet.count();
+  const card=document.createElement('div');card.className='hayCard';
+  card.innerHTML='<div>'+icon('wagon')+'<span>'+n+' / '+fleet.capacity()+'<small>Grain loaded</small></span></div><div>'+icon('coin')+'<span>+'+fleet.fee()+' coins<small>Hauling bonus</small></span></div>';
+  content.append(card);
+  if(n){
+   note(fleet.stacks().map(x=>x.name+' × '+x.n).join(' · '));
+   option('barn',atGrainBay(a)?'Unload grain':'Haul to Sunny Barn','Tip the load into your bag. Keep every grade and earn 3 coins per grain.',()=>atGrainBay(a)?tipGrain():haulGrain()).classList.add('acresLink')
+  }
+  if(a.tow)option('wagon','Unhitch trailer','Keep your load and return to your tools',()=>{a.tow=false;closePanel();paint()});
+  else if(!kit.parked)option('tractor','Tow it myself','Steer to the yellow marks at Sunny Barn. Tap Grain to unhitch.',()=>{
+   closePanel();if(!a.driving)ride();a.tow=true;paint();
+   notice('Drive to the yellow marks at Sunny Barn. Tap Grain to unhitch.',5)
+  });
+  note('Harvest corn, wheat or sunflowers with a harvester or combine. Other crops and any grain that won’t fit go into your bag.');
+  option(kit.directGrain?'wagon':'wheat',kit.directGrain?'Load trailer again':'Send new grain to bag',kit.directGrain?'Now sending new grain straight to your bag':'Now loading the trailer at harvest',()=>{
+   kit.directGrain=!kit.directGrain;saveFarm();grainPanel()
+  });
+  option('sprout','Back to fields',a.field.name,()=>{closePanel();paint()})
+ }
+ function haulGrain(){
+  const a=area;
+  if(!a||!fleet.count()||a.trip||a.job||a.unloading)return;
+  closePanel();
+  if(!a.driving&&!kit.parked)ride();
+  const path=[];
+  if(kit.parked){
+   kit.parked=false;a.driving=true;a.p.set(14,0,-42);a.yaw=0;
+   path.push(V(14,0,-33))
+  }
+  // Pull out along the field track, then turn onto the barn lane.
+  path.push(V(a.p.x,0,-24),V(-21,0,-24),V(-8,0,-24));
+  a.tow=false;
+  trip(path,'Hauling grain',()=>{a.yaw=pi/2;tipGrain()});
+  a.trip.grain=true;a.trip.exiting=true;paint();saveFarm()
+ }
+ const hauling=a=>!!(a.tow||a.trip?.grain||a.unloading?.grain);
+ const atGrainBay=a=>a.tow&&a.site==='barn'&&fleet.count()>0;
+ function tipGrain(){
+  const a=area;
+  if(!a||!fleet.count()||a.unloading||a.trip||a.job)return;
+  closePanel();halt();a.tow=false;notice('');
+  a.unloading={grain:true,start:a.time,total:fleet.count()};paint()
+ }
+ function showGrain(a,locked){
+  const bar=button('Grain');
+  bar.hidden=!kit.wagon||!!a.trip||!!a.unloading||(!a.tow&&(a.job?a.job.id!=='header':(!a.driving||a.field.hay||!!a.site)&&!fleet.count()));
+  if(!kit.wagon)return;
+  const amount=fleet.count();
+  bar.disabled=locked;bar.innerHTML=icon('wagon')+' Grain '+amount+'/'+fleet.capacity();
+  const trailer=model.wagon;
+  if(hauling(a)){
+   trailer.root.visible=true;
+   if(a.unloading){
+    button('Run').textContent='Tipping…';$('#acMap small').textContent='Grain to bag · +'+fleet.fee()+' coins'
+   }else if(a.tow&&!a.trip){
+    for(const key of ['Tools','Haul','Ride','Water'])button(key).hidden=true;
+    button('Run').classList.remove('idle');
+    button('Run').textContent=atGrainBay(a)?'Unload':amount?'Auto haul':'Unhitch';
+    $('#acMap small').textContent=atGrainBay(a)?'Ready to tip · +'+fleet.fee()+' coins':'Grain trailer · '+amount+'/'+fleet.capacity()
+   }else if(a.trip?.grain)$('#acMap small').textContent=amount+' grain · Sunny Barn';
+  }else{
+   a.trailYaw=undefined;
+   trailer.root.visible=!a.field.hay&&!!a.driving&&!a.site&&kit.tool==='header'&&(!kit.directGrain||!!amount);
+   trailer.root.position.set(a.field.x-4.93,.029,3.48);
+   trailer.root.rotation.y=0;
+   trailer.fill(amount/fleet.capacity());trailer.spill(0)
+  }
+ }
+ function towGrain(a,dt,speed){
+  const w=model.wagon;
+  const heading=nearAngle(a.trailYaw??a.yaw,a.yaw,1-Math.exp(-dt*3.85));
+  a.trailYaw=a.yaw+clamp(Math.atan2(Math.sin(heading-a.yaw),Math.cos(heading-a.yaw)),-.824,.824);
+  w.root.position.set(a.p.x-1.45*Math.sin(a.yaw),model.root.position.y,a.p.z-1.45*Math.cos(a.yaw));
+  w.root.rotation.y=a.trailYaw;
+  for(const {hub,r} of w.wheels)hub.rotation.x+=speed*dt/r;
+  const t=a.unloading?(a.time-a.unloading.start)/2.45:0;
+  w.spill(t);
+  w.fill(fleet.count()/fleet.capacity()*clamp(2.04-t*3,0,1),.607*clamp(Math.min(t,1-t)*3,0,1));
+  if(t>=1){
+   const msg=fleet.unload();a.unloading=null;paint();notice(msg,5)
+  }
+ }
  function paintHay(a,btn,locked){
   const f=a.field,n=hay.load(),bar=button('Haul');
   bar.hidden=locked||!n||atLoft(a)||(!a.driving&&a.site!=='shed');
-  bar.innerHTML=icon('trailer')+' Haul '+n+'/4';
+  bar.innerHTML=icon('trailer')+(kit.wagon?' Hay ':' Haul ')+n+'/4';
   btn.disabled=!!a.unloading;
   if(a.unloading){
    btn.classList.remove('stop','idle');btn.textContent='Unloading…';
@@ -558,7 +692,7 @@ const machinery=(()=>{
   note(dateOf(farm.day)+'  ·  '+formatTime()+'  ·  '+farm.coins+' coins  ·  '+(farm.beds.length+kit.long.length)+' / 48 plots');
   option('earth','Soil health',soilCare.summary(),()=>soilCare.book(a.field.hay?sections[0]:a.field)).classList.add('acresLink');
   option('barn','Farmstead','Equipment shed, Sunny Barn and pastures',farmMenu);
-  hayLink();
+  grainLink();hayLink();
   for(const f of sections){
    if(f.hay)continue;
    if(open(f)){
@@ -586,8 +720,9 @@ const machinery=(()=>{
   note('Tap the barn icon to visit the farmstead. Park at the shed, or tap a pasture animal for daily care.');
   note('Tap the ground to move, drag the stick or use the arrow keys. Tap the field name to travel between fields or buy more land.');
   note('Select a tool, then tap the green button to start a guided pass. Each row saves as you go. Stop anytime.');
-  hayLink();
-  for(const k of tools)option(k,gear[k][0]+'  ·  '+(owned(k)?'Owned':gear[k][1]+' coins'),gear[k][2],owned(k)?()=>{closePanel();choose(k)}:dealer);
+  note('Choose Combine to pick every ripe crop. A grain trailer fills with corn, wheat and sunflowers. Tap Grain to haul it for bonus coins.');
+  grainLink();hayLink();
+  for(const k of tools)option(k,equipment(k)[0]+'  ·  '+(owned(k)?'Owned':equipment(k)[1]+' coins'),equipment(k)[2],owned(k)?()=>{closePanel();choose(k)}:dealer);
   note('Your garden plots are shared. Water them by hand at the farm, or use rain or irrigation. Crops grow overnight. The clock pauses while you are here.');
   option('tractor','Visit Copper Tools','Walk to the town showroom',dealer);
   option('sprout','Fields & land','Choose your next field',overview)
@@ -616,8 +751,9 @@ const machinery=(()=>{
    let el=button(k);
    el.hidden=!toolbar(f).includes(k);
    el.setAttribute('aria-pressed',k===id);
-   el.querySelector('span').textContent=k==='drill'&&k===id?seeds[kit.seed].name+' ×'+farm.stock[kit.seed]:k==='spreader'&&k===id?(kit.mix==='compost'?'Compost':kit.mix?'Fertilizer':'Spreader'):gear[k][0];
-   el.setAttribute('aria-label',gear[k][0]+(owned(k)?'':' at Copper Tools'));
+   if(k==='header'&&fleet.combined()&&!el.dataset.combine){el.querySelector('.ico').outerHTML=icon('combine');el.dataset.combine='yes'}
+   el.querySelector('span').textContent=k==='header'&&fleet.combined()?'Combine':k==='drill'&&k===id?seeds[kit.seed].name+' ×'+farm.stock[kit.seed]:k==='spreader'&&k===id?(kit.mix==='compost'?'Compost':kit.mix?'Fertilizer':'Spreader'):equipment(k)[0];
+   el.setAttribute('aria-label',equipment(k)[0]+(owned(k)?'':' at Copper Tools'));
    el.classList.toggle('unowned',!owned(k))
   }
   const btn=button('Run');
@@ -626,7 +762,14 @@ const machinery=(()=>{
   btn.innerHTML=locked?'Stop':!kit.tractor||!id?icon('tractor')+' Shop':!driving?'Fields & land':
     count?({plow:'Plow',drill:'Plant',header:'Harvest',spreader:'Spread'})[id]+' '+count:
     id==='drill'&&!farm.stock[kit.seed]?'Pick seeds':({plow:'No bare soil',drill:'No furrows',header:'None ripe',spreader:'Load'})[id];
-  if(kit.tractor)model.attach(id);
+  if(kit.tractor){
+   model.attach(id,hauling(area)||!!kit.parked);
+   if(model.combine){
+    const grain=model.combine.harvest;
+    grain.visible=!!job&&job.id==='header'&&job.grainPicked>0;
+    grain.scale.y=.26+.74*(job?job.done/job.ids.length:0)
+   }
+  }
   farmstead.sync(area);hay.sync(area,kit.tractor?model:null);
   if(site||trip){
    $('#acMap span').textContent=trip?trip.label:sites[site]+' ▾';
@@ -640,7 +783,7 @@ const machinery=(()=>{
    if(kit.tractor&&!driving)btn.innerHTML='Fields & land';
    else if(!id&&crops.some(owned))btn.innerHTML='Pick tool'
   }
-  paintHay(area,btn,locked);
+  paintHay(area,btn,locked);showGrain(area,locked);
   for(const [field,frame] of area.frames)frame.visible=field===f
  }
  function loadSpreader(){
@@ -661,13 +804,13 @@ const machinery=(()=>{
   if(!area||area.job||area.trip||area.unloading||kit.parked)return;
   halt();
   if(!kit[id]){
-   dialog(gear[id][0],id,'farmBook');
-   note(gear[id][2]);option('tractor','Visit Copper Tools',gear[id][1]+' coins  ·  Walk to the showroom',dealer);return
+   dialog(equipment(id)[0],id,'farmBook');
+   note(equipment(id)[2]);option('tractor','Visit Copper Tools',equipment(id)[1]+' coins  ·  Walk to the showroom',dealer);return
   }
-  kit.tool=id;paint();saveFarm();
-  if(hay.tools.includes(id))return notice(area.field.hay?gear[id][2]:'Open the field menu to visit the hay meadows.');
+  area.tow=false;kit.tool=id;paint();saveFarm();
+  if(hay.tools.includes(id))return notice(area.field.hay?equipment(id)[2]:'Open the field menu to visit the hay meadows.');
   if(id==='spreader')return loadSpreader();
-  if(id!=='drill')return notice(gear[id][2]);
+  if(id!=='drill')return notice(equipment(id)[2]);
   dialog('Fill the seed drill','drill','farmBook');
   const ids=area.field.hay?[]:area.field.ids.filter(tilled);
   note(ids.length?ids.length+' plowed plots. One seed per plot.':'Plow empty soil first. Choose a seed for your next pass.');
@@ -685,6 +828,11 @@ const machinery=(()=>{
   const a=area,f=a.field,id=kit.tool;
   if(a.job)return finish(true);
   if(a.trip)return stopTrip();
+  if(a.tow){
+   if(atGrainBay(a))return tipGrain();
+   if(fleet.count())return haulGrain();
+   a.tow=false;paint();return notice('Trailer unhitched.')
+  }
   if(atLoft(a)&&hay.load())return unload();
   if(a.site)return siteAction(a.site);
   if(kit.parked)return overview();
@@ -712,7 +860,7 @@ const machinery=(()=>{
  function applyRow(){
   const a=area,j=a.job;
   for(const i of j.ids){
-   const offset=j.id==='trailer'?4.48:j.id==='baler'?4.85:2.22;
+   const offset=j.id==='header'&&fleet.combined()?-3:j.id==='trailer'?4.48:j.id==='baler'?4.85:2.22;
    if(j.hit.has(i)||(a.p.z-j.direction*offset-(j.hay?hay.center(i):center(i)))*j.direction<0)continue;
    j.hit.add(i);
    if(j.hay){
@@ -723,7 +871,10 @@ const machinery=(()=>{
    else if(j.id==='drill')sow(i,j.seed);
    else if(j.id==='spreader'){if(!soilCare.feed(i,kit.mix))continue}
    else{
-    const picked=husbandry.collect(i,true,beds(i),slot(i));
+    const isGrain=fleet.isGrain(plantAt(i).id);
+    const picked=husbandry.collect(i,true,beds(i),slot(i),fleet);
+    if(isGrain)j.grainPicked=(j.grainPicked||0)+picked.amount;
+    j.grain=(j.grain||0)+picked.grain;j.loaded=(j.loaded||0)+picked.loaded;
     j.items+=picked.amount;
     j[picked.quality]=(j[picked.quality]||0)+picked.amount
    }
@@ -741,8 +892,8 @@ const machinery=(()=>{
    return notice(message+(canSave?'':' · Save unavailable'),4)
   }
   const reward=j.id==='spreader'?'Fed '+j.done+' plots · '+soilCare.stock(kit.mix)+' '+kit.mix+' left':
-   j.id==='header'?'Picked '+j.items+' crops'+(j.Gold?' · '+j.Gold+' gold':'')+(j.Silver?' · '+j.Silver+' silver':''):j.id==='plow'?'Plowed '+j.done+' plots':'Planted '+j.done+' × '+seeds[j.seed].name;
-  const next=j.id==='plow'&&kit.drill?' · Choose Seed drill':j.id==='drill'?wetDay(farm.day)?' · Sleep to grow':' · Water at the farm':'';
+   j.id==='header'?'Picked '+j.items+' crops'+(j.grain?' (+'+j.grain+' bonus)':'')+(j.loaded?' · '+j.loaded+' loaded':'')+(j.Gold?' · '+j.Gold+' gold':'')+(j.Silver?' · '+j.Silver+' silver':''):j.id==='plow'?'Plowed '+j.done+' plots':'Planted '+j.done+' × '+seeds[j.seed].name;
+  const next=j.loaded?' · Tap Grain to haul':j.id==='plow'&&kit.drill?' · Choose Seed drill':j.id==='drill'?wetDay(farm.day)?' · Sleep to grow':' · Water at the farm':'';
   notice((stop?'Stopped · ':'')+reward+(canSave?stop?'':next:' · Save unavailable'))
  }
  function stopTrip(){
@@ -758,19 +909,21 @@ const machinery=(()=>{
   area.field=f;kit.field=sections.indexOf(f);paint()
  }
  function target(f){
-  halt();select(f);
+  halt();area.tow=false;select(f);
   if(area.site)return trip([...routeLane(area),V(f.x,0,8)],f.name,()=>{area.yaw=pi});
   area.goal=V(f.x,0,8);notice('Heading to '+f.name)
  }
  function ride(){
   if(!kit.tractor||area.job||area.trip||area.unloading)return;
   if(kit.parked)return driveOut(area.field);
+  area.tow=false;
   halt();
   const a=area,m=model.root;
   if(a.driving){
    // Step down beside the seat, using the opposite side near the fence.
    for(const side of [1,-1]){
-    const x=a.p.x+side*2.13*Math.cos(a.yaw),z=a.p.z-side*2.13*Math.sin(a.yaw);
+    const space=model.usingCombine||fleet.level('tractor')===3?3.12:2.13;
+    const x=a.p.x+side*space*Math.cos(a.yaw),z=a.p.z-side*space*Math.sin(a.yaw);
     const [X,Z]=farmstead.limit(a.p,x,z,false,false);
     if(Math.hypot(X-a.p.x,Z-a.p.z)>1.7){a.p.set(X,0,Z);break}
    }
@@ -787,7 +940,7 @@ const machinery=(()=>{
   a.goal=null;a.stick={id:e.pointerId,x,z};$('#acStick i').style.transform='translate('+x*67+'%,'+z*67+'%)'
  }
  button('Stick').onpointerdown=e=>{
-  if(!area||area.job||area.trip)return;
+  if(!area||area.job||area.trip||area.unloading)return;
   button('Stick').setPointerCapture(e.pointerId);steer(e)
  };
  button('Stick').onpointermove=e=>{if(area?.stick?.id===e.pointerId)steer(e)};
@@ -806,7 +959,8 @@ const machinery=(()=>{
   ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-2*e.clientY/innerHeight},area.camera);
   const hit=farmstead.hit(area,ray);
   if(hit){
-   if(hit==='barn'&&atLoft(area)&&hay.load())return unload();
+   if(hit==='barn'&&area.tow&&fleet.count())return atGrainBay(area)?tipGrain():haulGrain();
+   if(hit==='barn'&&!area.tow&&atLoft(area)&&hay.load())return unload();
    if(hit==='barn'||hit==='shed')return area.site===hit?siteAction(hit):journey(hit);
    if(hit==='compost'){halt();binTap=true;return}
    if(hit==='trough'){halt();return ranch.book('care')}
@@ -817,7 +971,7 @@ const machinery=(()=>{
   if(f&&!open(f))return overview();
   if(f)select(f);
   const to=farmstead.site(point);
-  if(to&&point.z< -27.2&&to!==area.site)return journey(to);
+  if(to&&point.z< -27.2&&to!==area.site&&!area.tow)return journey(to);
   if(!to&&area.p.z< -27.2&&point.z> -27.2)return trip([...routeLane(area),V(clamp(point.x,-49.8,56),0,Math.min(point.z,15))],'Fields');
   area.goal=V(clamp(point.x,-49.8,56),0,clamp(point.z,-51.6,15))
  };
@@ -828,6 +982,7 @@ const machinery=(()=>{
  button('Map').onclick=()=>area.site?farmMenu():overview();
  button('Map').setAttribute('title','Choose a field or buy land');
  button('Haul').onclick=haul;
+ button('Grain').onclick=grainPanel;
  button('Ride').onclick=ride;
  button('Water').onclick=()=>{
   const i=area.field.ids.find(i=>dry(plantAt(i)));
@@ -856,7 +1011,8 @@ const machinery=(()=>{
   let dx=pressed('d','arrowright')-pressed('a','arrowleft'),dz=pressed('s','arrowdown')-pressed('w','arrowup');
   if(a.stick)({x:dx,z:dz}=a.stick);
   const reversing=a.trip?.parking&&a.goal?.z===-42;
-  const speed=reversing?3.69:j?.working?4.25:a.driving?8.7:5.15;
+  const power=fleet.speed(hauling(a)?null:kit.tool);
+  const speed=reversing?3.69:j?.working?4.25*power:a.driving?8.7*power:5.15;
   if(a.goal){
    dx=a.goal.x-p.x;dz=a.goal.z-p.z;
    if(Math.hypot(dx,dz)<.035){
@@ -912,21 +1068,26 @@ const machinery=(()=>{
    const m=model;
    m.root.position.set(p.x,height+.014+speed*.0016*Math.sin(16*a.time),p.z);m.root.rotation.y=a.yaw;
    const reverse=a.trip?.parking&&a.goal?.z===-42;
-   for(const {hub,r} of m.wheels)hub.rotation.x+=(reverse?-1:1)*dt*speed/r;
-   if(kit.tool){
+   const combo=m.usingCombine;
+   for(const {hub,r} of combo?m.combine.wheels:m.wheels)hub.rotation.x+=(reverse?-1:1)*dt*speed/r;
+   if(kit.tool&&!hauling(a)){
     const tool=m.implementsById[kit.tool];
     tool.position.y=mix(tool.position.y,(a.job?.working||kit.tool==='trailer'||kit.tool==='baler')?.011:.27,1-Math.exp(-dt*10));
     if(a.job?.working&&kit.tool==='spreader')for(let n=0;n<2;n++)m.spinners[n].rotation.y+=(n?1:-1)*dt*12;
-    if(a.job?.working&&kit.tool==='header')m.reel.rotation.x+=dt*9
+    if(a.job?.working&&kit.tool==='header'){
+     if(combo)m.combine.reel.rotation.x-=dt*10;else m.reel.rotation.x+=dt*9
+    }
    }
-   hay.animate(a,m,dt,speed);
-   if(hay.stow(a,m)){
+   if(hauling(a))towGrain(a,dt,speed);
+   else hay.animate(a,m,dt,speed);
+   if(!a.unloading?.grain&&hay.stow(a,m)){
     a.unloading=null;
     const n=hay.unload();paint();
     notice(hay.words(n)+' stored · My herd → Care to feed',5)
    }
-   hero.root.position.set(p.x-.447*Math.sin(a.yaw),m.root.position.y,p.z-.447*Math.cos(a.yaw));
-   hero.animate(dt,a.time,0,false,{riding:true,saddleY:1.224,saddleLean:.074});
+   const seat=combo?1.22:-.447*m.frame.scale.z;
+   hero.root.position.set(p.x+seat*Math.sin(a.yaw),m.root.position.y,p.z+seat*Math.cos(a.yaw));
+   hero.animate(dt,a.time,0,false,{riding:true,saddleY:combo?2.26:1.224*m.frame.scale.y,saddleLean:.074});
   }else{
    hero.root.position.set(p.x,height,p.z);a.pat=Math.max(0,(a.pat||0)-dt);
    const pat=Math.sin(a.pat*pi);hero.animate(dt,a.time,speed,false,{pat,kneel:pat})
@@ -948,18 +1109,26 @@ const machinery=(()=>{
    lens.aspect=aspect;lens.fov=aspect<.86?64:51;lens.updateProjectionMatrix()
   }
   const portrait=aspect<.86,working=!!a.job;
-  const towing=a.driving&&(kit.tool==='trailer'||kit.tool==='baler');
+  const towing=a.driving&&(hauling(a)||kit.tool==='trailer'||kit.tool==='baler');
   const front=working?(a.job.direction===1 ? 1.89 : towing?-1.91:1.25):towing?-1.46:2.02;
-  const distance=portrait?clamp((atLoft(a)?.777:.625)/aspect,1,2.1):1.06;
-  const elevated=working&&towing?10.61:towing&&!a.site?8.56:working?9.52:a.site==='shed'?5.26:a.site==='barn'?4.79:6.06;
+  const grainTrip=hauling(a);
+  const zoom=grainTrip ? .92 : atLoft(a) ? .777 : kit.tractor&&model.usingCombine ? .747 : .625;
+  const lengthwise=grainTrip?Math.abs(Math.cos(a.yaw)):0;
+  const distance=portrait?clamp(zoom/aspect,1,2.32):grainTrip?1.23+.167*lengthwise:kit.tractor&&model.usingCombine?1.18:1.06;
+  const elevated=hauling(a)?8.55:working&&towing?10.61:towing&&!a.site?8.56:working?9.52:a.site==='shed'?5.26:a.site==='barn'?4.79:6.06;
   const focus=a.focus;focus.lerp(p,1-Math.exp(-dt*8));
   const far=a.site==='shed'||a.site==='barn';
   const delivering=atLoft(a);
-  a.look=mix(a.look??front,delivering?2.63:far?5.6:front,1-Math.exp(-dt*5));
-  a.aim=mix(a.aim??.52,a.site==='shed'?1.32:a.site==='barn'?2.69:.52,1-Math.exp(-dt*5));
+  a.look=mix(a.look??front,grainTrip?2.56*Math.cos(a.yaw):delivering?2.63:far?5.6:front,1-Math.exp(-dt*5));
+  a.aim=mix(a.aim??.52,grainTrip?1.23:a.site==='shed'?1.32:a.site==='barn'?2.69:.52,1-Math.exp(-dt*5));
   a.high=mix(a.high,elevated,1-Math.exp(-dt*3.5));
-  a.offset=mix(a.offset||0,delivering?-2.19:0,1-Math.exp(-dt*6));
-  lens.position.set(focus.x+a.offset+(portrait?.18:1.36),focus.y+a.high*distance,focus.z+(a.driving?8.87:7.68)*distance);
+  a.offset=mix(a.offset||0,grainTrip?-2.33*Math.sin(a.yaw):delivering?-2.19:0,1-Math.exp(-dt*6));
+  // Follow the midpoint of the whole convoy, even when tipping north/south.
+  const trailerView=grainTrip?-2.56*Math.cos(a.yaw):0;
+  a.followZ=mix(a.followZ||0,trailerView,1-Math.exp(-dt*5));
+  a.pan=mix(a.pan||0,grainTrip&&a.unloading?lengthwise*.76:0,1-Math.exp(-dt*3.5));
+  const boom=(a.driving?8.87:7.68)*distance;
+  lens.position.set(focus.x+a.offset+(portrait?.18:1.36)+Math.sin(a.pan)*boom,focus.y+a.high*distance,focus.z+a.followZ+Math.cos(a.pan)*boom);
   lens.lookAt(focus.x+a.offset,a.aim,focus.z-a.look);
   const night=clamp((farm.minutes-990)/212,0,1);
   if(night)a.lamp.position.set(p.x,4,p.z);
@@ -997,7 +1166,13 @@ const machinery=(()=>{
   }
   if(kit.tractor){
    if(!kit.parked&&kit.tool===undefined)kit.tool=(f.hay?hay.tools:['header','drill','plow']).find(id=>owned(id)&&available(f,id).length)||kit.tool;
-   buildTractor();sky.add(model.root);
+   model=buildTractor();sky.add(model.root);
+   if(fleet.combined()){
+    model.combine?.root.removeFromParent();model.combine=fleet.machine('header');model.root.add(model.combine.root)
+   }
+   if(kit.wagon){
+    model.wagon=fleet.machine('wagon');sky.add(model.wagon.root)
+   }
    model.root.rotation.y=kit.parked?0:pi;
    if(kit.parked)model.root.position.set(14,.138,-42);
    else model.root.position.set(f.x,0,8)
@@ -1026,5 +1201,5 @@ const machinery=(()=>{
   dirty=true;view(.016);saveFarm()
  }
  function soilChanged(i){if(area&&area.fieldOf[i]){redraw(i);paint()}}
- return {sections,soilChanged,hayMenu,journey,leave,pet,shopLink,fieldLink,showroom,visit,enter,tick,tilled,sow,morning,get active(){return !!area}}
+ return {sections,soilChanged,hayMenu,journey,leave,pet,shopLink,fieldLink,showroom,visit,enter,tick,tilled,sow,morning,tradeLink,get active(){return !!area}}
 })();

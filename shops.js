@@ -76,7 +76,7 @@ function townPanel(){
  deliveries.townLinks();
  aquarium.link();
  ranch.link();
- for(const d of shops)option(d.icon,d.title,(farm.friends[d.keeper]?who(d.keeper)+'  ·  ':'')+({seeds:'Buy seeds',produce:'Sell harvests, farm goods and fish',tools:'Tractors, boats, horses and tools'})[d.id],()=>goTo(d.id));
+ for(const d of shops)option(d.icon,d.title,(farm.friends[d.keeper]?who(d.keeper)+'  ·  ':'')+({seeds:'Buy seeds',produce:'Sell harvests, farm goods and fish',tools:'Tractors, combines, trailers and tools'})[d.id],()=>goTo(d.id));
  boatLink();
  option('raceFlag','Pennybrook Derby','Race your horse in town',()=>goTo('derby'));
  friendsLink();friendFarmLink();
@@ -184,6 +184,7 @@ function toolsPanel(status=''){
  note(counterName(4)+'  ·  '+farm.coins+' coins'+(status?'  ·  '+status:''));
  deliveries.customerLinks('tools');
  machinery.shopLink();
+ machinery.tradeLink();
  boatLink();
  option('horse',myHorse()?'Your horse':'Horses  ·  '+horsePrice+' coins',myHorse()?horseName()+'  ·  Your stable':'Meet Maple, Pepper and Sunny',horseShop);
  const cost=farm.level?150:60;

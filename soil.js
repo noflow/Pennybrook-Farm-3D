@@ -51,14 +51,18 @@ const soilCare=(()=>{
   const s=state(i);s.cleared=false;
   if(s.last!=null&&husbandry.family[s.last]!==husbandry.family[id])s.n=Math.min(100,s.n+15)
  }
- function harvest(i,id,amount){
+ function harvest(i,id,amount,fleet){
   const s=state(i),g=grade(i);
   const repeated=s.last!=null&&husbandry.family[s.last]===husbandry.family[id];
   s.n=clamp(s.n-(repeated?25:15)+(seeds[id].name==='Peas'?15:0),0,100);
   s.last=id;s.weed=false;s.cleared=false;
-  if(g)pack(graded(id,g),amount);else farm.goods[id]+=amount;
+  const loaded=fleet?fleet.store(id,g,amount):0;
+  const carry=amount-loaded;
+  if(carry){
+   if(g)pack(graded(id,g),carry);else farm.goods[id]+=carry
+  }
   if(g===2)data.gold+=amount;
-  return {quality:names[g],art:artwork(id,g)}
+  return {loaded,quality:names[g],art:artwork(id,g)}
  }
  function overnight(){
   for(const i of allIds()){

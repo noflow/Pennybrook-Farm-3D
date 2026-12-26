@@ -1,0 +1,7 @@
+.fleetTag{display:block;text-transform:uppercase;color:#287567;font-size:11px;letter-spacing:1.1px;margin-bottom:4px}
+.fleetBill{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 10px;color:#754221;border:2px solid #dea552;border-radius:16px;background:linear-gradient(#fffce8,#ffe8b7);padding:12px 14px;font-size:15px}
+.fleetBill b,.fleetBill strong:last-child{text-align:right}
+.fleetBill strong{border-top:1px dashed #bd8643;color:#115544;padding-top:7px}
+#acres #acGrain{background:linear-gradient(#fffbce,#ffcf6a);color:#542f1b}
+#acres #acGrain:disabled{opacity:1}
+@media(max-height:460px){#acSide{max-width:43vw;flex-flow:row-reverse wrap-reverse;justify-content:flex-start;gap:7px}}

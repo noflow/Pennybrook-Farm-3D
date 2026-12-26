@@ -40,7 +40,7 @@ Open **Backpack → Neighbours** or use the town guide. Tap a portrait to see th
 | --- | --- |
 | Clover Seeds | Buy carrot, tomato, corn and wheat seeds year-round, plus two seasonal varieties. Hazel gives you a carrot seed if you run out of both seeds and money. |
 | Harvest Market | Visit Rosie to sell individual items or a whole basket. She buys vegetables, fruit, eggs, milk, wool, fish, shells, pearls and finished farm goods. |
-| Copper Tools | Buy the Rowan tractor and seven separate attachments. Choose a horse for 90 coins or a fishing boat for 150. Buy boots to run faster and jump higher. Upgrade your watering can to eight pours, then add automatic irrigation. |
+| Copper Tools | Buy a tractor and seven attachments, or trade up to larger tractors, combines and grain trailers. Choose a horse for 90 coins or a fishing boat for 150. Buy boots to run faster and jump higher. Upgrade your watering can to eight pours, then add automatic irrigation. |
 
 ## Deliveries and contracts
 
@@ -201,9 +201,26 @@ Open **Farm bag → Farm production** to walk to the windmill. The five stations
 - Choose **Spreader**, load compost or fertilizer and tap **Spread**. It uses one portion per eligible plot and skips ripe or rich plots. It parks in bay 8. You can still buy new land with the original three crop tools and irrigation.
 - Your original garden and the first four fields share crops. You can still plant, water and harvest by hand in the garden. Watered crops grow one stage when you sleep. With irrigation, the plow, seed drill and harvester, buy **Foxglove Flat** for 240 coins and **Sunset Ridge** for 360. They add 12 irrigated plots each in Broad Acres, for a maximum of 48. Clover Seeds offers packs of 12 once you own a long field.
 
+## Larger machines and trade-ins
+
+Open **Copper Tools → Machinery & trade-ins** in town. Tap the next model to preview it. A trade replaces one machine and credits 60% of its original price. You keep your other equipment, fields, hay and loaded grain. The shop shows the amount due before you confirm.
+
+| Machine | Price in coins | With previous model | What changes |
+| --- | ---: | ---: | --- |
+| Spruce tractor | 390 | 282 | 30% faster than Rowan |
+| Cedar tractor | 720 | 486 | 60% faster than Rowan, twin rear tires |
+| Amber combine | 460 | 415 | 35% faster than Rowan, one extra grain every two grain plots |
+| Summit combine | 850 | 574 | 70% faster than Rowan, one extra grain every grain plot |
+| Brook grain trailer | 160 | — | Carries 18 grain |
+| Valley grain trailer | 390 | 294 | Carries 48 grain |
+
+- Buy a tractor first. You can buy the Amber combine outright or trade in the original harvester. Choose **Combine** in Broad Acres to drive it. It uses its own engine and picks all ripe crops, including vegetables. Pick another tool to return to the tractor.
+- Buy a grain trailer once you have a harvester or combine. Wheat, corn and sunflowers load automatically, including harvest bonuses. Other crops and any overflow go straight to your bag. Tap **Grain → Send new grain to bag** to skip loading.
+- Tap **Grain → Haul to Sunny Barn** for a guided trip or choose **Tow it myself**, steer to the yellow marks in front of the barn and tap **Unload**. Your grain goes into the bag with its original quality and you earn 3 extra coins per unit. Use it in recipes, orders or the market. Stopping early keeps your load. The hay trailer still carries bales separately.
+
 ## Making hay
 
-- Buy the **Mower** (55 coins), **Baler** (85) and **Hay trailer** (60) at **Copper Tools → Tractors & attachments**. They use the Rowan tractor. Each tool has a bay at the equipment shed.
+- Buy the **Mower** (55 coins), **Baler** (85) and **Hay trailer** (60) at **Copper Tools → Tractors & attachments**. They fit all three tractors. Each tool has a bay at the equipment shed.
 - Open **Farm bag → Crop fields → Hay meadows**. Pick **Clover Meadow** or **Buttercup Meadow**. Each has four rows of tall grass. Tap **Mow**, fit the baler and tap **Bale**, then fit the trailer and tap **Load**. Stop at any time to keep the rows you finished.
 - A trailer holds four bales. Tap **Haul** for a guided drive to Sunny Barn, then **Unload** to move the bales to the hayloft. You can also drive to the yellow loading marks yourself. Parking or changing tools keeps bales on the trailer.
 - Tap **My herd → Care → Serve a hay bale**. One bale feeds everyone for the day. Fill the troughs and finish each adult's mini-game for one extra item per remaining chore. The usual free feed is still available.

@@ -129,7 +129,11 @@ const farmstead=(()=>{
   }
   const racks={};
   if(model)for(const [id,tool] of Object.entries(model.implementsById)){
-   const rack=racks[id]=tool.clone();rack.position.set(bay[id],.142,id==='trailer'?-45.91:id==='baler'?-44.19:-42);rack.rotation.y=pi;
+   const combine=id==='header'&&model.combine;
+   const rack=racks[id]=(combine?combine.root:tool).clone();
+   rack.position.set(bay[id],.142,combine?-43.15:id==='trailer'?-45.91:id==='baler'?-44.19:-42);
+   rack.rotation.y=combine?0:pi;
+   if(combine)rack.scale.setScalar(.899);
    rack.traverse(o=>{if(o.name==='eject')o.visible=false});
    a.scene.add(rack)
   }
@@ -302,7 +306,7 @@ const farmstead=(()=>{
   graze(a,dt)
  }
  function sync(a){
-  for(const [id,mesh] of Object.entries(a.ranch.racks))mesh.visible=!!farm.machinery[id]&&id!==farm.machinery.tool
+  for(const [id,mesh] of Object.entries(a.ranch.racks))mesh.visible=!!farm.machinery[id]&&(id!==farm.machinery.tool||farm.machinery.parked||a.tow||!!a.trip?.grain||!!a.unloading?.grain)
  }
  function site(p){
   if(p.z> -21||p.x< -32.1)return '';
