@@ -144,6 +144,7 @@ function advanceOrchard(){
 }
 function orchardPanel(msg=''){
  dialog('West Orchard','apple');
+ option('apple','South Orchard','Commercial fruit rows and vines',()=>steward.orchard());
  note(farm.coins+' coins  ·  '+(msg||'Trees take four nights to grow. Pick two fruits every two days after that.'));
  if(!farm.land){
   option('coin','Buy land  ·  85 coins','Three tree spaces and a free apple sapling',()=>{

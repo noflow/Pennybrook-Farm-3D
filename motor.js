@@ -1,6 +1,7 @@
 'use strict';
 const motor=(()=>{
  const k=farm.machinery,h=horizon.h,{head,pay}=estate;
+ const lights=()=>acresPlus.lit();
  const idle=a=>!a.job&&!a.trip&&!a.utility&&!a.operator&&!a.transfer&&!a.unloading&&!a.tow;
  
  const voice=a=>a.country?.job?.truck?4:a.gearbox?.m?.usingCombine?3:k.tractorTier||1;
@@ -52,8 +53,8 @@ const motor=(()=>{
     if(k.manualLink)note('Collect a stored tool at the farm garage. Unhitch in the field to leave a tool there. Back within 2.6 m to couple again.')
    }
    if(k.tool&&!b.folded&&(idle(a)||a.job?.manual))option('build',b.raised?'Lower hydraulics':'Raise hydraulics','Lift at the headland to pause work',go(()=>lift(a)));
-   if(b.stuck||b.slip>.15)option('tractor','Engage differential lock','Recover grip for 20 seconds',go(()=>{b.grip=20;b.stuck=false;b.slip=0;a.ops.notice('Traction restored · 20 seconds',2)}));
-   option('sun',k.headlamps?'Switch headlights off':'Switch headlights on','Low beams and red tail lights',go(()=>k.headlamps=!k.headlamps));
+   if(b.stuck||b.slip>.15)option('tractor','Engage lock · 4×4','Recover grip for 20 seconds',go(()=>{b.grip=20;b.stuck=false;b.slip=0;a.ops.notice('Traction restored · 20 seconds',2)}));
+   option('sun',lights()?'Switch headlights off':'Switch headlights on','Low beams and red tail lights',go(()=>k.headlamps=!lights()));
    option('star',k.flash?'Beacon off':'Beacon on','Amber warning light',go(()=>k.flash=!k.flash));
    pay('star',k.trim?'Return to standard trim':'Gold tractor trim',0,'Hood and wheel trim',()=>{k.trim=!k.trim},panel,horizon.lock(6))
   }else if(!a)option('tractor','Enter Broad Acres','Drive or visit the garage',()=>greenroads.toGate());
@@ -73,12 +74,11 @@ const motor=(()=>{
  }
  function power(a,dt,dx,dz){
   const b=a.gearbox;b.grip=Math.max(0,b.grip-dt);
-  const f=a.field,p=a.p;
-  const wet=rains(farm.day)&&Math.abs(p.x-f.x)<f.half&&p.z>=f.north&&p.z<=f.south&&!south.drained(f.first);
+  const wet=acresPlus.grip(a);
   if(b.grip||a.goal||a.trip||a.utility||a.job&&!a.job.manual){b.stuck=false;b.slip=0;return 1}
   if(!b.stuck){
-   b.slip=clamp(b.slip+dt*(wet&&(dx||dz)?(a.backing?.13:.051):-.14),0,1);
-   if(b.slip>=1){b.stuck=true;a.ops.notice('Bogged down · Tap the gauge for traction',5)}
+   b.slip=clamp(b.slip+dt*(wet&&(dx||dz)?((a.backing?.23:.115)*wet):-.14),0,1);
+   if(b.slip>=1){b.stuck=true;a.ops.notice('Stuck · Menu → Machine controls → Engage lock',5)}
   }
   return b.stuck?0:1-b.slip*.38
  }
@@ -124,13 +124,13 @@ const motor=(()=>{
   const b=a.gearbox;if(!b?.m)return;
   b.kit.visible=a.driving;
   if(!a.driving)return;
-  const brake=speed+.25<(b.last||0);b.last=speed;
+  const brake=speed+.12<(b.last||0);b.last=speed;
   if(m.usingCombine){
    const bar=m.combine.lift;bar.position.y=mix(bar.position.y,b.raised?.89:b.down||a.job?.working?0:.24,1-Math.exp(-dt*7))
   }
   b.lights.position.set(0,m.usingCombine?.89:0,m.usingCombine?.21:0);
-  b.lights.visible=!!k.headlamps;b.rear.visible=brake||!!k.headlamps||a.backing;
-  b.beam.visible=!!k.headlamps&&h.quality!==0;
+  b.lights.visible=lights();b.rear.visible=brake||lights()||a.backing;
+  b.beam.visible=lights()&&h.quality!==0;
   b.beam.position.y=m.usingCombine?2.244:1.38;
   b.beam.position.z=m.usingCombine?2.49:2.13;
   b.chimney.visible=m.usingCombine;

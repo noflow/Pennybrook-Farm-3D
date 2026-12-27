@@ -85,7 +85,7 @@ const ranch=(()=>{
   const id='pal'+data.next++,name=suggested(type);
   pals[id]={name,breed:type,bond:0,petted:0,collected:0,joined:farm.day};
   if(parents)Object.assign(pals[id],{parents,ancestors:[...new Set(parents.flatMap(i=>[i,...(pals[i].ancestors||[])]))],born:farm.day,grown:farm.day+3});
-  data.ids.push(id);estate.inherit(id,parents);homelands.coat(id,parents);return id
+  data.ids.push(id);estate.inherit(id,parents);steward.nature(id);homelands.coat(id,parents);return id
  }
  function morning(){
   const news=[];
@@ -297,7 +297,7 @@ const ranch=(()=>{
   if(produce.includes(id))return petPanel(id,message);
   const k=kind(id),p=pals[id],type=breed(id);
   title(p.name,type);bondBar(p);
-  if(p.traits)note(p.traits.join(' · '));
+  if(p.traits)note(p.traits.join(' · '));steward.palLink(id);
   if(message)note(message);
   banner(type,description(id)+' · '+mood(id),summary(id));
   const parents=p.parents?.map(i=>pals[i]?.name).filter(Boolean);

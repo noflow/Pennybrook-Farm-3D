@@ -58,7 +58,7 @@ function petPanel(id,status=''){
  const type=animalTypes[id],p=farm.pals[id],doggy=id==='dog',fed=farm.feed===farm.day;
  const done=p.collected===farm.day,loved=p.petted===farm.day;
  dialog(p.name,id,'petPage');
- bondBar(p);
+ bondBar(p);if(!doggy)steward.palLink(id);
  const prize=id==='cow'?'At 5 hearts, earn an extra jug.':id==='hen'?'At 3 hearts, find an extra egg.':id==='sheep'?'At 3 hearts, earn an extra fleece.':'At 3 hearts, unlock a golden ball.';
  const mood=doggy?'Loves chasing the ball and ear scratches.':id==='cow'?'A gentle grazer who loves a good brushing.':id==='sheep'?'A woolly friend who loves ear scratches.':'A curious explorer who loves a feather rub.';
  note(status||mood);

@@ -41,7 +41,7 @@ const fieldDesk=(()=>{
   page('Field map','atlas',machinery.active?greenroads.routes:simpleUI.menu);
   const legend=el('div','rdLegend');
   palette.forEach(([label,color])=>{const s=el('span','',legend,label);s.style.setProperty('--dot',color)});
-  const buttons=el('div','rdButtons');choice(buttons,'Farm office',office);choice(buttons,'Job board',agenda);
+  const buttons=el('div','rdButtons');choice(buttons,'Live map',()=>steward.map());choice(buttons,'Farm office',office);choice(buttons,'Job board',agenda);
   if(d.resume)resumeRow();
   const a=machinery.zone;
   const sorted=all().sort((a,b)=>a.north-b.north||a.x-b.x);
@@ -202,7 +202,7 @@ const fieldDesk=(()=>{
   option('sprout','Farm hub','Drone, crew, dog, seed shed and workshops',()=>croft.hub());
   option('build','Yard design','Choose where to lay gravel and fences',()=>design());
   option('workers','Workers','Set shifts and review wages',()=>workers.board());
-  option('tractor','Workshop and wash','Fuel, repairs, paint and cleaning',()=>estate.garage());
+  option('tractor','Workshop and wash','Fuel, repairs, tyres and paint',()=>steward.shop());
   if(machinery.active&&kit.tractor&&!kit.parked)option('tractor','Park tractor','Return the tractor to the garage',()=>{closePanel();machinery.zone.ops.park()});
   option('wheat','Loading bay',silos.summary(),()=>machinery.active?machinery.journey('silo'):machinery.visit('silo'));
   option('barn','Farm management','Land, animals and businesses',()=>estate.office());

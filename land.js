@@ -109,7 +109,7 @@ function stream(){
   }
   return shape(parent,geometry(pts,idx),color,0,0,0)
  };
- strip(1.99,.014,0xe5bf78,staticLayer);strip(1.85,.024,0x90efe1,staticLayer);strip(1.72,.031,waterMat,scene);
+ strip(1.99,.014,0xe5bf78,staticLayer);strip(1.85,.024,0x90efe1,staticLayer);const water=strip(1.72,.031,waterMat,scene);
  const ripples=group(scene);
  for(let i=0;i<205;i++){
   const z=between(-39,33),x=riverX(z)+between(-1.66,1.66);
@@ -150,7 +150,7 @@ function stream(){
   tube(staticLayer,cream,x+.95,.506,2.2+s*.85,.12,.12,.06)
  }
  spot('water',x+.735,2.2,.36,.85);
- return ripples
+ ripples.water=water;return ripples
 }
 function bridgeHeight(x,z){
  if(Math.abs(z-bridgeZ)<1.27&&Math.abs(x-riverX(bridgeZ))<2.49)return .097+.23*Math.cos((x-riverX(bridgeZ))*pi/4.66);

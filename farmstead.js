@@ -86,6 +86,7 @@ const farmstead=(()=>{
   finish(shader);
   shader.uniforms.subject=subject;
   shader.fragmentShader='uniform vec4 subject;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+   if(subject.w<0. && distance(cameraPosition,worldP)<1.55)discard;
    if(subject.w>0.){
     vec3 gaze=subject.xyz-cameraPosition;
     vec3 rel=worldP-subject.xyz;
@@ -103,7 +104,7 @@ const farmstead=(()=>{
  };
  function sightline(a){
   const v=a.view;
-  subject.value.set(a.p.x,a.driving?1.34:1,a.p.z,!v.cab&&(v.orbit||v.yaw||a.p.z>124)?(a.driving?2.85:1.29):0)
+  subject.value.set(a.p.x,a.driving?1.34:1,a.p.z,v.cab?-1:(v.orbit||v.yaw||a.p.z>124)?(a.driving?2.85:1.29):0)
  }
  const shedBounds=new T.Box3(V(7,0,-49),V(21,8.95,-38.8));
  function buildRanch(a,model){
@@ -316,14 +317,15 @@ const farmstead=(()=>{
   for(const [id,animal] of Object.entries(a.ranch.animals)){
    const {rig,target,rng,pen,index}=animal,{root,shade}=rig,[x,z,w,d]=animalYard[pen];
    const p=root.position,t=a.time+z+index*1.6,hen=rig.bird||id==='hen',cow=id==='cow';
-   const near=dist(p,a.p)<2.2&&!a.driving;
+   const mood=steward.nature(id),gapToFarmer=dist(p,a.p);
+   const near=gapToFarmer<(mood==='Shy'?1.35:2.2)&&!a.driving;
    let pace=0;
    // Stagger visits to the racks. Calves, lambs and chicks stay with a parent.
    const parents=farm.pals[id].parents;
    const parent=!ranch.adult(id)&&parents?.map(k=>a.ranch.animals[k]).find(q=>q&&q.pen===pen);
    const stage=Math.floor((a.time+index*12+(pen==='hen'?5:pen==='sheep'?15:0))/14)%6;
    const act=parent?'follow':stage===1&&ranch.watered()?'drink':stage===3&&farm.feed===farm.day?'eat':stage===4?'play':stage===5?'nap':'graze';
-   const visit=act==='drink'||act==='eat',rest=!near&&act==='nap',playful=act==='play';
+   const visit=act==='drink'||act==='eat',rest=!near&&act==='nap',playful=act==='play'||act==='graze'&&mood==='Playful';
    if(animal.act!==act){animal.act=act;target.copy(p);animal.wait=0}
    const side=act==='drink'?-1:1;
    if(visit)target.set(x+side*(w-(hen?.04:.5)),.035,z+((index+1)%3-1)*.82);
@@ -331,6 +333,10 @@ const farmstead=(()=>{
     const q=parent.rig.root.position,angle=dist(q,parent.target)>.3?Math.atan2(parent.target.x-q.x,parent.target.z-q.z):parent.rig.root.rotation.y;
     const gap=animal.radius+parent.radius+.27;
     target.set(clamp(q.x-gap*Math.sin(angle),x-w,x+w),.035,clamp(q.z-gap*Math.cos(angle),z-d,z+d))
+   }
+   if(!parent&&!visit&&!rest&&!a.driving&&gapToFarmer<6&&!near&&(mood==='Curious'||mood==='Shy')){
+    const s=mood==='Shy'?-1:1;
+    target.set(clamp(p.x+s*(a.p.x-p.x),x-w,x+w),.035,clamp(p.z+s*(a.p.z-p.z),z-d,z+d));animal.wait=0
    }
    const eating=visit&&dist(target,p)<.14;
    if(near)root.rotation.y=nearAngle(root.rotation.y,Math.atan2(a.p.x-p.x,a.p.z-p.z),1-Math.exp(-dt*3));
@@ -346,7 +352,7 @@ const farmstead=(()=>{
      const angle=Math.atan2(target.x-p.x,target.z-p.z);
      root.rotation.y=nearAngle(root.rotation.y,angle,1-Math.exp(-dt*(hen?6:3.8)));
      pace=clamp(Math.cos(angle-root.rotation.y),0,1);
-     const step=Math.min(length,pace*dt*(cow?.96:hen?1.21:1.08)*(playful?1.86:parent?1.52:1));
+     const step=Math.min(length,pace*dt*(cow?.96:hen?1.21:1.08)*(playful?1.86:parent?1.52:mood==='Gentle'?.71:1));
      let nx=p.x+(target.x-p.x)*step/length,nz=p.z+(target.z-p.z)*step/length;
      let blocked=false;
      for(const other of Object.values(a.ranch.animals)){
@@ -457,7 +463,7 @@ const farmstead=(()=>{
   const sight=V(focus.x,focus.y,focus.z).sub(ray.ray.origin).normalize();
   function visible(point){
    if(!point)return false;
-   if(!focus.w)return true;
+   if(focus.w<=0)return true;
    const offset=point.clone().sub(focus),front=-offset.dot(sight);
    return front<.45||offset.addScaledVector(sight,front).length()>focus.w+front*.29+.725
   }

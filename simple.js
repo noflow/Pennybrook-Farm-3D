@@ -48,6 +48,7 @@ const simpleUI=(()=>{
  function section(key){
   const [symbol,title]=groups[key];
   dialog(title,symbol,'picturePage');returnTo(menu);
+  if(key==='farm')option('atlas','Farm map','Fields, animals, orchard and legacy',()=>steward.map());
   if(key==='bag'){
    option('can','Watering can',farm.level===2?'Irrigation is on':farm.water+' of '+capacity()+' pours left',riverPanel)
   }
@@ -181,7 +182,7 @@ const simpleUI=(()=>{
   }
   tile('menu','System',play.open);
   if(!greenroads.busy(a)){
-   tile('atlas','Field map',fieldDesk.open);
+   tile('atlas','Farm map',()=>steward.map());
    tile('orders','Farm office',()=>fieldDesk.office());
    tile('boot','Routes',greenroads.routes)
   }

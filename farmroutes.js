@@ -164,6 +164,7 @@ const farmroutes=(()=>{
    tube(h,ink,0,0,0,r,r,.43,12).rotation.z=pi/2;
    tube(h,ivory,0,0,0,r*.57,r*.57,.45,10).rotation.z=pi/2
   };
+  if(k==='orchard'){j.truck=true;return steward.picker(g,j,wheel)}
   const deck=(l=5)=>{
    box(g,ink,0,.93,-1.7-l/2,2.8,.28,l);
    box(g,steel,0,.67,-1.9,.3,.25,2.6);
@@ -232,7 +233,7 @@ const farmroutes=(()=>{
  const cropIds={potato:10,beet:16,forage:2,vine:20};
  const near=(p,t,r=2.1)=>Math.hypot(p.x-t.x,p.z-t.z)<r;
  const fork=k=>k==='lift'||k==='forks';
- const title=k=>industry.jobName(k)|| (k==='square'?'Square baler':k==='baleHaul'?'Bale trailer':k==='vineyard'?'Vine picker':list[k][0]);
+ const title=k=>k==='orchard'?'Orchard tractor':industry.jobName(k)|| (k==='square'?'Square baler':k==='baleHaul'?'Bale trailer':k==='vineyard'?'Vine picker':list[k][0]);
  const truckJob=k=>['flat','tanker','van','truck','dairy','lift','forks'].includes(k);
  function start(k,f=field(),buyer=null){
   if(!kit.tractor)return farmworks.dealer('Buy a tractor at Copper Tools first.');
@@ -240,6 +241,10 @@ const farmroutes=(()=>{
   motor.equip(a);
   const c=a.country,j=c.job={k,f,buyer,count:0,seen:new Set(),heavy:kit.tractorTier>=2&&kit.headerTier>=2};
   let origin,target;
+  if(k==='orchard'){
+   const x=steward.lane(buyer.row);
+   origin=V(x,0,119);target=V(x,0,94);j.destination='Orchard row '+(buyer.row+1)
+  }
   if(k==='baleHaul'){
    origin=d.cart?V(d.cart.x,0,d.cart.z):pad();
    target=d.sites.hay?front('hay'):barn()
@@ -256,10 +261,15 @@ const farmroutes=(()=>{
   if(origin)a.p.copy(origin);
   if(target){j.target=target;a.yaw=Math.atan2(target.x-origin.x,target.z-origin.z)}
   stacks(a);rig(a);sync(a,c.model);a.ops.paint();saveFarm();
+  if(k==='orchard')return a.ops.notice('Drive between the trees or tap Auto drive.',3);
   a.ops.notice(j.target?'Drive to the mint circle or tap Auto drive':'Steer along rows or tap Auto work. Tap the job name to finish.',5)
  }
  function finish(a,msg){
   const c=a.country;
+  if(c.job?.k==='orchard'&&c.job.count<5){
+   a.cropBunches[c.job.buyer.row]?.children.forEach(b=>b.visible=true);
+   msg='Row saved for later. Finish a pass to collect fruit.'
+  }
   a.trip=null;a.utility=null;a.ops.halt();c.job=null;c.rig.clear();c.marker.visible=false;
   stacks(a);a.ops.paint();saveFarm();a.ops.notice(msg,4)
  }
@@ -269,7 +279,7 @@ const farmroutes=(()=>{
   head(title(j.k),'tractor',j.target?'Head for the marked stop':j.f.name+' · '+j.count+' completed');
   option('tractor','Keep driving','Use the joystick or tap on the ground',closePanel);
   option('wagon','Auto drive','Steer for me',()=>action(a));
-  option('exit','Finish job','Keep your progress and return the equipment',()=>{
+  option('exit','Finish job',j.k==='orchard'?'Return the tractor and leave the fruit on the trees':'Keep your progress and return the equipment',()=>{
    closePanel();finish(a,'Progress saved');estate.office()
   })
  }
@@ -306,6 +316,11 @@ const farmroutes=(()=>{
   if(target){
    if(fork(k))j.auto=true;
    if(industry.jobName(k))return a.ops.trip(industry.route(a.p,j),title(k),()=>deliver(a));
+   if(k==='orchard'){
+    target.z=94;
+    const points=[4,3,2,1,0].filter(i=>!j.seen.has(i)).map(i=>V(target.x,0,98+4*i));
+    return a.ops.trip([...points,target.clone()],title(k),()=>deliver(a))
+   }
    const direct=k==='vineyard'&&near(a.p,target,10)||fork(k)&&!j.hasPallet&&near(a.p,target,7);
    return a.ops.trip(direct?[target.clone()]:route(a.p,target),title(k),()=>deliver(a))
   }
@@ -332,6 +347,14 @@ const farmroutes=(()=>{
  function deliver(a){
   const j=a.country.job;if(!j)return;
   const k=j.k;let cash=0;
+  if(k==='orchard'){
+   if(j.count<5){
+    const missed=[4,3,2,1,0].find(i=>!j.seen.has(i));
+    j.target.z=98+4*missed;j.destination='Missed trees';sync(a,a.country.model);
+    return a.ops.notice('Follow the mint circle or tap Auto drive.',3)
+   }
+   return finish(a,steward.pick(j.buyer.row,true,a))
+  }
   if(industry.jobName(k))return finish(a,industry.complete(j));
   if(truckJob(k)&&!fork(k)){horizon.add(10);horizon.h.routes++}
   if(fork(k)){
@@ -449,6 +472,10 @@ const farmroutes=(()=>{
    else o.position.set(Math.sin(i*7)*2.72*u,1.33+1.29*u-2.44*u*u,-6-2*u)
   }
   if(j.target){
+   if(j.k==='orchard'){
+    steward.sweep(a,j);
+    if(j.target.z!==94&&j.seen.has((j.target.z-98)/4)){j.target.z=94;j.destination='Picked '+j.count+' / 5'}
+   }
    if(industry.jobName(j.k))industry.progress(a,j);
    if(!a.trip&&near(a.p,j.target,1.5))return deliver(a);
    if(Math.floor(a.time*4)!==Math.floor((a.time-dt)*4))sync(a,m)

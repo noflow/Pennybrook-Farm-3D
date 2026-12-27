@@ -149,7 +149,7 @@ const farmworks=(()=>{
  }
  const extra=b=>Number(b.strain==='abundant')+Number(!!b.prolific);
  function residue(i,id,fleet){
-  if([7,13,14].includes(id))(d.stubble??={})[i]=true;
+  if([2,7,13,14,17].includes(id))(d.stubble??={})[i]=true;
   else if(d.stubble)delete d.stubble[i];
   if(fleet&&kit.headerTier>=2&&[7,13,14].includes(id))d.straw[i]=true
  }

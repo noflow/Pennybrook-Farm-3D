@@ -1,0 +1,22 @@
+#panel.croft .stTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0}
+#panel.croft .stTabs button{padding:4px;font-size:clamp(14px,3.65vw,17px);min-width:0;min-height:48px;line-height:1.12;white-space:normal}
+#panel.croft .stTabs button[aria-pressed=true]{background:#225c48;color:#fffbed;border-color:#183e35}
+#panel.croft .stWrap{background:#e2edca;border:2px solid #b1c294;border-radius:17px;overflow:hidden;margin:6px auto;max-width:510px}
+.stMap{width:100%;height:auto;display:block;cursor:pointer;touch-action:manipulation}
+.stKey{display:flex;flex-wrap:wrap;gap:5px 10px;justify-content:center;color:#203929;font-weight:750;font-size:14px;margin:8px 0}
+.stKey span:before{display:inline-block;content:"";width:12px;height:12px;background:var(--t);border:1px solid #0004;margin-right:4px;border-radius:3px;vertical-align:middle}
+.stFoot{text-align:center;color:#203929;line-height:1.4;font-size:14px;font-weight:650;padding:7px}
+#panel.croft #content button{min-height:48px;touch-action:manipulation}
+#panel.croft #content .cfLand button{touch-action:none}
+@media(max-height:510px) and (orientation:landscape){#panel.croft .stWrap{max-width:350px}#panel.croft .stTabs{margin-block:4px}}
+
+body:has(#acNotice:not([hidden])) #roadName{display:none}
+@media(max-height:535px) and (orientation:landscape) and (min-width:560px){
+ #panel.croft:has(.stOverview){width:min(800px,calc(100vw - 56px))!important;max-width:calc(100vw - 56px)!important}
+ .stOverview{display:grid;grid-template-columns:1fr minmax(226px,43%);gap:12px;align-items:center}
+ #panel.croft .stOverview .stTabs{margin:5px 0;gap:5px}
+ #panel.croft .stOverview .stTabs button{font-size:14px;padding:3px}
+ #panel.croft .stOverview .stWrap{width:min(100%,64vh);margin:auto}
+ .stOverview .stFoot{font-size:12px;padding:3px}
+ .stOverview .stKey{margin:6px auto;font-size:13px;gap:4px 8px}
+}

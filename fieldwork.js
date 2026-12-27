@@ -9,7 +9,7 @@ const fieldwork=(()=>{
  function power(a){
   const i=nearCell(a);
   const snow=d.snow&&i!=null&&!d.cleared.includes(i)&&a.utility!=='snow';
-  return (i!=null&&farm.croft?.marks[i]&&play.mode()? .86:1)*south.traction(a.p)*(!d.fuel ? .32 : 1)*(1-.003*d.wear)*(1-.0016*d.dirt)*(mud()&&i!=null&&!south.drained(i)?.78:1)*(snow?1-.11*d.snow:1)
+  return (i!=null&&farm.croft?.marks[i]&&play.mode()? .86:1)*south.traction(a.p)*(!d.fuel ? .32 : 1)*(1-.003*d.wear)*(1-.0016*d.dirt)*(1-.26*acresPlus.grip(a))*(snow?1-.11*d.snow:1)
  }
  function nearCell(a){
   const f=plot(a,a.p);
@@ -129,7 +129,7 @@ const fieldwork=(()=>{
   if(kit.tractor)equipment(a,m);
   if(d.snow)for(const f of machinery.ownedFields())for(const i of f.ids){
    if(d.cleared.includes(i))continue;
-   const p=a.cells[i].position;a.snow[i]=box(a.scene,0xe2f3ff,p.x,.17,p.z,1.985,.065*d.snow,4.75)
+   const p=a.cells[i].position;a.snow[i]=box(a.scene,0xe2f3ff,p.x,.127+.0325*d.snow,p.z,1.985,.065*d.snow,4.75)
   }
   // Instanced tyre marks keep draw calls constant even at the track limit.
   const t=a.traces=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshLambertMaterial({color:mud()?0x583d31:d.snow?0x9eb3c2:0x866043,transparent:true,opacity:mud()?.78:.46,depthWrite:false}),640);

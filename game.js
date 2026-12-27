@@ -76,6 +76,7 @@ function releaseControls(){
  axisX=axisY=0;joyId=-1;$('#thumb').style.transform='';keys.clear();touches.clear();
 }
 function stopMoving(){
+ acresPlus.road.gearbox.velocity=0;
  if(voyage)cancelCourse();
  releaseControls();destination=null;route=[];autoYaw=null;moveSpeed=0;followRoute=false
 }
@@ -416,10 +417,13 @@ function walk(dt){
  const link=greenroads.carry();if(link)({x,z}=link);
  const fast=running||keys.has('shift'),stride=dt*(greenroads.driving?6:riding?(fast?10.7:6.65):fast?(farm.boots?7.38:5.85):3.18);
  const strength=Math.hypot(x,z),old=pos.clone();
- if(strength>.1){
+ if(strength>.1||greenroads.driving&&!route.length&&acresPlus.road.gearbox.velocity>.03){
   route=[];autoYaw=null;destination=null;work=null;helpUntil=0;
-  let a=Math.atan2(x,z)+yaw;heading=nearAngle(heading,a,1-Math.exp(-dt*19));
-  x=Math.sin(a)*stride*Math.min(1,strength);z=Math.cos(a)*stride*Math.min(1,strength);
+  if(greenroads.driving)[x,z]=acresPlus.roadStep(x,z,dt);
+  else{
+   const a=Math.atan2(x,z)+yaw;heading=nearAngle(heading,a,1-Math.exp(-dt*19));
+   x=Math.sin(a)*stride*Math.min(1,strength);z=Math.cos(a)*stride*Math.min(1,strength);
+  }
   const steps=Math.max(1,Math.ceil(stride/.2));
   for(let i=0;i<steps;i++){
    if(canWalk(pos.x+x/steps,pos.z,lift>1.04))pos.x+=x/steps;
@@ -678,7 +682,7 @@ function update(dt){
  syncPeople(dt);followNeighbour();
  walk(dt);
  if(machinery.active)return;
- windThings[0].rotation.z=-clock*.32;env.flow.position.z=.23*Math.sin(clock*1.1);
+ windThings[0].rotation.z=-clock*.32;acresPlus.river();env.flow.position.z=.23*Math.sin(clock*1.1);
  for(let c of clouds)c.position.x+=dt*.12*Math.cos(clock*.042);
  if(room)room.tick?.(clock);
  else{

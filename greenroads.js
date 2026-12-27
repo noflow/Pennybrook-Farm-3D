@@ -104,6 +104,7 @@ const greenroads=(()=>{
   if(['haul','load','meadow'].includes(trip)){machinery.enter(trip);return}
   machinery.enter('gate');
   if(['shed','barn','silo','hen','cow','sheep'].includes(trip))machinery.journey(trip);
+  else if(typeof trip==='string'&&/^parcel[0-5]$/.test(trip))machinery.survey(machinery.sections[+trip.at(-1)]);
   else if(trip==='visitField'||trip==='fields'){
    const a=machinery.zone;a.ops.target(a.field)
   }
@@ -126,7 +127,7 @@ const greenroads=(()=>{
   a.ops.trip([...a.ops.toYard(a),V(road,0,-25.7),V(road,0,edge-.24)],'Home Farm',()=>{a.view.yaw=0;home(true,next)})
  }
  function parkHome(remove=false){
-  if(driving){driving=false;resetPuppy();sound.motor(null)}
+  if(driving){acresPlus.road.gearbox.velocity=0;driving=false;resetPuppy();sound.motor(null)}
   if(remove&&tractor){tractor.removeFromParent();tractor=null;delete d.valley}
  }
  function onFoot(){
@@ -139,11 +140,21 @@ const greenroads=(()=>{
   if(!d.valley||!kit.tractor||kit.parked)return;
   tractor?.removeFromParent();
   tractor=machinery.roadModel();tractor.visible=true;world.add(tractor);
+  const lamps=tractor.lamps=group(tractor);lamps.visible=acresPlus.lit();
+  for(let s of [-1,1])gem(lamps,0xfff7b2,s*.45,1.5,1.81,.31,.21,.14);
+  const beam=new T.SpotLight(0xffe6a3,42,12,.57,.72,1.3);
+  lamps.add(beam,beam.target);beam.position.set(0,1.5,1.88);beam.target.position.set(0,.08,8);
   const {x,z,angle}=d.valley;tractor.position.set(x,ground(x,z)+.02,z);tractor.rotation.y=angle
  }
  function driveHome(dt){
   if(!driving)return;
-  for(const child of tractor.children)if(child.userData.roadWheel)child.rotation.x+=moveSpeed*dt/child.userData.roadWheel;
+  for(const child of tractor.children)if(child.userData.roadWheel){
+   child.rotation.order='YXZ';child.rotation.x+=moveSpeed*dt/child.userData.roadWheel;
+   if(child.position.z>0)child.rotation.y=acresPlus.road.gearbox.steer||0;
+   acresPlus.suspension(acresPlus.road,child,moveSpeed,dt)
+  }
+  acresPlus.road.distanceDriven+=moveSpeed*dt;
+  tractor.lamps.visible=acresPlus.lit();
   tractor.position.copy(pos);tractor.position.y+=.02;tractor.rotation.y=heading;
   d.valley={x:pos.x,z:pos.z,angle:heading};
   hero.root.position.set(pos.x-.27*Math.sin(heading),pos.y,pos.z-.27*Math.cos(heading));
@@ -194,7 +205,7 @@ const greenroads=(()=>{
     }
    }
    for(let i=0;i<3;i++){
-    const x=road+s*(7+i*2.4),z=-17.5+Math.sin(i*2);
+    const x=road+s*(7+i*2.4),z=-53.8+Math.sin(i*2);
     box(track,0x874628,x,1.16,z,.42,2.32,.42);
     for(let j=0;j<3;j++)tube(track,seasonIndex()===3&&j===2?0xe2f4ff:[0x2f7453,0x489454,0x87b64c][j],x,2.17+j*1.12,z,.08,1.71-.32*j,2.93,9)
    }

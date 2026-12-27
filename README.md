@@ -4,6 +4,16 @@
 
 A third-person farm for touch screens and desktop browsers. Start with six garden plots, a small watering can, a few seed packets and Biscuit the puppy. Tap **Menu → Outfit** to design your farmer.
 
+## Harvest Hills
+
+- On the Farmstead, choose **Menu → Farm map**. From home use **Menu → Farm → Farm map**. Switch between growth, soil and jobs. Tap a field or choose its large matching row below. The dots show animals, the player and machine crews, and a red square marks the tractor. The field list and job board still work.
+- Drive with the stick, release to brake, and use **Cab** to steer relative to the machine. Heavy tractors need more room. Rain makes undrained soil slick. Choose **Menu → Machine controls → Engage lock** for temporary traction. Low beams come on after dark or in rain until manually overridden.
+- Walk into the garage. Tap a workbench for service, wider tyres or automatic lights. With a tractor parked, tap an implement and choose **Attach** to watch the hookup. Reduced motion skips the animation. Manual field hookups and automatic passes are still available.
+- Use **Farm map → Manage → Shape land** to buy South Plains parcels and draw fields. **Join as A** combines sections on that parcel without removing crops. Fences mark letter boundaries and never block a wide implement. Choose **Apply** to commit. Matching letters can be worked together across parcels.
+- Under **Animals**, select an animal and its personality for favourite activities, parentage and inherited traits. Use **Nursery** for breeding. The livestock auction includes a temperament preview.
+- Under **Orchard**, buy a three-row block for apple, pear, peach, plum, cherry, orange or grape crops. Rows mature in three nights. Prune for a larger harvest and pick once per fruiting season. Drive the orchard tractor through a ripe row manually or choose Auto drive. Produce goes into the same storage as other fruit and grapes.
+- Open **Legacy** to check asset value, claim long-term badges and compete for one regional award each season. Three different titles earn a championship trophy. Progress is saved on this device with your farm.
+
 ## Home meadow and Sunny Barn
 
 - The home lawn is open for walking and decorating. Use **Menu → Build → Design farm** to place your own paths or furniture.

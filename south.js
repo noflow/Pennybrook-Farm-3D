@@ -158,7 +158,17 @@ const south=(()=>{
    const lot=d.lots[f.index];
    for(let k=0;k<20;k++){
     const x=f.start+6*Math.floor(k/4),z=f.south-2.4-4.8*(k%4);
-    if(lot?.field.includes(k))continue;
+    if(lot?.field.includes(k)){
+     if(lot.rails!==false)for(const n of [k+4,k+1]){
+      if(n===k+1&&k%4===3||!lot.field.includes(n)||(lot.zones?.[k]||'A')===(lot.zones?.[n]||'A'))continue;
+      const along=n===k+4,L=along?4.8:6;
+      const rail=group(g,x+(along?3:0),0,z-(along?0:2.4));
+      if(along)rail.rotation.y=pi/2;
+      for(const s of [-1,1])box(rail,plank,s*(L/2-.22),.48,0,.15,.96,.15);
+      for(const h of [.32,.73])box(rail,0xcb9c63,0,h,0,L-.21,.115,.09)
+     }
+     continue
+    }
     const kind=lot?.cover[k]||['grass','tree','rock','grass','stump'][(k+f.index)%5];
     if(kind==='tree'||kind==='stump'){
      tube(g,plank,x,kind==='tree'?1.45:.41,z,.46,.59,kind==='tree'?2.9:.82,8);
@@ -199,5 +209,5 @@ const south=(()=>{
   }
   return false
  }
- return {plan,mount,hit,blocked,water,drained,traction,powered,pos,exit}
+ return {plan,sites,open,mount,hit,blocked,water,drained,traction,powered,pos,exit}
 })();

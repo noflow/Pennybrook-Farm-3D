@@ -30,6 +30,9 @@ const croft=(()=>{
    const t=el(g,'cfTile','','button');t.innerHTML=icon(ic);
    el(t,'',name,'strong');el(t,'',sub,'small');t.onclick=safe(fn)
   };
+  tile('atlas','Farm map','Live view',()=>steward.map());
+  tile('apple','Orchards','Trees & vines',()=>steward.orchard());
+  tile('star','Legacy','Valuation & cups',()=>steward.legacy());
   tile('compass','Scout fields','Drone & soil',()=>farmPlay.scout(f));
   tile('workers','Machine crew',d.ops.length?d.ops.length+' on duty':'Hire drivers',()=>farmTeam.menu(f));
   tile('drill','Seed shed','Fill & breed',()=>seedList());
@@ -56,6 +59,7 @@ const croft=(()=>{
   const old=Array.from({length:20},(_,k)=>draftTile(lot,k)),draft=[...old];
   const busy=k=>[0,1,2].some(n=>{const i=f.first+k*3+n;return B(i)||farm.country.straw[i]})||Object.values(farm.country.loose).some(b=>b.field===f.name)||d.ops.some(o=>o.field===id||o.ids?.some(i=>i>=f.first&&i<f.first+60));
   const paints=['A','B','C','road','turn','grass'];
+  let rails=lot.rails!==false;
   const brushes=el(content,'cfBrush'),grid=el(content,'cfLand'),bill=el(content,'cfNotice');
   const actions=row();let brush='A',pointer=null,prev=-1;
   const buttons=[],undo=[];
@@ -77,11 +81,19 @@ const croft=(()=>{
   grid.onpointerdown=e=>{if(pointer!=null)return;e.preventDefault();pointer=e.pointerId;prev=-1;grid.setPointerCapture(pointer);pick(e)};
   grid.onpointermove=e=>{if(e.pointerId===pointer)pick(e)};
   grid.onlostpointercapture=grid.onpointerup=grid.onpointercancel=()=>{pointer=null;prev=-1};
-  const reset=btn(actions,'Undo',()=>{if(undo.length){const [k,v]=undo.pop();draft[k]=v;refresh()}});
+  const borders=row();
+  const fences=btn(borders,'',()=>{rails=!rails;refresh()});
+  btn(borders,'Join as A',()=>{
+   if(d.ops.some(o=>o.field===id||o.ids?.some(i=>i>=f.first&&i<f.first+60))){bill.textContent='Finish crew jobs before joining fields.';return}
+   const prev=draft.slice();
+   draft.forEach((t,k)=>{if(t==='B'||t==='C')draft[k]='A'});
+   undo.push([-1,prev]);refresh()
+  });
+  const reset=btn(actions,'Undo',()=>{if(undo.length){const [k,v]=undo.pop();if(k===-1)draft.splice(0,20,...v);else draft[k]=v;refresh()}});
   const commit=btn(actions,'Apply',()=>{
    if(farm.coins<cost()||draft.some((v,k)=>lot.field.includes(k)&&!['A','B','C'].includes(v)&&busy(k)))return;
    const before=JSON.stringify(lot),money=farm.coins,plowed={...K.plowed};
-   farm.coins-=cost();lot.paths={};lot.zones={};lot.field=[];
+   farm.coins-=cost();lot.rails=rails;lot.paths={};lot.zones={};lot.field=[];
    draft.forEach((t,k)=>{
     if(['A','B','C'].includes(t)){lot.field.push(k);lot.zones[k]=t;lot.cover[k]='grass'}
     else{
@@ -96,11 +108,12 @@ const croft=(()=>{
   function refresh(){
    Array.from(brushes.children).forEach((b,n)=>b.setAttribute('aria-pressed',brush===paints[n]));
    draft.forEach((v,k)=>{const b=buttons[k];b.textContent=v.length===1?v:labels[v];b.dataset.state=v;b.setAttribute('aria-label','Square '+(k+1)+' · '+labels[v])});
-   reset.disabled=!undo.length;commit.disabled=cost()>farm.coins||!draft.some((t,k)=>t!==old[k]);
+   fences.textContent=rails?'Remove fences':'Add fences';
+   reset.disabled=!undo.length;commit.disabled=cost()>farm.coins||rails===(lot.rails!==false)&&!draft.some((t,k)=>t!==old[k]);
    commit.textContent='Apply · '+cost()+' coins';
    bill.textContent=draft.filter(t=>t.length===1).length*3+' plots · '+farm.coins+' coins available'
   }
-  refresh();note('Drag across squares or tap one. Clearing a tree, stump or rock costs 2 coins. A new field square costs 9, a road 4 and a turning pad 3. Grass removes an empty section.');
+  refresh();note('Drag across squares or tap one. Clearing a tree, stump or rock costs 2 coins. A new field square costs 9, a road 4 and a turning pad 3. Grass removes an empty section. Fences mark different letters. Join as A keeps every crop and removes shared boundaries. Tap Apply to save.');
   option('tractor','Work across fields','Join matching letters or split planting by colour',()=>farmTeam.blocks(id));
   option('build','Buildings and drainage','South Plains land office',()=>south.plan(id))
  }

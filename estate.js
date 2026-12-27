@@ -270,7 +270,7 @@ const estate=(()=>{
    if(!d.trailer)pay('wagon','Buy livestock trailer',145,'Bring auction animals home',()=>{d.trailer=true},auction,!kit.tractor?'Buy a tractor first':'');
    if(d.bidDay!==farm.day){d.bidDay=farm.day;d.bid=Math.floor(value*.53)}
    const cap=Math.floor(value*(.61+(farm.day*23%38)/100));
-   note('Today · '+name+' · Market price '+value+' · Willow Ranch bids '+d.bid);
+   note('Today · '+name+' · '+steward.temper(id+farm.day)+' · Market price '+value+' · Willow Ranch bids '+d.bid);
    const step=5;
    for(const n of [step,step*3]){
     const price=d.bid+n;
@@ -282,7 +282,7 @@ const estate=(()=>{
    }
    function payWinner(price){
     head('Going once…',id,name+' · '+price+' coins');
-    pay('coin','Win the auction',price,'Reserve a stall and load your trailer',()=>{d.auctionDay=farm.day;d.cargo=id},auction);
+    pay('coin','Win the auction',price,'Reserve a stall and load your trailer',()=>{d.auctionDay=farm.day;d.cargo=id;d.cargoMood=steward.temper(id+farm.day)},auction);
     option('exit','Back to auction','',auction)
    }
   }
@@ -291,7 +291,7 @@ const estate=(()=>{
  function deliver(){
   if(!d.cargo)return;
   const type=d.cargo;d.cargo=null;
-  const id=ranch.arrive(type);saveFarm();return farm.pals[id].name+' is home at Sunny Barn!'
+  const id=ranch.arrive(type);if(d.cargoMood)farm.pals[id].nature=d.cargoMood;delete d.cargoMood;saveFarm();return farm.pals[id].name+' is home at Sunny Barn!'
  }
  const factories=[
   {id:8,name:'Willow oil press',items:[[12,'Soy oil',62],[15,'Canola oil',68]]},

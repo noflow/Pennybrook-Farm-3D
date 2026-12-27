@@ -47,6 +47,7 @@ const garage=(()=>{
   extra(estate.d.sprayer,'Boom sprayer','drop','Treat pests and leaf spot',a.spray,()=>estate.crops());
   extra(estate.d.trailer,'Livestock trailer','wagon','Bring animals home',a.stock,()=>estate.auction());
   extra(farm.croft?.tender,'Seed tender','drill','Refill the drill while planting',a.life.tender,()=>croft.seedList());
+  if(farm.steward?.picker)specialty.push({name:'Orchard tractor',art:'apple',info:'Harvest orchard and vine rows',rig:()=>farmroutes.displayMachine('orchard'),open:()=>steward.orchard()});
   return specialty
  }
  function inventoryLink(){
@@ -168,12 +169,30 @@ const garage=(()=>{
   if(id&&id!=='tractor'){
    const name=a.ops.equipment(id)[0];
    dialog(name,id,'farmBook');
-   option(id,'Attach '+name,'Connect it to your tractor',()=>a.ops.hitch(id));
+   option(id,'Attach '+name,'Connect it to your tractor',()=>couple(a,id));
    option('tractor','More equipment','See all tools and machines',a.ops.shed);
    option('boot','Back inside','Return to the garage',()=>enter(a));
    return
   }
   a.ops.shed()
+ }
+ function couple(a,id){
+  if(!a||!id||!kit[id]||greenroads.busy(a))return;
+  if(a.driving||!kit.parked||quietMotion.matches)return a.ops.hitch(id);
+  enter(a);const r=roomState;
+  if(!r)return a.ops.hitch(id);
+  const t=r.items.find(v=>v.id===id)?.o,m=r.items.find(v=>v.id==='tractor')?.o;
+  if(!t||!m){exit();return a.ops.hitch(id)}
+  m.rotation.y=id==='header'?0:pi;
+  const align=o=>{
+   const box=new T.Box3().setFromObject(o),v=box.getCenter(V());
+   o.position.x-=v.x;o.position.z-=v.z;
+   return box.getSize(V()).z/2
+  };
+  const origin=t.position.clone(),offset=align(m)+align(t);
+  m.position.z-=4.2;t.position.z+=offset-3.41;t.position.y-=new T.Box3().setFromObject(t).min.y-.09;
+  r.link={id,m,t,origin,goal:t.position.clone(),time:0};
+  $('#garageAct').disabled=$('#garageGear').disabled=true
  }
  function use(){
   if(!roomState)return;
@@ -184,8 +203,11 @@ const garage=(()=>{
   exit();if(kit.parked)a.ops.driveOut();else a.ops.park()
  }
  function tap(e){
-  const r=roomState,ray=new T.Raycaster();
+  const r=roomState,ray=new T.Raycaster();if(r.link)return;
   ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-2*e.clientY/innerHeight},r.camera);
+  for(const s of [-1,1])if(ray.ray.intersectsBox(new T.Box3().setFromCenterAndSize(V(s*9.12,1.17,-5.98),V(3.76,3,2.14)))){
+   exit();return steward.shop()
+  }
   for(const item of r.items)if(ray.ray.intersectsBox(new T.Box3().setFromObject(item.o).expandByScalar(.24)))return menu(item.id);
   const t=ray.ray.intersectPlane(new T.Plane(V(0,1,0),0),V());
   if(t){
@@ -198,6 +220,14 @@ const garage=(()=>{
   const axis=(k,l)=>Number(keys.has(k)||keys.has(l));
   let x=axis('d','arrowright')-axis('a','arrowleft'),z=axis('s','arrowdown')-axis('w','arrowup');
   if(a.stick)({x,z}=a.stick);
+  if(r.link){
+   const h=r.link,u=h.time+=dt;
+   x=z=0;r.target=null;
+   const blend=n=>{const t=clamp(n,0,1);return t*t*(3-2*t)};
+   h.t.position.lerpVectors(h.origin,h.goal,blend(u/.91));
+   h.m.position.z+=.79*(blend((u-.91)/.5)-blend((u-dt-.91)/.5));
+   if(u>=1.53){exit();a.ops.hitch(h.id);return}
+  }
   if(x||z)r.target=null;
   if(r.target){
    x=r.target.x-p.x;z=r.target.z-p.z;
@@ -214,7 +244,7 @@ const garage=(()=>{
   const nearest=r.items.find(it=>Math.hypot(it.x-p.x,it.z-p.z)<(it.z< -2?4.14:3.22));
   r.near=nearest?.id;
   const action=$('#garageAct');
-  const title=r.display&&(!r.near||r.near==='display')?r.display.name:r.near&&r.near!=='tractor'?(r.near==='wagon'?'Grain trailer':a.ops.equipment(r.near)[0]):!kit.tractor?'Find a tractor':kit.parked?'Drive out':'Park tractor';
+  const title=r.link?'Attaching…':r.display&&(!r.near||r.near==='display')?r.display.name:r.near&&r.near!=='tractor'?(r.near==='wagon'?'Grain trailer':a.ops.equipment(r.near)[0]):!kit.tractor?'Find a tractor':kit.parked?'Drive out':'Park tractor';
   if(action.textContent!==title)action.textContent=title;
   if(!draw)return;
   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
@@ -224,6 +254,6 @@ const garage=(()=>{
   const map=surface.contactMap.value;surface.contactMap.value=null;
   try{renderer.render(r.scene,camera)}finally{surface.contactMap.value=map}
  }
- return {get active(){return !!roomState},build,enter,exit,menu,use,tick,tap,inventoryLink}
+ return {get active(){return !!roomState},build,enter,exit,menu,couple,use,tick,tap,inventoryLink}
 })();
 
