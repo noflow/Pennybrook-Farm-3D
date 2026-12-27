@@ -6,6 +6,10 @@ A third-person farm for touch screens and desktop browsers. Start with six garde
 
 ## The pattern book
 
+**Pictures with your pup.** On the Postcard trail, put on the requested print and walk to the scene. Tap **Include puppy** before you keep the picture. Your pup must be following you. Once you’ve earned a postcard, choose **Take another picture → Use my outfit** to pose in a different print or a plain shirt. The first picture stays safe until you tap **Replace picture**.
+
+Open a saved postcard or Ribbon rides picture and tap **Download postcard** for a framed PNG with the scene and game date. The picture comes from the game and stays on your device. No camera or account needed.
+
 Tap **Menu → Outfit → Patterns**. **Picnic check** and **Sailor stripe** are free. Try either on, turn around to see the matching satchel and tap **Wear this print**. To go back to solid colours, choose **Plain cloth → Remove print**. The print fits every garment, so you can change clothes without buying it again.
 
 Try **Prev** and **Next** to compare prints on your farmer. The mirror keeps your turn and zoom as you browse. Browsing costs nothing and leaves your outfit alone. The top **Back** arrow returns to the swatch you just viewed. You can also use it to leave a quest, postcard or photo pose without starting over at the farm menu.

@@ -95,6 +95,7 @@ const ribbonRides=(()=>{
   photo.alt='My farmer and '+guest(q.i)+' · '+ride(n);
   photo.src=q.pic;
   croft.el(frame,'',guest(q.i)+' & me · '+seasons[n]+' · Day '+q.day,'strong')
+  return photo
  }
  function review(q){
   const {n,day,i,pic}=q;
@@ -128,7 +129,7 @@ const ribbonRides=(()=>{
  function show(n,back,msg=''){
   const print=design(n),photo=d.ridePhotos?.[n];
   croft.page(ride(n),'wagon',()=>album(back),msg);
-  if(valid(photo))picture(n,photo);
+  if(valid(photo))postcards.keepsake(picture(n,photo),ride(n),photo.day,guest(photo.i)+' & me · '+seasons[n]);
   if(won(n))option('hat','Try '+print.name,'You earned this print on day '+farm.patternBook[print.id],()=>textiles.preview(print,3,'',undefined,dressPanel,()=>show(n,back)));
   else note('Prize · '+print.name+'. '+print.note);
   if(n===seasonIndex()){

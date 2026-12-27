@@ -16,6 +16,8 @@ const postcards=(()=>{
  const print=q=>textiles.design(q.print),reward=q=>textiles.design(q.id);
  const owned=q=>textiles.owned(reward(q)),done=()=>cards.filter(owned).length;
  const wearing=q=>textiles.owned(print(q))&&farm.look.print===q.print;
+ const allowed=q=>owned(q)||wearing(q);
+ const cloth=()=>textiles.design(farm.look.print)||textiles.design('plain');
  const here=q=>!room&&!voyage&&!greenroads.driving&&!riding&&dist(pos,q)<1.21;
  const stored=q=>farm.postcards?.[q.id];
  function link(quests){
@@ -54,11 +56,14 @@ const postcards=(()=>{
   heading(q.title);message(msg);
   simpleUI.returnTo(retake?()=>page(q,'',false,trail):trail);
   if(won&&!retake){
+   const outfit=textiles.design(shot?.print)||d;
+   const caption=outfit.name+' · '+(poses[shot?.pose]||poses[0])+(shot?.pup?' with puppy':'');
    if(typeof shot?.pic==='string'&&shot.pic.length<=24000&&/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(shot.pic)){
     const photo=wardrobeElement(content,'postPhoto','','img');
-    photo.alt=q.place+' · '+d.name+' · '+(poses[shot.pose]||poses[0]);photo.src=shot.pic
+    photo.alt=q.place+' · '+caption;photo.src=shot.pic;
+    keepsake(photo,q.place,shot.day||farm.patternBook[q.id],caption)
    }
-   note(q.place+' · Day '+(shot?.day||farm.patternBook[q.id])+' · '+d.name);
+   note(q.place+' · Day '+(shot?.day||farm.patternBook[q.id])+' · '+caption);
    option('hat','Try '+reward(q).name,'Your postcard prize',()=>textiles.preview(reward(q),3,'',undefined,dressPanel,()=>page(q,'',false,trail)));
    if(done()===4)bonus();
    option('atlas','Take another picture','Keep the old one until you choose Replace',()=>page(q,'',true,trail))
@@ -66,6 +71,12 @@ const postcards=(()=>{
    const label=wardrobeElement(content,'fabricLabel');textiles.swatch(label,d);
    const info=wardrobeElement(label,'');wardrobeElement(info,'',d.name,'strong');wardrobeElement(info,'',q.place,'small');
    note(q.clue);
+   const go=()=>{
+    if(here(q))return studio(q,trail);
+    if(voyage)endVoyage();closePanel();if(room)leaveRoom();greenroads.onFoot();dismount();
+    travel({x:q.x,z:q.z,postcard:q.id},true)
+   };
+   if(won&&!wearing(q))option('hat','Use my outfit',cloth().name+' · '+(here(q)?'Choose a pose':'Walk to '+q.place),go);
    if(!textiles.owned(d)){
     option('spool','Find '+d.name,d.place+' · Solve the spool riddle',()=>textiles.walkTo(d));
     note('After the riddle, tap '+q.title+' to come back here.')
@@ -74,11 +85,7 @@ const postcards=(()=>{
      farm.look.print=d.id;return 'Ready for '+q.place+'!'
     },m=>{if(canSave){changeLook();dirty=true}page(q,m,retake,trail)})
    }else{
-    option('compass',here(q)?'Choose a pose':'Walk to '+q.place,'Wearing '+d.name+' ✓',()=>{
-     if(here(q))return studio(q,trail);
-     if(voyage)endVoyage();closePanel();if(room)leaveRoom();greenroads.onFoot();dismount();
-     travel({x:q.x,z:q.z,postcard:q.id},true)
-    })
+    option('compass',here(q)?'Choose a pose':'Walk to '+q.place,'Wearing '+d.name+' ✓',go)
    }
    if(!won)note('Prize · '+reward(q).name)
   }
@@ -87,17 +94,31 @@ const postcards=(()=>{
  function arrive(stop){
   const q=cards.find(c=>c.id===stop.postcard);
   if(!q)return;
-  if(!here(q)||!wearing(q))return page(q,'Check the path and try again.',true);
+  if(!here(q)||!allowed(q))return page(q,'Check the path and try again.',true);
   studio(q)
  }
  // Render an isolated pose from the real landscape, then restore every
  // shared transform before the normal game frame. Only runs on demand.
- function expose(q,index,pic){
+ function expose(q,index,pic,pup){
   const actor=farmer(farm.look),angle=q.angle,alt=ground(pos.x,pos.z);
   const lens=new T.PerspectiveCamera(39,1.5,.05,148);
   const oldSky=sky.position.clone(),oldViewport=renderer.getViewport(new T.Vector4());
   const hidden=[hero.root,dog.root,pawShade,targetRing],visible=hidden.map(o=>o.visible);
+  let companion,shadow;
   try{
+   if(pup){
+    // Use the existing meshes and cloth with independent transforms.
+    dog.dress();
+    companion=dog.root.clone();shadow=pawShade.clone();
+    const dx=1.09*Math.cos(angle),dz=-1.09*Math.sin(angle);
+    companion.position.set(pos.x+dx,alt+(index===1?.31:0),pos.z+dz);
+    // A cloned turn past 90° can encode the same heading with flipped X/Z.
+    // Set all three axes so the puppy always faces the postcard camera.
+    companion.rotation.set(0,angle+(index===2?-.97:-.32),0);
+    companion.scale.setScalar(1.16);
+    shadow.position.set(pos.x+dx,alt+.028,pos.z+dz);
+    companion.visible=shadow.visible=true;scene.add(companion,shadow)
+   }
    hidden.forEach(o=>o.visible=false);
    const jump=index===1;
    actor.animate(.35,1.39,0,false,{portrait:true,wave:index===0?1:0,air:jump?1:0});
@@ -115,6 +136,7 @@ const postcards=(()=>{
    const ctx=pic.getContext('2d');ctx.imageSmoothingQuality='high';
    ctx.drawImage(canvas,0,canvas.height-h,w,h,0,0,pic.width,pic.height)
   }finally{
+   companion?.removeFromParent();shadow?.removeFromParent();
    retireFarmer(actor.root);sky.position.copy(oldSky);
    hidden.forEach((o,i)=>o.visible=visible[i]);
    renderer.setViewport(oldViewport);dirty=true
@@ -138,27 +160,37 @@ const postcards=(()=>{
   pic.setAttribute('role','img');
   const bar=wardrobeElement(content,'wearTabs'),status=wardrobeElement(content,'fittingStatus','Getting ready…');
   status.setAttribute('role','status');
-  let pose=0,ready=false;
+  let pose=0,ready=false,pup=!!stored(q)?.pup&&!farm.pals.dog.stay;
   function poseFor(index){
-   if(!pic.isConnected||!here(q)||!wearing(q))return;
+   if(!pic.isConnected||!here(q)||!allowed(q))return;
    ready=false;pose=index;
    Array.from(bar.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===pose));
-   pic.setAttribute('aria-label',poses[pose]+' at '+q.place+' in '+print(q).name);
-   expose(q,pose,pic);ready=true;status.textContent=q.place+' · '+print(q).name
+   pic.setAttribute('aria-label',poses[pose]+' at '+q.place+' in '+cloth().name+(pup?' with puppy':''));
+   expose(q,pose,pic,pup);ready=true;status.textContent=q.place+' · '+cloth().name+(pup?' · '+farm.pals.dog.name:'')
   }
   poses.forEach((name,i)=>{const b=wardrobeElement(bar,'',name,'button');b.onclick=()=>poseFor(i)});
   // Let arrival finish updating district visibility, the player shadow and sky.
   requestAnimationFrame(()=>{if(!ready)poseFor(0)});
   const retake=owned(q);
+  if(!farm.pals.dog.stay){
+   const toggle=option('dog','Include puppy','',()=>{
+    pup=!pup;sync();poseFor(pose)
+   });
+   function sync(){
+    toggle.setAttribute('aria-pressed',String(pup));
+    toggle.querySelector('span').textContent='Include puppy · '+(pup?'Yes':'No')
+   }
+   sync()
+  }else note('Want a picture together? Choose Follow me on your puppy’s page first.');
   let kept=false;
   estate.pay('atlas',retake?'Replace picture':'Keep picture',0,retake?'Replace this postcard only':'Win '+reward(q).name,()=>{
    kept=false;
-   if(!ready||!here(q)||!wearing(q))return 'Choose a pose first.';
+   if(!ready||!here(q)||!allowed(q))return 'Choose a pose first.';
    const photo=compress(pic);
    if(!photo)return 'Picture too large. Try another pose.';
    if(!farm.postcards||typeof farm.postcards!=='object'||Array.isArray(farm.postcards))farm.postcards={};
    if(JSON.stringify(farm).length-(stored(q)?.pic?.length||0)+photo.length>2499000)return 'Free space in your farm save first.';
-   farm.postcards[q.id]={day:farm.day,pose,pic:photo};
+   farm.postcards[q.id]={day:farm.day,pose,pic:photo,pup,print:cloth().id};
    if(!owned(q))textiles.learn(reward(q));
    const last=done()===4&&!textiles.owned(textiles.design('aurora'));
    if(last)textiles.learn(textiles.design('aurora'));
@@ -169,8 +201,35 @@ const postcards=(()=>{
    if(!retake)celebrate(pos,2.5,'star');
    page(q,m,false,trail)
   });
-  note('Only your game is in the picture. Postcards stay in this farm save.');
+  note('Only your game is in the picture. Keep it here or download a copy after saving.');
   back()
  }
- return {link,arrive,match,compress}
+ // Draw a small, local print only when requested. The button uses a decoded
+ // in-game picture and never needs a camera, an upload or a second saved copy.
+ function keepsake(img,title,day,caption){
+  const button=option('atlas','Download postcard','Save a picture to this device',()=>{
+   if(!img.isConnected||!img.complete||!img.naturalWidth)return;
+   const c=document.createElement('canvas');c.width=720;c.height=586;
+   const g=c.getContext('2d');
+   g.fillStyle='#fff6db';g.fillRect(0,0,720,586);
+   g.lineWidth=5;
+   for(let i=0;i<2;i++){
+    g.lineDashOffset=i*24;g.setLineDash([12,36]);g.strokeStyle=i?'#d95339':'#188677';
+    g.strokeRect(8,8,704,570)
+   }
+   g.setLineDash([]);g.imageSmoothingQuality='high';
+   g.fillStyle='#24524d';g.fillRect(26,26,668,448);g.drawImage(img,30,30,660,440);
+   g.fillStyle='#17564b';g.font='bold 34px Georgia, serif';g.fillText(title,31,518,436);
+   g.fillStyle='#844127';g.font='bold 21px Trebuchet MS, sans-serif';g.fillText(caption,32,551,405);
+   g.textAlign='right';g.fillStyle='#17564b';g.fillText('Pennybrook Farm 3D',687,518,220);
+   g.fillStyle='#844127';g.fillText(dateOf(day)+' · Day '+day,687,551,221);
+   const link=document.createElement('a');link.href=c.toDataURL('image/png');
+   link.download='Pennybrook-'+title.replace(/[^a-zA-Z0-9]+/g,'-')+'-Day-'+day+'.png';
+   content.append(link);link.click();link.remove()
+  });
+  button.disabled=true;
+  const enable=()=>{button.disabled=!img.naturalWidth};
+  if(img.complete)enable();else img.addEventListener('load',enable,{once:true})
+ }
+ return {link,arrive,match,compress,keepsake}
 })();
