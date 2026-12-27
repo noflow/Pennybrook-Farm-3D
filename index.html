@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Pennybrook 3D">
 <title>Pennybrook Farm 3D</title>
 <link rel="icon" href="sprout.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=postcard1">
+<link rel="stylesheet" href="style.css?v=dusk1">
 <link rel="stylesheet" href="animals.css?v=handful1">
 <link rel="stylesheet" href="year.css?v=woods1">
 <link rel="stylesheet" href="classic.css?v=recordspot1">
@@ -44,10 +44,79 @@
 <link rel="stylesheet" href="steward.css?v=harvesthills1">
 <link rel="stylesheet" href="waters.css?v=ribbonride1">
 <link rel="stylesheet" href="textiles.css?v=fitting2">
+<link rel="stylesheet" href="twilight.css?v=dusk1">
 </head>
 <body>
 <canvas id="view" aria-label="Pennybrook Farm 3D. Walk with the stick or arrow keys, drag to look around, or tap a place to walk there."></canvas>
-<div id="loading"><img src="sprout.svg" alt=""><strong>Pennybrook Farm 3D</strong><span id="loadStatus">Waking up the valley…</span></div>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <linearGradient id="valeHay" x2="0" y2="1"><stop stop-color="#ffdc69"/><stop offset="1" stop-color="#d9893a"/></linearGradient>
+  <linearGradient id="valeGrass" x2="0" y2="1"><stop stop-color="#87bb54"/><stop offset="1" stop-color="#277560"/></linearGradient>
+  <linearGradient id="valeWall"><stop stop-color="#ffc069"/><stop offset=".57" stop-color="#ffebae"/><stop offset="1" stop-color="#e89e4f"/></linearGradient>
+  <g id="valePine"><path fill="#6b573a" d="M-2 0v-22h4V0"/><path fill="currentColor" d="M0-58-11-33h5l-9 17 7-2-11 14Q0 0 18-5L8-20l6 3-9-18 5 2Z"/><path d="M0-58-11-33h5l-9 17 7-2-11 14-1 1 16-6 4-18-6 6 5-13-4 2z" fill="#ecc665" opacity=".4"/></g>
+  <g id="valeCopse"><use href="#valePine" transform="scale(.8)"/><use href="#valePine" x="20"/><use href="#valePine" transform="translate(37 2) scale(.63)"/></g>
+  <g id="valeCloud" fill="#fffbe2"><path d="M0 0q7-12 19-10a16 16 0 0 1 22-10c10-25 45-24 51 3 11-5 21 1 24 9q15-1 20 8Z"/><rect y="5" x="34" width="76" height="3" rx="2"/></g>
+  <g id="valeBloom"><path d="M0 28q3-18 0-28M1 21l-9-8M1 17l7-6" fill="none" stroke="#285b3e" stroke-width="3"/><g fill="currentColor"><circle cy="-6" r="5"/><circle cx="6" cy="-2" r="5"/><circle cx="4" cy="5" r="5"/><circle cx="-4" cy="5" r="5"/><circle cx="-6" cy="-2" r="5"/></g><circle r="5" fill="#a66522"/></g>
+  <g id="valeSail" stroke="#95573a" stroke-width="3"><path d="M0 0V-70"/><path fill="#fff0bd" stroke-width="2" d="M0-20h-9l-6-47H0Zm0-12h-10M0-43h-12M0-55h-14"/></g>
+  <g id="valeFence" stroke-linecap="round"><path d="M0 0h140M0 14h140M6-7v30m63-30v30m63-30v30" stroke="#945830" stroke-width="9"/><path d="M0-3h140M0 11h140M4-7v28M67-7v28m63-28v28" stroke="#ffda93" stroke-width="4"/></g>
+  <g id="valeLand">
+   <path fill="#9ab7bc" d="M0 76l48 18 44-37 50 42 20-18 45 21 51-45 54 44 32-20 30 18 65-54 57 52 42-17 36 23 66-42v120H0Z"/>
+   <path fill="#fff8dd" d="m72 74 20-17 25 21-20-5-7 7-4-9zm154 12 32-29 33 27-27-10-7 10-9-10zm186-18 27-23 37 34-33-14-5 9-8-10Z"/>
+   <path fill="#638e8e" d="M0 90q75 42 142 17t122 8q101 11 168-24 45-6 76 15t132-17v91H0Z"/>
+   <path fill="#98be70" d="M0 103q96 50 184 20t172 18q116-55 284-39v86H0Z"/>
+   <g color="#4f8369"><use href="#valeCopse" transform="translate(75 155) scale(1.05)"/><use href="#valeCopse" transform="translate(227 147) scale(.64)"/><use href="#valeCopse" transform="translate(367 133) scale(.49)"/><use href="#valeCopse" transform="translate(549 152) scale(1.12)"/></g>
+   <path fill="#47915f" d="M0 134q115-5 276 10T640 123v69H0Z"/>
+   <path fill="url(#valeHay)" d="M0 136q158-8 357 37l-66 53H0Z"/>
+   <path fill="#fef393" d="M0 136q144-11 323 28-170-22-323-20Z"/>
+   <path d="M0 200Q116 157 259 157M75 201q74-32 213-41M184 189q64-19 123-26" stroke="#c97736" fill="none" stroke-width="6"/>
+   <g transform="translate(175 87)">
+    <path fill="url(#valeWall)" d="M-17-2h34l10 68h-54Z"/>
+    <path fill="#813e2b" d="M-23 0q2-18 23-24Q21-18 23 0Zm16 66V48a7 7 0 0 1 14 0v18Z"/>
+    <path fill="#bb4d32" d="M-21-4Q-14-21 0-24 9-17 9-4Z"/>
+    <path d="M-30 34h60m-60-9h60m-59 0v10m15-10v10m15-10v10m15-10v10m13-10v10" stroke="#904428" stroke-width="3"/>
+    <g transform="rotate(23)"><g class="valeRotor"><use href="#valeSail"/><use href="#valeSail" transform="rotate(90)"/><use href="#valeSail" transform="rotate(180)"/><use href="#valeSail" transform="rotate(270)"/></g></g>
+    <circle r="8" fill="#943b2a"/><circle r="4" fill="#f7b551"/>
+   </g>
+   <path fill="#609c46" d="M251 197Q350 122 640 144v78Z"/>
+   <path fill="#a8c84f" d="M306 175q140-54 334-34v15q-169-15-334 19"/>
+   <g transform="translate(412 61)">
+    <path fill="url(#valeWall)" d="M-20 28h36v67h-36Z"/>
+    <path fill="#61717b" d="M-23 28q0-17 20-20 20 4 22 20Z"/>
+    <path stroke="#b98358" d="M-20 37h35m-35 13h35"/>
+    <path fill="#b24b32" d="M2 58v48h118V58L95 27H32Z"/>
+    <path fill="#da5139" d="M2 106V56l10-22 24-12 25 12 12 22v50Z"/>
+    <path fill="#4a5058" d="m35 21 57 2 24 12 12 25H72L59 35Z"/>
+    <path d="m61 34 52 1M68 44h49m-44 8h48" stroke="#6d6f71" stroke-width="2"/>
+    <path fill="#89332c" stroke="#fff7cf" stroke-width="4" d="M17 105V66h40v39Z"/>
+    <path fill="none" stroke="#fff7cf" stroke-width="3" d="m17 66 40 39m0-39-40 39m20-39v39m-34 0V54m68 1v51m50-47v44M0 59h73"/>
+    <path fill="none" stroke="#ffdb97" stroke-width="6" d="M-5 61 9 34l27-14 25 14 14 27h52"/>
+    <path fill="#ffdc6b" stroke="#79352c" stroke-width="4" d="M30 38h14v14H30ZM80 71h12v14H80Zm21 0h12v14h-12Z"/>
+   </g>
+   <g color="#216b51"><use href="#valeCopse" transform="translate(15 172) scale(1.55)"/><use href="#valeCopse" transform="translate(584 183) scale(1.64)"/></g>
+   <path fill="url(#valeGrass)" d="M0 171q106-7 240 24 219-1 400-36v93H0Z"/>
+   <path fill="#e4a85d" d="M434 165q-29 13-119 19-111 11-73 31 31 18 35 37h112q-17-21-84-38-48-12 15-21 114-14 137-28Z"/>
+   <path fill="#ffd98b" d="M454 165q-3 12-113 24 97-5 123-24ZM344 252q-13-16-67-35 71 15 98 35Z"/>
+   <use href="#valeFence" transform="translate(26 181) rotate(7) scale(1.31)"/>
+   <use href="#valeFence" transform="translate(406 193) rotate(-7) scale(1.45)"/>
+   <path fill="#225f4d" d="M0 204q90 5 239 48H0Zm640-1q-92-8-219 49h219Z"/>
+   <g color="#ffd13d"><use href="#valeBloom" transform="translate(100 210) scale(1.8)"/><use href="#valeBloom" x="128" y="220"/><use href="#valeBloom" x="171" y="233"/><use href="#valeBloom" x="491" y="222"/><use href="#valeBloom" transform="translate(533 216) scale(1.45)"/><use href="#valeBloom" transform="translate(580 197) scale(2)"/></g>
+   <g color="#fffde4"><use href="#valeBloom" x="70" y="228"/><use href="#valeBloom" x="150" y="239"/><use href="#valeBloom" x="472" y="241"/><use href="#valeBloom" x="509" y="234"/><use href="#valeBloom" x="609" y="215"/></g>
+  </g>
+ </defs>
+</svg>
+<div id="loading">
+ <strong>Pennybrook <span>Farm 3D</span></strong>
+ <svg viewBox="0 0 640 252" class="valeSunrise" aria-hidden="true">
+  <circle cx="330" cy="81" r="79" fill="#fff19d" opacity=".3"/>
+  <circle cx="330" cy="81" r="55" fill="#ffef99" opacity=".55"/>
+  <circle cx="330" cy="81" r="38" fill="#fffbd4"/>
+  <use href="#valeCloud" transform="translate(14 56) scale(.83)"/><use href="#valeCloud" transform="translate(471 39) scale(.79)"/>
+  <use href="#valeCloud" transform="translate(221 43) scale(.48)"/>
+  <path d="M376 45q10-1 14 7 3-11 14-12m-53-11q7-1 11 5 3-7 9-7" fill="none" stroke="#37645e" stroke-width="3" stroke-linecap="round"/>
+  <use href="#valeLand"/>
+ </svg>
+ <div class="wake"><img src="sprout.svg" alt=""><span id="loadStatus" role="status" aria-live="polite">Waking up the valley…</span></div>
+</div>
 <div id="hud" hidden>
 <header><div class="left"><button id="avatar" aria-label="Customize farmer"><canvas id="face" width="108" height="108" aria-hidden="true"></canvas></button><button id="time" aria-label="Farm clock"></button><button id="can" aria-label="Watering can"></button></div>
 <div class="right"><button id="wallet" aria-label="Farm bag"></button><button id="bag" aria-label="Backpack" data-icon="bag"></button><button id="menu" aria-label="Help and settings" data-icon="menu"></button></div></header>
@@ -89,7 +158,10 @@
  <button type="button" id="barnAction" aria-describedby="barnHint"></button>
  <span id="barnHint" role="status" aria-live="polite"></span>
 </dialog>
-<script>window.addEventListener('error',function(){if(!document.getElementById('loading').hidden)document.getElementById('loadStatus').textContent='The valley couldn’t open. Refresh in a browser with WebGL enabled.'})</script>
+<script>window.addEventListener('error',function(e){
+ if(document.getElementById('loading').hidden||e.target!==window&&e.target.tagName!=='SCRIPT')return;
+ document.getElementById('loadStatus').textContent='The valley couldn’t open. Check your connection and refresh in a browser with WebGL enabled.'
+},true)</script>
 <script src="three.min.js"></script>
 <script src="engine.js?v=skylight1"></script>
 <script src="finish.js?v=postcard1"></script>
@@ -102,7 +174,7 @@
 <script src="garden.js?v=safehouse1"></script>
 <script src="town.js?v=postcard1"></script>
 <script src="inside.js?v=pump1"></script>
-<script src="hud.js?v=fitting2"></script>
+<script src="hud.js?v=dusk1"></script>
 <script src="shops.js?v=postcard1"></script>
 <script src="details.js?v=meadowlight1"></script>
 <script src="breeze.js?v=postcard1"></script>
@@ -176,7 +248,7 @@
 <script src="production.js?v=soil1"></script>
 <script src="contracts.js?v=sowweek1"></script>
 <script src="workers.js?v=meadowlight1"></script>
-<script src="estate.js?v=sowweek1"></script>
+<script src="estate.js?v=dusk1"></script>
 <script src="fieldwork.js?v=waters1"></script>
 <script src="harvest.js?v=country1"></script>
 <script src="farmworks.js?v=sowing1"></script>
@@ -208,6 +280,7 @@
 <script src="valleyworks.js?v=ribbonride1"></script>
 <script src="parade.js?v=ribbonride1"></script>
 <script src="angling.js?v=recordspot1"></script>
+<script src="twilight.js?v=dusk1"></script>
 <script src="game.js?v=safehouse1"></script>
 </body>
 </html>

@@ -57,17 +57,15 @@ function option(id,title,subtitle,call,disabled=false){
  row.onclick=()=>call();content.append(row);return row
 }
 function sleepPanel(forced=false){
- dialog(forced?'Bedtime!':'End the day?','moon');
+ dialog(forced?'Bedtime!':'End the day?','moon','nightBook');
  requiredSleep=forced;$('#close').hidden=forced;
- const thirsty=machinery.allCrops().filter(dry).length;
- note((forced?'It’s 10 PM. Time to rest. ':'')+(thirsty?thirsty+' dry '+(thirsty===1?'plot':'plots')+' right now. Only watered crops grow overnight.':'Watered crops grow one stage while you sleep.'));
- note('Tomorrow  ·  '+dateOf(farm.day+1)+'  ·  '+estate.climate(farm.day+1));
+ twilight.journal(forced);
  estate.bedtime();horizon.warning();
  workers.bedtime(forced);
  deliveries.bedtime();
  if(!forced&&deliveries.due())option('orders','Review deliveries','Check orders due tonight',()=>deliveries.boardPage('active'));
  const nextDay=option('sun','Sleep until morning','Day '+(farm.day+1)+'  ·  7 AM',morning);
- guidebook.mark(nextDay,'sleep');
+ nextDay.classList.add('nightSleep');guidebook.mark(nextDay,'sleep');
  if(forced)option(sound.label()==='Off'?'mute':'speaker','Valley sounds  ·  '+sound.label(),'Listen or change volume',sound.show)
 }
 function riverPanel(){

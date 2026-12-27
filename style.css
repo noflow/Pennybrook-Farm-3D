@@ -3,8 +3,18 @@
 body,html,#view,#loading,#hud{position:fixed;inset:0;margin:0;overflow:hidden;touch-action:none;overscroll-behavior:none}
 body{background:#b6e6f8}#view{width:100%;height:100%;display:block;cursor:grab}
 #view:active{cursor:grabbing}
-#loading{display:grid;place-content:center;text-align:center;justify-items:center;gap:13px;background:linear-gradient(#b5ebfc,#eeffd5);z-index:4;padding:30px}
-#loading img{width:84px}#loading strong{font-size:1.6rem}#loading span{font-weight:600}
+#loading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(4vh,26px);background:radial-gradient(ellipse at 50% 68%,#fff6bb,transparent 69%),linear-gradient(#a5dfef,#f4f4cf 70%,#c3e4a1);z-index:4;text-align:center;padding:12px}
+#loading strong{font:900 clamp(2rem,min(11vw,13.5vh),5.2rem)/.93 Georgia,serif;color:#124d47;letter-spacing:-.048em;text-shadow:0 .044em #fff8d0,0 .08em #4f766129}
+#loading strong span{display:block;font:900 .39em/1.35 ui-rounded,"Trebuchet MS",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.21em;padding-left:.21em;color:#844320;text-shadow:0 .07em #fffceb}
+#loading strong span:before,#loading strong span:after{content:"";display:inline-block;height:3px;width:1.6em;border-radius:50%;background:#a86432;vertical-align:middle;margin:0 .43em 0 .21em}
+.valeSunrise{display:block;width:min(91vw,116vh,720px);flex:none;background:linear-gradient(#60c3df,#ffdca4 48%,#ffd889);border:4px solid #fffbe1;border-radius:46% 46% 16% 16% / 31% 31% 18% 18%;box-shadow:0 0 0 2px #459476,0 4px #4a8b61,0 18px 22px #577a4133;overflow:hidden}
+.wake{display:flex;align-items:center;justify-content:center;gap:9px;max-width:min(94vw,510px);background:#fffce3eb;color:#154f47;border:1.5px solid #d39556;box-shadow:0 2px #b07849;font-size:clamp(.9rem,2.2vw,1.16rem);line-height:1.24;padding:8px 16px;border-radius:28px}
+.wake img{width:29px}
+@media (prefers-reduced-motion:no-preference){
+ body:has(#loading:not([hidden]),.nightBook[open]) .valeRotor{animation:valeTurn 17s linear infinite;transform-origin:0 0}
+ @keyframes valeTurn{to{transform:rotate(360deg)}}
+}
+@media(max-height:420px){#loading{gap:11px}#loading strong{font-size:clamp(1.4rem,10vh,2.8rem)}#loading strong span{display:inline;letter-spacing:.05em;font-size:.75em;text-transform:none}#loading strong span:before,#loading strong span:after{display:none}.valeSunrise{width:min(86vw,117vh)}.wake{font-size:14px}.wake img{width:23px}}
 [hidden]{display:none!important}
 .soundSamples{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:9px;padding:2px 0 10px}
 .soundSamples button{height:42px;border-color:#d8ac6a;border-radius:13px;background:#fffdfa;font-size:14px;padding:0 6px;box-shadow:0 2px #deb873}

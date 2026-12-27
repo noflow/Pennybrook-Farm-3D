@@ -213,6 +213,8 @@ Open **Field map → Farm office → Farm hub** in Broad Acres. The new tools st
 
 ## A day on the farm
 
+The opening screen shows sunrise at the windmill. Visit your farmhouse bed to see the same valley at dusk, tomorrow’s weather and highlights such as new clothing prints, fishing records, ribbons and pets. Tap **plots could ripen** to see a count by crop. The forecast uses current watering, early varieties and crop health. Weather, workers and pests can still affect the harvest. Choose **Check chores** before 10 PM to help dry crops or visit the herd. At 10 PM it’s time to sleep.
+
 **Saving paused?** Tap the gear → **Backups & transfer**. Download your farm before leaving. If the browser is full, free some space and tap **Try saving again**. If a different copy appeared in this slot, refresh after downloading your work and import your file into a separate slot.
 
 If a save won’t open, the game leaves it and its bedtime copy alone. Keep the original file, restore a bedtime or previous copy into an empty slot and tap **Open Farm**. You can also start fresh in a spare slot. Closing the warning lets you play a temporary farm.

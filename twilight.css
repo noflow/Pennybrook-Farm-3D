@@ -1,0 +1,31 @@
+.nightBook #content{gap:10px}
+.nightCard{display:grid;grid-template-columns:46% 1fr;align-items:center;background:#244064;color:#fff9dd;border-radius:16px;overflow:hidden}
+.nightHills{display:block;width:100%;background:linear-gradient(#1d3563,#865889 30%,#ffbd68 63%);align-self:stretch;height:100%}
+.sunup{display:flex;align-items:center;gap:6px;padding:9px 6px;line-height:1.22}
+.sunup small,.sunup strong{display:block}
+.sunup small{color:#ffda83;font-weight:800;margin-bottom:3px}
+.sunup .ico{width:32px;height:32px;flex:none}
+.nightList{border-radius:15px;background:#fffcf0;border:1px solid #d2a45d;box-shadow:0 2px #d2a45d;color:#175d50;overflow:hidden}
+.nightList summary{cursor:pointer;padding:13px 12px;min-height:48px;line-height:1.4}
+.nightList summary:focus-visible{outline:3px solid #096281;outline-offset:-4px;border-radius:14px}
+.nightCrops{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px;padding:0 10px}
+.nightCrops div{display:flex;align-items:center;gap:6px;font-size:14px}
+.nightCrops .ico{width:32px;height:32px}
+.nightList p{font-size:14px;color:#794828;padding:10px}
+.nightBook #content>p,.sunup small{font-size:14px}
+.sunup strong,.nightList summary{font-size:16px}
+.nightBook .nightSleep{background:linear-gradient(#357f78,#165951);border-color:#145448;box-shadow:0 3px #14453d;color:white}
+.nightBook .nightSleep small{color:#fff4c9}
+@media(min-height:421px){
+ .nightCard{display:block}
+ .nightHills{height:auto}
+ .sunup{padding:7px 11px;gap:10px;justify-content:center;text-align:center}
+ .sunup small{margin:0}
+ .sunup .ico{width:38px;height:38px}
+}
+@media(max-height:420px){
+ .nightBook #content{gap:8px}
+ .sunup{font-size:14px}
+ .nightHills{align-self:center;height:auto}
+ .nightCard{grid-template-columns:40% 1fr}
+}

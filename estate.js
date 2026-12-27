@@ -56,7 +56,7 @@ const estate=(()=>{
  const status=()=>fields().reduce((n,f)=>n+problems(f).length,0);
  function bedtime(){
   const n=status();
-  if(n)note(n+' stressed plots · Field care can help them grow again.');
+  if(n)note(n+(n===1?' stressed plot':' stressed plots')+' · Visit Field care to help.');
   if(drought(farm.day+1))note('Dry weather tomorrow. Check water reserves.')
  }
  function banner(iconId,name,detail){
