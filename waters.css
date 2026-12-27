@@ -30,3 +30,14 @@ body.wyFish #angler,body.wyFish #angler::backdrop,body.wyFish #panel::backdrop{b
 #panel .wbMeter progress::-webkit-progress-bar{background:#0e433d;border-radius:12px}
 #panel .wbMeter progress::-webkit-progress-value{background:#ffce5e;border-radius:12px}
 @media(max-width:380px){#panel .wbFish{flex-direction:column;text-align:center}#panel .wbFish img{width:56px;height:29px}}
+
+#panel .wbTray,#panel .wbFlags{display:flex;gap:7px;margin:10px 0}
+#panel .wbTray>div{display:grid;place-items:center;flex:1;height:56px;border:2px dashed #926a3f;border-radius:16px;background:#ffefd6}
+#panel .wbTray .packed{background:#14645c;color:#fffbe6;font-weight:900;font-size:26px;border:2px solid #0f4d45}
+#panel .wbTray svg,#panel .wbFish svg{width:33px;height:33px;flex:none}
+#panel .wbTray img,#panel .wbSeed img{width:68px;height:37px;object-fit:contain}
+#panel .wbStamp{border:1px solid #e5bb78;background:#fff2cc;color:#523e22;border-radius:16px;padding:12px}
+#panel .wbFlags{flex-wrap:wrap}
+#panel .wbFlags span{flex:auto;padding:6px 8px;background:#fff9ec;border:1px solid #cdb888;font-weight:700;text-align:center;border-radius:10px;font-size:14px}
+#panel .wbFlags .earned{color:#fff9e5;background:#136257}
+#panel .wbStamp small{font-size:14px}

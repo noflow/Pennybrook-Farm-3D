@@ -222,9 +222,11 @@ const waters=(()=>{
   head('Fish farm','fish',msg);
   if(d.step<2)return option('build','Dig a spring pond','Buy Brookside and complete two jobs',()=>works());
   const n=d.fish.length,cap=d.air?8:4,adults=d.fish.filter(f=>f.age===3).length;
-  option('fish','Visit the pond',n+' / '+cap+' fish · '+(!n?'Stock some eggs':handFed()?'Fed for tonight':!d.food?'Out of feed':d.food+' rations · Tap the water'),()=>enter('pond'));
+  option('fish','Visit the pond',n+' / '+cap+' fish · '+(!n?'Start with eggs':handFed()?'Fed for tonight':!d.food?'Out of feed':d.food+' rations · Tap the water'),()=>enter('pond'));
   const r=row();r.classList.add('wbRow');
   btn(r,'Stock',()=>eggs());btn(r,'Supplies',()=>supplies());btn(r,'Sell'+(adults?' ('+adults+')':''),()=>sell());
+  const lunch=order();
+  option('bistro','Willow Bistro',lunch.served?'Delivered · See tomorrow’s menu':(lunch.ready?'Ready · ':'')+lunch.name,()=>special());
   if(n&&!d.food&&!handFed())option('wheat','Get fish feed','Growth pauses when feed runs out',()=>supplies());
   if(d.step>=4){
    if(!d.house)pay('build','Aquaponic greenhouse',135,'Grow five crops using pond nutrients',()=>{d.house=true},pond);
@@ -237,7 +239,7 @@ const waters=(()=>{
   const ages=['Egg','Fry','Juvenile','Adult'],list=el(content,'wbStock');
   for(const f of d.fish){
    const cell=el(list,'wbFish'+(f.gold?' wbGold':''));
-   const img=el(cell,'','','img');img.alt='';img.src=shoal.uri(['trout','bass','carp','sockeye'][f.type],false);
+   const img=el(cell,'','','img');img.alt='';img.src=shoal.uri(fishArt[f.type],false);
    const copy=el(cell,'');el(copy,'',(f.gold?'★ ':'')+breeds[f.type],'strong');
    el(copy,'',ages[f.age]+(f.age===3?' · Ready':' · '+(3-f.age)+' more '+(f.age===2?'night':'nights')),'small')
   }
@@ -283,14 +285,104 @@ const waters=(()=>{
   if(!d.air)pay('build','Aerator',100,'Increase pond capacity to 8',()=>{d.air=true},supplies);
   if(!d.filter)pay('drop','Biofilter',80,'Double nutrients from feed',()=>{d.filter=true},supplies)
  }
+ // Use the same Bistro slot for a fish-only sale or a packed lunch.
+ const menus=[
+  ['Trout & carrot soup',0],['Bass with radish slaw',3],
+  ['Carp & tomato stew',1],['Char & cabbage rolls',6]
+ ];
+ const fishArt=['trout','bass','carp','sockeye'];
+ const marketPrice=f=>(25+f.type*5)*(f.gold?3:1);
+ const stamps=()=>menus.map((_,i)=>!!d.specials?.[i]);
+ function order(day=farm.day){
+  const type=day%4,[name,crop]=menus[type];
+  const fish=d.fish.find(f=>f.type===type&&f.age===3&&!f.gold);
+  const reward=marketPrice({type})+24+seeds[crop].price*2+18;
+  return {day,type,crop,fish,reward,name,ready:!!fish&&farm.goods[crop]>=2,served:d.table===day}
+ }
+ function special(msg=''){
+  const o=order(),next=order(farm.day+1),list=stamps(),n=list.filter(Boolean).length;
+  page('Willow Bistro','bistro',()=>pond(),msg);
+  const card=el(content,'wbMeter');
+  el(card,'','Today · '+o.name,'strong');
+  el(card,'',o.served?'Order delivered!':o.reward+' coins + 2 reputation','span');
+  if(!o.served){
+   const grid=el(content,'wbStock');
+   const fish=el(grid,'wbFish'),img=el(fish,'','','img');
+   img.alt='';img.src=shoal.uri(fishArt[o.type]);
+   el(fish,'',(o.fish?'✓ ':'')+'1 adult '+breeds[o.type],'strong');
+   const veg=el(grid,'wbFish');veg.innerHTML=icon(seeds[o.crop].icon);
+   const count=farm.goods[o.crop];
+   el(veg,'',(count>=2?'✓ ':'')+Math.min(count,2)+' / 2 '+cropNames[o.crop],'strong');
+   if(o.ready)option('basket','Pack lunch','Match the pictures to fill the order',()=>packing(o));
+   else{
+    if(!o.fish)option('fish','Find '+breeds[o.type],'Hatch an egg and feed for three nights',()=>eggs());
+    if(count<2){
+     if(d.house)option(seeds[o.crop].icon,'Grow '+cropNames[o.crop],'Choose a greenhouse crop',()=>greenhouse());
+     else note('Grow '+cropNames[o.crop]+' in the garden or build a greenhouse.')
+    }
+   }
+   note('One order per day. Lunch uses regular produce and keeps gold fish and graded crops safe.')
+  }
+  const stamp=el(content,'wbStamp');
+  el(stamp,'',n===4?'★ All four flags fly at Brookside!':'Brookside flags · '+n+' / 4','strong');
+  const row=el(stamp,'wbFlags');
+  list.forEach((earned,i)=>el(row,earned?'earned':'',(earned?'✓ ':'')+breeds[i],'span'));
+  el(stamp,'','Each new lunch recipe earns a flag.','small');
+  note('Tomorrow · '+next.name);
+  if(!o.served)option('coin','Fish buyers','Sell fish on their own instead',()=>sell())
+ }
+ function packing(o){
+  page('Pack lunch','basket',()=>special());
+  const tray=el(content,'wbMeter');
+  el(tray,'',o.name,'strong');
+  const hint=el(tray,'','Tap '+breeds[o.type]+' first.','span');
+  hint.setAttribute('role','status');
+  const places=el(content,'wbTray');
+  const set=[o.type,-1-o.crop,-1-o.crop],slots=set.map(t=>{
+   const slot=el(places,'');
+   if(t>=0){const img=el(slot,'','','img');img.alt=breeds[t];img.src=shoal.uri(fishArt[t])}
+   else slot.innerHTML=icon(seeds[-1-t].icon);
+   return slot
+  });
+  const grid=el(content,'wbStock');
+  let j=0;
+  const label=t=>t>=0?breeds[t]:seeds[-1-t].name;
+  function put(t){
+   if(o.day!==farm.day||d.table===farm.day)return special();
+   if(j===3)return;
+   if(set[j]!==t){hint.textContent='Try '+label(set[j])+' next.';return}
+   slots[j].className='packed';slots[j].textContent='✓';j++;
+   if(j<3){hint.textContent='Add '+label(set[j])+'.';return}
+   hint.textContent='Packed! Ready to deliver.';
+   grid.remove();
+   pay('bistro','Deliver lunch',0,o.reward+' coins + 2 reputation',()=>{
+    const now=order();
+    if(now.served||now.day!==o.day||!now.ready)return 'Check today’s order again.';
+    d.fish.splice(d.fish.indexOf(now.fish),1);farm.goods[o.crop]-=2;
+    farm.coins+=o.reward;farm.deliveries.rep+=2;d.table=farm.day;
+    const fresh=!d.specials?.[o.type];(d.specials??={})[o.type]=true;
+    return '+'+o.reward+' coins · +2 reputation'+(fresh?' · New flag!':'')
+   },special)
+  }
+  const choices=[o.type,(o.type+1)%4,-1-o.crop,-1-menus[(o.type+1)%4][1]];
+  for(let i=0;i<4;i++){
+   const t=choices[(i+o.type)%4],b=btn(grid,'',()=>put(t));
+   b.classList.add('wbSeed');
+   if(t>=0){const img=el(b,'','','img');img.alt='';img.src=shoal.uri(fishArt[t])}
+   else b.innerHTML=icon(seeds[-1-t].icon);
+   el(b,'',label(t),'strong')
+  }
+  note('You keep your ingredients until you tap Deliver lunch.')
+ }
  function sell(msg=''){
   page('Fish buyers','coin',()=>pond(),msg);
   const wanted=farm.day%4;
-  note('Bistro special · '+breeds[wanted]+' · One order a day. Market buys any adult. Gold pays triple.');
+  if(d.table!==farm.day)option('bistro','Pack a lunch','Add two crops for more coins and reputation',()=>special());
+  note((d.table===farm.day?'Bistro order delivered.':'Bistro special · '+breeds[wanted]+' · One order a day.')+' Market buys any adult. Gold pays triple.');
   const adults=d.fish.filter(f=>f.age===3);
   if(!adults.length)note('No adults yet.');
   for(const f of adults){
-   const base=(25+f.type*5)*(f.gold?3:1);
+   const base=marketPrice(f);
    for(const b of f.type===wanted&&d.table!==farm.day?[true,false]:[false]){
     const price=b?base+24:base;
     pay('fish',(b?'Bistro':'Market')+' · '+(f.gold?'Gold ':'')+breeds[f.type],0,'Sell for '+price,()=>{

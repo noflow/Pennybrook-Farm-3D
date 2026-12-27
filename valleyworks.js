@@ -188,6 +188,38 @@ const valleyWorks=(()=>{
    for(let i=0;i<24;i++){
     const t=tau*i/24;gem(g,i%2?0xb2ad92:0x788688,-8+Math.sin(t)*5*b,.14,-5+Math.cos(t)*4*b,.72,.48,.66)
    }
+   if(stage>1){
+    // The shoreline stays in the yard's single static mesh. Keep the feeding area clear.
+    const rand=brushSeed(729);
+    oval(g,0x248da0,-8,.151,-5,8.7,.046,6.61,24);
+    for(const t of [-2.73,-2.42,-1.85,-1.4,1.18,1.55,2.34,2.61,3.13]){
+     const x=-8+Math.sin(t)*5.18,z=-5+Math.cos(t)*4.17;
+     oval(g,0x63944a,x,.016,z,1.43,.023,.86);
+     for(let j=0;j<7;j++){
+      const dx=x+rand()-.5,dz=z+rand()*.5-.25,h=.35+rand()*.46;
+      rod(g,j%2?0x559241:0x9abd41,[dx,.04,dz],[dx+.26*rand()-.13,h,dz-.16],.071,4,.009);
+      if(j%3===0){
+       tube(g,0x526d28,dx,h*.68,dz,.025,.03,h*1.36,5);
+       tube(g,0x9e4d21,dx,h*1.36,dz,.062,.067,.28,6)
+      }
+     }
+    }
+    for(const [x,z] of [[-10.63,-6.85],[-5.18,-3.7],[-7.29,-7.88],[-11.62,-4.51]]){
+     for(let j=0;j<3;j++){
+      const t=2.1*j+.18,u=x+.38*Math.sin(t),q=z+.35*Math.cos(t);
+      oval(g,0x1d7879,u,.18,q,.78,.016,.61);
+      oval(g,j%2?0x7cba52:0x6baa55,u,.2,q,.7,.016,.52)
+     }
+     for(let j=0;j<6;j++){
+      const t=j*pi/3;gem(g,j%2?0xffb7ce:0xfff2df,x+Math.cos(t)*.137,.275,z+Math.sin(t)*.137,.21,.14,.21)
+     }
+     gem(g,0xffc124,x,.33,z,.18,.13,.18)
+    }
+    for(let j=0;j<16;j++){
+     const t=j*2.4,r=2.42+rand()*1.8;
+     oval(g,j%3?0x64cbd0:0x95e4d9,-8+Math.cos(t)*r,.179,-5+Math.sin(t)*r*.77,.22+rand()*.41,.012,.057)
+    }
+   }
    if(!v.swim.length)d.fish.forEach((f,i)=>{
     const a=f.age?angling.model(['trout','bass','carp','char'][f.type],f.gold):{root:group(null),tail:group(null),egg:true};
     if(a.egg)for(let j=0;j<6;j++)oval(a.root,f.gold?0xffc428:0xffb77b,Math.cos(j*2)*.18,.07,Math.sin(j*2)*.18,.22);
@@ -218,6 +250,18 @@ const valleyWorks=(()=>{
     box(g,0xb7a993,0,.004,8-i*3,4,.12,3.04);
     for(let j=0;j<31;j++)gem(g,0xded1ba,r()*3.92-1.96,.071,9.5-3*r()-3*i,.23,.09,.17)
    }
+  }
+  // Each lunch recipe earns a pennant on the path beside the spring.
+  for(let j=0;j<4;j++)if(d.specials?.[j]){
+   const x=-12.35+j*2.47;
+   tube(g,0x975832,x,1.17,.04,.057,.073,2.34,7);
+   oval(g,0xffdf7a,x,2.39,.04,.22);
+   const col=[0xe95b42,0x23a793,0xffb72b,0x735cc2][j];
+   const flag=geo('brookFlag',()=>geometry([0,-.38,0,1.21,0,0,0,.38,0]));
+   shape(g,flag,col,x,1.91,.04);
+   shape(g,flag,col,x,1.91,.039).rotation.x=pi;
+   oval(g,0x63894e,x+.31,.012,.15,1.01,.019,.24);
+   box(g,0xfff5d1,x+.32,1.91,.09,.19,.19,.04).rotation.z=.785
   }
   if(done(6)){
    for(let i=0;i<(land?15:7);i++)box(g,i%2?0xb67247:0xcd905d,0,.14,-1.45-.36*i,4.06,.24,.345);
@@ -545,7 +589,7 @@ const valleyWorks=(()=>{
   }
   const nearFeed=feedScene(a);
   a.swim.forEach(({root,tail,egg},i)=>{
-   if(egg){root.position.set(-8+Math.cos(i*4)*3.88,.19,-5+Math.sin(i*4)*2.89);return}
+   if(egg){const t=(i+1)*2.4;root.position.set(-8+Math.cos(t)*3.12,.19,-5+Math.sin(t)*2.14);return}
    const t=a.t*.75+i*.81;root.position.set(-8+Math.cos(t)*3.1,.24,-5+Math.sin(t)*2.1);root.rotation.y=-t-pi/2;tail.rotation.y=.47*Math.sin(t*7);
    if(nearFeed){const target=a.meal.point,angle=t+i*1.51;root.position.lerp(V(-8+(target.x+8)*.73+1.04*Math.cos(angle),.34,-5+(target.z+5)*.73+1.04*Math.sin(angle)),nearFeed);root.rotation.y=mix(root.rotation.y,-angle,nearFeed)}
   });
