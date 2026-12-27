@@ -10,6 +10,10 @@ Tap **Menu → Outfit → Patterns**. **Picnic check** and **Sailor stripe** are
 
 **Shop** opens Hazel’s cloth counter from anywhere. You can also find it at Clover Seeds. Preview Daisy patch (6 coins), Cherry pie (12), Honey flight (18) or Starry night (28). Only **Buy print** spends coins. Purchased patterns stay in **My prints** even when you take them off.
 
+### Find the lost spools
+
+Look for six big wooden spools at Willow Bend, Pennybrook Square, Pine Hollow, Fern Falls, Honey Meadow and Shell Beach. Tap one in the world or use **Patterns → Find** to walk to a clue. **Explore the valley → Lost spools** opens the same trail. Solve each riddle for a new print. Retries are free, and you can leave and come back. Check **Find** for each discovery date and **My prints** to wear your rewards.
+
 ## Compare seeds before planting
 
 Tap an empty garden plot and choose **Compare seeds**. Tap a crop to see how much you could pick, the earliest harvest date and how soil nutrients change when you plant and pick. Try a different plant family to build up the soil. A rotation bonus and Gold quality each add one crop. Dates assume you water every day and include the shorter growing time of early varieties.

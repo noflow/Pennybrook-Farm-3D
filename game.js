@@ -233,6 +233,7 @@ function tapWorld(x,y){
    return travel(places.find(s=>s.kind==='mineLift'),true)
  }
  if(!room&&workers.tap(x,y))return;
+ if(!room&&textiles.tap(x,y))return;
  if(!room&&(tapCoast(x,y)||spotAnimal(x,y)||tapOuting(x,y)))return;
  if(tapGather(x,y))return;
  if(!room&&pos.x<-13&&tapTree(x,y))return;
@@ -284,7 +285,7 @@ function tapWorld(x,y){
   if(s.kind==='friend'||s.kind==='host'&&s.away)continue;
   if((room?.id==='home'||room?.id==='aquarium')&&s.anchor)continue;
   if(s.kind==='gather'||s.kind==='tree'||s.kind==='plot'||s.livestock||s.kind==='festival'&&!fairDay())continue;
-  if(s.kind==='shell'||s.kind==='hive'||s.kind==='stable'||s.kind==='trail')continue;
+  if(s.kind==='spool'||s.kind==='shell'||s.kind==='hive'||s.kind==='stable'||s.kind==='trail')continue;
   if(s.kind==='keeper'){
    const npc=activePeople.find(n=>n.s===s),v=npc.a.root.position;
    let face=project(v.x,1.43,v.z);
@@ -486,6 +487,7 @@ function walk(dt){
    if(s.fixture&&room?.interior&&s.kind!=='hall')continue;
    if((s.kind==='friend'||s.kind==='host')&&s.away)continue;
    if(s.kind==='shell'&&!s.model.visible)continue;
+   if(s.kind==='spool'&&s.away)continue;
    if(s.kind==='gather'&&picked(s))continue;
    if(s.kind==='tree'&&!treeAvailable(s.index))continue;
    if(s.kind==='festival'&&!fairDay())continue;
@@ -637,7 +639,7 @@ function markers(){
    const pin=document.createElement('button');
    pin.className='marker';inspections.bind(pin,s);$('#markers').append(pin);s.pin=pin
   }
-  const a=project((s.anchor||s).x,s.h+.42+(easyTap.on?0:.047*Math.sin(clock*2)),(s.anchor||s).z);
+  const a=project((s.anchor||s).x,s.h+(s.kind==='spool'?1.08:.42)+(easyTap.on?0:.047*Math.sin(clock*2)),(s.anchor||s).z);
   const d=dist(pos,s),plot=s.kind==='plot';
   // Use the same eligibility rules for the shortcut, even behind the camera.
   const onScreen=a.visible&&a.y>innerHeight*.145&&a.y<innerHeight*.79&&d>.72;
@@ -648,6 +650,7 @@ function markers(){
    if(work?.type==='gather')visible=false
   }
   if(s.kind==='shell')visible=visible&&s===focus&&d<7;
+  if(s.kind==='spool'){s.model.visible=!s.away&&d<22;visible=visible&&!s.away&&d<5.5}
   if(s.delivery)visible=visible&&d<6.5;
   if(s.kind==='derby')visible=visible&&d<9;
   if(s.kind==='hive')visible=visible&&s===hive&&d<6;
@@ -743,6 +746,7 @@ scene.onAfterRender=()=>{surface.walker.value=noWalkerShadow};
 const persistent=new Set([world,sun,sun.target,ambient,hero.root,dog.root,footShade,pawShade,drops,targetRing]);
 for(const o of [...scene.children])if(!persistent.has(o)&&!o.userData.debris)world.add(o);
 installYard();buildWildlife();county.buildVillage();horizon.quality();greenroads.divide(world);planToday();
+textiles.build();
 if(doors[farm.room])selectRoom(farm.room,farm.homeSection);else selectSurface(null,blockers);
 districts.migrate(farm);
 const valid=canWalk(farm.x,farm.z);

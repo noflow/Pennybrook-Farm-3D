@@ -3,6 +3,7 @@ const offers={stall:['basket','My stall'],showTent:['star','Fair'],pasture:['bar
  seeds:['sprout','Enter'],produce:['basket','Enter'],tools:['can','Enter'],bed:['moon','Sleep'],
  stove:['cookpot','Cook'],chest:['chest','Store'],dining:['supper','Eat'],wardrobe:['hat','Dress'],exit:['exit','Exit'],feed:['heart','Feed']};
 function townOffer(s){
+ if(s.kind==='spool')return ['spool','Solve'];
  if(s.delivery)return [deliveries.placesInfo.find(p=>p.id===s.kind).icon,'Orders'];
  if(s.kind==='mill')return ['mill',husbandry.millReady()?'Collect':'Mill'];
  if(s.kind==='aquarium')return ['aquarium','Enter'];

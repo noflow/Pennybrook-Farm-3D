@@ -23,6 +23,7 @@ function trailPanel(){
  dialog('Explore the valley','compass','trailBook');
  note(foundCount()+' of '+landmarks.length+' stamps  ·  Visit each place to unlock a farm decoration.');
  shoreLink();
+ option('spool','Lost spools','Find six hidden clothing prints',()=>textiles.open(2));
  option('atlas','Valley map','See all paths and neighbours',openValleyMap);
  option('pawPrint','Wildlife journal',sightCount()+' of '+wildNotes.length+' species spotted  ·  Tap animals in the wild',wildJournal);
  for(const [i,s] of landmarks.entries()){

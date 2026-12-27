@@ -322,6 +322,7 @@ function chore(s){
  if(s.kind==='pier'){dismount();heading=0;autoYaw=pi;pitch=.23;return fishPanel()}
  dismount();
  if(s.kind==='farmVisit')return farmBoard(s.index);
+ if(s.kind==='spool')return textiles.riddle(s);
  if(s.kind==='helpFarm'||s.kind==='jobTable')return farmBoard(s.index,s);
  if(s.kind==='host')return s.away?visitNeighbour(s.index):talk(s.index,true);
  if(s.kind==='mineLift')return minePanel();
