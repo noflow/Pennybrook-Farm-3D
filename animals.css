@@ -87,6 +87,13 @@ body:has(#panel.brushing[open]) > :not(#view,#panel,dialog){visibility:hidden}
 #panel.brushing #title{font-size:clamp(15px,4.9vw,21px);gap:4px;white-space:nowrap}
 #panel.brushing #content{flex:1;padding:0;gap:0;min-height:0;touch-action:none}
 .brushPad{flex:1;position:relative;touch-action:none;min-height:0}
+#panel .handFood,.feedRing{position:absolute;touch-action:none;border-radius:50%}
+.feedRing{transform:translate(-50%,-50%);border:3px dashed #fffbe8;box-shadow:0 0 0 2px #674421bd,inset 0 0 0 2px #674421bd;width:54px;height:54px;pointer-events:none}
+#panel .handFood{bottom:6%;left:calc(50% + min(18%,110px));width:68px;height:68px;cursor:grab;border:3px solid #fff7d6;box-shadow:0 0 0 3px #70472b,0 5px 9px #4d361b80;padding:5px;background:#ffdd75;display:grid;place-items:center;z-index:1}
+#panel .handFood:active{cursor:grabbing}
+#panel .handFood .ico{width:100%;height:100%;pointer-events:none}
+#panel .handFood[hidden],.feedRing[hidden]{display:none}
+@media(max-height:420px){#panel .handFood{width:54px;height:54px;left:calc(50% + 105px);bottom:8%}.feedRing{width:46px;height:46px}}
 #panel .brushSpot{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:4px dashed #fff9de;box-shadow:0 0 0 3px #774320,0 4px 8px #492b1e7a;background:#ffdb71eb;font-size:24px;color:#5f340d;width:60px;height:60px;touch-action:none;padding:0}
 #panel .brushCard{display:flex;align-items:center;gap:9px;color:#fffdf1;background:#154d4b;border:2px solid #ffe09b;padding:10px;border-radius:20px;align-self:center;width:min(100%,520px);font-size:15px;box-shadow:0 3px 0 #56412d;line-height:1.25}
 .brushText{min-width:0;flex:1;overflow-wrap:anywhere}

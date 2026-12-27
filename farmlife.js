@@ -55,10 +55,10 @@ const farmlife=(()=>{
  }
  function tip(id){
   const p=care(id);
-  if(p.food<30)return 'Give hay by hand';
+  if(p.food<30)return 'Hungry · Feed by hand';
   if(p.clean<30)return 'Time for a wash';
   if(p.health<50)return 'Needs a health check';
-  if(farm.feed!==farm.day)return 'Fill the feeders';
+  if(farm.feed!==farm.day)return 'Fill the herd feeders';
   if(!ranch.watered())return 'Fill the troughs';
   if(farm.pals[id].petted!==farm.day)return 'Ready for a cuddle';
   return 'Fed, watered and loved'
@@ -99,7 +99,7 @@ const farmlife=(()=>{
   const nights=pal.grown-farm.day;
   const goods=!ranch.adult(id)?'Growing · '+nights+(nights===1?' night':' nights')+' left':pal.collected===farm.day?'Collected today':
    farm.feed!==farm.day?'Fill feeders to start chores':ranch.yieldFor(id)+' × '+ranch.quality(id)+' '+ranch.kind(id).goods+' · +1 for ★★★';
-  const mood=farm.feed!==farm.day&&p.food===100?'Full belly':ranch.mood(id);
+  const mood=ranch.mood(id);
   status.innerHTML=icon(ranch.breed(id))+'<div><strong>'+mood+' · '+pal.bond/2+'/5 ♥</strong><small>'+goods+'</small></div>';
   if(msg){const reply=document.createElement('b');reply.textContent=msg;status.append(reply)}
   content.append(status);
@@ -108,6 +108,19 @@ const farmlife=(()=>{
    const e=document.createElement('div');e.className='fwStat';e.innerHTML=label+'<b>'+p[k]+'%</b><div><i style="width:'+p[k]+'%;background:'+c+'"></i></div>';stats.append(e)
   }
   note(tip(id)+' · '+progress(ranch.ids()));
+  const seed=['hen','duck','pig'].includes(ranch.kind(id).family);
+  const feed=()=>option(seed?'wheat':'hay','Feed together',p.food===100?'Already full · Play for fun':'Free '+(seed?'grain':'hay')+' · Fills just this belly',()=>{
+   const day=farm.day;
+   grooming.open(id,()=>{
+    if(farm.day!==day||farm.pals[id]!==pal)return;
+    const food=p.food;
+    if(food===100)return 'Already full · Just for fun!';
+    p.food=100;saveFarm();
+    if(!canSave){p.food=food;return}
+    return '100% full'+(farm.feed!==day?' · Herd feeders still empty':!ranch.watered()?' · Fill the troughs':' · Yummy!')
+   },again,true)
+  });
+  if(p.food<30)feed();
   option('heart','Brush together',p.clean===100&&pal.petted===farm.day?'Play again for fun':'Three strokes · Wash and cuddle for free',()=>{
    const day=farm.day;
    grooming.open(id,()=>{
@@ -119,7 +132,7 @@ const farmlife=(()=>{
     return '100% clean'+(pal.bond>bond?' · +½ heart':' · Cuddled today')
    },again)
   });
-  const hay=()=>pay('hay','Give hay by hand',0,'A free helping for '+pal.name,()=>{p.food=100;return pal.name+' munches the last bite!'},again);
+  const hay=()=>pay(seed?'wheat':'hay','Quick feed',0,'Give '+pal.name+' a free helping now',()=>{p.food=100;return pal.name+' munches the last bite!'},again);
   const wash=()=>pay('drop','Brush and wash',0,'Clean this animal',()=>{p.clean=100;return pal.name+' is squeaky clean!'},again);
   const vet=()=>pay('heart','Call the vet',15,'Restore full health now',()=>{p.health=100;return pal.name+' feels better!'},again);
   if(p.food<30)hay();
@@ -128,6 +141,7 @@ const farmlife=(()=>{
   if(pal.petted!==farm.day)pay('heart','Cuddle '+pal.name,0,pal.bond<10?'Daily care · +½ heart':'A hug for your friend',()=>{
    ranch.cuddle(id);return pal.name+' '+reactions[ranch.kind(id).family]
   },again);
+  if(p.food>=30&&p.food<100)feed();
   const next=ranch.ids().filter(k=>k!==id&&!settled(k)).sort(urgentFirst)[0];
   if(settled(id)&&next)option(ranch.breed(next),'Next · '+farm.pals[next].name,tip(next),()=>visit(next));
   homelands.recipeLink(id);
@@ -135,6 +149,7 @@ const farmlife=(()=>{
   option('heart','Visit '+pal.name,ranch.adult(id)?'Pet and collect produce':'Visit this little one',()=>ranch.animal(id));
   roundLink();
   if(p.food>=30&&p.food<100)hay();
+  if(p.food===100)feed();
   if(p.clean>=30&&p.clean<100)wash();
   if(p.health>=50&&p.health<100)vet();
   option('cow','Animal health',ranch.kind(id).name+' · '+(pal.traits||[]).join(' + '),()=>herd())
@@ -261,5 +276,5 @@ const farmlife=(()=>{
    }
   }
  }
- return {crop,bonus,healthy,tip,settled,roundLink,rounds,visit,pastureSide,night,dawn,herd,growing,glass,vineyard,spread,contest}
+ return {crop,bonus,healthy,fullness:id=>care(id).food,tip,settled,roundLink,rounds,visit,pastureSide,night,dawn,herd,growing,glass,vineyard,spread,contest}
 })();

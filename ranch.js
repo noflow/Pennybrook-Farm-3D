@@ -57,7 +57,7 @@ const ranch=(()=>{
  const choreText=()=>count()+' / '+adults().length+' chores';
  const description=id=>kind(id).name+(adult(id)?'':' · '+kind(id).young);
  const label=id=>adult(id)?kind(id).name:kind(id).young;
- const mood=id=>!fed()?'Hungry':!watered()?'Thirsty':!farmlife.healthy(id)?'Needs care':grade(id)===2?'Delighted':grade(id)===1?'Happy':'Content';
+ const mood=id=>farmlife.fullness(id)<30?'Hungry':!fed()?(farmlife.fullness(id)===100?'Full belly':'Breakfast time'):!watered()?'Thirsty':!farmlife.healthy(id)?'Needs care':grade(id)===2?'Delighted':grade(id)===1?'Happy':'Content';
  const grade=id=>{
   if(!fed()||!watered()||!farmlife.healthy(id))return 0;
   const love=pals[id].petted===farm.day;

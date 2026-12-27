@@ -97,6 +97,10 @@ Choose a friend to see what they need. **Cuddle** counts as that animal’s dail
 
 Tap an animal in its stall or pasture and choose **Care check**. Follow the hint to hand-feed, wash or treat that friend. Hand-feeding tops up one animal’s fullness. Use **Feed & water** for free hay and water for everyone.
 
+Try **Care check → Feed together**. Drag the hay or grain to the ring by your friend’s mouth, tap the food, or press **Offer food**. Watch your friend nibble or peck. One free helping fills that animal’s belly. Use **Quick feed** for the same result in one tap. The herd still needs its shared feeders and water. Replaying is just for fun. You can leave before feeding to cancel.
+
+**My day** points out a hungry, dirty or unwell animal even after all the produce is collected. Tap the name to help. **Breakfast time** means the herd feeders need filling. **Hungry** means that friend’s own fullness is low.
+
 Try **Care check → Brush together** for a close-up of your animal. Tap each numbered circle, slide a finger over it or use the big **Brush** button. Three strokes wash away the foam and count as today’s cuddle. This works for little ones too. Leave early to cancel, or play again for fun. You can only earn the daily half-heart once. Reduced motion keeps the animal still. The quick wash and cuddle buttons remain available.
 
 Open **Feed mixer** from a friend’s checkup to see their matching blend first if they can still earn a bonus. The preview warns you if the recipe will use a Silver or Gold crop. Regular crops work just as well. Tap **Back to recipes** to keep your ingredients.

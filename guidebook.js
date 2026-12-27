@@ -97,6 +97,12 @@ const guidebook=(()=>{
   if(feed||water||animals.length){
    chores++;option('cow',feed&&water?'Feed and water animals':feed?'Feed animals':water?'Fill water troughs':'Collect animal products',ranch.choreText()+' · Sunny Barn',()=>goTo('barn'))
   }
+  const friends=ranch.ids(),needs=friends.filter(id=>!farmlife.healthy(id));
+  if(needs.length){
+   chores++;
+   const first=needs[0];
+   option('heart','Help '+farm.pals[first].name,farmlife.tip(first)+(needs.length>1?' · '+(needs.length-1)+' more need care':''),()=>farmlife.visit(first))
+  }
   if(husbandry.millReady()){chores++;option('mill','Collect farm goods','Visit the windmill',()=>goTo('mill'))}
   if(!chores)note('✓ Crops and animals are all caught up!');
   if(farm.deliveries.active.length)deliveries.plan();else note('✓ No deliveries due.');

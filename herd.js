@@ -282,32 +282,43 @@ const grooming=(()=>{
  let yard,active;
  function build(){
   const {scene}=valleyWorks.world(),cam=new T.OrthographicCamera(-2,2,2,-2,.1,48);
-  const decor=group(scene),brush=group(scene);
-  box(decor,0xa3c961,0,-.12,5,48,.24,24);
+  const decor=group(scene),brush=group(scene),turf=group(scene),rand=brushSeed(10385);
+  box(turf,0x95c460,0,-.12,5,48,.24,24);
   for(let i=-6;i<=6;i++){
    const z=-9+(i%2);
    oval(decor,0x80b77e,3*i,-.54,z,6,1.94,2.8,12);
    for(let j=-1;j<2;j++)oval(decor,0xfffcef,4*i+.36*j,1.13+.24*Math.sin(i*5)-Math.abs(j)*.09,-10,.87,.38,.66,10)
   }
-  oval(decor,0xe5bd70,0,.004,0,5,.04,3.79,32);
+  oval(turf,0xe4b573,0,.004,0,5,.04,3.79,32);
+  bake(turf,false,paintMaterial(new T.MeshLambertMaterial({vertexColors:true}),'meadow'));
+  // Keep faces against a low hedge. Reuse the valley spruce and hay bales.
+  for(let i=0;i<76;i++){
+   const x=rand()*19-9.5,y=.36+rand()*.79,z=-4-rand()*1.3;
+   oval(decor,[0x599955,0x85ad58,0x69a951][i%3],x,.15,z,.7+rand()*.58,1.15*y,.98,8)
+  }
   for(let x=-12;x<=12;x+=2){
    box(decor,0xa76842,x,.69,-2.9,.19,1.4,.2);
    box(decor,cream,x,1.39,-2.9,.23,.15,.24);
    for(const y of [.49,1.02])box(decor,0xebbb79,x+1,y,-2.93,2.04,.17,.11);
-   oval(decor,x%4?0x5b9c56:0x7cb357,x,-.12,-5.1,3.4,3.2+.61*Math.cos(x),3);
-   valleyWorks.pine(decor,x+.51,-7,.65+.18*Math.cos(x))
+   for(const y of [.49,1.02])oval(decor,0x613d2d,x,y,-2.79,.044);
+   if(x)horizonPine(decor,x+.11,-6.1,.47+.14*Math.cos(x),x*12)
   }
   for(const side of [-1,1]){
-   for(let i=0;i<4;i++){
-    const x=side*(2.02+i*.51);
-    box(decor,0xe9aa3d,x,.29,-1.61,.51,.58,.69);
-    for(const z of [-1,1])box(decor,0xffdc7e,x,.3,-1.61+z*.18,.53,.59,.061)
+   const hay=group(decor,side*2.68,0,-1.71);hay.rotation.y=-side*.22;
+   hay.scale.setScalar(.78);bale(hay,0,0);
+   contact(scene,side*2.68,-1.71,3.24,1.78);
+   for(let i=0;i<156;i++){
+    const x=side*(1.06+rand()*2.2),z=rand()*10-3.2,h=.07+rand()*.12;
+    if(x*x*.58+z*z<3.41)continue;
+    for(const j of [-1,1])gem(decor,j===1?0x58a148:0xa4cb52,x+j*.03,h*.36,z,.064,h,.04).rotation.z=-j*.44
    }
-   for(let j=0;j<28;j++){
-    const x=side*(1.5+j%5*.17+Math.sin(j)*.21),z=-1.03+Math.floor(j/5)*.63;
-    const y=.14+.06*Math.cos(j);
-    tube(decor,0x488240,x,y/2,z,.022,.031,y,6);
-    oval(decor,[0xff8062,cream,0xfcd145][j%3],x,y,z,.137,.1,.129,7)
+   for(let j=0;j<19;j++){
+    const x=side*(1.47+rand()*.9),z=-.8+rand()*4.13;
+    const y=.09+rand()*.17;
+    tube(decor,0x488240,x,y/2,z,.016,.023,y,5);
+    const flower=group(decor,x,y,z);flower.rotation.set(-.41,rand()-.5,j);
+    for(let k=0;k<5;k++)gem(flower,[0xff8362,cream,0xffe155][j%3],Math.sin(k*tau/5)*.047,Math.cos(k*tau/5)*.047,0,.08,.08,.04);
+    gem(flower,0xf49825,0,0,.022,.056)
    }
   }
   contact(scene,0,0,2.75,1.66,.032);
@@ -324,21 +335,96 @@ const grooming=(()=>{
   cam.position.set(-.13,3.3,10);cam.lookAt(-.13,1.02,0);cam.updateMatrixWorld();
   return {scene,cam,brush,bubbles,foam}
  }
- function open(id,finish,exit){
+ // A handful is just for this friend. Herd rations and chore rewards are separate.
+ function handful(grain){
+  const g=group(yard.scene);
+  if(grain){
+   tube(g,0xc27c40,0,-.05,0,.224,.14,.132,14);
+   ring(g,0xf7c85e,0,.013,0,.219,.021).rotation.x=pi/2;
+   for(let i=0;i<24;i++){
+    const r=Math.sqrt(i/24)*.179;
+    oval(g,[0xffdf75,0xf39831,cream][i%3],r*Math.sin(i*2.4),.069-r*.29,r*Math.cos(i*2.4),.09,.062,.11,6)
+   }
+  }else{
+   for(let i=-6;i<=6;i++){
+    const x=i*.027;
+    rod(g,[0xe89e27,0xbcd259,0xffdd61][(i+6)%3],[0,-.2,x*.6],[x,.23-.12*Math.abs(x),-x],.024,5);
+    oval(g,0xffdb6c,x,.21,x*-.91,.062,.16,.062,6).rotation.z=-x*2
+   }
+   tube(g,0xc45c30,0,-.061,0,.106,.087,.063,8)
+  }
+  return bake(g,false)
+ }
+ function offer(a,type,family,pal,finish,exit){
+  const {el}=croft,grain=a.rig.bird||type==='pig';
+  a.food=yard[grain?'grain':'hay']??=handful(grain);
+  a.food.visible=false;
+  const aim=el(a.pad,'feedRing');aim.setAttribute('aria-hidden','true');
+  const food=el(a.pad,'handFood','','button');
+  food.innerHTML=icon(grain?'wheat':'hay');
+  food.setAttribute('aria-label','Offer '+(grain?'grain':'hay')+' to '+pal.name);
+  const card=el(content,'brushCard'),text=el(card,'brushText'),name=el(text,'',pal.name,'strong'),hint=el(text,'','Tap the food or drag it to the ring.');
+  text.setAttribute('role','status');
+  const action=el(card,'brushAct','Offer food','button');
+  const mouth=a.rig.bird?V(0,.24,type==='duck'?.59:.51):V(0,-.25,.62);
+  a.muzzle=()=>a.rig.head.localToWorld(mouth.clone());
+  a.spot=aim;
+  let drag=null;
+  function serve(){
+   if(a!==active||!food.isConnected||!panel.open||play.paused)return;
+   if(a.result)return exit(a.result);
+   a.result=finish();
+   if(!a.result){hint.textContent='Could not save. Free space and try again.';return}
+   a.stamp=a.t;a.update=true;
+   food.hidden=aim.hidden=true;
+   name.textContent=pal.name+' '+({cow:'licks her lips!',goat:'wags a little tail!',sheep:'goes baa!',pig:'snuffles!',hen:'pecks happily!',duck:'flaps with joy!'})[family];
+   hint.textContent=a.result;action.textContent='Back to care';action.focus({preventScroll:true})
+  }
+  function release(){
+   food.style.transform='';drag=null
+  }
+  food.onpointerdown=e=>{
+   if(!e.isPrimary||e.button!==0||a.result)return;
+   e.preventDefault();food.setPointerCapture(e.pointerId);
+   drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false}
+  };
+  food.onpointermove=e=>{
+   if(!drag||drag.id!==e.pointerId)return;
+   const x=e.clientX-drag.x,y=e.clientY-drag.y;
+   if(Math.hypot(x,y)>10)drag.moved=true;
+   food.style.transform='translate('+x+'px,'+y+'px)'
+  };
+  food.onpointerup=e=>{
+   if(!drag||drag.id!==e.pointerId)return;
+   const b=aim.getBoundingClientRect(),hit=Math.hypot(e.clientX-b.left-b.width/2,e.clientY-b.top-b.height/2)<b.width*1.12;
+   const tap=!drag.moved;
+   release();
+   if(hit||tap)serve();else hint.textContent='Try a little closer, or tap Offer food.'
+  };
+  food.onlostpointercapture=release;
+  food.onclick=e=>{if(!e.detail)serve()};
+  action.onclick=serve;action.focus({preventScroll:true})
+ }
+ function open(id,finish,exit,feeding=false){
   const type=ranch.breed(id),pal=farm.pals[id],family=ranch.kind(id).family;
   yard??=build();
-  if(active)yard.scene.remove(active.rig.root);
+  if(active){
+   yard.scene.remove(active.rig.root);
+   if(active.food)active.food.visible=false
+  }
   const rig=herdArt.make(type,yard.scene,id),{el}=croft;
   rig.root.rotation.y=-1.09;
   rig.root.scale.setScalar((rig.bird?1.57:family==='cow'?.98:type==='pig'?1.35:1.1)*(ranch.adult(id)?1:.8));
   const h=rig.bird?.425:family==='cow'?1.04:type==='pig'?.59:.84,r=rig.bird?.35:type==='goat'?.42:.54;
   const points=[[.75,.42,.76],[.71,.62,-.76],[1,-.16,.05]].map(([x,y,z])=>rig.root.localToWorld(V(x*r,h+y*r,z*r)));
-  dialog('Brush time',type,'brushing');simpleUI.returnTo(()=>exit());
-  const pad=el(content,'brushPad'),spot=el(pad,'brushSpot','','button');
+  dialog(feeding?'Feed time':'Brush time',type,'brushing');simpleUI.returnTo(()=>exit());
+  const pad=el(content,'brushPad');
+  const a=active={rig,pad,points,t:0,stamp:-2,paint:1,i:0,update:true};
+  if(feeding)return offer(a,type,family,pal,finish,exit);
+  const spot=a.spot=el(pad,'brushSpot','','button');
   const card=el(content,'brushCard'),text=el(card,'brushText'),name=el(text,'',pal.name,'strong'),hint=el(text,'','Tap the circle or slide over it.');
   text.setAttribute('role','status');
   const action=el(card,'brushAct','Brush 1 / 3','button');
-  const a=active={rig,pad,spot,points,t:0,stamp:-2,paint:1,i:0,update:true};
   const spots=rig.bird?['chest','tail feathers','wing']:['shoulder','back','side'];
   function mark(){
    spot.textContent=a.i+1;spot.setAttribute('aria-label','Brush '+pal.name+' · '+spots[a.i]);
@@ -379,7 +465,7 @@ const grooming=(()=>{
  function tick(dt){
   const a=active;if(!a)return false;
   const {cam,scene,brush,bubbles}=yard;
-  if(!panel.open||!a.pad.isConnected){scene.remove(a.rig.root);active=null;dirty=true;return false}
+  if(!panel.open||!a.pad.isConnected){scene.remove(a.rig.root);if(a.food)a.food.visible=false;active=null;dirty=true;return false}
   const calm=quietMotion.matches;
   a.t+=dt;a.paint+=dt;
   if(!a.update&&a.w===innerWidth&&a.h===innerHeight&&a.calm===calm&&(calm||a.paint<1/30))return true;
@@ -390,30 +476,39 @@ const grooming=(()=>{
    const x=b.left+b.width/2,y=b.top+b.height/2;
    Object.assign(cam,{left:-x/scale,right:(a.w-x)/scale,top:y/scale,bottom:(y-a.h)/scale});
    cam.updateProjectionMatrix();
-   const p=a.points[a.i].clone().project(cam);
+   if(a.food)a.rig.head.rotation.set(.14,.64,0);
+   const p=(a.food?a.muzzle():a.points[a.i].clone()).project(cam);
    a.spot.style.left=((p.x+1)*a.w/2-b.left)+'px';
-   a.spot.style.top=((1-p.y)*a.h/2-b.top)+'px';
+   a.spot.style.top=((1-p.y)*a.h/2-b.top+(a.food?18:0))+'px';
    yard.foam.forEach((g,i)=>{
-    g.visible=!a.result&&i>=a.i;
+    g.visible=!a.food&&!a.result&&i>=a.i;
     g.position.copy(a.points[i]);g.position.z+=.33;g.position.y+=.04
    })
   }
   const elapsed=a.t-a.stamp,stroke=calm?0:Math.min(1,elapsed/.58),lift=Math.sin(stroke*pi);
   const t=calm?0:a.t;
-  herdArt.animate(a.rig,t,0,0,.08+.12*lift);
+  const chew=a.food&&a.result&&!calm?Math.max(0,1-elapsed/2)*(.48-.34*Math.cos(elapsed*(a.rig.bird?17:10))):0;
+  herdArt.animate(a.rig,t,0,0,.08+.12*lift+chew);
   a.rig.head.rotation.y=.64+.09*Math.sin(t*1.4)+lift*.21;
   a.rig.head.rotation.z=.06+.19*lift;
   a.rig.tail.rotation.z+=Math.sin(t*14)*lift*.49;
   a.rig.wings.forEach((wing,i)=>wing.rotation.z+=(i?1:-1)*lift*.68);
   const point=a.points[a.result?2:Math.max(0,a.i-1)];
-  brush.visible=!calm&&elapsed<.58;
+  brush.visible=!a.food&&!calm&&elapsed<.58;
+  if(a.food){
+   a.food.visible=!!a.result&&!calm&&elapsed<1.52;
+   if(a.food.visible){
+    a.food.position.copy(a.muzzle());a.food.position.y-=.12;a.food.position.z+=.1;
+    a.food.scale.setScalar(Math.min(1,1.52-elapsed));a.food.rotation.z=-.17+chew*.24
+   }
+  }
   if(brush.visible){
    brush.position.copy(point);brush.position.z+=.44;brush.position.y+=.24-.4*stroke;
    brush.position.x+=.17*Math.sin(stroke*tau);brush.rotation.z=-.23+.31*lift
   }
   bubbles.forEach((o,i)=>{
    const k=(elapsed-i*.036)/.85;
-   o.visible=!calm&&k>=0&&k<1;
+   o.visible=!a.food&&!calm&&k>=0&&k<1;
    if(o.visible){
     o.position.set(point.x+Math.sin(i*2.4)*(.1+k*.56),point.y+k*(.8+i*.096),point.z+.36);
     o.scale.setScalar((1-k)*(.076+i*.014))
