@@ -304,7 +304,7 @@ const valleyWorks=(()=>{
      box(ride,0x9d4334,0,1.28,s,3.58,.75,.15);
      if(n===3)box(ride,0x3d4f5d,0,.14,s,4.94,.18,.11);
      else for(const t of [-1,1])tube(ride,0x344451,t*1.19,.51,s,.47,.47,.31).rotation.x=pi/2;
-     box(ride,0xf6c752,s,1.33,0,.97,.77,1.58)
+     box(ride,n===3?0x9d4334:0xf6c752,s*1.41,1.33,0,.58,.68,1.58)
     }
    }else{
     box(g,0xa45e39,x,.6,-5,4,1.2,1.8);
@@ -315,7 +315,7 @@ const valleyWorks=(()=>{
     }
    }
   }
-  const count=({2:9,4:6,7:4})[d.fee||4];
+  const count=w.visitorLimit();
   for(let i=0;i<count;i++){
    const p=person(i);v.scene.add(p.root);v.people.push(p)
   }
@@ -395,7 +395,9 @@ const valleyWorks=(()=>{
    const arrow=group(a.trail);
    for(const side of [-1,1])box(arrow,0xffe892,side*.125,.31,0,.13,.044,.39).rotation.y=-side*.77
   }
-  yard();tick(.01)
+  yard();
+  if(k==='fest'&&i==='replay'&&a.ride&&d.seen===3)a.rideTime=rideLength;
+  tick(.01)
  }
  function finish(fn){
   if(!v)return;
@@ -438,7 +440,7 @@ const valleyWorks=(()=>{
      (v.chips??=[]).push(o)
     }
    }
-   if(v.ride&&(index===1&&n!==2||index===2&&n===2))v.rideTime=3.2;
+   if(v.ride&&(index===1&&n!==2||index===2&&n===2))v.rideTime=rideLength;
    if(d.seen===3)v.gift=w.present()
   }
   saveFarm()
@@ -461,7 +463,11 @@ const valleyWorks=(()=>{
  window.addEventListener('blur',park);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)park()});
  back.onclick=exit;act.onclick=task;
- auto.onclick=()=>{v.auto=!v.auto;v.dest=null;v.work=false};
+ auto.onclick=()=>{
+  if(!v)return;
+  if(v.k==='fest'&&v.done){if(!v.rideTime&&w.canGuide())finish(()=>w.directions());return}
+  v.auto=!v.auto;v.dest=null;v.work=false
+ };
  for(const event of ['keydown','keyup'])window.addEventListener(event,e=>{
   if(!v||panel.open)return;
   if([' ','ArrowUp','ArrowDown','ArrowRight','ArrowLeft'].includes(e.key))e.preventDefault();
@@ -498,7 +504,7 @@ const valleyWorks=(()=>{
   return low?0:Math.min(1,age*1.25,Math.max(0,3.4-age))
  }
  hud.addEventListener('pointerdown',e=>{
-  if(!v||e.target!==hud||v.busy)return;
+  if(!v||e.target!==hud||v.busy||v.rideTime>0)return;
   const ray=new T.Raycaster(),a=V();ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},v.cam);
   if(ray.ray.intersectPlane(new T.Plane(up,0),a)){
    if(v.k==='pond'&&w.canScatter()&&Math.hypot((a.x+8)/5.2,(a.z+5)/4.26)<1)return toss(a);
@@ -510,22 +516,33 @@ const valleyWorks=(()=>{
    }
   }
  });
+ const rideLength=5;
  function animateVisitors(a,dt){
   const count=a.people.length;
+  if(a.rideTime>0){
+   a.rideTime=Math.max(0,a.rideTime-dt);
+   const u=tau*(1-a.rideTime/rideLength),ride=a.ride;
+   // Follow the tangent of a closed loop. Both riders share the wagon's transform.
+   ride.position.x=stops[seasonIndex()===2?2:1][0]+3.3*Math.sin(u);
+   ride.position.z=-5+4.7*(1-Math.cos(u));
+   ride.rotation.y=-Math.atan2(4.7*Math.sin(u),3.3*Math.cos(u));
+   a.actor.position.set(.58,1.04,0).applyQuaternion(ride.quaternion).add(ride.position);
+   a.actor.rotation.y=ride.rotation.y+pi/2;
+   if(!a.rideTime)a.actor.position.set(ride.position.x,0,-2)
+  }
   a.people.forEach((p,i)=>{
    if(d.visitors<=i&&a.t>1+i*1.45){d.visitors++;d.gate+=d.fee||4;farm.coins+=d.fee||4;saveFarm()}
    p.root.visible=i<d.visitors;
+   if(a.rideTime>0&&i===0){
+    p.root.position.set(-.58,1.04,0).applyQuaternion(a.ride.quaternion).add(a.ride.position);
+    p.root.rotation.y=a.actor.rotation.y;p.animate(dt,a.t,0,false,{wave:quietMotion.matches?0:1});return
+   }
    const t=a.t*.45+i*tau/count,x=10.6*Math.cos(t),z=2+Math.sin(2*t)*2;
-   p.root.position.set(x,0,z);p.root.rotation.y=Math.atan2(-Math.sin(t)*10,4*Math.cos(2*t));p.animate(dt,a.t,2,false)
+   p.root.position.set(x,0,z);p.root.rotation.y=Math.atan2(-Math.sin(t)*10,4*Math.cos(2*t));p.animate(dt,a.t,2,false,{wave:!quietMotion.matches&&i===(d.guided||0)&&w.canGuide()?1:0})
   });
   if(a.picked>0){
    a.picked-=dt;
    a.chips.forEach((o,i)=>{o.position.set(-10+Math.cos(i)*a.picked,1+Math.sin(pi*a.picked/2.1)*2,-2+Math.sin(i)*a.picked);o.visible=a.picked>.04})
-  }
-  if(a.ride&&a.rideTime>0){
-   a.rideTime=Math.max(0,a.rideTime-dt);a.ride.position.z=-5+10*Math.sin(pi*a.rideTime/3.2);
-   a.actor.position.set(a.ride.position.x,1.02,a.ride.position.z);
-   if(!a.rideTime)a.actor.position.z=-2
   }
  }
  function tick(dt){
@@ -599,9 +616,12 @@ const valleyWorks=(()=>{
   const label=k==='pond'?(w.canScatter()?'Feed fish':'Fish farm'):a.rideTime>0?'Riding…':a.busy?'Working…':a.done?'Finish':k==='lot'?'Inspect':!a.near?'Go here':k==='fest'?a.maze?'Turn':!a.index?['Pick','Pick','Pick','Decorate'][seasonIndex()]:'Visit':job?'Work':k==='feed'?a.index%2?'Feed':'Enter':k==='test'?'Pass':'Open';
   const buttonLabel=job&&a.near&&!a.busy?['Lift','Dig',d.parts%2?'Unload':'Load','Level','Dig','Lay road','Build'][d.step]:label;
   if(act.textContent!==buttonLabel)act.textContent=buttonLabel;
-  act.disabled=!!a.busy||a.rideTime>0;auto.hidden=a.done||k==='lot'||k==='land'&&!job;
-  if(auto.textContent!==(a.auto?'Stop':'Auto'))auto.textContent=a.auto?'Stop':'Auto';
-  auto.setAttribute('aria-pressed',String(!!a.auto));
+  const guide=k==='fest'&&a.done&&!a.rideTime&&w.canGuide();
+  act.disabled=!!a.busy||a.rideTime>0;
+  auto.hidden=!guide&&(a.done||k==='lot'||k==='land'&&!job);
+  const mode=guide?'Guide guests':a.auto?'Stop':'Auto';
+  if(auto.textContent!==mode)auto.textContent=mode;
+  if(guide)auto.removeAttribute('aria-pressed');else auto.setAttribute('aria-pressed',String(!!a.auto));
   const dx=target.x-p.x,dz=target.z-p.z;
   const hint=!a.done&&!(a.rideTime>0)&&Math.hypot(dx,dz)>4?['→','↘','↓','↙','←','↖','↑','↗'][(8+Math.round(4*Math.atan2(dz,dx)/pi))%8]+' ':'';
   const caption=hint+name+(job?' · '+(a.index+1)+'/'+points.length:'');

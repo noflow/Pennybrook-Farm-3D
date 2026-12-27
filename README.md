@@ -4,6 +4,14 @@
 
 A third-person farm for touch screens and desktop browsers. Start with six garden plots, a small watering can, a few seed packets and Biscuit the puppy. Tap **Menu → Outfit** to design your farmer.
 
+## Open farm ribbons
+
+Open **Menu → Farm → Harvest & Waters** and choose **Blossom days**, **Berry days**, **Harvest days** or **Snow days**. Pick an admission price before opening the gates. The preview shows how many visitors to expect and how much you can earn if everyone arrives.
+
+Follow the gold markers, tap **Go here** or use **Auto**. Finish all three stops for the usual crop gift. Tap **Guide guests** on the grounds or **Guide visitors** in the gate book. Match each visitor’s clue to a stop. Mistakes are free and you can finish later that game day. Help all three to earn the season’s ribbon and 10 XP the first time. All four ribbons stay in the gate book across years.
+
+After the tour, choose **Ride again** for a summer farm tour, autumn hayride or winter sleigh ride with a guest. Extra rides do not repeat the tour reward.
+
 ## Sunny Barn breakfast
 
 Tap an animal in its stall or pasture and choose **Care check**. Follow the hint to hand-feed, wash or treat that friend. Hand-feeding tops up one animal’s fullness. Use **Feed & water** for free hay and water for everyone.
