@@ -28,7 +28,7 @@ const acresPlus=(()=>{
    const z=attr.getZ(i);
    attr.setX(i,riverX(z)+(i%2?1:-1)*(1.72+delta+.06*Math.sin(z*2.6)))
   }
-  attr.needsUpdate=true;water.position.y=env.flow.position.y=delta*.024;
+  attr.needsUpdate=true;water.position.y=delta*.024;riverWidth.value=1.72+delta;
   waterMat.color.setHex(delta<0?0x6aafb9:delta>.1?0x58a2b1:0x86d9ef)
  }
  // Steering in cab mode uses wheelbase and tyre angle. Outside, the stick

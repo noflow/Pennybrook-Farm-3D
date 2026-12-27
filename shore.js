@@ -8,7 +8,7 @@ const onPier=(x,z)=>z>=43.14&&z<=62.28&&Math.abs(x+18)<(z>57.2?2.64:1.37);
 const coastWalkable=(x,z)=>onPier(x,z)||x>=-51.5&&x<=1.82&&z<tideLine(x)-.41;
 const coastHeight=(x,z)=>onPier(x,z)?.391: .04;
 const onOceanPier=()=>!room&&onPier(pos.x,pos.z)&&pos.z>56.8;
-const shellStops=[],surf=[],sails=[];
+const shellStops=[],sails=[];
 let pierStop,beachStop,seaGroup;
 farm.shore??={day:0,found:[],pearls:0};
 function buildShore(){
@@ -18,7 +18,7 @@ function buildShore(){
 
  // The boardwalk crosses the original south border. Keep the sand flush
  // with the meadow and use the same waterline for terrain and collisions.
- function ribbon(rows,parent){
+ function ribbon(rows,parent,material=solid){
   const pts=[],idx=[],rgb=[];
   for(let i=0;i<=226;i++){
    const x=i-130,z0=tideLine(x);
@@ -29,21 +29,12 @@ function buildShore(){
     const k=i*rows.length+j;if(i&&j)idx.push(k-rows.length-1,k-rows.length,k-1,k-1,k-rows.length,k)
    })
   }
-  shape(parent,geometry(pts,idx,rgb),solid,0,0,0)
+  shape(parent,geometry(pts,idx,rgb),material,0,0,0)
  }
  ribbon([[x=>32.7+.78*Math.sin(x*.7),.024,0xd5bc6a],[-9,.045,0xffde94],[-3,.044,0xffe59c],[-.3,.042,0xf2be71],[1,.027,0xe9aa6b]],bank);
- ribbon([[-.14,.053,0xbaf8e6],[1,.054,0x70e4d7],[4,.052,0x3ac8cd],[12,.052,0x209fc2],[27,.052,0x177bb0],[74,.051,0x135f9d],[212,.051,0x254c8e]],bank);
- for(let j=0;j<3;j++){
-  const wave=group(seaGroup);
-  ribbon([[j*1.8,.073,0xc7fff4],[j*1.8+.148,.071,0xeffffb],[j*1.8+.29,.07,0x78e7e0]],wave);
-  surf.push(wave)
- }
- const sparkle=group(seaGroup);
- for(let i=0;i<880;i++){
-  const x=r()*92-63,z=tideLine(x)+r()*43+.3;
-  oval(sparkle,i%5?0x73dfe5:0xe7ffff,x,.099,z,.14+r()*1.55,.012,.034+r()*.085,6)
- }
- surf.push(bake(sparkle,false));
+ ribbon([[-.14,.053,0xbaf8e6],[1,.054,0x70e4d7],[4,.052,0x3ac8cd],[12,.052,0x209fc2],[27,.052,0x177bb0],[74,.051,0x135f9d],[212,.051,0x254c8e]],seaGroup,seaMat);
+ // Preserve the seeded positions of palm trees and beach furniture.
+ for(let i=0;i<227*9+880*4;i++)r();
  for(let i=0;i<304;i++){
   const x=r()*44-41,z=34+r()*9;
   oval(bank,i%2?0xdba46d:0xffefbc,x,.052,z,.072+r()*.21,.009,.038+r()*.052)
@@ -155,7 +146,6 @@ function shoreMotion(t){
  if(!voyage&&pos.z< -32)return;
  moveHarbour(t);
  if(quietMotion.matches)return;
- surf.forEach((o,i)=>o.position.z=.245*Math.sin(t*1.53+i));
  sails.forEach((o,i)=>{o.position.y=.106+.073*Math.sin(t*1.7+i*2);o.rotation.z=.087*Math.cos(t+i)})
 }
 function nextShell(){

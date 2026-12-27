@@ -86,7 +86,7 @@ function woodlandOrnament(p,type){
   buildSpinner(p).position.set(0,1.314,.073)
  }
 }
-let lakeShimmer,fireCloud,groveLight;
+let fireCloud,groveLight;
 const glenWheels=[];
 function lilyLake(){
  const g=group(scene,-68,0,-25);
@@ -95,12 +95,7 @@ function lilyLake(){
  }
  const pool=shape(scene,new T.CircleGeometry(1,72),lakeMat,-68,.118,-25,8.855,5.5,1);
  pool.rotation.x=-pi/2;
- const bits=group(scene,-68,0,-25);
- for(let k=0;k<95;k++) {
-  const a=between(0,tau),r=Math.sqrt(rnd())*.968;
-  oval(bits,k%3?0x89e3e0:0xd7fafe,8.74*r*Math.cos(a),.125,5.48*r*Math.sin(a),between(.11,.566),.015,.055,6)
- }
- lakeShimmer=bake(bits,false);
+ for(let k=0;k<95*3;k++)rnd(); // Keep the shoreline and woodland seed stable.
  for(let k=0;k<57;k++){
   const a=k*tau/57,x=9.12*Math.sin(a),z=5.79*Math.cos(a);
   if(z>4.4&&Math.abs(x)<2.41)continue;
@@ -215,7 +210,6 @@ function westernLandscape(){
  bake(verges,false,foliage);randomSeed=saved
 }
 function westernMotion(t){
- if(lakeShimmer)lakeShimmer.position.x=-68+.16*Math.sin(t*1.6);
  for(const g of glenWheels)g.rotation.z=t*1.41;
  const k=easeInto(1000,1080,farm.minutes);
  groveLight.visible=k>0&&dist(pos,landmarks[4])<30;

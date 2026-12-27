@@ -10,6 +10,10 @@ Tap **Menu → Outfit → Patterns**. **Picnic check** and **Sailor stripe** are
 
 **Shop** opens Hazel’s cloth counter from anywhere. You can also find it at Clover Seeds. Preview Daisy patch (6 coins), Cherry pie (12), Honey flight (18) or Starry night (28). Only **Buy print** spends coins. Purchased patterns stay in **My prints** even when you take them off.
 
+Tap the hanging cloth in the right window of Clover Seeds to try this season's special. Clover bunnies in spring, Melon slices in summer, Maple fox in autumn and Snow crystals in winter each cost **8 coins** in their season and **16 coins** otherwise. No print disappears when the season ends.
+
+There are 27 wearable prints in all. Two are free, eight are for sale, six come from lost spools, six come from the Sewing Circle and five come from the Postcard trail. No purchases are needed to finish the quests.
+
 ### Find the lost spools
 
 Look for six big wooden spools at Willow Bend, Pennybrook Square, Pine Hollow, Fern Falls, Honey Meadow and Shell Beach. Tap one in the world or use **Patterns → Find** to walk to a clue. **Explore the valley → Lost spools** opens the same trail. Solve each riddle for a new print. Retries are free, and you can leave and come back. Check **Find** for each discovery date and **My prints** to wear your rewards.
@@ -27,6 +31,19 @@ Open **Patterns → Quests** or **Neighbours → Quests → Sewing Circle**. Sta
 | Gus | Solve two lost spools, including past finds | Trail hat | Clockwork |
 
 Finish all five to earn **Valley quilt**. The pattern book remembers your prizes and the day you earned each one.
+
+### Postcard trail
+
+Open **Outfit → Patterns → Quests → Postcard trail**. Choose any picture, wear the matching print, then walk to the view. If you're missing the print, **Find** takes you to a free spool riddle. Tap the postcard title after solving it to return to your quest.
+
+| Postcard | Wear | Picture spot | Prize |
+| --- | --- | --- | --- |
+| Garden picnic | Picnic check (free) | Garden plots | Berry basket |
+| Fins and friends | Silver fins (Willow Bend) | Lily Lake | Lily leapers |
+| Into the mist | Evergreen (Pine Hollow) | Fern Falls | Jewel wings |
+| Out to sea | Pearl tide (Shell Beach) | Pearl Pier | Orca splash |
+
+Choose **Wave**, **Jump** or **Cheer** and tap **Keep picture**. All four earn the **Northern lights** print. Come back to the same list to see your pictures. **Take another picture** keeps the original until you tap **Replace picture**. The game draws each picture from your 3D farm, with no device camera or uploads. The four compressed pictures together use at most 96,000 characters in your farm save and are included in backups.
 
 ## Compare seeds before planting
 
@@ -202,11 +219,21 @@ Open **Menu → Farm → County guide**. The guide also lives in the farm office
 
 ## Character and landscape art
 
+In Broad Acres, try the **Cab** camera for a view of the moving sky, textured wheel tracks and painted bonnet. Different finishes on rubber, steel and paint respond to the light and rain. The driving controls, tool widths, difficulty settings and Manual and Auto modes are unchanged.
+
+Water at the river, Lily Lake, Fern Falls and Pearl Sound reflects the changing sky. Watch for foam on the sand, raindrop rings, sunlit shallows and moonlight. In Pine Hollow, look past the spruce branches to see snow on the high ridges. Reduced motion holds the water and waterfall spray still. Battery mode skips cloud reflections and fine surface details.
+
+The barn, pasture and grooming views share more detailed eyes, hooves, feathers and coats. Look for the duck's neck ring, the sheep's fleece and the little tufts on Biscuit's cheeks.
+
+Look closely at the porch for grain in the boards, hinges, glass and nail heads. Follow the wheel tracks to see blades of grass, rough soil, young shoots and leaf veins. Rain adds a sheen and snow gathers on upward-facing surfaces. The farm shares one small detail texture across these materials. Battery mode keeps the simpler surface shading.
+
 Watch shadows shorten towards noon, then stretch the other way as the sun moves west. The sky has layered clouds, a warm horizon at sunset and moonlight through drifting gaps. Storms bring a low grey sky. Reduced motion stops cloud drift, and Battery mode skips the extra light calculation on cloud edges. The sky uses one small shared texture, with no extra cloud meshes or change to saved woodland locations.
 
 ![The farmer with Pip, Hazel, Finn, Rosie, Gus and Biscuit in a posed render on the farm](pennybrook-neighbours.webp)
 
-Tap **Menu → Outfit** or your portrait. Start with overalls, a hooded raincoat, a quilt vest, a garden smock or a ribbed sweater. All five are free. Pair them with a straw hat, cap, knit hat, trail hat or beret. Prize ribbons still fit. Tap **Colours** for separate top, trouser, scarf and boot colours, or **Hair & skin** for your hairstyle and complexion. **Turn** shows the back and sides, and **Closer** zooms in on the stitching. Choices save with your farm. Changing your boots here only changes their colour.
+Tap **Menu → Outfit** or your portrait. Pick overalls, a hooded raincoat, a quilt vest, a garden smock, a ribbed sweater, a sun dress or a ranch jacket. All seven are free. Pair them with a straw hat, cap, knit hat, trail hat, beret or daisy crown. Prize ribbons still fit. Tap **Colours** for separate top, trouser, scarf and boot colours, or **Hair & skin** to try five hairstyles and three pairs of glasses. **Turn** shows the back and sides, and **Closer** zooms in on the stitching. Changing your boots here only changes their colour.
+
+In **Outfit → Saved**, tap **Save as Look 1**, **2** or **3**. Use **Wear** to switch back, or **Replace → Yes, replace** to store a new outfit. Looks remember clothes, prints, hats, glasses, hairstyles and clothing colours. Your hair colour, skin tone, ribbon and equipment stay with your farmer.
 
 The farmer, neighbours and seasonal workers share an articulated 3D model with individually coloured eyes, shaped cheeks, layered hair and stitched work clothes. Biscuit’s ears move as he runs. Grass along the trails bends in the breeze, branches catch the light and the unpurchased fields change colour with the seasons. New detail uses a separate random sequence to keep existing woodland locations intact.
 

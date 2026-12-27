@@ -24,17 +24,26 @@ const herdArt=(()=>{
    oval(head,coat,0,.147,.057,.307,.563,.318);
    oval(head,duck?0x317669:coat,0,.364,.147,.53,.534,.524);
    if(hen)for(let i=-1;i<=1;i++)oval(head,0xe44135,0,.61,.132+i*.106,.129,.18,.155);
-   oval(head,0xffa121,0,.259,.414,.346,.123,duck?.373:.183);
+   oval(head,0xd96b1c,0,.239,.411,.317,.109,duck?.363:.176);
+   oval(head,0xffb231,0,.272,.414,.346,.102,duck?.373:.183);
+   if(duck)tube(head,cream,0,.151,.107,.201,.182,.055,14);
+   else oval(head,0xc72f28,0,.171,.313,.101,.138,.09,7);
    for(let sign of [-1,1]){
+    oval(head,0xb65526,sign*.061,.316,duck?.468:.441,.022,.013,.033,6);
     oval(head,ink,sign*.138,.396,.351,.079,.091,.07);
     oval(head,white,sign*.138,.413,.384,.027);
     const wing=group(root,sign*.282,.556,0);wings.push(wing);
     oval(wing,duck?0xc69e77:0xffde8e,sign*.019,-.158,-.045,.188,.382,.603).rotation.x=-.432;
-    if(duck)oval(wing,0x387995,sign*.079,-.177,-.196,.089,.161,.221);
-    bake(wing,false);
+    for(let n=0;n<4;n++){
+     const shade=duck?[0x174f62,0x24799a,cream,0x965437]:[cream,0xffb249,cream,0xffdf88];
+     oval(wing,shade[n],sign*(.071+n*.009),-.223+n*.022,-.263+n*.109,.082,.194,.298,6).rotation.x=-.61
+    }
+    bake(wing,false,coatPaint);
     const foot=group(root,sign*.122,.24,0);feet.push(foot);
     tube(foot,0xe68a18,0,-.108,0,.042,.036,.217,7);
-    oval(foot,0xffac29,0,-.19,.07,.185,.084,.26);bake(foot,false)
+    oval(foot,0xffac29,0,-.19,.07,.185,.084,.26,7);
+    for(let j=-1;j<=1;j++)rod(foot,0xe28423,[0,-.202,.077],[j*.084,-.213,.221-.03*Math.abs(j)],.018,4,.011);
+    bake(foot,false,coatPaint)
    }
   }else{
    const w=cow?1.16:goat?.834:1.055,d=cow?1.96:pig?1.48:1.41;
@@ -46,13 +55,21 @@ const herdArt=(()=>{
    if(cow||goat){
     for(let s of [-1,1])oval(body,goat?cream:trim,s*w*.31,height+.059,s*.195,w*.571,cow?.886:.662,d*.43);
     tube(body,jersey?0xa03f36:0x117564,0,height+.174,d*.345,.395,.353,.128);
-    tube(body,0xffb827,0,height-.017,d*.513,.076,.134,.18)
+    tube(body,0xffb827,0,height-.017,d*.513,.076,.134,.18);
+    tube(body,0x9e5329,0,height-.105,d*.513,.135,.14,.031,10);
+    oval(body,0xe09533,0,height-.14,d*.513,.079,.092,.079,6);
+    for(let s of [-1,1]){
+     oval(body,goat?trim:jersey?0xf1b67d:0x604336,s*w*.409,height+.156,-s*d*.242,.176,.30,.31,7)
+    }
    }
    for(let a of [-1,1])for(let b of [-1,1]){
     const y=height*.741;
     const foot=group(root,a*w*.268,y,b*d*.264);feet.push(foot);
     tube(foot,wool?trim:coat,0,-y*.467,0,w*.122,w*.091,y*.951,8);
-    oval(foot,trim,0,-y+.086,0,w*.245,.179,.273);bake(foot,false)
+    oval(foot,trim,0,-y+.086,0,w*.245,.179,.273,8);
+    tube(foot,trim,0,-y+.053,.009,w*.1,w*.122,.084,8);
+    rod(foot,ink,[0,-y+.016,.146],[0,-y+.12,.132],.008,4);
+    bake(foot,false,coatPaint)
    }
    head.position.set(0,height+(cow?.345:goat?.371:pig?.105:.239),d*.441);
    const size=cow?1:pig?.914:.788;
@@ -63,20 +80,33 @@ const herdArt=(()=>{
     const ear=oval(head,wool||goat||cow?trim:coat,s*.474,pig?.328:.233,.018,pig?.292:.423,pig?.435:.199,.212);ear.rotation.z=s*(pig?-.363:.32);
     oval(head,nose,s*.485,pig?.34:.243,.091,pig?.161:.243,pig?.271:.104,.095).rotation.z=ear.rotation.z;
     if(goat||cow)rod(head,goat?0x99765c:cream,[s*.249,.358,0],[s*.323,goat?.905:.687,goat?-.236:0],.128,8,.022);
-    oval(head,ink,s*.219,.095,.428,.109,.14,.082);
-    oval(head,white,s*.219-.012,.127,.464,.041);
+    oval(head,ink,s*.219,.095,.428,.116,.146,.082,9);
+    oval(head,0x834934,s*.219,.087,.453,.093,.118,.061,8);
+    oval(head,0x291d24,s*.219,.093,.467,.072,.089,.041,8);
+    oval(head,white,s*.219-.012,.123,.486,.035,.035,.017,6);
+    oval(head,white,s*.219+.018,.077,.487,.016,.016,.012,6);
+    oval(head,wool?0x28171d:trim,s*.219,.199,.409,.111,.027,.028,6).rotation.z=-s*.26;
+    if(pig)oval(head,0xf17d73,s*.305,-.034,.371,.12,.051,.042,7)
     if(wool)oval(head,coat,s*.174,.336,.191,.36,.36,.36)
    }
    if(wool)oval(head,coat,0,.409,.185,.352);
+   if(cow||goat)for(let j=-1;j<=1;j++){
+    oval(head,j===0?cream:coat,j*.09,.408,.252,.155,.241,.165,7).rotation.z=.41
+   }
    if(goat)tube(head,cream,0,-.536,.292,.152,.024,.353,8);
    oval(head,pig?0xff838c:goat?0xc37861:nose,0,-.148,.431,cow?.844:pig?.632:.494,pig?.459:.351,.355);
-   for(const s of [-1,1])oval(head,pig?0x952d43:trim,s*(cow?.191:.128),-.141,.602,pig?.096:.082,pig?.162:.088,.066);
+   for(const s of [-1,1]){
+    oval(head,pig?0x952d43:trim,s*(cow?.191:.128),-.141,.602,pig?.096:.082,pig?.162:.088,.066,8).rotation.z=s*.19;
+    if(!pig)oval(head,0xffc8ab,s*.089,-.082,.587,.057,.018,.014,6)
+   }
+   const smile=pig?-.242:-.214;
+   threadLine(head,pig?0x9c3d4a:0x7c3f3c,[[-.103,smile,.59],[0,smile-.031,.581],[.103,smile,.59]],.011,5);
   }
   const tail=group(root,0,height+.075,bird?-.328:cow?-.918:-.665);
   if(pig)ring(tail,nose,0,.064,-.093,.131,.037).rotation.x=-.39;
   else if(cow){rod(tail,coat,[0,0,0],[0,-.498,-.221],.051);oval(tail,trim,0,-.549,-.225,.145,.251,.161)}
   else oval(tail,coat,0,.052,0,.248,.293,.253);
-  for(const node of [body,head,tail])bake(node,false);
+  for(const node of [body,head,tail])bake(node,false,wool&&node===body?fleecePaint:coatPaint);
   return root
  }
  function make(type,parent,id){
@@ -101,6 +131,10 @@ const herdArt=(()=>{
   wings.forEach((wing,i)=>wing.rotation.z=(i?1:-1)*(.165+pace*(.298+Math.sin(t*8)*.243)));
   head.rotation.x=(bird?1.33:.762)*nibble;
   head.position.y=neck-nibble*neck*(bird?.198:.285);
+  const breath=quietMotion.matches?0:Math.sin(t*2.54+neck*7);
+  rig.body.scale.y=1+.008*breath;
+  head.position.y+=breath*(bird?.007:.011)*(1.-nibble);
+  head.rotation.z=.055*breath*(1.-nibble);
   head.rotation.y=.148*Math.sin(1.53*t);
   tail.rotation.z=.556*Math.sin(t*2.56)
  }

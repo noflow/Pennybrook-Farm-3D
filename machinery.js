@@ -197,7 +197,7 @@ function createFleet(kit){
     box(t,0x384454,0,r,0,width*1.055,.082,.208*r).rotation.y=side*(i%2?.19:-.19);
     if(i%4===0)box(t,ink,side*(width*.56+.1),r*.31,0,.065,.058,.058)
    }
-   bake(hub,false);wheels.push({hub,r})
+   bakeEquipment(hub);wheels.push({hub,r})
   }
  }
  function cab(p,c,x,y,z,w,d){
@@ -254,7 +254,7 @@ function createFleet(kit){
   rod(wheel,trim,[0,0,-.034],[0,0,-.044],.057,24);
   box(wheel,amber,0,.245,0,.025,.051,.053);
   for(const s of [-1,1])oval(wheel,cream,.012*s,0,-.046,.016,.036,.006).rotation.z=s*.56;
-  bake(base,false);bake(wheel,false);bake(dial,false);
+  bakeEquipment(base);bakeEquipment(wheel);bakeEquipment(dial);
   return {wheel,dial}
  }
  function tractorTrim(body,wheels,frame,tier){
@@ -371,7 +371,7 @@ function createFleet(kit){
   // Auger along the near side of the grain tank.
   rod(p,trim,[1.258,2.52,-.246],[1.776,3.009,-.48],.211,10);
   // The moving discharge pipe is mounted with the harvest crew.
-  bake(p,false);
+  bakeEquipment(p);
   const lift=group(root);
   const blade=(color,x,y,z,w,h,d)=>box(lift,color,x,y,z,w,h,d);
   for(let x of [-.65,.65])rod(lift,ink,[x,1.342,1.314],[x,.485,2.646],.158);
@@ -382,7 +382,7 @@ function createFleet(kit){
    rod(lift,c,[x,.317,3.27],[x,.162,3.856],.19,6,.02)
   }
   for(let i=-12;i<=12;i++)blade(cream,i*.234,.228,3.428,.101,.075,.416);
-  bake(lift,false);
+  bakeEquipment(lift);
   const reel=group(lift,0,.863,3.006);
   rod(reel,ink,[-3,0,0],[3,0,0],.159,14);
   for(let i=0;i<6;i++){
@@ -391,7 +391,7 @@ function createFleet(kit){
    for(const x of [-2.789,-.94,.94,2.789])box(slat,ink,x,.239,0,.078,.49,.073);
    for(let j=-7;j<=7;j++)box(slat,ink,j*.361,.534,0,.032,.146,.038)
   }
-  bake(reel,false);
+  bakeEquipment(reel);
   tires(root,wheels,1.641,.91,.896,large?.811:.636,trim);
   tires(root,wheels,1.361,-1.663,.598,.477,trim);
   if(large)tires(root,wheels,2.334,.91,.896,.41,amber);
@@ -402,7 +402,7 @@ function createFleet(kit){
    const a=n*2.39,r=.174*Math.sqrt(n);
    gem(harvest,n%3?0xffdb74:0xf59a26,r*Math.sin(a),.515-r*r*.168,r*Math.cos(a),.142,.082,.15)
   }
-  bake(harvest,false);harvest.visible=false;
+  bakeEquipment(harvest);harvest.visible=false;
   let setWings;
   function extend(n,dt){
    if(n>1)setWings??=extensions(lift,'header',c,trim);
@@ -420,7 +420,7 @@ function createFleet(kit){
    box(base,ruby,s*.88,.838,tail-.108,.348,.177,.1)
   }
   box(base,ink,0,.78,tail,2.4,.26,.17);
-  bake(base,false);
+  bakeEquipment(base);
   const tip=group(root,0,.97,tail),p=group(tip);
   box(p,c,0,0,length/2,2.665,.15,length);
   for(let s of [-1,1]){
@@ -431,7 +431,7 @@ function createFleet(kit){
   }
   box(p,c,0,h/2,length,2.66,h,.097);
   box(p,amber,0,h,length,2.75,.119,.136);
-  bake(p,false);
+  bakeEquipment(p);
   const gate=group(tip,0,h,0);
   box(gate,c,0,-h/2,0,2.606,h,.099);
   for(let x of [-.97,0,.97])box(gate,cream,x,-h/2,-.075,.096,h,.082);

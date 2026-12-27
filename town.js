@@ -94,6 +94,7 @@ function storeFront(data,i){
  box(p,timber,0,1.328,2.22,1.732,2.662,.23);
  entryTrim(p,2.344,1.45,2.48,paint);
  shopDetails(p,i,paint,light);
+ if(data.id==='seeds')textiles.display(house,p);
  awning(p,5.507,3.012,2.65,paint);
  box(p,cream,0,top,0,5.93,.24,4.59);
  // Sloped tile roofs with a narrow ridge and overhanging eaves.

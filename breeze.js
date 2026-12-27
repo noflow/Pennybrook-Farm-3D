@@ -1,51 +1,91 @@
 'use strict';
-// Both surfaces use the same program. Lake depth follows its elliptical shore.
-const lakeMat=waterMat.clone();
+// One program for river, lake and open sea. No extra camera or reflection pass.
+const lakeMat=waterMat.clone(),seaMat=waterMat.clone(),poolMat=waterMat.clone(),riverWidth={value:1.72};
 function movingWater(){
- waterMat.onBeforeCompile=lakeMat.onBeforeCompile=function(shader){
-  shader.uniforms.lake={value:this===lakeMat?1:0};
-  Object.assign(shader.uniforms,surface);
+ waterMat.onBeforeCompile=lakeMat.onBeforeCompile=seaMat.onBeforeCompile=poolMat.onBeforeCompile=function(shader){
+  const skyU=sky.material.uniforms;
+  Object.assign(shader.uniforms,surface,{
+   lake:{value:+(this===lakeMat||this===poolMat)},fallsPool:{value:+(this===poolMat)},coast:{value:+(this===seaMat)},riverWidth,
+   orb:skyU.orb,waterTime:skyU.clockSky,skyLow:skyU.low,skyHigh:skyU.top,
+   cloudTile:skyU.haze,cover:skyU.cloudCover,sunlight:skyU.clearSky,moon:skyU.moon
+  });
   shader.vertexShader='varying vec2 place;\n'+shader.vertexShader.replace('#include <project_vertex>',
    'place=(modelMatrix*vec4(transformed,1.)).xz;\n#include <project_vertex>');
-  shader.fragmentShader=[
-   'varying vec2 place; uniform sampler2D grain; uniform float time,dusk,lake,wetSky;',
-   shader.fragmentShader
-  ].join('\n').replace('#include <opaque_fragment>',[
-   'vec2 p=place;float t=time;',
-   'float x=p.x-(10.55+.68*sin(p.y*.39));',
-   'vec2 uv=mix(vec2(x,p.y),p*vec2(.52,1.58),lake);',
-   'vec3 a=texture2D(grain,uv*vec2(.28,.136)+vec2(.006,-.027)*t).rgb;',
-   'vec3 b=texture2D(grain,uv*vec2(.117,.297)+vec2(-.003,.038)*t).rgb;',
-   'float border=mix(abs(x)/1.72,length((p+vec2(68.,25.))/vec2(8.855,5.5)),lake);',
-   'float edge=border+.092*(a.r+b.r-1.);',
-   'float shore=smoothstep(.51,1.,edge);',
-   'float fresnel=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);',
-   'vec3 deep=mix(vec3(.012,.293,.481),vec3(.015,.234,.43),lake);',
-   'vec3 river=mix(deep,vec3(.16,.81,.601),shore);',
-   'river+=vec3(.06,.29,.24)*(a.r+b.r-.97);',
-   'float wave=sin(17.*p.y+1.97*t+8.*a.r+sin(5.*p.x+2.*t))*smoothstep(.4,.61,b.r);',
-   'river+=vec3(.37,.46,.55)*fresnel*(1.+.39*wave);',
-   'river+=vec3(.121,.21,.19)*smoothstep(.38,.92,wave);',
-   // Distort the sky and tree line in view space rather than re-render the valley on mobile.
-   'vec3 ray=reflect(normalize(-vViewPosition),normal);',
-   'vec3 mirrorRay=normalize(ray*mat3(viewMatrix));',
-   'float elevation=mirrorRay.y+.061*wave+.139*(a.r-b.r);',
-   'float bank=mix(p.y,dot(p,vec2(.75,.35)),lake)+mirrorRay.x*2.6+.19*wave;',
-   'float canopy=.167+.068*sin(bank*3.61)+.049*sin(bank*7.87);',
-   'vec3 skyImage=mix(vec3(.81,.88,.94),vec3(.125,.43,.81),smoothstep(.02,.94,elevation));',
-   'skyImage=mix(skyImage,vec3(.99,.51,.24),sin(3.14*dusk)*(1.-elevation*.66));',
-   'vec3 treeline=mix(vec3(.029,.17,.126),skyImage,smoothstep(canopy-.032,canopy+.041,elevation));',
-   'river=mix(river,treeline,(.081+.52*fresnel+.12*shore)*(1.-.57*wetSky));',
-   'river+=vec3(1.,.79,.46)*(.35+.22*wave)*pow(max(0.,dot(mirrorRay,normalize(vec3(-.64,.73,.21)))),58.);',
-   'river*=1.-(1.-lake)*.28*(1.-smoothstep(1.13,1.8,abs(p.y+3.9)));',
-   'float shine=(a.b*.72+b.b*.7)*(.24+.76*pow(.5+.5*sin(t*2.+p.y*4.+p.x*5.),2.));',
-   'float foam=smoothstep(.67,.94,edge)*smoothstep(.87,.99,sin(57.*edge-1.55*t+b.r*6.));',
-   'river+=vec3(.57,.63,.53)*foam+.081*smoothstep(.31,.37,a.r*b.r);',
-   'river+=.13*smoothstep(.93,1.,edge);',
-   'vec3 light=reflectedLight.directDiffuse+reflectedLight.indirectDiffuse;',
-   'outgoingLight=river*(light+vec3(.02))+(.83-.62*dusk)*vec3(1.,.99,.84)*shine*(1.-wetSky*.53);',
-   '#include <opaque_fragment>'
-  ].join('\n'))
+  shader.fragmentShader=`
+   varying vec2 place;
+   uniform sampler2D grain,cloudTile;
+   uniform float waterTime,dusk,lake,coast,wetSky,detailLevel,cover,moon,sunlight,riverWidth,fallsPool;
+   uniform vec3 orb,skyLow,skyHigh;
+   `+shader.fragmentShader.replace('#include <opaque_fragment>',`
+   vec2 p=place;
+   float t=waterTime;
+   float x=p.x-(10.55+.68*sin(p.y*.39));
+   float inland=1.-coast-lake;
+   float distEye=length(vViewPosition);
+   float nearWater=1.-smoothstep(11.,41.,distEye);
+   vec2 uv=inland*vec2(x,p.y)+lake*p*vec2(.52,1.58)+coast*p*vec2(.49,1.17);
+   vec3 a=texture2D(grain,uv*vec2(.28,.136)+vec2(.006,-.027)*t).rgb;
+   vec3 b=texture2D(grain,uv*vec2(.117,.297)+vec2(-.003,.038)*t).rgb;
+   float border=mix(abs(x)/(riverWidth+.06*sin(p.y*2.6)),length((p+vec2(68.,25.))/vec2(8.855,5.5)),lake);
+   if(fallsPool>.5)border=length(p+vec2(21.,36.14))/3.065;
+   float depth=p.y-44.9-.88*sin(p.x*.277)-.36*cos(p.x*.616);
+   float edge=mix(border,1.-depth*.052,coast)+.105*(a.r+b.r-1.);
+   float shore=smoothstep(.44,1.04,edge);
+   // Crossed wave trains alter the reflection direction, with finer waves near the viewer.
+   float wave=sin(uv.y*5.5+1.38*t+a.r*6.+uv.x*.85+1.38*sin(.63*uv.x+.78*uv.y-.52*t));
+   float chop=sin(uv.y*12.7-uv.x*3.1+t*1.84+5.*b.r)*nearWater;
+   float surge=.035*wave+.024*chop+.35*(a.r-b.r);
+   vec3 n=normalize(vec3((a.r+b.r-1.)*.27+.02*chop,1.,surge)*(vec3(.67,1.,.67)+vec3(.41,0.,.41)*(coast+wetSky*.52)));
+   vec3 eyeDir=normalize(vViewPosition*mat3(viewMatrix));
+   vec3 mirrored=reflect(-eyeDir,n);
+   float h=max(mirrored.y,0.);
+   float fresnel=pow(1.-clamp(dot(n,eyeDir),0.,1.),3.);
+   vec3 refl=mix(skyLow,skyHigh,smoothstep(-.085,.43,h));
+   if(detailLevel>.5){
+    vec2 plane=mirrored.xz*vec2(.228,.199)/(h+.147)+vec2(.00154,.00039)*t+vec2(.02,.27);
+    float clouds=texture2D(cloudTile,plane).r+.364*cover;
+    refl=mix(refl,mix(skyLow,vec3(.91),.34*(1.-dusk)),smoothstep(.64,.82,clouds)*.87);
+   }
+   float bank=mix(p.y,dot(p,vec2(.75,.35)),lake)+mirrored.x*2.6;
+   float canopy=.167+.068*sin(bank*3.61)+.049*sin(bank*7.87);
+   refl=mix(refl,vec3(.023,.123,.078)*(1.-.8*dusk),(1.-coast)*(1.-smoothstep(canopy-.024,canopy+.047,h)));
+   vec3 deep=mix(vec3(.012,.234,.371),vec3(.009,.147,.253),lake);
+   deep=mix(deep,mix(vec3(.008,.261,.411),vec3(.007,.074,.219),smoothstep(4.,49.,depth)),coast);
+   vec3 water=mix(deep,vec3(.136,.744,.569),shore);
+   water*=.96+.57*(a.r+b.r-1.)+.39*surge;
+   // Bands of light on the river bed. Tiny rings radiate from individual raindrops.
+   float rings=0.;
+   if(detailLevel>.5&&nearWater>.001){
+    float caustic=abs(a.r+b.r-1.+.058*wave);
+    water+=vec3(.036,.14,.106)*(1.-smoothstep(.005,.039,caustic))*shore*nearWater*sunlight;
+    if(wetSky>.5){
+     vec2 cell=uv*1.48;
+     vec3 seed=texture2D(grain,(floor(cell)+.5)/31.).rgb;
+     float age=fract(t*1.39+seed.r*19.);
+     float rad=length(fract(cell)-.5+vec2(seed.r-.5,seed.b-.12)*.31);
+     rings=(1.-smoothstep(.014,.052,abs(rad-age*.392)))*(1.-age)*nearWater;
+    }
+   }
+   float lip=smoothstep(.7,.96,edge)*smoothstep(.85,.996,sin(39.*edge-1.6*t+b.r*6.));
+   if(coast>.5){
+    float curl=depth*2.56+1.47*t+2.17*(a.r+b.r-.93)+.7*sin(p.x*1.33+.46*t);
+    lip=(1.-smoothstep(0.,6.8,depth))*smoothstep(.41,.97,sin(curl))*
+      smoothstep(.39,.58,b.r+.16*wave)+.27*(1.-smoothstep(.01,.46,depth));
+   }
+   if(fallsPool>.5){
+    float spread=length((p+vec2(21.,35.58))*vec2(.58,1.))+.46*(a.r+b.r-1.);
+    lip+=.62*(1.-smoothstep(.32,1.13,spread))+.21*smoothstep(.52,.93,sin(spread*26.-t*3.))*(1.-smoothstep(1.,2.18,spread));
+   }
+   water+=vec3(.74,.83,.77)*(lip+.28*rings);
+   water*=1.-inland*.28*(1.-smoothstep(1.13,1.8,abs(p.y+3.9)));
+   vec3 lit=water*(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse+vec3(.015));
+   float facing=clamp(dot(mirrored,orb),0.,1.);
+   float gleam=.33*pow(facing,32.)+1.46*pow(facing,256.);
+   float flecks=(a.b*.54+b.b*.58)*smoothstep(-.2,.82,wave+chop*.43);
+   outgoingLight=mix(lit,refl,.107+.51*fresnel);
+   outgoingLight+=mix(vec3(1.,.806,.481),vec3(.427,.685,.978),moon)*sunlight*(gleam+.72*flecks)*(1.-.68*moon);
+   #include <opaque_fragment>
+  `)
  }
 }
 // A single light batch for daytime pollen and the fireflies at dusk.

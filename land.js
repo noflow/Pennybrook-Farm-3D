@@ -4,6 +4,25 @@ const farmX=-5.4,homeSite={x:farmX-4.9,z:-8.72},barnSite={x:farmX+4.04,z:-9.89};
 const timber=0x895036,honey=0xd18a45,cream=0xffedbe,white=0xfff8db,ink=0x412e32,stone=0x8a8b80;
 const windThings=[],motes=[];
 const waterMat=new T.MeshPhongMaterial({color:0x86d9ef,shininess:55,specular:0x84efff,side:T.DoubleSide});
+// Each spoke follows one ridge from the foot to an off-centre summit.
+// Keep 80 triangles per hill and the original footprint and world seed.
+function ridgeline(index,alpine){
+ const r=brushSeed(1283+index*911+alpine*491),points=[],indices=[],spokes=16;
+ const lean=(r()-.5)*.35,peak=alpine?.58+.134*r():.437+.093*r();
+ for(let i=0;i<spokes;i++){
+  const a=tau*(i+r()*.32)/spokes,spur=(i%2?.87:1.08)*(.94+r()*.14);
+  for(let j=0;j<3;j++){
+   const radius=(alpine?[.574,.32,.143]:[.549,.418,.246])[j]*spur;
+   const h=j===0?-.079:peak*(j===1?.242:.621)+(.092+r()*.088)*(r()-.5);
+   points.push(radius*Math.cos(a)+lean*h/peak,h,radius*Math.sin(a)+h*.14);
+   const k=3*i+j,next=3*((i+1)%spokes)+j;
+   if(j<2)indices.push(k,k+1,next,next,k+1,next+1);
+   else indices.push(k,spokes*3,next)
+  }
+ }
+ points.push(lean,peak,peak*.14);
+ return geometry(points,indices)
+}
 function terrain(){
  const pos=[],rgb=[],indices=[],steps=130,cols=267;
  for(let zi=0;zi<=steps;zi++)for(let xi=-22;xi<=cols;xi++){
@@ -19,13 +38,13 @@ function terrain(){
  districts.groundTiles(pos,indices,rgb,lawn);
  for(let band=0;band<2;band++)for(let i=0;i<34;i++){
   let a=i*tau/34,r=(band?between(45,56):between(30,40))+Math.max(0,Math.cos(a))*22+Math.max(0,-Math.cos(a))*15,h=band?between(9,21):between(5,12);
-  const m=gem(backHills,band?pick([0x779fc0,0x6f9cb3,0x668eae]):pick([0x78ae6a,0x85bd77,0x67a774]),(r+22+Math.max(0,Math.cos(a))*17)*Math.cos(a)-4,-.85,(r+22)*Math.sin(a),between(18,28),h*1.65,between(18,26),1);
+  const m=shape(backHills,ridgeline(i,band),band?pick([0x779fc0,0x6f9cb3,0x668eae]):pick([0x78ae6a,0x85bd77,0x67a774]),(r+22+Math.max(0,Math.cos(a))*17)*Math.cos(a)-4,-.85,(r+22)*Math.sin(a),between(18,28),h*1.65,between(18,26));
   if(m.position.x< -34)m.position.x-=65.6;
   if(m.position.x>45)m.position.x+=19.8;
   // Keep the southern mountain silhouettes outside the navigable sound.
   if(m.position.z>49&&m.position.x> -79&&m.position.x<43)m.position.x=m.position.x< -17?-82-Math.abs(m.position.x)*.27:46+Math.abs(m.position.x)*.24;
   else if(m.position.z>42&&m.position.x> -43&&m.position.x<11)m.position.x+=m.position.x< -17?-47:46;
-  m.rotation.y=rnd()*tau
+  m.rotation.y=rnd()*tau;
  }
  bake(backHills,false,backdrop);
  // Consume the old cloud puffs' samples without building 17 separate meshes.
@@ -42,16 +61,16 @@ function trail(points,width,y=.01){
  valleyRoads.push({points,width});
  const curve=new T.CatmullRomCurve3(points.map(p=>V(p[0],0,p[1]))),len=Math.ceil(curve.getLength()*2.4);
  const arr=[],ix=[],rgb=[];
- const edge=new T.Color(0xbc8959),dust=new T.Color(0xe9b97f),sand=new T.Color(0xf2c788);
+ const edge=new T.Color(0x98734b),dust=new T.Color(0xd4a472),sand=new T.Color(0xe3b883);
  // A warm worn centre grades into two darker, irregular verges. Keep
  // the old random samples and the same centreline for saves and routing.
- const grain=brushSeed(len*117+valleyRoads.length),verge=brushSeed(len*827),rut=new T.Color(0xd49d64);
+ const grain=brushSeed(len*117+valleyRoads.length),verge=brushSeed(len*827),rut=new T.Color(0xb48558);
  const shades=[edge,dust,sand,rut,sand,dust,sand,rut,sand,dust,edge];
  for(let i=0;i<=len;i++){
   const p=curve.getPointAt(i/len),t=curve.getTangentAt(i/len);
   const widths=[];
   for(const s of [-1,1]){
-   const w=(width*.5+between(-.07,.07))*s;
+   const w=(width*.5+between(-.084,.084)+.046*Math.sin(i*.99+s*1.6))*s;
    widths.push(w);
    if(rnd()<.37)oval(staticLayer,pick([0xcf914f,0xe4ab6a,0xffde94]),p.x-t.z*w*.89,y+.007,p.z+t.x*w*.89,.16,.018,.11,6)
   }
@@ -68,7 +87,7 @@ function trail(points,width,y=.01){
   for(let j=0;j<row.length;j++){
    const u=row[j],k=arr.length/3,n=row.length;
    arr.push(p.x-t.z*u,y,p.z+t.x*u);
-   const pigment=shades[j],light=.94+.111*grain();
+   const pigment=shades[j],light=.927+.114*grain()+.041*Math.cos(i*.94+j*.13);
    rgb.push(pigment.r*light,pigment.g*light,pigment.b*light);
    if(i&&j)ix.push(k-n-1,k-n,k-1,k-n,k,k-1)
   }
@@ -108,12 +127,7 @@ function stream(){
   return shape(parent,geometry(pts,idx),color,0,0,0)
  };
  strip(1.99,.014,0xe5bf78,staticLayer);strip(1.85,.024,0x90efe1,staticLayer);const water=strip(1.72,.031,waterMat,scene);
- const ripples=group(scene);
- for(let i=0;i<205;i++){
-  const z=between(-39,33),x=riverX(z)+between(-1.66,1.66);
-  oval(ripples,pick([0x85f3f2,0xc6ffff,0x49d9ed]),x,.044,z,between(.07,.58),.012,between(.02,.081),6)
- }
- bake(ripples,false);
+ for(let i=0;i<205*5;i++)rnd(); // Ripple discs once took five samples each.
  for(let i=0;i<146;i++){
   let z=between(-38,31),s=rnd()<.5?-1:1,x=riverX(z)+s*between(1.64,2);
   if(Math.abs(z-bridgeZ)<1.55||Math.abs(z-2.2)<1.25)continue;
@@ -148,7 +162,7 @@ function stream(){
   tube(staticLayer,cream,x+.95,.506,2.2+s*.85,.12,.12,.06)
  }
  spot('water',x+.735,2.2,.36,.85);
- ripples.water=water;return ripples
+ return {water}
 }
 function bridgeHeight(x,z){
  if(Math.abs(z-bridgeZ)<1.27&&Math.abs(x-riverX(bridgeZ))<2.49)return .097+.23*Math.cos((x-riverX(bridgeZ))*pi/4.66);
@@ -157,10 +171,11 @@ function bridgeHeight(x,z){
 }
 // A scalloped skirt and interleaved boughs break up the silhouettes in
 // the distance. Each tree shares this small mesh until its district bakes.
-function horizonPine(parent,x,z,scale,seed){
+function horizonPine(parent,x,z,scale,seed,trunk=true){
  const g=group(parent,x,0,z);
  g.rotation.y=seed*2.4;g.scale.setScalar(scale);
- tube(g,0x86503a,0,.72,0,.15,.29,1.46,7);
+ if(trunk)tube(g,0x86503a,0,.72,0,.15,.29,1.46,7);
+ else{g.position.y=.593;g.scale.y*=.85}
  const crown=geo('spruce-edge',()=>{
   const ps=[],rgb=[],ix=[];
   for(let i=0;i<4;i++){
@@ -189,7 +204,7 @@ function tree(x,z,s,pine=false,details=true){
  if(!details&&pine){horizonPine(p,0,0,.785,x+z);return}
  tube(p,0x825033,0,1.07,0,.152,.276,2.22,8);
  if(pine){
-  for(let i=0;i<3;i++)tube(p,[0x205e4b,0x317e55,0x54a557][i],0,1.72+i*.97,0,.025,1.263-i*.22,2.39,13)
+  horizonPine(p,0,0,.796,x+z,false);
  }else{
   const c=pick([[0x528d34,0x75ad30,0x99c638],[0x448938,0x65a738,0x95c941],[0x308455,0x4f9c44,0x82bb43]]);
   for(let i=0;i<5;i++){

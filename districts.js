@@ -94,7 +94,6 @@ const districts=(()=>{
   for(const o of [...seaGroup.children]){
    const i=isles.find(i=>i.x===o.position.x&&i.z===o.position.z);
    if(i)rootFor(seaGroup,maps.get(i.key)).add(o);
-   else if(o===seaFoam)rootFor(seaGroup,maps.get('sea')).add(o);
    else if(o.userData.beach)rootFor(seaGroup,maps.get('shore')).add(o)
   }
   for(const map of maps.values()){

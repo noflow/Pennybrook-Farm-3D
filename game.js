@@ -128,6 +128,7 @@ function arrive(){
  destination=null;route=[];
  followRoute=false;
  if(!s?.kind){
+  if(s?.postcard)return postcards.arrive(s);
   if(s?.gateApproach&&dist(pos,s)<.9){greenroads.along(s.trip);return}
   if(s?.gate&&dist(pos,s)<.9){greenroads.enter(s.trip);return}
   if(s?.visitFarm&&dist(pos,s)<.71){farmArrival(s.visitFarm);return}
@@ -213,6 +214,8 @@ function perform(s,type){
 function tapWorld(x,y){
  if(voyage)return seaTap(x,y);
  if(doorMotion)return;
+ // The cloth hangs in front of the larger storefront tap target.
+ if(!room&&textiles.tapWindow(x,y))return;
  if(!room&&inspections.valley(x,y))return;
  const dogHit=project(dogPos.x,dogPos.y+.55,dogPos.z);
  if(dog.root.visible&&dogHit.visible&&Math.hypot(x-dogHit.x,y-dogHit.y)<clamp(innerHeight/zoom*.47,26,76)){
@@ -586,6 +589,7 @@ function light(){
   return
  }
  shadeAround(pos.x,pos.z,farm.minutes);
+ textiles.refreshWindow();
  pollen.material.uniforms.scale.value=canvas.height;
  const k=clamp((farm.minutes-1000)/205,0,1),late=clamp((farm.minutes-1100)/129,0,1);
  const dawn=clamp((616-farm.minutes)/220,0,1);
@@ -709,7 +713,7 @@ function update(dt){
  syncPeople(dt);followNeighbour();
  walk(dt);
  if(machinery.active)return;
- windThings[0].rotation.z=-clock*.32;acresPlus.river();env.flow.position.z=.23*Math.sin(clock*1.1);
+  windThings[0].rotation.z=-clock*.32;acresPlus.river();
  if(room)room.tick?.(clock);
  else{
   greenroads.stream();county.village();roamWildlife(dt);westernMotion(clock);breeze(clock);trailMotion(clock);apiaryMotion(clock);shoreMotion(clock);farmLife(clock);

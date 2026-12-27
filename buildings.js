@@ -38,11 +38,26 @@ function roof(p,w,d,y,peak,barn=false){
  }
  box(p,barn?0x38465b:deepRed,0,peak+.116,0,.28,.27,d+.29)
 }
+// Colour bands on the inside of the glass pick up the sky, hedge and sill.
+// They are merged with the wall and share its lighting.
+function windowGlass(parent,x,y,w,h,upper){
+ const pos=[],rgb=[],idx=[];
+ const band=upper?[0x417582,0x83c8d6,0x5697b7,0x31576d]:[0xe69859,0xffd49a,0xca9664,0x517777];
+ for(let i=0;i<4;i++){
+  const c=new T.Color(band[i]);
+  for(const s of [-1,1]){
+   pos.push(s*w/2,(i/3-.5)*h,.13);
+   const shade=s>0?.89:1;rgb.push(c.r*shade,c.g*shade,c.b*shade)
+  }
+  const n=2*i;if(i)idx.push(n-2,n-1,n,n,n-1,n+1)
+ }
+ shape(parent,geometry(pos,idx,rgb),white,x,y,0)
+}
 function windowBox(p,x,y,z,w=1,h=1.12,flower=true){
  const a=group(p,x,y,z);
  box(a,timber,0,0,0,w+.14,h+.16,.125);box(a,0x2d505c,0,0,.066,w,h,.06);
  for(let i of [-1,1]){
-  for(let j of [-1,1])box(a,j>0?0x5498b2:0xf7b566,i*w*.228,j*h*.22,.105,w*.403,h*.388,.05);
+  for(let j of [-1,1])windowGlass(a,i*w*.228,j*h*.22,w*.403,h*.388,j>0);
   // A cool reflection above a warm pane, with a narrow painted frame.
   const u=i*w*.228;
   box(a,0x38697f,u,.385*h,.134,.401*w,.066*h,.011);
@@ -53,6 +68,10 @@ function windowBox(p,x,y,z,w=1,h=1.12,flower=true){
   if(flower){
    box(a,doorBlue,i*(w*.5+.26),0,.049,.294,h+.02,.116);
    for(let k=-2;k<=2;k++)box(a,0x43aa9d,i*(w*.5+.26),k*h*.156,.122,.254,.061,.047)
+   for(const s of [-1,1]){
+    box(a,0x354c47,i*(w*.5+.208),s*.414*h,.129,.189,.05,.025);
+    gem(a,0xf6b75e,i*(w*.5+.275),s*.414*h,.146,.034,.034,.024)
+   }
   }
  }
  box(a,cream,0,h*.5,.133,w+.27,.14,.16);box(a,cream,0,-h*.5,.13,w+.3,.13,.26);
@@ -104,6 +123,9 @@ function house(){
  entryTrim(p,f+.221,1.25,2.288,doorBlue);
  for(let i=0;i<2;i++)box(p,i?0xbc7950:0xd49c66,0,.079+i*.13,f+.602-i*.26,2.17-i*.12,.16,1.02-i*.27);
  box(p,rust,0,2.58,f+.31,2.54,.173,1.22).rotation.x=.159;
+ for(let i=-5;i<=5;i++){
+  const rib=box(p,0xc4603b,i*.221,2.676,f+.31,.043,.028,1.214);rib.rotation.x=.159
+ }
  box(p,cream,0,2.47,f+.909,2.58,.17,.155);
  for(let k of [-1,1]){
   box(p,timber,k*1.011,1.29,f+.68,.126,2.45,.13);
@@ -201,6 +223,7 @@ function barn(){
  box(p,barnRed,0,1.51,0,w,3.02,f*2);
  for(let i=-8;i<=8;i++)for(let k of [-1,1]){
   box(p,i%2?0xe74732:0xd53524,i*.312,1.53,k*f,.298,2.98,.082);
+  if(Math.abs(i)>=5)for(const h of [.37,2.674])gem(p,0x7b4032,i*.312,h,k*(f+.044),.043,.043,.032);
   if(Math.abs(i)<7)box(p,i%2?0xe04932:0xd03523,i*.312,3.27,k*f,.297,.6,.1)
  }
  for(let k of [-1,1]){

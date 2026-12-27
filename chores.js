@@ -17,7 +17,7 @@ function woollyFriend(parent,inside,meadow=false){
   const a=tau*(k+.33*j)/8;
   oval(fur,j%2?0xfff0d8:wool,.387*Math.cos(a),.827+.371*Math.sin(a),-.422+.422*j,.465,.46,.433,8)
  }
- oval(fur,wool,0,.866,-.794,.304);bake(fur,false,figurePaint);
+ oval(fur,wool,0,.866,-.794,.304);bake(fur,false,fleecePaint);
  oval(face,0x68463f,0,.016,.033,.741,.764,.649,16);
  oval(face,0xca8873,0,-.153,.297,.364,.215,.127);
  for(let s of [-1,1]){
@@ -30,7 +30,9 @@ function woollyFriend(parent,inside,meadow=false){
   oval(face,wool,s*.176,.29,.164,.39,.341,.343)
  }
  oval(face,wool,0,.351,.237,.374,.311,.32);
- for(let j=-1;j<=1;j++)oval(face,wool,j*.112,.292,.381,.127,.139,.118,8);bake(face,false,figurePaint);
+ for(let j=-1;j<=1;j++)oval(face,wool,j*.112,.292,.381,.127,.139,.118,8);
+ threadLine(face,foot,[[-.076,-.2,.348],[0,-.221,.341],[.076,-.2,.348]],.008,5);
+ bake(face,false,coatPaint);
  if(meadow)return {root,face,legs};
  const shade=contact(parent,x,z,1.86,1.72);
  const s=spot('sheep',x,inside?-.45:1.56,1.54,1.68);s.anchor=root.position;s.livestock=true;

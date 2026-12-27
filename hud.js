@@ -141,14 +141,74 @@ function dressPanel(turn=0,message='',tab=0,close=false){
   scarf:['Jade','Chilli','Butter','Ocean','Pink'],
   skin:['Peach','Honey','Chestnut','Umber'],hair:['Chestnut','Gold','Black','Auburn']
  };
+ const hats=['Straw','Cap','Knit','Trail','Beret','Daisies'];
+ const styles=['Short','Braids','Curls','Ponytail','Twin buns'];
+ const frames=['No glasses','Cocoa','Rose','Sea glass'];
  const groups=[
-  [['cut','Clothes',cuts],['cap','Hat',['Straw','Cap','Knit','Trail','Beret']]],
+  [['cut','Clothes',cuts],['cap','Hat',hats]],
   [['shirt','Top',clothColors],['denim','Trousers',trouserColors],['scarf','Scarf',neckColors],['shoes','Boots',bootColors]],
-  [['style','Hairstyle',['Short','Braids','Curls']],['hair','Hair',hairColors],['skin','Skin',skins]]
+  [['style','Hairstyle',styles],['specs','Glasses',frames],['hair','Hair',hairColors],['skin','Skin',skins]]
  ];
+ // A hanger stores only clothing and styling. Hair colour, complexion,
+ // earned ribbons and all farming equipment belong to the current farmer.
+ function snapshot(look){
+  const result={};
+  for(const [key,,range] of groups.flat()){
+   if(key==='skin'||key==='hair')continue;
+   const i=look[key];
+   result[key]=Number.isInteger(i)&&i>=0&&i<range.length?i:0
+  }
+  if(look.print!=='plain'&&textiles.owned(textiles.design(look.print)))result.print=look.print;
+  return result
+ }
+ function hangers(replacing=-1){
+  rows.replaceChildren();
+  const slots=Array.isArray(farm.hangers)?farm.hangers.slice(0,3):[],now=snapshot(farm.look);
+  const failure=()=>{status.textContent='No change made. Free device storage to save.'};
+  for(let i=0;i<3;i++){
+   const data=slots[i],saved=data&&typeof data==='object'&&!Array.isArray(data)?snapshot(data):null;
+   const same=saved&&JSON.stringify(saved)===JSON.stringify(now);
+   const row=wardrobeElement(rows,'savedSuit'),top=wardrobeElement(row,'suitTitle');
+   const actions=wardrobeElement(row,'suitActions');
+   const label='Look '+(i+1),confirm=replacing===i;
+   row.setAttribute('role','group');row.setAttribute('aria-label',label);
+   function action(text,fn){
+    const b=wardrobeElement(actions,'',text,'button');
+    b.onclick=()=>{if(b.isConnected)fn()}
+   }
+   if(saved){
+    if(saved.print)textiles.swatch(top,textiles.design(saved.print));
+    else{
+     const chip=wardrobeElement(top,'suitChip');
+     chip.style.background='#'+clothColors[saved.shirt].toString(16).padStart(6,'0')
+    }
+    const info=wardrobeElement(top,'');
+    wardrobeElement(info,'',label+' · '+cuts[saved.cut]+(same?' ✓':''),'strong');
+    wardrobeElement(info,'',[textiles.design(saved.print)?.name||names.shirt[saved.shirt],hats[saved.cap],styles[saved.style],frames[saved.specs]].join(' · '),'small');
+    if(same)continue;
+    if(confirm)action('Cancel',()=>hangers());
+    else action('Wear',()=>{
+     const old=farm.look;
+     farm.look={...old,...saved};if(!saved.print)delete farm.look.print;
+     saveFarm();
+     if(!canSave){farm.look=old;failure();return}
+     changeLook();dirty=true;mirror.draw();status.textContent='Wearing '+label;hangers()
+    })
+   }
+   action(!saved?'Save as '+label:confirm?'Yes, replace':'Replace',()=>{
+    if(saved&&!confirm){hangers(i);return}
+    const old=farm.hangers;
+    farm.hangers=slots.slice();farm.hangers[i]=now;saveFarm();
+    if(!canSave){if(old===undefined)delete farm.hangers;else farm.hangers=old;failure();return}
+    status.textContent=label+' saved!';hangers()
+   })
+  }
+  wardrobeElement(rows,'suitInfo','Save three outfits here. Your skin, hair colour and prize ribbon stay the same when you switch.')
+ }
  function show(n){
   tab=n;rows.replaceChildren();
   Array.from(tabs.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===tab));
+  if(tab===3)return hangers();
   for(const [prop,title,colors] of groups[n]){
    const el=wardrobeElement(rows,'swatches');el.setAttribute('role','group');el.setAttribute('aria-label',title);
    wardrobeElement(el,'',title,'b');
@@ -173,7 +233,7 @@ function dressPanel(turn=0,message='',tab=0,close=false){
    })
   }
  }
- ;['Outfit','Colours','Hair & skin'].forEach((title,n)=>{
+ ;['Outfit','Colours','Hair & skin','Saved'].forEach((title,n)=>{
   const b=wardrobeElement(tabs,'',title,'button');b.onclick=()=>{status.textContent='';show(n)}
  });
  show(tab);

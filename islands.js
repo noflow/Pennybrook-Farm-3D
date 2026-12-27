@@ -17,7 +17,7 @@ const harbour={x:-13.25,z:60};
 const seaLimits={left:-63,right:27,top:66,bottom:148};
 const boatBerth=i=>({x:i.x+2.62,z:i.z-13.5});
 const waterAt=p=>p.z<75?null:p.z>=95?banks[2]:p.x< -18?banks[0]:banks[1];
-let skiff,seaWake,seaFoam,seaBuoys=[],seaBirds=[],voyage=null;
+let skiff,seaWake,seaBuoys=[],seaBirds=[],voyage=null;
 Object.assign(art,{
  throttle:'<path fill="#42c4da" d="M3 24q-5-20 13-20t13 20Z"/><path fill="#fff2ac" d="M7 24a9 9 0 0 1 18 0Z"/><path fill="#ff6a28" d="M14 21 25 10 18 24Z"/><circle cx="16" cy="23" r="3.5" fill="#fff3cc"/>',
  skiff:'<path fill="#fff6d6" d="M7 19l2-10h13l4 10Z"/><path fill="#76dff3" d="M12 12h7v5h-7Z"/><path fill="#ef6840" d="M6 9h18l-3-4H9Z"/><path fill="#159fae" d="M2 18l28-2-5 10H6Z"/><path stroke="#257eb4" d="M2 28q3-4 7 0t7 0 7 0 7 0"/>',
@@ -219,10 +219,6 @@ function buildArchipelago(){
   }
   bake(swirl,false)
  }
- seaFoam=group(seaGroup);
- const rand=brushSeed(1155);
- for(let k=0;k<964;k++)oval(seaFoam,k%4?0x47a1c1:0x9ad5e5,rand()*119-78,.111,rand()*89+79,.35+rand()*1.55,.014,.06+rand()*.091);
- bake(seaFoam,false);
  for(let j=0;j<9;j++){
   const g=group(seaGroup);
   for(let a of [-1,1]){
@@ -243,7 +239,6 @@ function moveHarbour(t){
   skiff.rotation.set(.033*Math.cos(t*1.73),i?pi:0,0);
   seaWake.visible=false
  }
- seaFoam.position.z=.14*Math.sin(t*1.68);
  seaBuoys.forEach((o,j)=>{o.position.y=.092*Math.sin(t*1.81+j);o.rotation.z=.086*Math.sin(t+j)});
  for(let land of isles){
   for(const s of land.sites){

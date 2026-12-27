@@ -35,7 +35,60 @@ function tileSurface(){
  const map=new T.CanvasTexture(c);map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=2;
  return map
 }
+// One small repeatable relief tile. Each channel is an independent mask:
+// sawn wood, grit, grass blades and leaf clusters. Never consume world RNG.
+function reliefTile(){
+ const n=256,pixels=new Uint8Array(n*n*4),rng=brushSeed(3117);
+ const c=document.createElement('canvas');c.width=c.height=n;
+ const ctx=c.getContext('2d',{willReadFrequently:true});
+ function fill(){ctx.fillStyle='#808080';ctx.fillRect(0,0,n,n)}
+ function copy(channel){
+  const data=ctx.getImageData(0,0,n,n).data;
+  for(let i=0;i<data.length;i+=4)pixels[i+channel]=data[i]
+ }
+ function dab(x,y,w,h,a,color){
+  ctx.fillStyle=color;
+  const r=Math.max(w,h);
+  const u=x<r?n:x>n-r?-n:0,v=y<r?n:y>n-r?-n:0;
+  for(let i=0;i<=(u?1:0);i++)for(let j=0;j<=(v?1:0);j++){
+   ctx.beginPath();ctx.ellipse(x+i*u,y+j*v,w,h,a,0,tau);ctx.fill()
+  }
+ }
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  const u=x*tau/n,v=y*tau/n;
+  const knot=Math.exp(-(.015*(x-147)**2+.043*(y-87)**2));
+  const f=v*22+.86*Math.sin(u+v*3)+.47*Math.sin(u*2-v*6)+knot*4;
+  pixels[(y*n+x)*4]=clamp(139+25*Math.sin(f)+12*Math.sin(f*3)+13*Math.sin(2*f+u)-96*knot+31*(rng()-.5),0,255)
+ }
+ fill();
+ for(let i=0;i<5200;i++){
+  const x=rng()*n,y=rng()*n,r=.38+1.46*rng()**3;
+  dab(x,y,r,r*.76,rng()*2,rng()>.55?'#fffa':'#22181392')
+ }
+ for(let i=0;i<114;i++){
+  const x=rng()*n,y=rng()*n,r=1.16+2.74*rng(),a=rng()*3;
+  dab(x,y+1,r*1.15,r*.82,a,'#180c08ab');dab(x,y,r,r*.72,a,'#dfcdae');
+  dab(x-.31,y-.65,r*.72,r*.35,a,'#fff6');
+ }
+ copy(1);fill();
+ for(let i=0;i<3200;i++){
+  const x=rng()*n,y=rng()*n,a=rng()*2-.67;
+  dab(x,y,.42+rng(),1.8+rng()*5,a,rng()>.46?'#20200b79':'#ffffd47a')
+ }
+ copy(2);fill();
+ for(let i=0;i<1140;i++){
+  const x=rng()*n,y=rng()*n,r=3.5+rng()*6,a=rng()*pi;
+  dab(x,y+1.6,r,r*.53,a,'#0f1a0bd1');
+  dab(x,y,r*.92,r*.46,a,rng()>.4?'#d5e9aeae':'#687358bb');
+  dab(x,y-1,r*.74,.7,a,'#fff7')
+ }
+ copy(3);
+ const tex=new T.DataTexture(pixels,n,n);tex.wrapS=tex.wrapT=T.RepeatWrapping;
+ tex.minFilter=T.LinearMipmapLinearFilter;tex.magFilter=T.LinearFilter;tex.generateMipmaps=true;tex.needsUpdate=true;
+ return tex
+}
 const paintMap=tileSurface(),surface={
+ surfaceRelief:{value:reliefTile()},detailLevel:{value:1},keyDirection:{value:sunOffset},
  castLine:{value:castLine},
  windClock:{value:0},walker:{value:new T.Vector4()},season:{value:0},wetSky:{value:0},grain:{value:paintMap},contactMap:{value:null},area:{value:new T.Vector4()},dusk:{value:0},inside:{value:0},time:{value:0}
 };
@@ -97,7 +150,7 @@ function selectSurface(id,objects,preview=false){
  const data=areas.get(key);
  surface.contactMap.value=data.map;surface.area.value.copy(data.area);surface.inside.value=indoor?1:0
 }
-// Lambert lighting keeps the low-poly silhouettes. Use the same two maps across all batches.
+// Share light, contact shade and the packed relief map across scenery batches.
 const backdropFocus={value:V()};
 function paintMaterial(m,kind){
  m.customProgramCacheKey=()=>kind;
@@ -111,6 +164,7 @@ function paintMaterial(m,kind){
   shader.fragmentShader=[
    'varying vec3 worldP;varying vec3 localP;',
    'uniform sampler2D grain,contactMap; uniform vec4 area,walker;uniform vec3 castLine;uniform float dusk,inside,time,season,wetSky;',
+   'uniform sampler2D surfaceRelief;uniform float detailLevel,windClock;uniform vec3 keyDirection;',
    kind==='backdrop'?'uniform vec3 focusPoint;':'',
    shader.fragmentShader
   ].join('\n').replace('#include <opaque_fragment>',[
@@ -137,6 +191,10 @@ function paintMaterial(m,kind){
    'float lit=groundLight.y*(dusk+inside*.28)*(1.-smoothstep(.2,3.2,worldP.y));',
    'float strength=inside>.5?.59:mix(.68,.45,wetSky);',
    'float contact=groundLight.x*low*strength*mix(.33,1.,level);',
+   'float closeUp=1.-smoothstep(8.,24.+detailLevel*12.,length(vViewPosition));',
+   'vec3 key=normalize(keyDirection);',
+   'vec3 eye=normalize(cameraPosition-worldP);',
+   'float shine=max(0.,dot(wn,normalize(key+eye+vec3(.0001))));',
    kind==='lawn'?
    `
     vec3 pat=texture2D(grain,base*.139).rgb;
@@ -144,6 +202,12 @@ function paintMaterial(m,kind){
     float blades=texture2D(grain,base*vec2(.48,.31)).g;
     col*=mix(vec3(.68,.886,.89),vec3(.93,1.04,.82),smoothstep(.36,.63,m));
     col*=.97+(pat.r-.5)*.53+(m-.5)*.51-.28*pat.g+.134*pat.b-.204*blades;
+    if(season!=3.)col*=vec3(.824,.928,.93);
+    if(detailLevel>.5){
+     vec4 grit=texture2D(surfaceRelief,base*vec2(.78,.68));
+     col*=1.+closeUp*((grit.b-.51)*.79+(grit.g-.51)*.37);
+     col=mix(col,col*vec3(.57,.81,.92),smoothstep(.34,.65,pat.r)*.55*(1.-wetSky*.45));
+    }
     // The mowing stops short of the rough verges. Let snow cover the stripes.
     vec2 edge=abs(base-vec2(.42,-1.07))-vec2(3.52,1.31);
     float turf=1.-smoothstep(.22,1.,length(max(edge,vec2(0.)))+.34*(pat.r-.5));
@@ -160,6 +224,16 @@ function paintMaterial(m,kind){
       float glaze=clamp(.62+wn.y*.32+(dapples.r-.5)*1.6,0.,1.);
       col*=mix(vec3(1.),mix(vec3(.41,.58,.77),vec3(1.22,1.08,.92),glaze),crown);
       col+=diffuseColor.rgb*crown*smoothstep(.59,.73,dapples.r)*(.22+.18*level)*(1.-dusk);
+      if(detailLevel>.5){
+       vec2 twig=vec2(localP.x+localP.z*.73,localP.y-localP.z*.42)*.52;
+       vec4 crinkle=texture2D(surfaceRelief,twig);
+       float facets=(crinkle.a-.5)*1.12+(crinkle.b-.5)*.32;
+       col*=1.+mix((crinkle.r-.5)*.91,facets,leaf)*closeUp;
+       col+=diffuseColor.rgb*leaf*closeUp*pow(shine,12.)*(.064+wetSky*.167)*smoothstep(.38,.8,crinkle.a);
+      }
+      // Cool, occluded branches beneath the canopy, warm light through the tips.
+      col*=mix(vec3(1.),mix(vec3(.55,.72,.87),vec3(1.07,1.015,.93),smoothstep(-.57,.86,dot(wn,key))),crown);
+      col+=diffuseColor.rgb*crown*pow(max(0.,dot(-eye,key)),4.)*(.11+.18*rim)*(1.-dusk);
     `:'',
     'if(season==1.) col*=mix(vec3(1.),vec3(.87,.93,.87),leaf);',
     'if(season==2.) col=mix(col,col.g*mix(vec3(1.32,.78,.157),vec3(1.74,.313,.062),warm),leaf*.93);',
@@ -167,7 +241,7 @@ function paintMaterial(m,kind){
     'col=mix(col,vec3(.877,.962,1.)*(.26+.68*col.g)*(1.-dusk*.71),snow);}',
     'col*=1.-.146*wetSky;',
     // Shared, slow bands of skylight through the leaves.
-    'float wind=.012*time;',
+    'float wind=.008*windClock;',
     'float patchLight=texture2D(grain,(base+worldP.y*.32)*.041+vec2(wind,wind*.38)).r;',
     'float sunlit=smoothstep(.34,.63,patchLight);',
     'col*=mix(vec3(.76,.87,.99),vec3(1.11,1.04,.93),sunlit);',
@@ -187,6 +261,40 @@ function paintMaterial(m,kind){
    `:'',
    'col*=vec3(1.-contact,1.-contact*.92,1.-contact*.74);',
    kind==='grass'?'col*=mix(vec3(.93,1.03,.86),vec3(1.62,1.48,1.28),smoothstep(.015,.126,worldP.y));':'',
+   kind==='fieldLeaves'? `
+    float shoot=smoothstep(.19,.31,localP.y)*smoothstep(.02,.18,diffuseColor.g-diffuseColor.r*.75);
+    float earth=(1.-smoothstep(.17,.224,localP.y))*level;
+    if(detailLevel>.5){
+     vec4 grit=texture2D(surfaceRelief,localP.xz*.96+localP.y*.33);
+     col*=1.+closeUp*((grit.g-.5)*earth*1.26+shoot*(grit.b-.5)*.45);
+    }
+    col*=mix(vec3(1.),vec3(.65,.81,.82),shoot*(1.-smoothstep(.24,.61,localP.y)));
+    col+=diffuseColor.rgb*shoot*(.17*pow(shine,11.)+.14*rim);
+   `:'',
+   kind==='meadow'?`
+    // Keep the mapped margins and lane markings visible at a distance.
+    float grassland=smoothstep(.016,.082,diffuseColor.g-diffuseColor.r*.91);
+    float striping=sin(base.x*2.46+sin(base.y*.61)*.19);
+    col*=1.+grassland*(striping*.044+(pat.r-.5)*.39)*(1.-wetSky*.52);
+    if(detailLevel>.5){
+     vec4 cell=texture2D(surfaceRelief,base*vec2(.93,.71));
+     col*=1.+mix(cell.g-.51,cell.b-.5,grassland)*.93*closeUp;
+    }
+    col*=1.-.19*wetSky*(1.-grassland);
+    col+=vec3(.15,.19,.24)*wetSky*pow(shine,12.)*(1.-grassland);
+   `:'',
+   kind==='vehicle'?`
+    // Painted steel reflects sky above, and the darker lane below.
+    float rubber=1.-smoothstep(.047,.154,max(diffuseColor.g,max(diffuseColor.r,diffuseColor.b)));
+    vec3 reflectRay=reflect(-eye,wn);
+    vec3 env=mix(vec3(.18,.148,.098),vec3(.41,.73,.965),smoothstep(-.23,.28,reflectRay.y));
+    float fleck=detailLevel>.5?texture2D(surfaceRelief,(localP.xz+localP.y)*.61).g-.5:0.;
+    float clearcoat=pow(shine,46.)*(.29+wetSky*.211)+.038*pow(shine,7.);
+    float dirt=low*closeUp*(.1+wetSky*.244)*smoothstep(.38,.74,pat.r+fleck*.23);
+    col*=1.+(fleck*.32-.047)*rubber;
+    col+=mix(1.,.075,rubber)*((.035+.136*rim*rim)*env+vec3(1.,.955,.85)*clearcoat)*(1.-.72*dusk);
+    col=mix(col,vec3(.142,.083,.043)*(.55+.49*max(0.,wn.y)),dirt);
+   `:'',
    kind==='finish'?`
     // Horizontal fibres and water-darkened grain in timber and packed earth.
     float timberMask=smoothstep(.05,.18,diffuseColor.r-diffuseColor.g)*step(diffuseColor.b,diffuseColor.g*.62);
@@ -194,7 +302,41 @@ function paintMaterial(m,kind){
     float grainLine=texture2D(grain,boardUV*vec2(.101,.915)+pat.r*.036).r;
     float board=timberMask*(1.-smoothstep(.55,.93,level)*.78*low);
     col*=1.+(grainLine-.5)*board*.43;
+    if(detailLevel>.5){
+     float gritMask=(1.-inside)*level*(1.-smoothstep(.13,.25,worldP.y));
+     float warmWood=smoothstep(.034,.17,diffuseColor.r-diffuseColor.b);
+     float upright=step(diffuseColor.g*2.5,diffuseColor.r)*(1.-level);
+     vec2 fibreUV=mix(boardUV,boardUV.yx,upright)*vec2(.515,1.09);
+     vec4 relief=texture2D(surfaceRelief,mix(fibreUV,base*.68,gritMask));
+     float saw=(relief.r-.53)*warmWood;
+     float grit=(relief.g-.5);
+     float pores=mix(saw*.88+grit*.19,grit*1.17,gritMask);
+     col*=1.+pores*closeUp;
+     float roughness=clamp(.63+pores*.63,.1,1.);
+     float sheen=mix(.04,.24,wetSky*(1.-inside));
+     col+=vec3(1.,.894,.76)*pow(shine,26.)*sheen*roughness*closeUp*(1.-dusk);
+     col*=1.-.15*gritMask*wetSky;
+    }
+    // A dusting of snow catches on sloping tiles above the doors.
+    if(season==3.&&inside<.5&&worldP.y>2.68){
+     float top=smoothstep(.38,.82,wn.y+(pat.r-.5)*.32);
+     col=mix(col,vec3(.76,.86,.95)*(.41+.48*max(0.,dot(wn,key)))*(1.-.64*dusk),top*.86);
+    }
     col*=1.-.106*wetSky*(1.-inside)*timberMask*level;
+   `:'',
+   kind==='backdrop'?`
+    // Only blue-grey ridges cross the snow line. The hills in front stay wooded.
+    float alpine=smoothstep(.064,.16,diffuseColor.b-diffuseColor.r);
+    if(alpine>.0){
+     vec2 slope=vec2(worldP.x+worldP.z*.79,worldP.y+.17*worldP.x);
+     float rock=texture2D(grain,slope*vec2(.101,.061)).r-.5;
+     float ledge=texture2D(grain,slope*vec2(.036,.17)).r-.5;
+     float snowLine=season==3.?7.:season==1.?15.:12.;
+     float cap=smoothstep(-.37,.33,worldP.y-snowLine+rock*9.+ledge*6.+(wn.y-.52)*5.);
+     vec3 granite=col*vec3(.83,.86,.97)*(1.+rock*1.47+ledge*.82);
+     vec3 snow=vec3(.74,.836,.975)*(.55+.47*max(0.,dot(wn,key)))*(1.-dusk*.71);
+     col=mix(col,mix(granite,snow,cap),alpine);
+    }
    `:'',
    'col*=mix(vec3(.78,.84,.92),vec3(1.),smoothstep(-.79,.21,wn.y));',
    'col+=vec3(1.,.79,.43)*rim*rim*rim*(.045+.103*max(0.,wn.y))*(1.-.82*dusk);',
@@ -225,7 +367,42 @@ figurePaint.onBeforeCompile=shader=>{
   #include <opaque_fragment>
  `)
 };
+// Keep fur attached to the moving body segment. Unlike timber and stone,
+// the coat uses soft, directional fibres and catches light on its silhouette.
+function animalMaterial(fleece){
+ const material=new T.MeshLambertMaterial({vertexColors:true});
+ material.customProgramCacheKey=()=> 'animalCoat';
+ material.onBeforeCompile=shader=>{
+  figurePaint.onBeforeCompile(shader);
+  Object.assign(shader.uniforms,{fibres:surface.surfaceRelief,quality:surface.detailLevel,fleece:{value:fleece}});
+  shader.vertexShader='varying vec3 coatP;\n'+shader.vertexShader.replace('#include <project_vertex>',
+   'coatP=position;\n#include <project_vertex>');
+  shader.fragmentShader='varying vec3 coatP;uniform sampler2D fibres;uniform float quality,fleece;\n'+
+   shader.fragmentShader.replace('#include <opaque_fragment>',`
+    float nearCoat=1.-smoothstep(5.,14.,length(vViewPosition));
+    float fluff=0.;
+    if(quality>.5&&nearCoat>.001){
+     vec2 hairs=vec2(coatP.x+.66*coatP.z,coatP.y+.41*coatP.z);
+     vec4 f=texture2D(fibres,hairs*vec2(1.44,.75));
+     vec4 curl=texture2D(fibres,hairs.yx*1.04+coatP.z*.49);
+     fluff=mix((f.b-.5)*.68+(curl.b-.5)*.24,(f.a+curl.a-.92)*.52+(f.g-.5)*.25,fleece);
+     outgoingLight*=1.+fluff*nearCoat;
+    }
+    float halo=bevel*bevel*(.095+fleece*.071)*(.51+glow);
+    outgoingLight+=sqrt(max(outgoingLight,vec3(0.)))*halo*(1.+fluff);
+    #include <opaque_fragment>
+   `)
+ };
+ return material
+}
+const coatPaint=animalMaterial(0),fleecePaint=animalMaterial(1);
 paintMaterial(solid,'finish');
+const enamelPaint=paintMaterial(new T.MeshLambertMaterial({vertexColors:true}),'vehicle');
+function bakeEquipment(root){
+ bake(root,false,enamelPaint);
+ if(root.children.length)root.children[0].userData.enamel=true;
+ return root
+}
 const foliage=paintMaterial(new T.MeshLambertMaterial({vertexColors:true}),'foliage');
 const backdrop=paintMaterial(new T.MeshLambertMaterial({vertexColors:true,transparent:true}),'backdrop');
 const lawn=paintMaterial(new T.MeshLambertMaterial({vertexColors:true}),'lawn');

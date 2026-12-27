@@ -4,14 +4,16 @@ const clothColors=[0xf35838,0x14947f,0x7961c6,0xf3a224,0xd34870,0x264e85,0x5098b
 const trouserColors=[0x235980,0x386351,0xa95335,0x473a64,0x49424a,0xa3845b];
 const bootColors=[0x753e2e,0x273b43,0xc57b28,0x944054,0x336051];
 const neckColors=[0x1c8d86,0xb8313b,0xfde297,0x303a70,0xf4afca];
-const cuts=['Overalls','Raincoat','Quilt vest','Smock','Sweater'];
+const cuts=['Overalls','Raincoat','Quilt vest','Smock','Sweater','Sun dress','Ranch jacket'];
 const clothTone=(c,t)=>new T.Color(c).multiplyScalar(t).getHex();
 // Sewn around the torso joint, with a little extra room above the moving legs.
 function sewCoat(p,cut,dye,trim,brass){
- const coat=cut===1,quilt=cut===2,smock=cut===3;
+ const coat=cut===1,quilt=cut===2,smock=cut===3,dress=cut===5,ranch=cut===6;
  const shade=clothTone(dye,.58),bright=clothTone(dye,1.24);
- const y=coat?-.123:smock?-.174:quilt?.041:-.012,w=smock?.358:coat?.323:.285;
- const cloth=[[y,.23,.16,0,shade],[y+.008,w,.219,.004,shade],[y+.021,w,.221,.004,bright],
+ const y=dress?-.238:coat?-.123:smock?-.174:quilt?.041:-.012,w=smock?.358:coat?.323:.285;
+ const cloth=dress?[[-.24,.287,.23,0,shade],[-.232,.401,.322,0,dye],[-.192,.399,.312,0,bright],
+  [-.168,.387,.306,0,dye],[-.091,.353,.274,0,dye],[.022,.298,.226,0,dye]]:
+  [[y,.23,.16,0,shade],[y+.008,w,.219,.004,shade],[y+.021,w,.221,.004,bright],
   [y+.032,w-.003,.219,.004,dye]];
  if(quilt){
   for(let n=0;n<4;n++){
@@ -25,9 +27,32 @@ function sewCoat(p,cut,dye,trim,brass){
  cloth.push([.534,.274,.181,0,dye],[.597,.167,.137,0,bright],[.61,.085,.087,0,shade]);
  textiles.piece(tailoring(p,cloth,32,(v,c,a)=>{
   const fold=Math.cos(9*a+v.y*2)+.47*Math.sin(15*a-v.y*3);
+  if(dress&&v.y<.074){
+   const flare=1.+Math.cos(12*a)*(.074-v.y)*.17;
+   v.x*=flare;v.z*=flare
+  }
   v.z+=fold*.005;v.x+=fold*.004;c.multiplyScalar(.97+.067*fold)
- }),'top',dye);
- if(coat||quilt){
+ }),dress?'dress':'top',dye);
+ if(dress){
+  tailoring(p,[[.113,.274,.213,.005,shade],[.123,.275,.214,.005,trim],[.184,.269,.215,.005,trim]],32);
+  for(const s of [-1,1])oval(p,trim,s*.066,.157,.228,.136,.099,.071,9).rotation.z=s*.25;
+  oval(p,brass,0,.157,.252,.068,.068,.058,8);
+  for(const s of [-1,1])threadLine(p,cream,[[s*.22,.465,.126],[s*.124,.416,.198],[0,.432,.218]],.019)
+ }else if(ranch){
+  // Contrast yoke, double stitching, cuff snaps and a brass placket.
+  tailoring(p,[[.003,.296,.234,0,shade],[.013,.297,.235,0,trim],[.073,.287,.224,0,trim]],28);
+  tailoring(p,[[.399,.281,.219,.005,shade],[.412,.286,.223,.005,cream],
+   [.532,.282,.198,.003,cream],[.59,.188,.151,0,cream]],28,(v,c,a)=>{v.y+=.046*Math.cos(a*4)*(.59-v.y)*5});
+  softBox(p,shade,0,.274,.214,.048,.46,.032,.008);
+  for(let j=0;j<4;j++)oval(p,brass,0,.425-.115*j,.239,.032,.036,.018,7);
+  for(const s of [-1,1]){
+   const pocket=group(p,s*.139,.307,.176);pocket.rotation.y=s*.45;
+   softBox(pocket,shade,0,0,0,.135,.133,.047,.014);
+   softBox(pocket,bright,0,.037,.025,.138,.057,.014,.008);
+   oval(pocket,brass,0,.031,.038,.031,.033,.021,7);
+   for(let j=-2;j<=2;j++)box(pocket,cream,.022*j,-.047,.025,.012,.006,.004)
+  }
+ }else if(coat||quilt){
   // A storm flap on the raincoat and a brass centre zip on the vest.
   softBox(p,shade,0,(y+.5)/2,.213,coat?.064:.036,.5-y,quilt?.069:.035,.012);
   if(coat){
@@ -119,7 +144,7 @@ function farmer(look){
  const jeans=npc?[0x655179,0x245a64,0x644238,0x425481,0x534457][look.shirt]:trouserColors[look.denim]??trouserColors[0];
  const cut=!npc&&Number.isInteger(look.cut)&&cuts[look.cut]?look.cut:0;
  const print=npc?null:look.print;
- const longSleeve=cut===1||cut===4;
+ const longSleeve=cut===1||cut===4||cut===6;
  const boot=!npc&&bootColors[look.shoes]||bootColors[0],leather=boot===bootColors[0]?0xa6582f:clothTone(boot,1.48),brass=0xf6b74c,stitch=0xffdda0;
  const tone=clothTone;
  const darkHair=tone(hair,.56),glint=tone(hair,1.39),fold=tone(jeans,.66);
@@ -228,7 +253,24 @@ function farmer(look){
  oval(face,tone(skin,1.16),-.009,-.031,.42,.043,.027,.019,8);
  threadLine(face,lip,[[-.084,-.103,.374],[-.054,-.122,.377],[-.014,-.13,.378],[.026,-.129,.378],[.065,-.115,.375],[.089,-.092,.373]],.011,7);
  if(workshop)for(let s of [-1,1])oval(face,hair,s*.058,-.085,.386,.14,.062,.047).rotation.z=-s*.251;
- if(name==='Hazel'||name==='Kit'){
+ if(!npc&&[1,2,3].includes(look.specs)){
+  const frame=[0,0x543126,0x9e2450,0x135958][look.specs];
+  for(const s of [-1,1]){
+   const rim=group(face,s*.158,.005,.427);rim.rotation.y=s*.301;
+   if(look.specs===3){
+    const outline=[];
+    for(let i=0;i<=16;i++){
+     const t=tau*i/16,f=x=>Math.sign(x)*Math.pow(Math.abs(x),.59);
+     outline.push([.118*f(Math.cos(t)),.094*f(Math.sin(t)),0])
+    }
+    threadLine(rim,frame,outline,.014,5)
+   }else ring(rim,frame,0,0,0,.117,.013);
+   oval(rim,brass,s*.109,.024,.006,.037,.032,.023,7);
+   rod(face,frame,[s*.263,.031,.398],[s*.398,.052,.024],.014);
+   threadLine(rim,0xffe6b1,[[-.071,.067,.002],[-.04,.089,.002],[-.025,.089,.002]],.005)
+  }
+  threadLine(face,frame,[[-.052,.024,.461],[0,.046,.463],[.052,.024,.461]],.013)
+ }else if(name==='Hazel'||name==='Kit'){
   for(let s of [-1,1]){
    ring(face,0x4f3329,s*.15,.035,.403,.103,.012).rotation.y=.25*s;
    rod(face,0x4f3329,[s*.246,.039,.38],[s*.383,.051,.023],.011)
@@ -272,6 +314,27 @@ function farmer(look){
    }
    oval(plait,scarf,0,-.411,0,.129,.083,.123);
    oval(plait,hair,0,-.49,.008,.125,.149,.13)
+  }
+ }
+ if(!npc&&look.style===3){
+  // The fall curves out behind the satchel and follows the head joint.
+  const fall=group(face,0,.068,-.469);fall.rotation.x=.25;
+  oval(fall,scarf,0,0,-.04,.244,.251,.223,12);
+  for(let j=-3;j<=3;j++){
+   const lock=group(fall,.039*j,-.042,-.145+.009*j*j);lock.rotation.z=.088*j;
+   oval(lock,tone(hair,1.1-.09*Math.abs(j)),0,-.147,0,.119,.503-.023*Math.abs(j),.178,10);
+   oval(lock,glint,0,-.126,-.087,.021,.22,.017,7)
+  }
+ }else if(!npc&&look.style===4){
+  for(const s of [-1,1]){
+   const bun=group(face,.357*s,.045,-.293);
+   oval(bun,scarf,0,0,0,.263,.29,.266,10);
+   for(let i=0;i<7;i++){
+    const a=tau*i/7;
+    oval(bun,i%2?hair:tone(hair,1.24),s*.065+Math.sin(a)*.094,.095*Math.cos(a),-.108,
+     .149,.195,.226,9).rotation.z=a
+   }
+   oval(bun,hair,s*.066,.009,-.156,.218,.211,.19,10)
   }
  }
  const hat=group(face,0,.347,-.012);
@@ -320,11 +383,24 @@ function farmer(look){
    [.192,.52,.501,0,shirt],[.287,.33,.319,0,tone(shirt,1.14)],[.316,.001,.001,0,shirt]
   ],36,(v,c,a)=>{v.x-=.07*Math.max(v.y*4,0);c.multiplyScalar(.96+.05*Math.cos(8*a))});
   tube(wool,scarf,-.073,.337,0,.036,.021,.074,9)
+ }else if(look.cap===5){
+  // A loop of daisies with a leafy stem tucked into the hair.
+  ring(hat,0x41683d,0,-.029,-.052,.412,.028).rotation.x=pi/2;
+  for(let j=0;j<16;j++){
+   const a=tau*j/16,bloom=group(hat,.426*Math.sin(a),-.041+.016*Math.cos(a*5),.433*Math.cos(a)-.052);
+   bloom.rotation.order='YXZ';bloom.rotation.y=a;bloom.rotation.x=-.31;
+   for(let k=0;k<6;k++){
+    const b=k*pi/3;
+    gem(bloom,j%3?cream:shirt,.049*Math.sin(b),.049*Math.cos(b),.022,.047,.082,.046).rotation.z=-b
+   }
+   oval(bloom,0xffaf20,0,0,.043,.073,.073,.054,7);
+   gem(bloom,0x609341,.079,-.048,0,.053,.136,.038).rotation.z=-.81
+  }
  }else strawHat(hat,shirt);
  // A tiny rosette is baked into the player's hat. Guests have their own headwear.
  const sash=look.hostRibbon;
  if(!npc&&Number.isInteger(sash)&&sash>=0&&sash<4&&farm.waters?.hostRibbons?.[sash]){
-  const color=[0xd73f74,0x18866c,0xd05c1a,0x346cd4][sash],badge=group(hat,.266,look.cap===1?.115:.191,look.cap===4?.46:look.cap===2?.431:.395);
+  const color=[0xd73f74,0x18866c,0xd05c1a,0x346cd4][sash],badge=group(hat,.266,look.cap===5?.042:look.cap===1?.115:.191,look.cap===4?.46:look.cap===2?.431:.395);
   badge.rotation.y=.57;badge.rotation.x=-.22;
   for(const s of [-1,1])box(badge,color,s*.068,-.106,.012,.072,.169,.03,s*.4);
   for(let j=0;j<10;j++){
@@ -367,6 +443,7 @@ function farmer(look){
    textiles.piece(rod(elbow,shirt,[0,.025,0],[s*.043,-.181,.022],.111,14,.084),'sleeve',shirt);
    rod(elbow,scarf,[s*.033,-.124,.018],[s*.043,-.187,.024],.094,14,.085);
    rod(elbow,stitch,[s*.037,-.147,.021],[s*.04,-.155,.022],.093,14,.092)
+   if(cut===6)oval(elbow,brass,s*.126,-.161,.029,.023,.043,.043,7)
   }else if(s===-1){
    rod(elbow,boot,[s*.03,-.14,.016],[s*.039,-.184,.021],.077,9,.075);
    oval(elbow,brass,s*.108,-.157,.027,.027,.069,.068)
@@ -478,7 +555,7 @@ function puppy(){
  oval(core,gold,0,.387,0,.5,.514,.815,14);
  oval(core,0xffe0a6,0,.374,.207,.436,.417,.502);
  oval(core,0xf9b951,0,.487,-.018,.482,.337,.624,12);
- tube(core,0xe14332,0,.557,.264,.212,.229,.128);oval(core,0xffc935,0,.516,.487,.117);bake(core,false,figurePaint);
+ tube(core,0xe14332,0,.557,.264,.212,.229,.128);oval(core,0xffc935,0,.516,.487,.117);bake(core,false,coatPaint);
  const h=group(p,0,.767,.343),ears=[];oval(h,0xf6a142,0,0,0,.638,.573,.621,18);
  oval(h,0xffde9d,0,.043,.265,.13,.291,.116,12);
  for(let s of [-1,1]){
@@ -486,26 +563,34 @@ function puppy(){
   oval(flap,ear,0,-.185,0,.182,.474,.296,14);
   oval(flap,0xae5521,.011*s,-.264,-.071,.199,.317,.222);
   oval(flap,0xc9672b,.057*s,-.117,.033,.069,.228,.121);
-  ears.push([bake(flap,false,figurePaint),s]);
+  ears.push([bake(flap,false,coatPaint),s]);
   oval(h,0xffd988,s*.146,.113,.237,.104,.044,.045).rotation.z=-s*.29;
   oval(h,0x35232a,s*.138,.026,.276,.084,.103,.062,12);
   oval(h,white,s*.138-.012,.047,.303,.028);
   oval(h,cream,s*.072,-.097,.32,.224,.172,.192,12)
  }
  oval(h,0x4a2825,0,-.154,.347,.218,.103,.087);
+ for(const side of [-1,1]){
+  for(let j=0;j<3;j++){
+   const tuft=gem(h,j%2?0xffdc97:0xf09c4a,side*(.197+.032*j),-.087+.036*j,.207-.025*j,.087,.161,.104);
+   tuft.rotation.z=side*(.81+j*.066)
+  }
+  oval(h,0x965326,side*.138,.008,.303,.055,.031,.014,7);
+  oval(h,0xffe9ac,side*.145,.011,.311,.014,.012,.008,6)
+ }
  oval(h,0x291c22,0,-.043,.414,.132,.092,.081);
  oval(h,0x99766e,-.019,-.027,.448,.046,.023,.014);
  oval(h,0xf26a6e,0,-.19,.393,.104,.108,.072);
  for(let s of [-1,1])for(let n of [0,1,2])oval(h,0x9e6239,s*(.071+n*.026),-.099-(n%2)*.023,.414-.001*n*n*3,.016,.016,.015,6);
- bake(h,false,figurePaint);
- const tail=group(p,0,.414,-.318);rod(tail,gold,[0,0,0],[0,.28,-.234],.059,8,.086);oval(tail,cream,0,.305,-.255,.155,.187,.151);bake(tail,false,figurePaint);
+ bake(h,false,coatPaint);
+ const tail=group(p,0,.414,-.318);rod(tail,gold,[0,0,0],[0,.28,-.234],.059,8,.086);oval(tail,cream,0,.305,-.255,.155,.187,.151);bake(tail,false,coatPaint);
  const paws=[];
  for(let x of [-1,1])for(let z of [-1,1]){
   const a=group(p,x*.144,.356,z*.235);
   tube(a,gold,0,-.12,0,.091,.07,.24,8);
   oval(a,0xffe1a3,0,-.261,.011,.168,.172,.209,10);
   for(let i=-1;i<2;i++)oval(a,cream,i*.045,-.304,.069,.063,.076,.108,7);
-  paws.push([bake(a,false,figurePaint),x*z])
+  paws.push([bake(a,false,coatPaint),x*z])
  }
  let stride=0,blend=0,last=0;
  return {root,animate(t,speed,joy){
@@ -536,15 +621,15 @@ function livestock(parent=scene,inside=false,meadow=false){
  for(let s of [-1,1])for(let j of [-1,1]){
   const leg=group(cow,s*.328,.75,j*.527);
   tube(leg,milk,0,-.319,0,.157,.104,.66,8);
-  tube(leg,spots,0,-.63,0,.126,.156,.205,8);legs.push([bake(leg,false,figurePaint),s*j])
+  tube(leg,spots,0,-.63,0,.126,.156,.205,8);legs.push([bake(leg,false,coatPaint),s*j])
  }
  tube(body,0x268779,0,1.205,.664,.419,.388,.142);
  tube(body,0xf4b72b,0,1.045,1.05,.077,.139,.19);
  oval(body,0x984418,0,.938,1.052,.075);
- bake(body,false,figurePaint);
+ bake(body,false,coatPaint);
  const tail=group(cow,0,1.236,-.908);
  rod(tail,milk,[0,0,0],[0,-.495,-.229],.045);oval(tail,spots,0,-.557,-.224,.16,.28,.15);
- bake(tail,false,figurePaint);
+ bake(tail,false,coatPaint);
  const h=group(cow,0,1.378,.887);
  oval(h,milk,0,.038,0,1.031,.971,.992,14);
  oval(h,spots,.216,.119,.384,.443,.476,.19);
@@ -560,7 +645,7 @@ function livestock(parent=scene,inside=false,meadow=false){
  oval(h,0xf39d88,0,-.147,.423,.843,.442,.464,18);
  threadLine(h,0x9f4842,[[-.115,-.239,.624],[0,-.269,.621],[.115,-.239,.624]],.012);
  for(let s of [-1,1])oval(h,0x944838,.18*s,-.114,.627,.093,.078,.061).rotation.z=s*.34;
- bake(h,false,figurePaint);
+ bake(h,false,coatPaint);
  const hen=group(both),plumes=group(hen),neck=group(hen,0,.444,.146);
  oval(plumes,white,0,.355,0,.575,.569,.711);
  for(let j=-1;j<=1;j++)oval(plumes,j?cream:0xffdea1,j*.108,.54,-.317,.139,.44,.19).rotation.x=-.48;
@@ -569,11 +654,11 @@ function livestock(parent=scene,inside=false,meadow=false){
   const wing=group(hen,s*.222,.524,0);
   oval(wing,cream,s*.043,-.144,0,.176,.313,.455).rotation.x=-.32;
   for(let i=-1;i<2;i++)oval(wing,i?white:0xffdb9f,s*.091,-.164,-.05+i*.109,.097,.218,.126,8).rotation.x=.49;
-  wings.push([bake(wing,false,figurePaint),s]);
+  wings.push([bake(wing,false,coatPaint),s]);
   rod(plumes,honey,[s*.103,0,0],[s*.103,.248,0],.03);
   oval(plumes,0xff9426,s*.103,.055,.06,.135,.072,.22)
  }
- bake(plumes,false,figurePaint);
+ bake(plumes,false,coatPaint);
  oval(neck,white,0,.226,.115,.411,.445,.42);
  for(let j=-1;j<=1;j++)oval(neck,0xe44632,0,.463,.094+j*.084,.123,.186-j*j*.07,.123);
  oval(neck,0xe44632,0,.117,.295,.096,.154,.096);
@@ -582,7 +667,7 @@ function livestock(parent=scene,inside=false,meadow=false){
   oval(neck,ink,j*.122,.249,.277,.073);
   oval(neck,white,j*.122,.26,.308,.024)
  }
- bake(neck,false,figurePaint);hen.scale.setScalar(1.18);
+ bake(neck,false,coatPaint);hen.scale.setScalar(1.18);
  const flock=woollyFriend(both,inside,meadow);
  if(meadow)return {cow:{root:cow,h,tail,legs},hen:{root:hen,neck,wings},sheep:flock};
  const cx=inside?-5.12:.761,cz=inside?-3.83:-1.111,hx=inside?5.19:-2.124,hz=inside?-3.21:-.905;

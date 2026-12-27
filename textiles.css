@@ -12,6 +12,8 @@
 .fabricShelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,188px),1fr));gap:10px}
 .fabricTile{display:flex;align-items:center;justify-content:flex-start;gap:12px;border:1px solid #c69b63;background:#fffdf2;box-shadow:0 2px #ca985a;text-align:left;padding:9px;min-height:76px;height:auto;white-space:normal}
 .fabricTile[aria-pressed=true]{background:#d9f6e6;color:#104e45;border-color:#166e60;box-shadow:0 2px #216955}
+#panel .seasonPrint{background:#fff1bc;border:2px solid #bd7227;color:#5b3a21}
+#panel .seasonPrint small{color:#125348;font-weight:800}
 .fabricTile small,.fabricLabel small{display:block;margin-top:4px;font-size:14px;line-height:1.25;font-weight:600}
 .fabricSample{width:56px;height:56px;flex:none;outline:1px solid #0003;outline-offset:-1px;border-radius:12px;box-shadow:0 2px 2px #613c2226}
 .fabricLabel{padding:9px;border-radius:15px;background:#fffefa;border:1px solid #e3bf84}

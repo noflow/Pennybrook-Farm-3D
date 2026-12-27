@@ -73,8 +73,8 @@ const ready=b=>b&&b.age>=seeds[b.id].days;
 const dry=b=>b&&!ready(b)&&!b.wet;
 const value=()=>extraValue()+farm.goods.reduce((n,count,i)=>n+seeds[i].price*count,0)+produce.reduce((v,id)=>v+farm.pals[id].count*animalTypes[id].price,0);
 // A double-sided leaf with a folded midrib. The tip arches back down on corn.
-function leafBlade(type){
- return geo('blade'+type,()=>{
+function leafBlade(type,pigment){
+ return geo('blade'+type+'/'+pigment,()=>{
   const pts=[],idx=[];
   const outline=[
    [[.32,.082,.125],[.51,.147,.234],[.74,.237,.185],[.91,.288,.143]],
@@ -97,7 +97,15 @@ function leafBlade(type){
     idx.push(a,a+1,tipIndex)
    }
   }
-  return geometry(pts,idx)
+  // The central vein catches warm sun. Darker roots sit against the soil.
+  if(pigment==null)return geometry(pts,idx);
+  const color=new T.Color(pigment),rgb=[];
+  for(let j=0;j<pts.length;j+=3){
+   const x=pts[j],spine=pts[j+2]===0,under=j>=pts.length/2;
+   const light=(.49+.53*x+(spine?.29:0))*(under?.83:1);
+   rgb.push(color.r*light+(spine?.033:0),color.g*light,color.b*(light+.16))
+  }
+  return geometry(pts,idx,rgb)
  })
 }
 function crop(o,id,age){
@@ -114,11 +122,11 @@ function crop(o,id,age){
    const kind=age===1?3:id>2?1:id;
    const green=[[0x479431,0x79bb32,0x378e43],[0x337637,0x5caf3e,0x27844d],[0x449438,0x74b737,0x4da740],[0x69c735,0x309947]][kind];
    const length=r*(1+.135*Math.sin(i*7+y*23));
-   const blade=shape(leaf,leafBlade(kind),green[i%green.length],0,0,0,length,length,length);
+   const blade=shape(leaf,leafBlade(kind,green[i%green.length]),white,0,0,0,length,length,length);
    blade.rotation.z=1.332-tilt+.19*Math.sin(i*4+y*8);
    if(kind===0){
     for(let s of [-1,1]){
-     const branch=shape(blade,leafBlade(0),i%2?0x4da333:0x77be38,.34,.103,0,.497,.5,.43);
+     const branch=shape(blade,leafBlade(0,i%2?0x4da333:0x77be38),white,.34,.103,0,.497,.5,.43);
      branch.rotation.y=s*.55;branch.rotation.z=-.14
     }
    }
@@ -126,7 +134,11 @@ function crop(o,id,age){
  };
  for(let x of [-.28,.28])for(let z of [-.29,.29]){
   const p=group(o,x,.165,z);p.rotation.y=x*6+z*3;
-  if(age===1){leafy(p,.24,.005,2);continue}
+  oval(p,0x5b3525,0,.013,0,.224,.011,.167);
+  if(age===1){
+   rod(p,0x619b31,[0,.007,0],[.012,.077,0],.018,5,.012);
+   leafy(p,.228,.057,2);continue
+  }
   if(id>2){seasonalCrop(p,id,age,mature,leafy);continue}
   if(id===0){
    if(mature){tube(p,0xfe701d,0,.069,0,.146,.063,.251,9);oval(p,0xff8726,0,.193,0,.294,.122,.291)}

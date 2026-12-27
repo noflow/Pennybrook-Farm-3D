@@ -193,10 +193,17 @@ const machinery=(()=>{
   metal(0,1.008,-1.413,.544,.216,.035,cream);
   for(let s of [-1,1]){
    metal(.59*s,1.324,.96,.099,.085,1.61,brass);
-   metal(.49*s,1.397,1.806,.214,.19,.155,cream);
+   metal(.49*s,1.397,1.806,.233,.202,.153,steel);
+   oval(body,cream,.49*s,1.397,1.888,.191,.156,.061,8);
+   for(let j=-1;j<=1;j++)metal(.49*s+j*.044,1.397,1.917,.009,.103,.009,0xfedc8e);
+   for(let j=0;j<6;j++)metal(.619*s,1.125,.83+j*.121,.022,.219,.057,black);
    metal(.96*s,1.544,-.767,.65,.137,1.41);
    metal(.71*s,1.27,-.72,.147,.58,1.25);
-   metal(.965*s,1.52,-1.495,.32,.153,.096,gold);
+   metal(.965*s,1.52,-1.495,.32,.153,.096,ink);
+   metal(1.041*s,1.524,-1.549,.12,.124,.032,gold);
+   metal(.911*s,1.524,-1.549,.117,.124,.032,0xe0331a);
+   rod(body,steel,[s*.709,.92,-.083],[s*.709,1.704,-.083],.023,6);
+   for(let n=-2;n<=2;n++)metal(s*.947,.527,n*.073+.066,.39,.016,.023,steel);
    metal(s*.947,.476,.072,.534,.088,.46,ink);
    metal(s*.668,2.008,-1.077,.081,1.803,.106,ink);
    metal(s*.69,2.838,-1.164,.305,.143,.109,cream);
@@ -212,7 +219,7 @@ const machinery=(()=>{
      for(let side of [-1,1])box(tread,0x344051,side*.115,r,0,.26,.076,r*.21).rotation.y=side*.38;
      if(i%4===0)box(tread,cream,s*.33,r*.401,0,.063,.06,.06)
     }
-    bake(hub,false);wheels.push({hub,r})
+    bakeEquipment(hub);wheels.push({hub,r})
    }
   }
   metal(0,2.904,-1.077,1.546,.125,.149,ink);
@@ -231,7 +238,7 @@ const machinery=(()=>{
   tube(body,gold,.638,3.212,-1.078,.094,.126,.164);
   const dash=fleet.cockpit(frame,1.62,-.012,red);
   fleet.tractorTrim(body,wheels,frame,tier);
-  bake(body,false);
+  bakeEquipment(body);
   contact(frame,0,.1,4.5,5.9,.17);
   for(let id of crops){
    const mount=group(root,0,0,-2.22),p=group(mount);
@@ -272,7 +279,7 @@ const machinery=(()=>{
     for(let i=-12;i<=12;i++)box(p,brass,i*.235,.229,-.95,.12,.096,.429);
     for(let s of [-1,1])box(p,berry,2.915*s,.599,-.247,.142,.888,1.411)
    }
-   bake(p,false);contact(mount,0,0,7.92,2.15,.163)
+   bakeEquipment(p);contact(mount,0,0,7.92,2.15,.163)
   }
   const reel=group(implementsById.header,0,.736,-.492);
   rod(reel,ink,[-2.9,0,0],[2.9,0,0],.085,12);
@@ -435,7 +442,7 @@ const machinery=(()=>{
   }
   const map=new T.CanvasTexture(page);
   map.colorSpace=T.SRGBColorSpace;map.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
-  const ground=new T.MeshLambertMaterial({map});
+  const ground=paintMaterial(new T.MeshLambertMaterial({map}),'meadow');
   a.fieldMaterials.push(ground);
   const sheet=shape(a.scene,geo('plane',()=>new T.PlaneGeometry()),ground,20,.002,91,160,252,1);
   sheet.rotation.x=-pi/2
@@ -576,7 +583,6 @@ const machinery=(()=>{
     tube(g,wood,X,1,Z,.19,.39,3,6);
     for(let k=0;k<3;k++)tube(g,snow&&k===2?cream:[0x216956,0x38875c,0x65a544][k],X,h*(k*.72+1),Z,.08,h*(1.2-.19*k),h*1.89,8)
    }
-   if(i%4===0)oval(g,cream,x,15+i%9,z-4,17,3,5,8)
   }
   // The south and side views open onto the other side of the valley.
   // Keep the distant tree line outside the fence and off the game RNG.
@@ -2272,7 +2278,8 @@ const machinery=(()=>{
   if(kit.tractor&&!!a.walkingView!==fadeTractor){
    a.walkingView=fadeTractor;
    model.root.traverse(m=>{
-    if(m.material===solid||m.material===farmstead.scenery)m.material=a.walkingView?farmstead.scenery:solid
+    if(m.material===solid||m.material===enamelPaint||m.material===farmstead.scenery)
+     m.material=a.walkingView?farmstead.scenery:m.userData.enamel?enamelPaint:solid
    })
   }
   const night=clamp((farm.minutes-990)/212,0,1);
@@ -2285,6 +2292,8 @@ const machinery=(()=>{
    surface.contactMap.value=null;
    const visible=hero.root.visible;
    if(a.view.cab)hero.root.visible=false;
+   a.skylight.material.uniforms.clockSky.value=quietMotion.matches?0:clock+a.time;
+   a.skylight.position.copy(lens.position);
    try{valleyWorks.mirrors(a,lens);renderer.render(a.scene,lens)}finally{
     hero.root.visible=visible;surface.contactMap.value=previous
    }
@@ -2323,6 +2332,17 @@ const machinery=(()=>{
    a.previewLights=[direct,hemi]
   },{timeout:950})
  }
+ // One shared sky texture and shader across the valley and Broad Acres.
+ // Its radius fits inside the cab camera. The shorter mirror frustum
+ // sees the same horizon tint as its background.
+ function fieldDome(a,sun){
+  if(!room)light();
+  const dome=sky.clone();
+  dome.scale.setScalar(1.206);a.scene.add(dome);a.skylight=dome;
+  const u=dome.material.uniforms;
+  a.scene.fog.color.copy(u.low.value);a.scene.background.copy(u.low.value);
+  sun.position.copy(sunOffset);
+ }
  function enter(destination='fields'){
   if(area)return;
   closePanel();stopMoving();work=null;messageBox.classList.remove('show');
@@ -2341,6 +2361,7 @@ const machinery=(()=>{
   else sun.color.lerp(new T.Color(0xffae73),Math.sin(night*pi)*.74);
   surface.wetSky.value=rains(farm.day)?1:0;
   sky.add(sun,new T.HemisphereLight(0xfff8ff,0xffe8d8,2-night*.62));
+  fieldDome(a,sun);
   if(night){a.lamp=new T.PointLight(0xffdb89,night*29,10);a.lamp.position.set(p.x,4,p.z);sky.add(a.lamp)}
   if(prepared&&prepared.key===groundKey()){
    prepared.scene.remove(...prepared.previewLights);
@@ -2403,7 +2424,7 @@ const machinery=(()=>{
   acresPlus.clear(a);yards.clear(a);greenroads.unmount(a);halt();closePanel();sound.motor(null);
   scene.add(hero.root);hero.root.position.copy(pos);hero.root.rotation.y=heading;
   hero.animate(.09,clock,0,false,{});
-  if(a.walkingView)model.root.traverse(m=>{if(m.material===farmstead.scenery)m.material=solid});
+  if(a.walkingView)model.root.traverse(m=>{if(m.material===farmstead.scenery)m.material=m.userData.enamel?enamelPaint:solid});
   motor.clear(a);county.clear(a);farmroutes.clear(a);harvest.clear(a,model);fieldwork.clear(a);model?.root.removeFromParent();
   for(let g of a.batched)g.children[0].geometry.dispose();
   for(let tile of a.tiles.values())tile.geometry.dispose();

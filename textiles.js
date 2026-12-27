@@ -9,6 +9,10 @@ const textiles=(()=>{
   {id:'cherry',name:'Cherry pie',price:12,note:'Pairs of ripe cherries on pink cotton.',col:['#ffd0bc','#bd1843','#126443']},
   {id:'bee',name:'Honey flight',price:18,note:'Tiny wings above a golden meadow.',col:['#ecab36','#392332','#f5faf6']},
   {id:'stars',name:'Starry night',price:28,note:'Gold stars in a deep purple sky.',col:['#42296c','#ffdb5e','#bba6ff']},
+  {id:'bunny',name:'Clover bunnies',price:16,season:0,note:'White rabbits hiding among spring clover.',col:['#408974','#fff2d9','#f89c99']},
+  {id:'melon',name:'Melon slices',price:16,season:1,note:'Cool green rind and sweet summer fruit.',col:['#ffe6a3','#ec4558','#147760']},
+  {id:'fox',name:'Maple fox',price:16,season:2,note:'A little fox in the autumn leaves.',col:['#512d4e','#ff8638','#fff0c9']},
+  {id:'snow',name:'Snow crystals',price:16,season:3,note:'Two kinds of ice stars for a winter walk.',col:['#294a88','#f0faff','#75ddf7']},
   {id:'trout',name:'Silver fins',note:'Little silver fish in a blue current.',col:['#155c85','#b9f6ed','#fa9142'],
    hide:[4.72,4.1],place:'Willow Bend',clue:'Follow the garden path east. Look in the grass before the fishing dock.',
    riddle:'I have scales and a tail. I love the river. Who am I?',answers:['A puppy','A trout','A bee'],answer:1},
@@ -32,10 +36,17 @@ const textiles=(()=>{
   {id:'sprig',pal:2,name:'New shoots',note:'Hazel’s first seedlings, stitched in silk.',col:['#244438','#b9de70','#ffd875']},
   {id:'pie',pal:3,name:'Pie day',note:'Rosie’s berry pies with crimped edges.',col:['#933557','#f0a758','#ffdf9f']},
   {id:'gear',pal:4,name:'Clockwork',note:'Gus polished these little copper gears.',col:['#32334a','#ef9762','#fee5a9']},
-  {id:'quilt',pal:5,name:'Valley quilt',note:'A piece of every friend’s design.',col:['#225965','#eb7d5a','#ffd392']}
+  {id:'quilt',pal:5,name:'Valley quilt',note:'A piece of every friend’s design.',col:['#225965','#eb7d5a','#ffd392']},
+  {id:'berry',card:true,name:'Berry basket',note:'Wild strawberries on a bed of cream.',col:['#fff1c4','#d5364d','#127255']},
+  {id:'frog',card:true,name:'Lily leapers',note:'Little green frogs peeping out of the lake.',col:['#213968','#88cc53','#fffbca']},
+  {id:'hummer',card:true,name:'Jewel wings',note:'Tiny hummingbirds in the waterfall mist.',col:['#ccebd1','#006558','#c43755']},
+  {id:'orca',card:true,name:'Orca splash',note:'A pod of orcas off Pearl Pier.',col:['#2395b0','#192640','#f5fff2']},
+  {id:'aurora',card:true,name:'Northern lights',note:'A sky full of stars and ribbons of colour.',col:['#211b56','#57edbc','#e493ff']}
  ];
  const design=id=>designs.find(d=>d.id===id);
- const owned=d=>!!d&&(!d.price&&!d.hide&&d.pal==null||Number.isInteger(farm.patternBook?.[d.id])&&farm.patternBook[d.id]>0);
+ const price=d=>d.season===seasonIndex()?8:d.price;
+ const special=()=>designs.find(d=>d.season===seasonIndex());
+ const owned=d=>!!d&&(!d.price&&!d.hide&&!d.card&&d.pal==null||Number.isInteger(farm.patternBook?.[d.id])&&farm.patternBook[d.id]>0);
  function learn(d){
   if(!farm.patternBook||typeof farm.patternBook!=='object'||Array.isArray(farm.patternBook))farm.patternBook={};
   farm.patternBook[d.id]=farm.day
@@ -56,6 +67,54 @@ const textiles=(()=>{
     }
     dot('#c97923',0,1,petals===7?8:12);dot(light,0,-1,petals===7?7:11);
     if(petals>7)for(let k=0;k<6;k++)dot('#ec9b46',Math.cos(k)*6,Math.sin(k)*6,1.5)
+   }else if(d.id==='bunny'){
+    for(const s of [-1,1]){
+     dot(ink,s*7,-10,5.5,15,s*.17);dot(light,s*7,-12,2.8,10,s*.17)
+    }
+    dot(ink,0,6,16,14);
+    for(const s of [-1,1]){dot('#49293c',s*7,4,2.1,2.8);dot(light,s*10,10,3,2)}
+    dot(light,0,9,2.7,2);dot('#9acb61',20,-14,4);dot('#9acb61',17,-18,4);dot('#9acb61',16,-12,4)
+   }else if(d.id==='melon'){
+    for(const [r,c] of [[22,light],[18,'#f7ffd3'],[15,ink]]){
+     g.fillStyle=c;g.beginPath();g.arc(0,-6,r,0,pi);g.fill()
+    }
+    for(const i of [-1,0,1])dot('#453438',i*8,i===0?4:1,1.4,2.6,-i*.46);
+    dot(light,-4,-14,9,3,.45);dot(light,6,-16,9,3,-.49)
+   }else if(d.id==='fox'){
+    for(const s of [-1,1]){dot(ink,s*13,-10,7,13,s*.42);dot(light,s*13,-11,3,7,s*.42)}
+    dot(ink,0,1,18,16);
+    for(const s of [-1,1]){
+     dot(light,s*10,10,13,8,-s*.49);dot('#432035',s*7,3,2.2,3)
+    }
+    dot('#432035',0,15,4,3)
+   }else if(d.id==='snow'){
+    const ice=g.getTransform().b<0?ink:light;
+    for(let j=0;j<6;j++){
+     g.rotate(pi/3);rect(ice,-1.5,0,3,22);
+     for(const s of [-1,1])dot(ice,s*3.5,13,1.7,6,-s*.78)
+    }
+    dot(ink,0,0,5)
+   }else if(d.id==='berry'){
+    dot(ink,0,1,15,17);dot(ink,0,12,10,11);
+    for(const s of [-1,1]){dot(light,s*8,-14,12,5,-s*.46);dot(base,s*7,1,1.7,2.5)}
+    dot(light,0,-17,4,8);dot(base,0,-5,1.7,2.5);dot(base,0,10,1.7,2.5)
+   }else if(d.id==='frog'){
+    dot(ink,0,5,20,14);
+    for(const s of [-1,1]){
+     dot(ink,s*11,-7,9);dot(light,s*11,-7,6);dot('#182944',s*11,-7,3);
+     dot('#ffab74',s*14,5,3,2)
+    }
+    g.strokeStyle=base;g.lineWidth=2;g.beginPath();g.arc(0,3,7,.27,2.88);g.stroke()
+   }else if(d.id==='hummer'){
+    dot(ink,-7,5,8,17,.84);dot(ink,6,-4,7);
+    dot(light,4,1,6,5);dot('#ffe991',8,-6,1.6);
+    dot(ink,17,-6,11,1.24,-.19);dot('#33ae89',-10,-9,6,17,-.68);
+    dot(light,-16,14,4,11,.99);dot(ink,-16,-1,4,12,-1.14)
+   }else if(d.id==='orca'){
+    dot(ink,4,1,20,10,-.25);dot(ink,-3,-7,4,11,-.33);
+    dot(light,11,-2,5,2.2,-.31);dot(light,1,7,10,2.7,-.32);
+    for(const s of [-1,1])dot(ink,-18,s*6+4,8,3,-s*.81);
+    dot(light,18,-17,2);dot(light,13,-21,2.6)
    }else if(d.id==='paw'){
     dot(ink,0,9,15,11);dot(ink,0,4,10,10);
     for(let i=0;i<4;i++)dot(ink,(i-1.5)*11,-16+Math.abs(i-1.5)*5,5,7,(i-1.5)*.28);
@@ -118,7 +177,15 @@ const textiles=(()=>{
    }
   }
   rect(base,0,0,256,256);
-  if(d.id==='quilt'){
+  if(d.id==='aurora'){
+   for(let j=0;j<4;j++)for(let i=0;i<256;i+=2){
+    const y=14+j*64+16*Math.sin(i*pi/64+j);
+    for(let k=0;k<12;k++){
+     g.globalAlpha=(k+1)/12;rect(j%2?ink:light,i,y+k*2,2,2.2)
+    }
+    g.globalAlpha=1;if(i%40===0)dot('#fff9db',i,y+34,1.66)
+   }
+  }else if(d.id==='quilt'){
    const panels=[base,ink,light,'#fff6d5','#902e4b','#8bbb83'];
    for(let i=0;i<6;i++)for(let j=0;j<6;j++){
     g.save();g.translate(i*48+24,j*48+24);g.rotate((i+2*j)*pi/2);
@@ -174,6 +241,7 @@ const textiles=(()=>{
     if(section==='pack'){x*=-1.6;y=(y-.352)*1.72+.22}
     else if(section==='sleeve'){x+=v.getZ(i)*.54;y+=.326}
     else if(section==='bib'){x*=1.4;y=(y-.26)*1.42+.22}
+    else if(section==='dress'){x*=.88;y=(y-.18)*.902+.22}
     uv.setXY(i,clamp(.5+x*1.08,.09,.91),clamp(.5+y-.22,.09,.91));
     const shade=clamp(Math.max(c.getX(i),c.getY(i),c.getZ(i))/max,.37,1.29);
     c.setXYZ(i,shade,shade,shade)
@@ -192,6 +260,38 @@ const textiles=(()=>{
   dialog(title,'hat','wardrobe fabricBook')
  }
  const reels=new Map();
+ let windowCloth;
+ // A draped sample in the existing shop window. No extra destination or pin.
+ function display(house,trim){
+  const x=1.812,y=1.812,z=2.934,w=1.337,h=1.14;
+  const points=[],faces=[],uv=[],shade=[];
+  for(let j=0;j<=4;j++)for(let i=0;i<=24;i++){
+   const u=i/24,v=j/4,wave=Math.sin(6*pi*u+.46*v);
+   points.push((u-.5)*w,(.5-v)*h+wave*.028*v,.053*wave+.09*v*v);
+   uv.push(.096+u*.808,.881-v*.761);
+   const tone=.91+.124*wave;shade.push(tone,tone,tone);
+   const k=j*25+i;
+   if(i&&j)faces.push(k-26,k-1,k,k-26,k,k-25)
+  }
+  const cloth=geometry(points,faces,shade);
+  cloth.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  const roll=shape(house,cloth,material(special()),x,y,z);
+  for(const s of [-1,1]){
+   const height=y+s*h*.5;
+   rod(trim,timber,[x-.768,height,z+.047],[x+.768,height,z+.047],.047,8);
+   for(const end of [-1,1])oval(trim,0xfabb47,x+end*.778,height,z+.047,.141,.141,.141,7)
+  }
+  windowCloth={model:house,x:house.position.x-z,z:house.position.z+x,h:y,day:farm.day,roll}
+ }
+ function refreshWindow(){
+  if(windowCloth&&windowCloth.day!==farm.day){
+   windowCloth.day=farm.day;windowCloth.roll.material=material(special())
+  }
+ }
+ function counter(){
+  const d=special();
+  option('hat','Hazel’s cloth counter',d.name+' · '+(owned(d)?'Yours':price(d)+' coins this season'),()=>open(1))
+ }
  function build(){
   art.spool='<path fill="#a85632" d="M10 5h12v22H10z"/><path fill="#f9bf63" d="M5 3h22v5H5zM5 24h22v5H5z"/><path fill="#e44757" d="M7 8h18v16H7z"/><path stroke="#ffbc86" stroke-width="2" d="m9 18 14-5m-14 9 14-5"/><path stroke="#673724" d="m20 21 9-18"/>';
   for(const d of designs.filter(d=>d.hide&&!owned(d))){
@@ -216,6 +316,17 @@ const textiles=(()=>{
    p.visible=dist(pos,s)<22;s.model=p;s.design=d;s.placeName='Lost spool · '+d.place;
    reels.set(d.id,s)
   }
+ }
+ function tapWindow(x,y){
+  const cloth=windowCloth;
+  if(cloth&&cloth.model.visible&&camera.position.x<cloth.x&&dist(pos,cloth)<11&&!pinObscured(cloth)){
+   const a=project(cloth.x,cloth.h,cloth.z),b=project(cloth.x,cloth.h+.62,cloth.z);
+   const radius=Math.max(25,Math.abs(a.y-b.y));
+   if(a.visible&&Math.abs(x-a.x)<radius*1.09&&Math.abs(y-a.y)<radius){
+    preview(special(),1);return true
+   }
+  }
+  return false
  }
  function tap(x,y){
   for(const s of reels.values()){
@@ -280,13 +391,17 @@ const textiles=(()=>{
   });
   if(tab===2)return trails();
   if(tab===3)return stitchClub.list();
-  note(tab?'Hazel’s cloth counter · Try a print for free. Buy it once and keep it.':'Pick a print to try it on. Choose Plain cloth to show your own colours again.');
+  note(tab?'Hazel’s cloth counter · Try any print for free. The window print costs 8 coins this season, usually 16.':'Pick a print to try it on. Choose Plain cloth to show your own colours again.');
   const list=wardrobeElement(content,'fabricShelf');
-  for(const d of designs.filter(d=>tab?d.price:owned(d))){
+  const shelf=designs.filter(d=>tab?d.price:owned(d));
+  if(tab)shelf.unshift(...shelf.splice(shelf.indexOf(special()),1));
+  for(const d of shelf){
    const b=wardrobeElement(list,'fabricTile','','button');swatch(b,d);
+   if(tab&&d===special())b.classList.add('seasonPrint');
    const tag=wardrobeElement(b,'');wardrobeElement(tag,'',d.name,'strong');
    const wearing=d.id===equipped();
-   wardrobeElement(tag,'',wearing?'Wearing':owned(d)?'Try on':d.price+' coins','small');
+   const deal=tab&&d===special()?seasons[d.season]+' · ':'';
+   wardrobeElement(tag,'',deal+(wearing?'Wearing':owned(d)?'Try on':price(d)+' coins'),'small');
    b.setAttribute('aria-pressed',wearing);b.onclick=()=>preview(d,tab)
   }
   option('hat','My farmer','Change clothes and colours',dressPanel)
@@ -312,16 +427,18 @@ const textiles=(()=>{
     changeLook();dirty=true;dressPanel(view.turn,d.id==='plain'?'Plain cloth':d.name+' is on!',0,view.close)
    },wearing)
   }else if(d.price){
-   estate.pay('coin','Buy print',d.price,'You have '+farm.coins+' coins. Keep it forever.',()=>{
+   const deal=d.season==null?'':d===special()?'Half price this season! ':'Wait for '+seasons[d.season]+' to pay 8 coins. ';
+   estate.pay('coin','Buy print',price(d),deal+'You have '+farm.coins+' coins. Keep it forever.',()=>{
     learn(d);
     return 'Yours! '+farm.coins+' coins left.'
    },msg=>preview(d,tab,msg,view))
   }
+  if(owned(d))postcards.match(d);
   option('exit','Pattern book','',()=>open(tab))
  }
  function link(view){
   const b=wardrobeElement(view.controls,'lookTurn fabricLink','Patterns','button');b.onclick=()=>open()
  }
- return {link,open,piece,sew,build,riddle,tap,learn,owned,preview,swatch,design,
+ return {link,open,piece,sew,build,riddle,tap,tapWindow,learn,owned,preview,swatch,design,walkTo,display,refreshWindow,counter,
   finds:()=>designs.filter(d=>d.hide&&owned(d)).length}
 })();

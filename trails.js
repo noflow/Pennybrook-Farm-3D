@@ -60,6 +60,56 @@ function isMeadowPath(x,z){
  return Math.abs(x+17.4)<.68||Math.abs(z-1.06)<.82&&x<-30
 }
 let fallsSpray,bees=[];
+// A curved sheet accelerates out over each rock lip. Vertical flow uses
+// the same moving clock as the sky, so reduced motion freezes it too.
+function pourFalls(){
+ const sheet=new T.MeshLambertMaterial({side:T.DoubleSide});
+ sheet.onBeforeCompile=shader=>{
+  shader.uniforms.froth=surface.grain;shader.uniforms.streamClock=sky.material.uniforms.clockSky;
+  shader.vertexShader='varying vec3 dropP;\n'+shader.vertexShader.replace('#include <project_vertex>',
+   'dropP=position;\n#include <project_vertex>');
+  shader.fragmentShader='varying vec3 dropP;uniform sampler2D froth;uniform float streamClock;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+   vec2 flow=vec2(dropP.x,dropP.y+.091*dropP.y*dropP.y);
+   float fast=texture2D(froth,flow*vec2(.69,.094)+vec2(.0,.34*streamClock)).r;
+   float slow=texture2D(froth,flow*vec2(.26,.065)+vec2(.0,.19*streamClock)).r;
+   float ribbon=smoothstep(.39,.626,fast*.59+slow*.41);
+   float whiteWater=1.-smoothstep(.32,1.41,dropP.y+1.56*(fast-.5));
+   vec3 tint=mix(vec3(.034,.311,.398),vec3(.548,.94,.961),ribbon);
+   tint=mix(tint,vec3(.91,1.,.992),whiteWater*.89+.08);
+   outgoingLight*=tint;
+   #include <opaque_fragment>
+  `)
+ };
+ const pts=[],ix=[];
+ for(const [start,w,h] of [[-1.59,1.73,4.68],[.31,1.18,3.89]]){
+  const b=pts.length/3;
+  for(let j=0;j<=12;j++)for(let i=0;i<=18;i++){
+   const f=j/12,u=i/18,x=start+w*u;
+   pts.push(x+.092*Math.sin(x*11+f*4)+.099*(u-.5)*f,
+    h+.136*Math.sin(x*7)-f*f*h+.065,.01+f*1.06+.119*Math.cos(x*19)+.051*Math.sin(f*8+x*5));
+   const k=b+j*19+i;
+   if(i&&j)ix.push(k-20,k-1,k-19,k-1,k,k-19)
+  }
+ }
+ shape(scene,geometry(pts,ix),sheet,-21,0,-36.62);
+ const pool=shape(scene,new T.CircleGeometry(3.06,52),poolMat,-21,.192,-36.14);
+ pool.rotation.x=-pi/2;
+ const mist=new T.InstancedMesh(new T.SphereGeometry(.5,5,4),new T.MeshLambertMaterial({color:0xe2fffc}),24);
+ const sources=[];
+ for(let i=0;i<24;i++)sources.push([between(-1.6,1.6),between(-.25,.55),between(.052,.17)]);
+ mist.position.set(-21,.22,-35.5);mist.frustumCulled=false;scene.add(mist);
+ const matrix=new T.Matrix4();
+ return (near,t)=>{
+  mist.visible=near;if(!near)return;
+  for(const [i,[x,z,w]] of sources.entries()){
+   const h=(t*(1.12+w)+i*.764)%1,size=w*(1.-.73*h);
+   matrix.makeScale(size,size*1.49,size);
+   matrix.setPosition(x*(.81+h*.42),3.48*h*(1-h)*(.68+w*2),z+.78*h);
+   mist.setMatrixAt(i,matrix)
+  }
+  mist.instanceMatrix.needsUpdate=true
+ }
+}
 function wildTrails(){
  trail(loop,1.89,.018);
  trail([[-35,1.06],[-36.3,4.51],[-36,9.7],[-38,15],[-40,16.21]],1.37,.021);
@@ -91,7 +141,7 @@ function wildTrails(){
   gem(falls,0x689853,j*1.066,h*1.04,-1.76,2.65,.81,2.72,1)
  }
  tube(falls,0x93c16e,0,.052,.48,3.28,3.52,.114,32);
- tube(falls,0x43c1d3,0,.144,.48,3.04,3.17,.09,32);
+ tube(falls,0x396b68,0,.144,.48,3.04,3.17,.09,32);
  for(let j=0;j<28;j++){
   const t=j*tau/28,size=between(.38,1.08);
   if(j>1&&j<26)gem(falls,j%2?0xa99e86:0x8a8175,3.16*Math.sin(t),.16,.48+3.16*Math.cos(t),size,.54*size,size,1)
@@ -112,15 +162,15 @@ function wildTrails(){
   tube(shard,j===0?0xff86b6:0xf69bca,0,h*.382,0,.213,.16,h*.764,6);
   tube(shard,0xffccd8,0,h*.88,0,.002,.213,h*.236,6)
  }
- for(let j=0;j<12;j++){
-  const x=(j-5.5)*.243,h=j<7?4.51:3.83;
-  const ribbon=box(falls,[0x9bf0f6,0x49cadd,0xc6feff,0x79ddea][j%4],x,h*.5+.1,.49,.289,h,.281);
-  ribbon.rotation.x=-.165;
-  oval(falls,0xe7fffd,x,.279,1,.91,.43,.72,7)
+ const wetRock=brushSeed(511);
+ for(let j=0;j<28;j++){
+  const side=j%2?1:-1,x=side*(1.51+wetRock()*1.28),y=.31+wetRock()*3.33;
+  gem(falls,j%3?0x506568:0x516c47,x,y,-.11,.75+wetRock()*.78,.48+wetRock(),1.1);
+  if(j%3===0)for(let k=0;k<4;k++)
+   gem(falls,k%2?0x86b953:0x48884c,x+.11*k,y+.098,.39,.145,.38+wetRock()*.42,.142).rotation.z=k*.4-.6
  }
  bake(falls);block(-21,-36.62,8.5,6.96);
- fallsSpray=group(scene,-21,.29,-35.5);
- for(let i=0;i<24;i++)oval(fallsSpray,white,between(-1.6,1.6),0,between(-.25,.55),between(.052,.17),.15,.099,6);
+ fallsSpray=pourFalls();
  const camp=group(scene,-47.2,0,-4.3);camp.rotation.y=pi/2;
  makeOrnament(camp,'tent',0,0,1.96);
  for(const side of [-1,1]){
@@ -170,8 +220,7 @@ function trailMotion(t){
   for(let i=0;i<landmarks.length;i++)if(destination!==landmarks[i].place&&!farm.discoveries.includes(i)&&dist(pos,landmarks[i])<1.45)visitLandmark(i,true)
  }
  const near=dist(pos,landmarks[0])<28;
- fallsSpray.visible=near;
- if(near)fallsSpray.children.forEach((m,i)=>{const h=(t*1.19+i*.764)%1;m.position.y=.94*h*(1-h)*3.6;m.position.z=.84*h+.15*Math.cos(i)});
+ fallsSpray(near,quietMotion.matches?0:t);
  bees.forEach((b,i)=>{
   b.visible=dist(pos,landmarks[2])<22&&farm.minutes<1140;
   if(b.visible)b.position.set(-19+2.95*Math.sin(t*.81+i*1.5),1.66+.34*Math.sin(3*t+i),28.19+.61*Math.cos(t+i*4))

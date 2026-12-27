@@ -139,6 +139,7 @@ const horizon=(()=>{
  }
  const pixelRatio=()=>Math.min(devicePixelRatio,[1,1.5,2][h.quality],Math.sqrt([850000,1650000,2900000][h.quality]/(innerWidth*innerHeight)));
  function quality(){
+  surface.detailLevel.value=h.quality;
   renderer.shadowMap.enabled=h.quality>0;renderer.shadowMap.needsUpdate=true;
   paintMap.anisotropy=Math.min(renderer.capabilities.getMaxAnisotropy(),[1,3,8][h.quality]);paintMap.needsUpdate=true
  }
