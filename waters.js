@@ -64,29 +64,85 @@ const waters=(()=>{
  function irrigation(msg=''){
   head('Water supply','drop',msg);
   option('drop','Water network · '+h.water+' / '+horizon.capacity(),'Storage, river pump, underground pipes & pivots',()=>horizon.water());
+  if(horizon.capacity()||d.drip){
+   const risk=outlook().find(o=>o.miss.length);
+   option('sun','3-day water forecast',risk?'Water runs low · '+dateOf(risk.day):'Preview pumps and field use',()=>waterPlan())
+  }
   if(!d.roof)pay('barn','Fit barn gutters',55,'Collect 35 extra units on rainy mornings',()=>{d.roof=true},irrigation);
   else note('Roof runoff · +35 on rainy days');
   if(h.pump){
    note('Daily pump · Up to 30 units before irrigation. The river runs low during droughts.');
-   const r=row();
-   ['Off','River','Pond'].forEach((name,i)=>btn(r,name,()=>{d.flow=i;saveFarm();irrigation()},d.flow===i,i===2&&d.step<2))
+   const r=row();r.classList.add('wbRow');
+   sources.forEach((name,i)=>btn(r,name,()=>{d.flow=i;saveFarm();irrigation()},d.flow===i,i===2&&d.step<2))
   }
   if(d.step>=2)note('Spring pond · '+d.reservoir+' / '+(d.step>=5?125:100)+' · 20 kept for fish');
   else option('build','Unlock pond supply','Excavate Brookside meadow',()=>works());
   if(!d.drip)pay('apple','Install drip lines',75,'Use 3 units per morning · +2 fruit per row',()=>{d.drip=true},m=>{M.repaint();irrigation(m)},farm.steward.grove?'':'Buy South Orchard first');
   else option('apple',d.dry?'Resume drip':'Pause drip',drip()?'Watered · +2 per row today':'Needs 3 stored units at dawn',()=>{d.dry=!d.dry;saveFarm();irrigation()})
  }
+ // Projection and play use the same pump, orchard and field costs in dawn order.
+ function intake(day,water,pond,flow){
+  const rain=rains(day),dry=estate.drought(day),cap=horizon.capacity();
+  if(d.step>=2)pond=Math.min(d.step>=5?125:100,pond+(rain?55:dry?0:d.step>=5?21:11));
+  if(d.roof&&rain)water=Math.min(cap,water+35);
+  const pumped=h.pump&&flow?Math.max(0,Math.min(30,cap-water,flow===2?pond-20:dry?0:30)):0;
+  water+=pumped;if(flow===2)pond-=pumped;
+  const orchard=!!(d.drip&&!d.dry&&water>=3);
+  if(orchard)water-=3;
+  return {water,pond,pumped,orchard}
+ }
  function supply(){
   if(d.pumped===farm.day)return;d.pumped=farm.day;
-  const rain=rains(farm.day),dry=estate.drought(farm.day);
-  if(d.step>=2)d.reservoir=Math.min(d.step>=5?125:100,d.reservoir+(rain?55:dry?0:d.step>=5?21:11));
-  const cap=horizon.capacity();
-  if(d.roof&&rain)h.water=Math.min(cap,h.water+35);
-  if(h.pump&&d.flow){
-   const n=Math.max(0,Math.min(30,cap-h.water,d.flow===2?d.reservoir-20:dry?0:30));
-   h.water+=n;if(d.flow===2)d.reservoir-=n
+  const day=intake(farm.day,h.water,d.reservoir,d.flow);
+  h.water=day.water;d.reservoir=day.pond;
+  if(day.orchard)d.dripDay=farm.day
+ }
+ function outlook(source=d.flow){
+  let water=h.water,pond=d.reservoir;
+  const fields=M.ownedFields();
+  return [1,2,3].map(i=>{
+   const day=farm.day+i,s=intake(day,water,pond,source),miss=[];
+   water=horizon.collected(day,s.water);pond=s.pond;
+   if(d.drip&&!d.dry&&!s.orchard)miss.push('South Orchard');
+   let used=s.orchard?3:0;
+   for(const f of fields){
+    const cost=horizon.drawFor(f,day);
+    if(cost>water)miss.push(f.name);
+    else{water-=cost;used+=cost}
+   }
+   return {day,water,pond,pumped:s.pumped,used,miss}
+  })
+ }
+ const sources=['Off','River','Pond'];
+ function waterPlan(source=d.flow,back=()=>irrigation(),msg=''){
+  page('Water forecast','drop',back,msg);
+  const days=outlook(source),short=days.filter(o=>o.miss.length);
+  const card=el(content,'wbMeter');
+  el(card,'',h.water+' / '+horizon.capacity()+' stored now','strong');
+  el(card,'',short.length?'Check '+dateOf(short[0].day)+' · '+short[0].miss[0]:'Water covers the next 3 mornings','span');
+  if(h.pump){
+   note('Try a pump source. Active now · '+sources[d.flow]);
+   const buttons=row();buttons.classList.add('wbRow');
+   sources.forEach((s,i)=>btn(buttons,s,()=>waterPlan(i,back),source===i,i===2&&d.step<2));
+   if(source!==d.flow)pay('drop',source?'Use '+sources[source].toLowerCase()+' pump':'Turn pump off',0,'Start tomorrow morning',()=>{
+    d.flow=source;return 'Pump set · '+sources[source]
+   },m=>waterPlan(d.flow,back,m))
   }
-  if(d.drip&&!d.dry&&h.water>=3){h.water-=3;d.dripDay=farm.day}
+  days.forEach(({day,water,pond,used,pumped,miss})=>{
+   const info=el(content,'wbMeter');info.style.marginTop='9px';
+   if(miss.length)info.style.background='#87492c';
+   el(info,'',dateOf(day)+' · '+estate.climate(day),'strong');
+   el(info,'','Pumped '+pumped+' · Used '+used+' · '+water+' left','span');
+   if(source===2)el(info,'','Spring pond · '+pond+' left','span');
+   if(miss.length)el(info,'','Short of water · '+miss.join(', '),'strong')
+  });
+  note('Counts open field pipes and orchard drip lines. Rain waters the fields for free. The pump leaves 20 in the pond for fish.');
+  option('drop','Water network','Fill storage or change field valves',()=>horizon.water())
+ }
+ function checklist(){
+  if(!d.drip&&!Object.keys(h.pipes).length)return;
+  const today=outlook()[0];
+  if(today.miss.length)option('drop','Water needed tomorrow',today.miss[0]+(today.miss.length>1?' and '+(today.miss.length-1)+' more':'')+' · Check pump',()=>waterPlan(d.flow,()=>guidebook.planner()))
  }
  const barns=[['milk','Dairy parlour',165],['egg','Poultry house',100],['wool','Shearing shed',130]];
  const bonus=id=>{
@@ -415,5 +471,5 @@ const waters=(()=>{
   }
   angling.settle()
  }
- return {d,hub,home,growing,greenhouse,handFed,canScatter,scatter,works,stock,feed,irrigation,drip,bonus,visits,dealer,inspect,pond,dawn,supply,jobs,build,barns,serve,fest,present,models,breeds}
+ return {d,hub,home,outlook,waterPlan,checklist,growing,greenhouse,handFed,canScatter,scatter,works,stock,feed,irrigation,drip,bonus,visits,dealer,inspect,pond,dawn,supply,jobs,build,barns,serve,fest,present,models,breeds}
 })();

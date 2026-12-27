@@ -10,6 +10,10 @@ Open **Menu → Farm → Harvest & Waters → Fish farm** after the first two Br
 
 After levelling Brookside, build the aquaponic greenhouse and tap **Greenhouse** to choose carrots, radishes, tomatoes, strawberries or cabbage. The nutrient meter previews tomorrow’s harvest. Spare nutrients carry over and crops go to your bag each morning. Carrots remain the default for existing greenhouses.
 
+## Three-day water forecast
+
+Open **Water supply → 3-day water forecast** after building storage or installing drip lines. Compare the river, spring pond or no pump. Tap **Use river pump**, **Use pond pump** or **Turn pump off** to apply the change. The forecast includes rain, drought, the orchard and open field pipes. **My day** shows a shortcut only when something will run short tomorrow. The forecast assumes your fields and valves stay as they are.
+
 ## Willow Bistro lunches
 
 In **Fish farm → Willow Bistro**, check today’s lunch and tomorrow’s menu. Match the fish and tap the vegetable twice, then tap **Deliver lunch**. You need one regular adult pond fish and two regular crops from the garden, fields or greenhouse. Gold fish and graded crops stay yours. You can leave before delivery without spending ingredients. Lunch earns coins, two delivery reputation points and a new pennant beside the pond for each of the four recipes. A fish-only Bistro sale uses the same daily order. The Market stays open.

@@ -185,10 +185,18 @@ const horizon=(()=>{
   }
   option('sun','Forecast','Protect fields against bad weather',()=>weather(f));back()
  }
+ function collected(day,water){
+  return Math.min(capacity(),water+(rains(day)?(h.barrel?25:0)+(h.pond?40:0)+(h.reservoir?65:0):h.pond&&!estate.drought(day)?8:0))
+ }
+ function drawFor(f,day){
+  const p=h.pipes[f.index];
+  return !p||p.paused||p.day===day||!h.pump||rains(day)?0:cost(f)
+ }
  function irrigate(f,day){
   const p=h.pipes[f.index];if(!p||p.paused||p.day===day||!h.pump)return;
-  if(!rains(day)&&h.water<cost(f))return;
-  if(!rains(day))h.water-=cost(f);
+  const amount=drawFor(f,day);
+  if(h.water<amount)return;
+  h.water-=amount;
   p.day=day;
   for(const i of f.ids){const b=machinery.plantAt(i);if(b&&!ready(b)){b.wet=true;if(b.stress==='Wilt')delete b.stress}}
  }
@@ -223,10 +231,10 @@ const horizon=(()=>{
   industry.night();homelands.night()
  }
  function dawn(){
-  add(5);h.water=Math.min(capacity(),h.water+(rains(farm.day)?(h.barrel?25:0)+(h.pond?40:0)+(h.reservoir?65:0):h.pond&&!estate.drought(farm.day)?8:0));
+  add(5);h.water=collected(farm.day,h.water);
   for(const f of machinery.ownedFields())irrigate(f,farm.day);
   for(let i=0;i<farm.beds.length;i++)if(farm.beds[i])drawBed(i);
   industry.dawn();homelands.dawn();county.dawn()
  }
- return {h,capacity,rank,lock,add,record,guide,link,settingsLink,settings,slots,career,repair,welcome,quality,pixelRatio,leaves,hazard,outlook,shield,flow,water,wind,weather,wet,warning,night,dawn,back,meter,sandbox}
+ return {h,capacity,drawFor,collected,rank,lock,add,record,guide,link,settingsLink,settings,slots,career,repair,welcome,quality,pixelRatio,leaves,hazard,outlook,shield,flow,water,wind,weather,wet,warning,night,dawn,back,meter,sandbox}
 })();
