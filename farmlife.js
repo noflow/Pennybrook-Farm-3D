@@ -108,6 +108,17 @@ const farmlife=(()=>{
    const e=document.createElement('div');e.className='fwStat';e.innerHTML=label+'<b>'+p[k]+'%</b><div><i style="width:'+p[k]+'%;background:'+c+'"></i></div>';stats.append(e)
   }
   note(tip(id)+' · '+progress(ranch.ids()));
+  option('heart','Brush together',p.clean===100&&pal.petted===farm.day?'Play again for fun':'Three strokes · Wash and cuddle for free',()=>{
+   const day=farm.day;
+   grooming.open(id,()=>{
+    if(day!==farm.day||farm.pals[id]!==pal)return;
+    const {bond,petted}=pal,clean=p.clean;
+    if(clean===100&&petted===day)return 'Already sparkling clean!';
+    p.clean=100;ranch.cuddle(id);saveFarm();
+    if(!canSave){p.clean=clean;Object.assign(pal,{bond,petted});return}
+    return '100% clean'+(pal.bond>bond?' · +½ heart':' · Cuddled today')
+   },again)
+  });
   const hay=()=>pay('hay','Give hay by hand',0,'A free helping for '+pal.name,()=>{p.food=100;return pal.name+' munches the last bite!'},again);
   const wash=()=>pay('drop','Brush and wash',0,'Clean this animal',()=>{p.clean=100;return pal.name+' is squeaky clean!'},again);
   const vet=()=>pay('heart','Call the vet',15,'Restore full health now',()=>{p.health=100;return pal.name+' feels better!'},again);

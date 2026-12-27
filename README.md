@@ -54,6 +54,8 @@ Choose a friend to see what they need. **Cuddle** counts as that animal’s dail
 
 Tap an animal in its stall or pasture and choose **Care check**. Follow the hint to hand-feed, wash or treat that friend. Hand-feeding tops up one animal’s fullness. Use **Feed & water** for free hay and water for everyone.
 
+Try **Care check → Brush together** for a close-up of your animal. Tap each numbered circle, slide a finger over it or use the big **Brush** button. Three strokes wash away the foam and count as today’s cuddle. This works for little ones too. Leave early to cancel, or play again for fun. You can only earn the daily half-heart once. Reduced motion keeps the animal still. The quick wash and cuddle buttons remain available.
+
 Open **Feed mixer** from a friend’s checkup to see their matching blend first if they can still earn a bonus. The preview warns you if the recipe will use a Silver or Gold crop. Regular crops work just as well. Tap **Back to recipes** to keep your ingredients.
 
 Tap the green mixer inside Sunny Barn or open **My herd → Care → Feed mixer**. Preview a recipe, pick **Hay** or **Silage**, then tap **Mix & serve**. Only the last tap spends ingredients. The mixer costs 120 coins. Each blend uses one base plus one crop and feeds and waters the herd. Wheat boosts milk, corn boosts eggs, soybeans boost wool and tomatoes boost truffles. Each matching adult with an unfinished chore gets one extra item. The automatic parlour can collect milk right away. Mix once per day.

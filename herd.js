@@ -241,3 +241,151 @@ const herdArt=(()=>{
  }
  return {size,make,animate,preview,stalls,sprite,tapStall}
 })();
+
+// Brush time shares the main renderer and the animal's own rig. Keep one small yard
+// between visits, including the brush and bubbles, instead of rebuilding it every frame.
+const grooming=(()=>{
+ let yard,active;
+ function build(){
+  const {scene}=valleyWorks.world(),cam=new T.OrthographicCamera(-2,2,2,-2,.1,48);
+  const decor=group(scene),brush=group(scene);
+  box(decor,0xa3c961,0,-.12,5,48,.24,24);
+  for(let i=-6;i<=6;i++){
+   const z=-9+(i%2);
+   oval(decor,0x80b77e,3*i,-.54,z,6,1.94,2.8,12);
+   for(let j=-1;j<2;j++)oval(decor,0xfffcef,4*i+.36*j,1.13+.24*Math.sin(i*5)-Math.abs(j)*.09,-10,.87,.38,.66,10)
+  }
+  oval(decor,0xe5bd70,0,.004,0,5,.04,3.79,32);
+  for(let x=-12;x<=12;x+=2){
+   box(decor,0xa76842,x,.69,-2.9,.19,1.4,.2);
+   box(decor,cream,x,1.39,-2.9,.23,.15,.24);
+   for(const y of [.49,1.02])box(decor,0xebbb79,x+1,y,-2.93,2.04,.17,.11);
+   oval(decor,x%4?0x5b9c56:0x7cb357,x,-.12,-5.1,3.4,3.2+.61*Math.cos(x),3);
+   valleyWorks.pine(decor,x+.51,-7,.65+.18*Math.cos(x))
+  }
+  for(const side of [-1,1]){
+   for(let i=0;i<4;i++){
+    const x=side*(2.02+i*.51);
+    box(decor,0xe9aa3d,x,.29,-1.61,.51,.58,.69);
+    for(const z of [-1,1])box(decor,0xffdc7e,x,.3,-1.61+z*.18,.53,.59,.061)
+   }
+   for(let j=0;j<28;j++){
+    const x=side*(1.5+j%5*.17+Math.sin(j)*.21),z=-1.03+Math.floor(j/5)*.63;
+    const y=.14+.06*Math.cos(j);
+    tube(decor,0x488240,x,y/2,z,.022,.031,y,6);
+    oval(decor,[0xff8062,cream,0xfcd145][j%3],x,y,z,.137,.1,.129,7)
+   }
+  }
+  contact(scene,0,0,2.75,1.66,.032);
+  box(brush,0x1d796b,0,0,0,.48,.13,.15);
+  box(brush,0xf19439,0,.1,0,.28,.11,.12);
+  for(let i=-3;i<=3;i++)box(brush,0xffdb7b,i*.063,-.12,0,.052,.16,.13);
+  bake(decor,false);bake(brush,false);
+  const bubbles=Array.from({length:7},(_,i)=>oval(scene,i%2?0xaaf3ff:white,0,0,0,.095,.095,.095,8));
+  const foam=Array.from({length:3},()=>{
+   const g=group(scene);
+   for(const [x,y,s] of [[-.087,0,.115],[.083,0,.11],[0,.067,.17],[.08,.118,.06]])oval(g,y?white:0xaaf3ff,x,y,0,s,s,s,8);
+   return bake(g,false)
+  });
+  cam.position.set(-.13,3.3,10);cam.lookAt(-.13,1.02,0);cam.updateMatrixWorld();
+  return {scene,cam,brush,bubbles,foam}
+ }
+ function open(id,finish,exit){
+  const type=ranch.breed(id),pal=farm.pals[id],family=ranch.kind(id).family;
+  yard??=build();
+  if(active)yard.scene.remove(active.rig.root);
+  const rig=herdArt.make(type,yard.scene,id),{el}=croft;
+  rig.root.rotation.y=-1.09;
+  rig.root.scale.setScalar((rig.bird?1.57:family==='cow'?.98:type==='pig'?1.35:1.1)*(ranch.adult(id)?1:.8));
+  const h=rig.bird?.425:family==='cow'?1.04:type==='pig'?.59:.84,r=rig.bird?.35:type==='goat'?.42:.54;
+  const points=[[.75,.42,.76],[.71,.62,-.76],[1,-.16,.05]].map(([x,y,z])=>rig.root.localToWorld(V(x*r,h+y*r,z*r)));
+  dialog('Brush time',type,'brushing');simpleUI.returnTo(()=>exit());
+  const pad=el(content,'brushPad'),spot=el(pad,'brushSpot','','button');
+  const card=el(content,'brushCard'),text=el(card,'brushText'),name=el(text,'',pal.name,'strong'),hint=el(text,'','Tap the circle or slide over it.');
+  text.setAttribute('role','status');
+  const action=el(card,'brushAct','Brush 1 / 3','button');
+  const a=active={rig,pad,spot,points,t:0,stamp:-2,paint:1,i:0,update:true};
+  const spots=rig.bird?['chest','tail feathers','wing']:['shoulder','back','side'];
+  function mark(){
+   spot.textContent=a.i+1;spot.setAttribute('aria-label','Brush '+pal.name+' · '+spots[a.i]);
+   action.textContent='Brush '+(a.i+1)+' / 3';a.update=true
+  }
+  function stroke(){
+   if(a!==active||!spot.isConnected||!panel.open||play.paused)return;
+   if(a.result)return exit(a.result);
+   a.stamp=a.t;a.update=true;
+   if(a.i===2){
+    a.result=finish();
+    if(!a.result){hint.textContent='Could not save. Free space and try again.';return}
+    spot.hidden=true;action.textContent='Back to care';
+    name.textContent=pal.name+' '+({cow:'nuzzles you!',goat:'wiggles!',sheep:'says baa!',pig:'says oink!',hen:'clucks!',duck:'flaps!'})[family];
+    hint.textContent=a.result;action.focus({preventScroll:true});return
+   }
+   a.i++;mark();
+   hint.textContent=(a.i===1?'Nice work! ':'Almost there! ')+'Brush the '+spots[a.i]+'.'
+  }
+  let drag=null;
+  pad.onpointerdown=e=>{
+   if(!e.isPrimary||e.button!==0||a.result)return;
+   e.preventDefault();pad.setPointerCapture(e.pointerId);
+   drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+   if(e.target===spot)stroke()
+  };
+  pad.onpointermove=e=>{
+   if(!drag||drag.id!==e.pointerId||a.result||Math.hypot(drag.x-e.clientX,drag.y-e.clientY)<14)return;
+   const b=spot.getBoundingClientRect();
+   if(Math.hypot(b.x+b.width/2-e.clientX,b.y+b.height/2-e.clientY)<=b.width*.63){
+    drag.x=e.clientX;drag.y=e.clientY;stroke()
+   }
+  };
+  pad.onlostpointercapture=()=>{drag=null};
+  spot.onclick=e=>{if(!e.detail)stroke()};
+  action.onclick=stroke;mark();action.focus({preventScroll:true})
+ }
+ function tick(dt){
+  const a=active;if(!a)return false;
+  const {cam,scene,brush,bubbles}=yard;
+  if(!panel.open||!a.pad.isConnected){scene.remove(a.rig.root);active=null;dirty=true;return false}
+  const calm=quietMotion.matches;
+  a.t+=dt;a.paint+=dt;
+  if(!a.update&&a.w===innerWidth&&a.h===innerHeight&&a.calm===calm&&(calm||a.paint<1/30))return true;
+  a.paint=0;
+  if(a.update||a.w!==innerWidth||a.h!==innerHeight||a.calm!==calm){
+   a.w=innerWidth;a.h=innerHeight;a.update=false;a.calm=calm;
+   const b=a.pad.getBoundingClientRect(),scale=Math.max(1,Math.min(b.width/3.73,b.height/2.46));
+   const x=b.left+b.width/2,y=b.top+b.height/2;
+   Object.assign(cam,{left:-x/scale,right:(a.w-x)/scale,top:y/scale,bottom:(y-a.h)/scale});
+   cam.updateProjectionMatrix();
+   const p=a.points[a.i].clone().project(cam);
+   a.spot.style.left=((p.x+1)*a.w/2-b.left)+'px';
+   a.spot.style.top=((1-p.y)*a.h/2-b.top)+'px';
+   yard.foam.forEach((g,i)=>{
+    g.visible=!a.result&&i>=a.i;
+    g.position.copy(a.points[i]);g.position.z+=.33;g.position.y+=.04
+   })
+  }
+  const elapsed=a.t-a.stamp,stroke=calm?0:Math.min(1,elapsed/.58),lift=Math.sin(stroke*pi);
+  const t=calm?0:a.t;
+  herdArt.animate(a.rig,t,0,0,.08+.12*lift);
+  a.rig.head.rotation.y=.64+.09*Math.sin(t*1.4)+lift*.21;
+  a.rig.head.rotation.z=.06+.19*lift;
+  a.rig.tail.rotation.z+=Math.sin(t*14)*lift*.49;
+  a.rig.wings.forEach((wing,i)=>wing.rotation.z+=(i?1:-1)*lift*.68);
+  const point=a.points[a.result?2:Math.max(0,a.i-1)];
+  brush.visible=!calm&&elapsed<.58;
+  if(brush.visible){
+   brush.position.copy(point);brush.position.z+=.44;brush.position.y+=.24-.4*stroke;
+   brush.position.x+=.17*Math.sin(stroke*tau);brush.rotation.z=-.23+.31*lift
+  }
+  bubbles.forEach((o,i)=>{
+   const k=(elapsed-i*.036)/.85;
+   o.visible=!calm&&k>=0&&k<1;
+   if(o.visible){
+    o.position.set(point.x+Math.sin(i*2.4)*(.1+k*.56),point.y+k*(.8+i*.096),point.z+.36);
+    o.scale.setScalar((1-k)*(.076+i*.014))
+   }
+  });
+  valleyWorks.draw(scene,cam);return true
+ }
+ return {open,tick}
+})();

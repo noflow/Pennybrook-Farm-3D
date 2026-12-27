@@ -77,3 +77,21 @@
 .careStats .fwStat{padding:9px 3px;margin:0;text-align:center;overflow-wrap:anywhere;font-size:13px}
 .careStats b{display:block;font-size:17px}
 @media(max-width:360px){#panel.careRounds #content{padding:10px}.careStats .fwStat{font-size:12px}}
+
+/* Brush time uses the farm canvas. Only the touch overlay belongs to the dialog. */
+body:has(#panel.brushing[open]) > :not(#view,#panel,dialog){visibility:hidden}
+#panel.brushing{position:fixed;inset:0;margin:0;border:0;border-radius:0;box-shadow:none;max-width:none;max-height:none;width:100%;height:100%;background:transparent;overflow:hidden;touch-action:none}
+#panel.brushing[open]{display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 8px)}
+#panel.brushing::backdrop{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+#panel.brushing .titlebar{position:static;flex:none;align-self:center;width:min(100%,520px);padding:6px 9px;gap:5px;border-radius:30px;border:2px solid #ffe09b;box-shadow:0 3px 0 #5e523d}
+#panel.brushing #title{font-size:clamp(15px,4.9vw,21px);gap:4px;white-space:nowrap}
+#panel.brushing #content{flex:1;padding:0;gap:0;min-height:0;touch-action:none}
+.brushPad{flex:1;position:relative;touch-action:none;min-height:0}
+#panel .brushSpot{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:4px dashed #fff9de;box-shadow:0 0 0 3px #774320,0 4px 8px #492b1e7a;background:#ffdb71eb;font-size:24px;color:#5f340d;width:60px;height:60px;touch-action:none;padding:0}
+#panel .brushCard{display:flex;align-items:center;gap:9px;color:#fffdf1;background:#154d4b;border:2px solid #ffe09b;padding:10px;border-radius:20px;align-self:center;width:min(100%,520px);font-size:15px;box-shadow:0 3px 0 #56412d;line-height:1.25}
+.brushText{min-width:0;flex:1;overflow-wrap:anywhere}
+.brushText strong{display:block;color:#ffe08a;font-size:17px}
+#panel .brushAct{min-width:104px;min-height:54px;height:auto;padding:9px;color:#53301b;background:#ffdf8d;border-color:#ffe7b5;font-size:16px}
+#panel.brushing button:focus-visible{outline:3px solid #fff;box-shadow:0 0 0 7px #0c4743}
+@media(max-height:420px){#panel.brushing[open]{padding-top:calc(env(safe-area-inset-top) + 3px);padding-bottom:calc(env(safe-area-inset-bottom) + 5px)}#panel.brushing .titlebar,#panel .brushCard{padding:4px 8px}#panel .brushSpot{width:48px;height:48px}#panel .brushAct{min-height:46px}}
+@media(max-width:370px){#panel.brushing #title .ico{display:none}#panel .brushAct{padding:6px;font-size:15px}}
