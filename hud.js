@@ -110,37 +110,77 @@ function helpPanel(){
  option('compass','Return to the path','Walk again from the starting spot',()=>{closePanel();if(room)selectRoom(null);warp(farmX,5.65,pi,0);saveFarm()});
  note(canSave?'Your 3D farm saves automatically in this browser.':'Saving is unavailable in this browser session.')
 }
-function dressPanel(turn=0,message=''){
+function wardrobeElement(parent,cls,text='',tag='div'){
+ const e=document.createElement(tag);e.className=cls;e.textContent=text;parent.append(e);return e
+}
+function fittingMirror(view,sample=null){
+ const photo=wardrobeElement(content,'lookPreview');
+ const thumb=wardrobeElement(photo,'portrait','','canvas');thumb.width=408;thumb.height=464;
+ thumb.setAttribute('aria-label','Preview of your farmer');
+ const controls=wardrobeElement(photo,'mirrorTools');
+ const draw=()=>previewLook(thumb,false,-.22-view.turn*pi*.5,sample,view.close);
+ const spin=wardrobeElement(controls,'lookTurn','↻ Turn','button');
+ const zoom=wardrobeElement(controls,'lookTurn','','button');
+ const label=()=>{zoom.textContent=view.close?'Full look':'Closer';zoom.setAttribute('aria-pressed',!!view.close)};
+ spin.onclick=thumb.onclick=()=>{view.turn=(view.turn+1)%4;draw()};
+ zoom.onclick=()=>{view.close=!view.close;label();draw()};
+ label();draw();return {controls,draw}
+}
+function dressPanel(turn=0,message='',tab=0,close=false){
  if(!Number.isInteger(turn))turn=0;
  dismount();
  dialog('My farmer','hat','wardrobe');
- const thumb=document.createElement('canvas');thumb.width=304;thumb.height=348;thumb.className='portrait';
- const photo=document.createElement('div');photo.className='lookPreview';content.append(photo);
- const rotate=()=>{turn=(turn+1)%4;previewLook(thumb,false,-.22-turn*pi*.5)};
- const spin=document.createElement('button');spin.className='lookTurn';spin.type='button';spin.textContent='↻ Turn';spin.onclick=rotate;
- thumb.onclick=rotate;thumb.setAttribute('aria-label','Preview of your farmer');
- photo.append(thumb,spin);
+ const view={turn,close},mirror=fittingMirror(view);
+ const status=wardrobeElement(content,'fittingStatus',message);status.setAttribute('role','status');
+ const tabs=wardrobeElement(content,'wearTabs'),rows=wardrobeElement(content,'outfitRows');
+ const names={
+  shirt:['Poppy','Teal','Violet','Marigold','Rose','Indigo','Sky','Linen','Moss','Blackberry'],
+  denim:['Denim','Pine','Russet','Plum','Slate','Sand'],
+  shoes:['Brown','Midnight','Honey','Berry','Fern'],
+  scarf:['Jade','Chilli','Butter','Ocean','Pink'],
+  skin:['Peach','Honey','Chestnut','Umber'],hair:['Chestnut','Gold','Black','Auburn']
+ };
+ const groups=[
+  [['cut','Clothes',cuts],['cap','Hat',['Straw','Cap','Knit','Trail','Beret']]],
+  [['shirt','Top',clothColors],['denim','Trousers',trouserColors],['scarf','Scarf',neckColors],['shoes','Boots',bootColors]],
+  [['style','Hairstyle',['Short','Braids','Curls']],['hair','Hair',hairColors],['skin','Skin',skins]]
+ ];
+ function show(n){
+  tab=n;rows.replaceChildren();
+  Array.from(tabs.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===tab));
+  for(const [prop,title,colors] of groups[n]){
+   const el=wardrobeElement(rows,'swatches');el.setAttribute('role','group');el.setAttribute('aria-label',title);
+   wardrobeElement(el,'',title,'b');
+   colors.forEach((c,i)=>{
+    const color=typeof c==='number',name=color?names[prop][i]:c;
+    const b=wardrobeElement(el,color?'colorChip':'cutChip',color?'':name,'button');
+    if(color)b.style.background='#'+c.toString(16).padStart(6,'0');
+    b.setAttribute('aria-label',color?title+' · '+name:name);b.title=name;
+    b.setAttribute('aria-pressed',(farm.look[prop]??0)===i);
+    b.onclick=()=>{
+     if(!b.isConnected||i===(farm.look[prop]??0))return;
+     const old=farm.look[prop];
+     farm.look[prop]=i;saveFarm();
+     if(!canSave){
+      if(old==null)delete farm.look[prop];else farm.look[prop]=old;
+      status.textContent='No change made. Free device storage to save.';return
+     }
+     el.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed',false);
+     b.setAttribute('aria-pressed',true);changeLook();mirror.draw();dirty=true;
+     status.textContent=title+' · '+name
+    }
+   })
+  }
+ }
+ ;['Outfit','Colours','Hair & skin'].forEach((title,n)=>{
+  const b=wardrobeElement(tabs,'',title,'button');b.onclick=()=>{status.textContent='';show(n)}
+ });
+ show(tab);
  if(Object.values(farm.waters?.hostRibbons||{}).some(Boolean)){
-  const badge=document.createElement('div');badge.className='hatAwards';content.append(badge);
-  const label=document.createElement('div');label.setAttribute('role','status');label.textContent=message||'Tap a prize ribbon to wear on your hat.';badge.append(label);
-  waters.ribbons(msg=>dressPanel(turn,msg),badge)
+  const badge=wardrobeElement(content,'hatAwards');
+  wardrobeElement(badge,'','Tap a prize ribbon to wear on your hat.');
+  waters.ribbons(msg=>dressPanel(view.turn,msg,tab,view.close),badge)
  }
- const rows=document.createElement('div');rows.className='outfitRows';content.append(rows);
- for(let [prop,title,colors] of [['skin','Skin',skins],['hair','Hair',hairColors],['shirt','Shirt',clothColors],['denim','Overalls',[0x235980,0x386351,0xa95335,0x473a64]],['cap','Hat',['Straw','Cap','Knit']],['style','Style',['Short','Braids','Curls']]]){
-  let el=document.createElement('div');el.className='swatches';el.innerHTML='<b>'+title+'</b>';rows.append(el);
-  colors.forEach((c,i)=>{
-   let b=document.createElement('button');el.append(b);
-   if(typeof c==='number')b.style.background='#'+c.toString(16).padStart(6,'0');else b.innerText=c;
-   b.setAttribute('aria-label',typeof c==='string'?c:title+' '+(i+1));b.setAttribute('aria-pressed',farm.look[prop]===i);
-   b.onclick=()=>{
-    const scroll=panel.scrollTop;
-    farm.look[prop]=i;changeLook();saveFarm();dressPanel(turn);
-    const target=content.querySelectorAll('.swatches button')[Array.from(rows.querySelectorAll('button')).indexOf(b)];
-    target?.focus({preventScroll:true});panel.scrollTop=scroll
-   }
-  })
- }
- previewLook(thumb,false,-.22-turn*pi*.5);
  option('sprout','Back to the farm','',closePanel)
 }
 function formatTime(){

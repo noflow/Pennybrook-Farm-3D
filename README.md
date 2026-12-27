@@ -180,7 +180,7 @@ Open **Menu → Farm → County guide**. The guide also lives in the farm office
 
 ![The farmer with Pip, Hazel, Finn, Rosie, Gus and Biscuit in a posed render on the farm](pennybrook-neighbours.webp)
 
-Tap **Menu → Outfit**. Choose Short, Braids or Curls, then tap **Turn** to see the outfit from every side. Your appearance saves with your farm.
+Tap **Menu → Outfit** or your portrait. Start with overalls, a hooded raincoat, a quilt vest, a garden smock or a ribbed sweater. All five are free. Pair them with a straw hat, cap, knit hat, trail hat or beret. Prize ribbons still fit. Tap **Colours** for separate top, trouser, scarf and boot colours, or **Hair & skin** for your hairstyle and complexion. **Turn** shows the back and sides, and **Closer** zooms in on the stitching. Choices save with your farm. Changing your boots here only changes their colour.
 
 The farmer, neighbours and seasonal workers share an articulated 3D model with individually coloured eyes, shaped cheeks, layered hair and stitched work clothes. Biscuit’s ears move as he runs. Grass along the trails bends in the breeze, branches catch the light and the unpurchased fields change colour with the seasons. New detail uses a separate random sequence to keep existing woodland locations intact.
 

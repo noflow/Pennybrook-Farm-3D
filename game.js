@@ -19,24 +19,46 @@ function saveFarm(){
  catch(e){if(canSave)tell('Saving unavailable on this device');canSave=false}
  updateQuestBadge();saveIn=4
 }
+function retireFarmer(model){
+ model.removeFromParent();
+ // Only the baked meshes belong to this outfit. Tools share cached primitives.
+ model.traverse(o=>{if(o.isMesh&&o.material===figurePaint)o.geometry.dispose()})
+}
 function changeLook(){
- scene.remove(hero.root);hero.root.traverse(o=>{if(o.isMesh)o.geometry.dispose()});
+ retireFarmer(hero.root);
  hero=farmer(farm.look);hero.root.position.copy(pos);hero.root.rotation.y=heading;previewLook($('#face'),true)
 }
-function previewLook(thumb,badge=false,angle=-.22){
- const model=hero.root,oldPosition=model.position.clone(),oldTurn=model.rotation.y;
- hero.animate(.3,1.56,0,false,{portrait:true});
+let mirrorBackdrop;
+function fittingLight(){
+ if(mirrorBackdrop)return mirrorBackdrop;
+ const bg=document.createElement('canvas');bg.width=bg.height=256;
+ const ctx=bg.getContext('2d'),light=ctx.createRadialGradient(89,81,0,120,110,180);
+ light.addColorStop(0,'#fff4c7');light.addColorStop(.65,'#b9d9c4');light.addColorStop(1,'#6dac9f');
+ ctx.fillStyle=light;ctx.fillRect(0,0,256,256);
+ ctx.save();ctx.translate(130,238);ctx.scale(1,.15);
+ const shade=ctx.createRadialGradient(0,0,0,0,0,76);
+ shade.addColorStop(0,'#1c4134ac');shade.addColorStop(1,'#18584a00');
+ ctx.fillStyle=shade;ctx.fillRect(-80,-80,160,160);ctx.restore();
+ mirrorBackdrop=new T.CanvasTexture(bg);mirrorBackdrop.colorSpace=T.SRGBColorSpace;
+ return mirrorBackdrop
+}
+function previewLook(thumb,badge=false,angle=-.22,sample=null,close=false){
+ const subject=sample?farmer(sample):hero,model=subject.root,oldPosition=model.position.clone(),oldTurn=model.rotation.y,visible=model.visible;
+ subject.animate(.3,1.56,0,false,{portrait:true});model.visible=true;
  const photo=new T.Scene(),lens=new T.PerspectiveCamera(34,thumb.width/thumb.height,.05,10);
- photo.background=new T.Color(badge?0x52bfa9:0xabe3ce);
- const key=new T.DirectionalLight(0xfff1cf,2.25);key.position.set(-3,5,4);
- photo.add(new T.HemisphereLight(0xffffff,0xffdca5,2),key,model);
- lens.position.set(0,badge?1.818:1.68,badge?1.985:4.24);lens.lookAt(0,badge?1.627:1.134,0);
+ photo.background=badge?new T.Color(0x52bfa9):fittingLight();
+ const key=new T.DirectionalLight(0xfff1d9,2.15);key.position.set(-3,5,4);
+ const rim=new T.DirectionalLight(0xffe7ad,1.72);rim.position.set(4,2,-3);
+ photo.add(new T.HemisphereLight(0xeefaff,0xffd6b2,1.78),key,rim,model);
+ lens.position.set(0,badge?1.818:close?1.38:1.59,badge?1.985:close?2.38:4.24);lens.lookAt(0,badge?1.627:close?1.04:1.134,0);
  model.position.set(0,0,0);model.rotation.y=angle;
  const w=canvas.width,h=canvas.height,s=Math.min(w/thumb.width,h/thumb.height);
  renderer.setViewport(0,0,s*thumb.width/renderer.getPixelRatio(),s*thumb.height/renderer.getPixelRatio());
  renderer.render(photo,lens);thumb.getContext('2d').drawImage(canvas,0,h-s*thumb.height,s*thumb.width,s*thumb.height,0,0,thumb.width,thumb.height);
  renderer.setViewport(0,0,innerWidth,innerHeight);
- scene.add(model);model.position.copy(oldPosition);model.rotation.y=oldTurn;renderer.render(scene,camera)
+ if(sample)retireFarmer(model);
+ else{scene.add(model);model.position.copy(oldPosition);model.rotation.y=oldTurn;model.visible=visible}
+ renderer.render(scene,camera)
 }
 let lift=0,rise=0,grounded=null,followRoute=false;
 function jump(){

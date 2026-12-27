@@ -1,6 +1,63 @@
 'use strict';
 const skins=[0xffc68d,0xe7995f,0xa75c37,0x714532],hairColors=[0x5b3327,0xef9f36,0x2b2121,0x9a4727];
-const clothColors=[0xf35838,0x14947f,0x7961c6,0xf3a224,0xd34870];
+const clothColors=[0xf35838,0x14947f,0x7961c6,0xf3a224,0xd34870,0x264e85,0x5098b7,0xfceac5,0x7c933d,0x4e4157];
+const trouserColors=[0x235980,0x386351,0xa95335,0x473a64,0x49424a,0xa3845b];
+const bootColors=[0x753e2e,0x273b43,0xc57b28,0x944054,0x336051];
+const neckColors=[0x1c8d86,0xb8313b,0xfde297,0x303a70,0xf4afca];
+const cuts=['Overalls','Raincoat','Quilt vest','Smock','Sweater'];
+const clothTone=(c,t)=>new T.Color(c).multiplyScalar(t).getHex();
+// Sewn around the torso joint, with a little extra room above the moving legs.
+function sewCoat(p,cut,dye,trim,brass){
+ const coat=cut===1,quilt=cut===2,smock=cut===3;
+ const shade=clothTone(dye,.58),bright=clothTone(dye,1.24);
+ const y=coat?-.123:smock?-.174:quilt?.041:-.012,w=smock?.358:coat?.323:.285;
+ const cloth=[[y,.23,.16,0,shade],[y+.008,w,.219,.004,shade],[y+.021,w,.221,.004,bright],
+  [y+.032,w-.003,.219,.004,dye]];
+ if(quilt){
+  for(let n=0;n<4;n++){
+   const h=.078+n*.112,r=n===0?.278:n===1?.27:.282;
+   cloth.push([h,r-.014,.21,0,shade],[h+.026,r+.007,.229,0,dye],[h+.076,r+.008,.234,0,bright],[h+.107,r-.011,.212,0,dye])
+  }
+ }else{
+  cloth.push([.074,.279,.21,.004,dye],[.156,.253,.198,.004,clothTone(dye,.84)],
+   [.245,.257,.202,.006,dye],[.437,.276,.203,.006,dye])
+ }
+ cloth.push([.534,.274,.181,0,dye],[.597,.167,.137,0,bright],[.61,.085,.087,0,shade]);
+ tailoring(p,cloth,32,(v,c,a)=>{
+  const fold=Math.cos(9*a+v.y*2)+.47*Math.sin(15*a-v.y*3);
+  v.z+=fold*.005;v.x+=fold*.004;c.multiplyScalar(.97+.067*fold)
+ });
+ if(coat||quilt){
+  // A storm flap on the raincoat and a brass centre zip on the vest.
+  softBox(p,shade,0,(y+.5)/2,.213,coat?.064:.036,.5-y,quilt?.069:.035,.012);
+  if(coat){
+   for(let j=0;j<4;j++)oval(p,brass,0,.395-.139*j,.237,.036,.036,.019,8);
+   oval(p,shade,0,.519,-.119,.632,.231,.376,16);
+   oval(p,dye,0,.544,-.108,.634,.216,.378,16)
+  }else{
+   box(p,0xefc98b,0,.277,.25,.013,.414,.012);
+   softBox(p,brass,0,.394,.266,.038,.064,.013,.006)
+  }
+  for(const s of [-1,1]){
+   const flap=group(p,s*.147,coat?.081:.184,coat?.182:.202);
+   flap.rotation.y=s*.38;flap.rotation.z=s*.24;
+   softBox(flap,shade,0,0,0,.139,coat?.13:.045,.041,.015);
+   softBox(flap,bright,0,coat?.052:.013,.016,.143,.034,.026,.009);
+   if(coat)oval(flap,brass,0,.037,.033,.025,.026,.013,7)
+  }
+ }else if(smock){
+  tailoring(p,[[.18,.265,.207,.005,shade],[.19,.269,.21,.005,trim],[.238,.272,.212,.005,trim]],24);
+  for(const s of [-1,1]){
+   const pocket=group(p,s*.159,.034,.185);pocket.rotation.y=s*.41;
+   softBox(pocket,bright,0,0,0,.157,.146,.049,.018);
+   box(pocket,trim,0,.056,.022,.154,.022,.019)
+  }
+ }else{
+  tailoring(p,[[-.028,.27,.199,0,shade],[-.022,.285,.226,0,trim],[.048,.287,.224,0,trim],
+   [.06,.276,.214,0,shade]],48,(v,c,a)=>c.multiplyScalar(.84+.16*Math.cos(24*a)));
+  for(const s of [-1,1])threadLine(p,trim,[[s*.232,.451,.116],[s*.142,.4,.192],[0,.372,.222]],.012)
+ }
+}
 // Curved profiles for faces, cloth and the hat. Bake each moving part once,
 // with the highlights, seams and contact shadows in its vertex colours.
 function tailoring(parent,rows,segments=24,tint=null){
@@ -59,11 +116,13 @@ function farmer(look){
  const root=group(scene),body=group(root,0,.675,0),chest=group(body),head=group(body,0,.941,.014);
  const skin=skins[look.skin],hair=hairColors[look.hair],shirt=clothColors[look.shirt],npc=!!look.npc;
  const name=look.name,workshop=name==='Gus',shop=name==='Rosie'||name==='Hazel'||workshop;
- const jeans=npc?[0x655179,0x245a64,0x644238,0x425481,0x534457][look.shirt]:[0x235980,0x386351,0xa95335,0x473a64][look.denim||0];
- const boot=0x753e2e,leather=0xa6582f,brass=0xf6b74c,stitch=0xffdda0;
- const tone=(c,t)=>new T.Color(c).multiplyScalar(t).getHex();
+ const jeans=npc?[0x655179,0x245a64,0x644238,0x425481,0x534457][look.shirt]:trouserColors[look.denim]??trouserColors[0];
+ const cut=!npc&&Number.isInteger(look.cut)&&cuts[look.cut]?look.cut:0;
+ const longSleeve=cut===1||cut===4;
+ const boot=!npc&&bootColors[look.shoes]||bootColors[0],leather=boot===bootColors[0]?0xa6582f:clothTone(boot,1.48),brass=0xf6b74c,stitch=0xffdda0;
+ const tone=clothTone;
  const darkHair=tone(hair,.56),glint=tone(hair,1.39),fold=tone(jeans,.66);
- const scarf=npc?look.hat:0x1c8d86;
+ const scarf=npc?look.hat:neckColors[look.scarf]??neckColors[0];
  const bib=shop?workshop?0x915134:0xffe4b8:jeans;
  const hem=tone(bib,.65);
  const salt=(look.shirt*3+look.hair*7+look.skin*5)*.23;
@@ -76,6 +135,8 @@ function farmer(look){
  ]);
  tube(chest,tone(skin,.78),0,.638,.012,.117,.125,.18,14);
  const over=group(chest);
+ if(cut)sewCoat(chest,cut,shirt,scarf,brass);
+ else{
  softBox(over,bib,0,.261,.172,shop?.43:.364,.323,.074,.03);
  if(shop)softBox(over,bib,0,.074,.157,.47,.29,.104,.04);
  for(const s of [-1,1]){
@@ -93,6 +154,7 @@ function farmer(look){
  box(over,shop?tone(shirt,.68):fold,0,.298,.239,.207,.013,.012);
  for(let j=-3;j<4;j++)box(over,stitch,j*.027,.21,.239,.014,.006,.004);
  gem(over,brass,0,.263,.241,.038,.04,.012);
+ }
  for(const s of [-1,1])softBox(chest,cream,.085*s,.531,.164,.138,.098,.055,.016,.49*s);
  oval(chest,scarf,0,.587,.014,.411,.097,.332,14);
  oval(chest,tone(scarf,1.22),-.035,.54,.184,.107,.089,.079,9);
@@ -112,9 +174,9 @@ function farmer(look){
   softBox(chest,brass,0,.276,-.427,.087,.093,.031,.012);
   softBox(chest,0x94512d,0,.28,-.445,.058,.054,.011,.006);
   box(chest,stitch,0,.302,-.451,.011,.043,.009);
-  rod(chest,0x358f89,[-.267,.489,-.266],[.267,.489,-.266],.076,14);
+  rod(chest,scarf,[-.267,.489,-.266],[.267,.489,-.266],.076,14);
   for(let s of [-1,1]){
-   rod(chest,0x6fc6b4,[s*.245,.489,-.266],[s*.269,.489,-.266],.077,12);
+   rod(chest,tone(scarf,1.6),[s*.245,.489,-.266],[s*.269,.489,-.266],.077,12);
    rod(chest,boot,[s*.115,.489,-.266],[s*.157,.489,-.266],.081,14);
    oval(chest,brass,s*.135,.489,-.344,.027,.033,.015,6)
   }
@@ -241,11 +303,27 @@ function farmer(look){
   oval(hat,tone(shirt,.75),0,.003,-.052,1.03,.233,1.124,20);
   for(let i=0;i<14;i++)oval(hat,shirt,.493*Math.sin(i*.449),.011,-.052+.535*Math.cos(i*.449),.048,.161,.046);
   oval(hat,cream,0,.498,-.079,.239,.242,.243)
+ }else if(look.cap===3){
+  // Oilskin trail hat, pinched crown and rolled sides.
+  const hide=0x975c39;
+  tailoring(hat,[[-.032,.41,.42,0,0x512b26],[-.04,.656,.626,0,0x804427],
+   [-.02,.663,.633,0,0xb87b44],[.004,.649,.612,0,hide],[.015,.46,.45,0,hide],
+   [.031,.476,.47,0,0x402727],[.127,.456,.451,0,scarf],[.146,.451,.448,0,0x613327],
+   [.224,.421,.42,0,hide],[.377,.331,.364,0,0xc38654],[.319,.171,.214,0,hide],[.305,.001,.001,0,hide]
+  ],40,(v,c,a)=>{v.y+=Math.max(0,Math.abs(v.x)-.48)**2*3.85;if(v.y>.19)v.y-=.047*Math.cos(2*a)});
+  for(let j=-2;j<=2;j++)gem(hat,brass,.46*Math.sin(j*.39),.08,.464*Math.cos(j*.39),.044,.061,.032)
+ }else if(look.cap===4){
+  const wool=group(hat,0,.035,-.054);wool.rotation.z=.146;
+  tailoring(wool,[[-.102,.392,.399,0,tone(shirt,.51)],[-.091,.482,.503,0,scarf],
+   [-.023,.494,.512,0,scarf],[.002,.553,.56,0,tone(shirt,.73)],[.09,.582,.564,0,shirt],
+   [.192,.52,.501,0,shirt],[.287,.33,.319,0,tone(shirt,1.14)],[.316,.001,.001,0,shirt]
+  ],36,(v,c,a)=>{v.x-=.07*Math.max(v.y*4,0);c.multiplyScalar(.96+.05*Math.cos(8*a))});
+  tube(wool,scarf,-.073,.337,0,.036,.021,.074,9)
  }else strawHat(hat,shirt);
  // A tiny rosette is baked into the player's hat. Guests have their own headwear.
  const sash=look.hostRibbon;
  if(!npc&&Number.isInteger(sash)&&sash>=0&&sash<4&&farm.waters?.hostRibbons?.[sash]){
-  const color=[0xd73f74,0x18866c,0xd05c1a,0x346cd4][sash],badge=group(hat,.266,look.cap===1?.115:.191,look.cap===2?.431:.395);
+  const color=[0xd73f74,0x18866c,0xd05c1a,0x346cd4][sash],badge=group(hat,.266,look.cap===1?.115:.191,look.cap===4?.46:look.cap===2?.431:.395);
   badge.rotation.y=.57;badge.rotation.x=-.22;
   for(const s of [-1,1])box(badge,color,s*.068,-.106,.012,.072,.169,.03,s*.4);
   for(let j=0;j<10;j++){
@@ -278,13 +356,17 @@ function farmer(look){
   bake(foot,false,figurePaint);
   oval(a,shirt,s*.023,-.091,0,.237,.319,.255,14);
   rod(a,tone(shirt,.78),[s*.043,-.152,0],[s*.048,-.208,0],.112,12,.1);
-  rod(a,cream,[s*.045,-.186,0],[s*.048,-.239,0],.111,12,.105);
+  rod(a,longSleeve?shirt:cream,[s*.045,-.186,0],[s*.048,-.239,0],.111,12,.105);
   bake(a,false,figurePaint);
   const elbow=group(a,s*.047,-.228,0);
   rod(elbow,skin,[0,.011,0],[s*.039,-.193,.024],.082,12,.063);
   oval(elbow,skin,s*.043,-.246,.042,.159,.204,.177,12);
   oval(elbow,skin,-s*.006,-.226,.107,.089,.112,.081);
-  if(s===-1){
+  if(longSleeve){
+   rod(elbow,shirt,[0,.025,0],[s*.043,-.181,.022],.111,14,.084);
+   rod(elbow,scarf,[s*.033,-.124,.018],[s*.043,-.187,.024],.094,14,.085);
+   rod(elbow,stitch,[s*.037,-.147,.021],[s*.04,-.155,.022],.093,14,.092)
+  }else if(s===-1){
    rod(elbow,boot,[s*.03,-.14,.016],[s*.039,-.184,.021],.077,9,.075);
    oval(elbow,brass,s*.108,-.157,.027,.027,.069,.068)
   }
