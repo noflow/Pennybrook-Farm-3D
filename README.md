@@ -26,7 +26,9 @@ Open **Menu → Farm → Harvest & Waters** and choose **Blossom days**, **Berry
 
 Follow the gold markers, tap **Go here** or use **Auto**. Finish all three stops for the usual crop gift. Tap **Guide guests** on the grounds or **Guide visitors** in the gate book. Match each visitor’s clue to a stop. Mistakes are free and you can finish later that game day. Help all three to earn the season’s ribbon and 10 XP the first time. All four ribbons stay in the gate book across years.
 
-After the tour, choose **Ride again** for a summer farm tour, autumn hayride or winter sleigh ride with a guest. Extra rides do not repeat the tour reward.
+You can also choose **Walk with Gus**, **Walk with Bea** or **Walk with Finn** when that guest asks for help. The guest with the yellow ring follows you. Walk to the gold marker and tap **Show stop**, tap **Go here** or use **Auto**. You can mix walks and clue answers. Each guest counts once. If you leave a walk early, return to the guide book to try again that day.
+
+After the tour, choose **Ride again** and invite a guest for a summer farm tour, autumn hayride or winter sleigh ride. Look for people you helped near their stops. Extra rides do not repeat the tour reward.
 
 ## Sunny Barn breakfast
 

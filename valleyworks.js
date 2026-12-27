@@ -298,13 +298,32 @@ const valleyWorks=(()=>{
      oval(g,n===0?[0xff5571,0xffc42f,0xfff4ce][k%3]:n===1?0xe74332:0xf58523,X,.62,Z+r()*.18,n===2?.74:.38)
     }
    }else if(i===1||i===2&&n===2){
-    const ride=v.ride=group(v.scene,x,0,-5);
-    box(ride,n===3?0xb23a33:0xce8540,0,.68,0,3.46,.71,2.12);
+    const ride=v.ride=group(v.scene,x,0,-5),sled=n===3;
+    const paint=sled?0xb23a33:n===2?0x9c4928:0x167561;
+    v.rollers=[];
+    box(ride,paint,0,.68,0,3.46,.71,2.12);
     for(const s of [-1,1]){
-     box(ride,0x9d4334,0,1.28,s,3.58,.75,.15);
-     if(n===3)box(ride,0x3d4f5d,0,.14,s,4.94,.18,.11);
-     else for(const t of [-1,1])tube(ride,0x344451,t*1.19,.51,s,.47,.47,.31).rotation.x=pi/2;
-     box(ride,n===3?0x9d4334:0xf6c752,s*1.41,1.33,0,.58,.68,1.58)
+     box(ride,paint,0,1.24,s,3.58,.61,.15);
+     box(ride,0xffde82,0,1.566,s,3.66,.088,.186);
+     for(let j=-2;j<=2;j++)gem(ride,j%2?0xffd049:0xfff3cb,j*.6,1.275,s*1.096,.244,.287,.065);
+     if(sled){
+      box(ride,0x3d4f5d,0,.10,s,4.23,.18,.11);
+      box(ride,0x3d4f5d,2.28,.31,s,.68,.18,.11,.79);
+      for(const u of [-1,1])box(ride,0xf2bd46,u*1.34,.25,s,.17,.31,.12);
+      oval(ride,0xffce55,2.51,.6,s,.26)
+     }
+     box(ride,n===2?0xf6c752:paint,s*1.54,1.29,0,.31,.54,1.82);
+     box(ride,0x69422f,s*.58,1.19,0,.41,.32,1.76);
+     box(ride,sled?0x22795d:0xf5bb4f,s*.58,1.34,0,.48,.14,1.78)
+    }
+    bake(ride,false);
+    if(!sled)for(const s of [-1,1])for(const t of [-1,1]){
+     const wheel=group(ride,t*1.19,.49,s*1.08);
+     tube(wheel,0x344451,0,0,0,.47,.47,.29,16).rotation.x=pi/2;
+     tube(wheel,0x88411d,0,0,s*.15,.345,.345,.039,12).rotation.x=pi/2;
+     for(let j=0;j<3;j++)box(wheel,0xffda78,0,0,s*.183,.636,.062,.038,j*pi/3);
+     oval(wheel,0xf5a934,0,0,s*.22,.215,.215,.12);
+     v.rollers.push(bake(wheel,false))
     }
    }else{
     box(g,0xa45e39,x,.6,-5,4,1.2,1.8);
@@ -317,7 +336,15 @@ const valleyWorks=(()=>{
   }
   const count=w.visitorLimit();
   for(let i=0;i<count;i++){
-   const p=person(i);v.scene.add(p.root);v.people.push(p)
+   const p=person(i);v.scene.add(p.root);v.people.push(p);
+   if(i<(d.guided||0))p.stopX=stops[w.request(i).stop][0];
+   else delete p.stopX
+  }
+  if(v.escort){
+   const p=v.people[v.escort.step].root;
+   p.position.set(1.34,0,9.5);p.rotation.y=pi;
+   v.friendRing=ring(v.scene,0xffdc50,0,.035,0,.72,.055);
+   v.friendRing.rotation.x=pi/2
   }
  }
  function yard(){
@@ -366,10 +393,11 @@ const valleyWorks=(()=>{
   if(v)return;
   stopMoving();closePanel();document.body.classList.add('wyActive');hud.hidden=false;
   const job=k==='land'&&w.jobs[d.step],run=k==='feed'&&d.feed&&d.served!==farm.day&&estate.d.served!==farm.day;
-  const points=job?job[2]:k==='feed'?stops.filter((_,i)=>d['unit'+w.barns[i][0]]).flatMap(([x],j)=>j%2?[[x,-9],[x,.3]]:[[x,.3],[x,-9]]):
+  const escort=k==='fest'&&i.escort;
+  const points=escort?[stops[escort.stop]]:job?job[2]:k==='feed'?stops.filter((_,i)=>d['unit'+w.barns[i][0]]).flatMap(([x],j)=>j%2?[[x,-9],[x,.3]]:[[x,.3],[x,-9]]):
     k==='pond'?[]:k==='test'?[[-9,6],[-9,-6],[9,-6],[9,6]]:k==='land'?[[-7,-.4],[0,-3],[9,-1]]:stops;
   v={...world(k==='fest'&&seasonIndex()===3),k,i,job,run,points,keys:{},joy:V(),t:0,people:[],swim:[],bubbles:[],
-   index:job?d.parts:run?d.run||0:k==='fest'?d.seen:0};
+   escort,index:escort?0:job?d.parts:run?d.run||0:k==='fest'?d.seen:0};
   const a=v;a.g=group(a.scene);a.actor=group(a.scene,0,0,9);
   if(k==='pond')a.actor.position.set(-8,0,2);
   if(run&&a.index===0)a.actor.position.x=points[0][0];
@@ -396,16 +424,19 @@ const valleyWorks=(()=>{
    for(const side of [-1,1])box(arrow,0xffe892,side*.125,.31,0,.13,.044,.39).rotation.y=-side*.77
   }
   yard();
-  if(k==='fest'&&i==='replay'&&a.ride&&d.seen===3)a.rideTime=rideLength;
+  if(k==='fest'&&a.ride&&d.seen===3&&i.passenger!=null)a.rideTime=rideLength;
   tick(.01)
  }
  function finish(fn){
   if(!v)return;
-  v.g.children[0]?.geometry.dispose();v.scene.clear();v=null;hud.hidden=true;document.body.classList.remove('wyActive');
+  v.g.children[0]?.geometry.dispose();
+  if(v.ride)v.ride.children[0].geometry.dispose();
+  for(const wheel of v.rollers||[])wheel.children[0].geometry.dispose();
+  v.scene.clear();v=null;hud.hidden=true;document.body.classList.remove('wyActive');
   sound.motor(null);dirty=true;saveFarm();reset();fn()
  }
  const backTo=()=>({land:w.works,pond:w.pond,lot:w.dealer,feed:w.stock,fest:w.visits})[v.k];
- function exit(){const i=v.i;finish(v.k==='test'?()=>w.inspect(i):backTo())}
+ function exit(){const i=v.i;finish(v.escort?()=>w.directions():v.k==='test'?()=>w.inspect(i):backTo())}
  function task(){
   const a=v;if(!a||a.busy||a.rideTime>0)return;
   if(a.k==='pond'&&w.canScatter())return toss(V(-8,0,-4));
@@ -415,6 +446,10 @@ const valleyWorks=(()=>{
  }
  function complete(){
   const {k,i,index,job,run,t}=v;
+  if(v.escort){
+   const guest=v.escort;
+   return finish(()=>w.helpGuest(guest))
+  }
   if(k==='land'){
    if(!job)return finish(index===0?()=>w.pond():index===2?(d.house?()=>w.greenhouse():()=>w.pond()):()=>w.irrigation());
    if(w.build())return finish(()=>w.works(d.step===7?'Bridge open · +75 coins and 4 fish rations':'Job complete · +8 XP'));
@@ -517,15 +552,30 @@ const valleyWorks=(()=>{
   }
  });
  const rideLength=5;
+ function followHost(a,p,dt){
+  const at=p.root.position,host=a.actor.position;
+  const dx=host.x-at.x,dz=host.z-at.z,gap=Math.hypot(dx,dz);
+  const step=Math.min(dt*5.85,Math.max(0,gap-1.34));
+  if(step){
+   at.x+=dx*step/gap;at.z+=dz*step/gap;
+   const turn=Math.atan2(dx,dz)-p.root.rotation.y;
+   p.root.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*12)
+  }
+  a.friendRing.position.set(at.x,.035,at.z);
+  p.animate(dt,a.t,dt?step/dt:0,false,{wave:!quietMotion.matches&&a.busy?1:0})
+ }
  function animateVisitors(a,dt){
   const count=a.people.length;
   if(a.rideTime>0){
    a.rideTime=Math.max(0,a.rideTime-dt);
    const u=tau*(1-a.rideTime/rideLength),ride=a.ride;
+   const oldX=ride.position.x,oldZ=ride.position.z;
    // Follow the tangent of a closed loop. Both riders share the wagon's transform.
    ride.position.x=stops[seasonIndex()===2?2:1][0]+3.3*Math.sin(u);
    ride.position.z=-5+4.7*(1-Math.cos(u));
    ride.rotation.y=-Math.atan2(4.7*Math.sin(u),3.3*Math.cos(u));
+   const spin=Math.hypot(ride.position.x-oldX,ride.position.z-oldZ)/.47;
+   if(!quietMotion.matches)for(const wheel of a.rollers)wheel.rotation.z-=spin;
    a.actor.position.set(.58,1.04,0).applyQuaternion(ride.quaternion).add(ride.position);
    a.actor.rotation.y=ride.rotation.y+pi/2;
    if(!a.rideTime)a.actor.position.set(ride.position.x,0,-2)
@@ -533,9 +583,15 @@ const valleyWorks=(()=>{
   a.people.forEach((p,i)=>{
    if(d.visitors<=i&&a.t>1+i*1.45){d.visitors++;d.gate+=d.fee||4;farm.coins+=d.fee||4;saveFarm()}
    p.root.visible=i<d.visitors;
-   if(a.rideTime>0&&i===0){
+   if(a.escort&&i===a.escort.step)return followHost(a,p,dt);
+   if(a.rideTime>0&&i===(a.i.passenger??0)){
     p.root.position.set(-.58,1.04,0).applyQuaternion(a.ride.quaternion).add(a.ride.position);
-    p.root.rotation.y=a.actor.rotation.y;p.animate(dt,a.t,0,false,{wave:quietMotion.matches?0:1});return
+    p.root.rotation.y=a.actor.rotation.y;p.animate(dt,a.t,0,false,{seated:true,wave:quietMotion.matches?0:1});return
+   }
+   if(p.stopX!=null){
+    p.root.position.set(p.stopX+2.16,0,-1.24);
+    p.root.rotation.y=Math.atan2(a.actor.position.x-p.root.position.x,a.actor.position.z-p.root.position.z);
+    p.animate(dt,a.t,0,false,{wave:!quietMotion.matches&&Math.sin(a.t*1.7+i)>.56?1:0});return
    }
    const t=a.t*.45+i*tau/count,x=10.6*Math.cos(t),z=2+Math.sin(2*t)*2;
    p.root.position.set(x,0,z);p.root.rotation.y=Math.atan2(-Math.sin(t)*10,4*Math.cos(2*t));p.animate(dt,a.t,2,false,{wave:!quietMotion.matches&&i===(d.guided||0)&&w.canGuide()?1:0})
@@ -593,7 +649,7 @@ const valleyWorks=(()=>{
    if(r<1){p.x=-8+5.2*rx/(r||1);p.z=-5+4.2*(r?rz/r:1);a.dest=null}
    if(d.step===7&&Math.abs(p.x)<1.98&&Math.abs(p.z+4)<2.71)p.y=.26
   }
-  if(person)person.animate(dt,a.t,speed,false,{wave:a.busy?1:0,throwing:a.meal&&!quietMotion.matches?Math.sin(pi*clamp((a.t-a.meal.at)*2,0,1)):0});
+  if(person)person.animate(dt,a.t,speed,false,{seated:a.rideTime>0,wave:a.busy?1:0,throwing:a.meal&&!quietMotion.matches?Math.sin(pi*clamp((a.t-a.meal.at)*2,0,1)):0});
   else{
    for(const wheel of a.wheels)wheel.rotation.x+=dt*speed/wheel.userData.wheel;
    sound.motor(speed,!!a.busy,k==='test'?i:2);
@@ -614,7 +670,7 @@ const valleyWorks=(()=>{
   const name=k==='pond'?(w.handFed()?'Fed tonight · +1 nutrient':w.canScatter()?'Tap the water to feed':d.fish.length?'Get feed in Supplies':'Buy eggs in Stock'):a.rideTime>0?(seasonIndex()===3?'Sleigh ride':seasonIndex()===2?'Hayride':'Farm tour'):a.picked>0?a.collect:a.maze?'Corn maze · '+(d.maze+1)+' / '+maze.length:job?(d.step===2?d.parts%2?'Unload soil':'Load soil':job[1]):k==='lot'?w.models[a.index+1][0]:k==='test'?w.models[i][0]+' · Flag '+(a.index+1)+'/4':
    k==='feed'?a.run?(a.index%2?'Feed barn ':'Enter barn ')+(1+(a.index>>1))+' / '+(points.length/2):'Livestock centre':k==='fest'?(a.gift||w.fest[seasonIndex()][a.index+1]||'Tour complete')+' · +'+d.gate:['Pond','Water supply','Greenhouse'][a.index];
   const label=k==='pond'?(w.canScatter()?'Feed fish':'Fish farm'):a.rideTime>0?'Riding…':a.busy?'Working…':a.done?'Finish':k==='lot'?'Inspect':!a.near?'Go here':k==='fest'?a.maze?'Turn':!a.index?['Pick','Pick','Pick','Decorate'][seasonIndex()]:'Visit':job?'Work':k==='feed'?a.index%2?'Feed':'Enter':k==='test'?'Pass':'Open';
-  const buttonLabel=job&&a.near&&!a.busy?['Lift','Dig',d.parts%2?'Unload':'Load','Level','Dig','Lay road','Build'][d.step]:label;
+  const buttonLabel=a.escort&&a.near&&!a.busy?'Show stop':job&&a.near&&!a.busy?['Lift','Dig',d.parts%2?'Unload':'Load','Level','Dig','Lay road','Build'][d.step]:label;
   if(act.textContent!==buttonLabel)act.textContent=buttonLabel;
   const guide=k==='fest'&&a.done&&!a.rideTime&&w.canGuide();
   act.disabled=!!a.busy||a.rideTime>0;
@@ -624,7 +680,8 @@ const valleyWorks=(()=>{
   if(guide)auto.removeAttribute('aria-pressed');else auto.setAttribute('aria-pressed',String(!!a.auto));
   const dx=target.x-p.x,dz=target.z-p.z;
   const hint=!a.done&&!(a.rideTime>0)&&Math.hypot(dx,dz)>4?['→','↘','↓','↙','←','↖','↑','↗'][(8+Math.round(4*Math.atan2(dz,dx)/pi))%8]+' ':'';
-  const caption=hint+name+(job?' · '+(a.index+1)+'/'+points.length:'');
+  const caption=a.escort?hint+a.escort.name+' · '+a.escort.place:
+   a.rideTime>0&&i.passenger!=null?name+' · '+w.request(i.passenger).name:hint+name+(job?' · '+(a.index+1)+'/'+points.length:'');
   if(title.textContent!==caption)title.textContent=caption;
   cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();
   const dist=a.maze?.82:cam.aspect<1?1.43:1,at=p.clone().lerp(target,a.done||k==='lot'?0:.2);

@@ -205,35 +205,60 @@ const waters=(()=>{
  const visitorLimit=()=>({2:9,4:6,7:4})[d.fee||4];
  const guided=()=>d.festival===farm.day?d.guided||0:0;
  const canGuide=()=>d.festival===farm.day&&d.seen===3&&guided()<3&&d.visitors>guided();
+ function request(step=guided()){
+  const stop=(farm.day+step*2)%3;
+  return {step,stop,day:farm.day,name:guests[step],place:fest[season()][stop+1]}
+ }
+ // A walk and a correct answer both complete the same saved visitor request.
+ function helpGuest(guest){
+  if(!canGuide()||guest.day!==farm.day||guest.step!==guided())return visits();
+  const n=season(),step=guided();
+  d.guided=step+1;
+  let earned=false,message=guest.name+' waves. “Thanks for showing me the way!”';
+  if(d.guided===3){
+   const ribbons=d.hostRibbons??={};
+   if(!ribbons[n]){
+    ribbons[n]=farm.day;earned=true;horizon.add(10);
+    message=ribbonNames[n]+' ribbon earned · +10 XP! '+(Object.keys(ribbons).length===4?'You have all four ribbons!':'All three guests found their stops.')
+   }else message='All three guests found their stops! You already have the '+ribbonNames[n]+' ribbon.'
+  }
+  saveFarm();
+  if(!canSave){
+   d.guided=step;
+   if(earned){delete d.hostRibbons[n];h.xp-=10}
+   return directions('Could not save. Free some space and try again.')
+  }
+  directions(message)
+ }
  function directions(msg='',miss=-1){
   if(!canGuide())return visits(msg);
-  const day=farm.day,n=season(),step=guided(),who=guests[step],answer=(day+step*2)%3;
+  const guest=request(),{day,step,name:who,stop:answer}=guest,n=season();
   page('Guide visitors','boot',()=>visits(),msg);
   el(content,'cfNotice',who+' asks “'+wishes[n][answer][1]+'”');
-  note('Guest '+(step+1)+' of 3 · Pick a stop. You can try again for free.');
+  note('Guest '+(step+1)+' of 3 · Lead the way or pick the matching stop. You can try again for free.');
+  const walk=option('boot','Walk with '+who,'Follow the gold marker together · Auto available',()=>{
+   if(walk.isConnected&&day===farm.day&&canGuide()&&step===guided())enter('fest',{escort:guest})
+  });
+  walk.classList.add('hostWalk');
   wishes[n].forEach(([ic],i)=>{
    const button=option(ic,fest[n][i+1],'',()=>{
     if(!button.isConnected||day!==farm.day||!canGuide()||step!==guided())return;
     if(i!==answer)return directions('Try one of the other two stops!',i);
-    d.guided=step+1;
-    let earned=false,message=who+' waves. “Thanks for showing me the way!”';
-    if(d.guided===3){
-     const ribbons=d.hostRibbons??={};
-     if(!ribbons[n]){
-      ribbons[n]=day;earned=true;horizon.add(10);
-      message=ribbonNames[n]+' ribbon earned · +10 XP! '+(Object.keys(ribbons).length===4?'You have all four ribbons!':'All three guests found their stops.')
-     }else message='All three guests found their stops! You already have the '+ribbonNames[n]+' ribbon.'
-    }
-    saveFarm();
-    if(!canSave){
-     d.guided=step;
-     if(earned){delete d.hostRibbons[n];h.xp-=10}
-     return directions('Could not save. Free some space and try again.')
-    }
-    directions(message)
+    helpGuest(guest)
    },i===miss)
   });
   option('exit','Back to the gates','Continue later today',()=>visits())
+ }
+ function passengers(){
+  const day=farm.day,n=season(),ride=fest[n][n===2?3:2];
+  page(ride,n===3?'snow':'wagon',()=>visits());
+  note('Invite a guest to ride with you. Extra rides are just for fun.');
+  guests.slice(0,d.visitors).forEach((name,i)=>{
+   const b=option(i<guided()?'heart':'boot','Ride with '+name,i<guided()?'You helped at '+request(i).place:'Visiting today',()=>{
+    if(b.isConnected&&day===farm.day&&d.seen===3&&i<d.visitors)enter('fest',{passenger:i})
+   })
+  });
+  option('exit','Back to the gates','',()=>visits())
  }
  function ribbons(){
   const board=el(content,'hostBoard');
@@ -254,7 +279,7 @@ const waters=(()=>{
    if(!day){d.festival=farm.day;d.visitors=0;d.seen=0;d.maze=0;d.gate=0;d.guided=0;saveFarm()}
    enter('fest')
   });
-  if(done&&n!==0)option(n===3?'snow':'wagon','Ride again',f[n===2?3:2]+' · Just for fun',()=>enter('fest','replay'));
+  if(done&&n!==0)option(n===3?'snow':'wagon','Ride again',f[n===2?3:2]+' · Pick a guest',passengers,!d.visitors);
   note(day?d.visitors+' / '+visitorLimit()+' visitors · +'+d.gate+' coins · '+d.seen+' / 3 activities':'Choose admission before opening. Expect '+visitorLimit()+' visitors · Up to '+fee*visitorLimit()+' coins.');
   if(!day){
    const r=row();[2,4,7].forEach(i=>btn(r,i+' coins',()=>{d.fee=i;saveFarm();visits()},fee===i))
@@ -529,5 +554,5 @@ const waters=(()=>{
   }
   angling.settle()
  }
- return {d,hub,home,outlook,waterPlan,checklist,growing,greenhouse,handFed,canScatter,scatter,works,stock,feed,irrigation,drip,bonus,visits,visitorLimit,canGuide,directions,dealer,inspect,pond,dawn,supply,jobs,build,barns,serve,fest,present,models,breeds}
+ return {d,hub,home,outlook,waterPlan,checklist,growing,greenhouse,handFed,canScatter,scatter,works,stock,feed,irrigation,drip,bonus,visits,visitorLimit,canGuide,request,helpGuest,directions,dealer,inspect,pond,dawn,supply,jobs,build,barns,serve,fest,present,models,breeds}
 })();

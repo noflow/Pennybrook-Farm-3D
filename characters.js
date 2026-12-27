@@ -347,6 +347,16 @@ function farmer(look){
     a.rotation.set(-.97,0,-s*.153);elbow.rotation.set(-.77,0,-s*.11)
    }
   }
+  if(pose.seated){
+   body.position.set(0,.488,0);body.rotation.set(.046,0,0);
+   for(const {l,foot} of legs){
+    l.rotation.set(-1.405,0,0);foot.rotation.set(1.43,0,0)
+   }
+   for(const {a,elbow,s} of arms){
+    if(wave&&s===1)continue;
+    a.rotation.set(-.32,0,s*.097);elbow.rotation.set(-.91,0,-s*.06)
+   }
+  }
   if(pose.riding){
    body.position.set(0,pose.saddleY,-.084);body.rotation.set(pose.saddleLean,0,0);
    head.rotation.x=-pose.saddleLean*.65;head.rotation.y*=.26;
