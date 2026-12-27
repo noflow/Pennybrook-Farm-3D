@@ -15,8 +15,13 @@ function saveFarm(){
  if(voyage)recordVoyage();
  const point=voyage?pierStop:doorMotion?.origin||pos;
  Object.assign(farm,{x:point.x,z:point.z,yaw:voyage?pi:yaw,angle:voyage?0:heading});
- try{localStorage.setItem(saveKey,JSON.stringify(farm));canSave=true}
- catch(e){if(canSave)tell('Saving unavailable on this device');canSave=false}
+ const savedBefore=canSave;
+ canSave=false;
+ if(slotReady())try{
+  const raw=JSON.stringify(farm);
+  localStorage.setItem(saveKey,raw);openedSave=raw;canSave=true;saveIssue=''
+ }catch{saveIssue='storage'}
+ if(savedBefore&&!canSave)tell('Saving paused · System → Backups & transfer','bag');
  updateQuestBadge();saveIn=4
 }
 function retireFarmer(model){
@@ -765,7 +770,10 @@ view(.016);light();
 if(room)renderer.shadowMap.needsUpdate=false;
 renderer.render(scene,camera);
 previewLook($('#face'),true);
-$('#hud').hidden=false;updateMiniMap(clock);restoreVoyage();$('#loading').hidden=true;horizon.welcome();machinery.prepare();
+$('#hud').hidden=false;updateMiniMap(clock);restoreVoyage();$('#loading').hidden=true;
+if(canSave)horizon.welcome();
+if(!canSave)play.backups();
+machinery.prepare();
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();saveFarm();$('#loading').hidden=false;$('#loadStatus').innerText='Reopening your farm…'});
 canvas.addEventListener('webglcontextrestored',()=>location.reload());
 requestAnimationFrame(frame);

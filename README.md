@@ -213,6 +213,10 @@ Open **Field map → Farm office → Farm hub** in Broad Acres. The new tools st
 
 ## A day on the farm
 
+**Saving paused?** Tap the gear → **Backups & transfer**. Download your farm before leaving. If the browser is full, free some space and tap **Try saving again**. If a different copy appeared in this slot, refresh after downloading your work and import your file into a separate slot.
+
+If a save won’t open, the game leaves it and its bedtime copy alone. Keep the original file, restore a bedtime or previous copy into an empty slot and tap **Open Farm**. You can also start fresh in a spare slot. Closing the warning lets you play a temporary farm.
+
 - Tap the gear on a menu or go to **Menu → System → Difficulty & controls**. Press **P** on a keyboard. You can switch mid-game, even during a tractor pass. Changing difficulty leaves your Career or Sandbox choice in place.
 - **Little Farmer** starts with Grandma’s hints, automatic passes, free fuel and service, slower games, protection from new weather damage and no fee on new loans. **Family Farmer** is the default. **Farm Simulator** starts with manual steering, more crop risks, higher fuel and service costs, faster games and a 12% fee on new loans. You can override steering in the field.
 - Choose half, normal or double clock speed. Switch on left-handed controls to swap the stick and actions. **Backups & transfer** downloads your farm as a JSON file. Import it on a second device into another slot, then open that slot under **Display & saves**. Sleeping also keeps a local copy of the previous day.

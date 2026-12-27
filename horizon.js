@@ -88,7 +88,7 @@ const horizon=(()=>{
   bar.append(s,m);content.append(bar)
  }
  function settings(msg=''){
-  head('Display & saves','hat','Farm '+(activeSlot+1)+' · '+farm.journeyMode+' · Saved on this device',msg);
+  head('Display & saves','hat','Farm '+(activeSlot+1)+' · '+farm.journeyMode+' · '+(canSave?'Saves on this device':'Saving paused'),msg);
   option('menu','System',play.names[play.mode()]+' · Change difficulty',play.open);
   option('bag','Backups & transfer','Save a file or import a farm',()=>play.backups());
   simpleUI.setting(settings);easyTap.setting(settings);
@@ -107,7 +107,10 @@ const horizon=(()=>{
   head('Farm slots','home','Four independent local saves',msg);
   for(let i=0;i<4;i++){
    let data;
-   try{data=JSON.parse(localStorage.getItem(slotName(i)))}catch{note('Slot '+(i+1)+' unavailable');continue}
+   try{
+    const raw=localStorage.getItem(slotName(i));data=JSON.parse(raw);
+    if(raw!==null&&!readableFarm(data))throw Error()
+   }catch{note('Slot '+(i+1)+' unavailable');continue}
    const current=i===activeSlot;
    if(current)data=farm;
    option('home','Farm '+(i+1)+(current?' · Playing':''),data?(data.journeyMode||'classic')+' · Day '+data.day+' · '+data.coins+' coins':'Empty · Choose career or sandbox',()=>{
@@ -126,14 +129,14 @@ const horizon=(()=>{
   try{
    const key=slotName(i),existing=localStorage.getItem(key);
    if(mode){
-    if(existing)return slots('That slot has been used. Choose another.');
+    if(existing!==null)return slots('That slot has been used. Choose another.');
     const s=freshStart();s.journeyMode=mode;
     if(mode==='sandbox'){
      s.coins=50000;s.stock=seeds.map(()=>200);s.level=2;s.beds=Array(24).fill(null);
      s.machinery={tractor:true,tractorTier:3,header:true,headerTier:3,plow:true,drill:true,spreader:true,mower:true,baler:true,trailer:true,wagon:3,seed:0,field:0,tool:'plow',plowed:{},long:Array(24).fill(null),extensions:{plow:3,drill:3,header:3},widths:{plow:3,drill:3,header:3}}
     }
     localStorage.setItem(key,JSON.stringify(s))
-   }else if(!existing||!JSON.parse(existing)?.beds)return slots('Could not open that slot.');
+   }else if(!existing||!readableFarm(JSON.parse(existing)))return slots('Could not open that slot.');
    localStorage.setItem(rootSlot+'.active',String(i));location.reload()
   }catch{slots('Could not switch farms. Check device storage.')}
  }

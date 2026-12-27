@@ -1,6 +1,7 @@
 'use strict';
 const rootSlot='pennybrook.3d.farm.v1',slotName=i=>i?rootSlot+'.'+i:rootSlot;
-const activeSlot=(()=>{try{return [1,2,3].includes(+localStorage.getItem(rootSlot+'.active'))?+localStorage.getItem(rootSlot+'.active'):0}catch{return 0}})();
+let slotAccessible=true;
+const activeSlot=(()=>{try{const id=+localStorage.getItem(rootSlot+'.active');return [1,2,3].includes(id)?id:0}catch{slotAccessible=false;return 0}})();
 const saveKey=slotName(activeSlot);
 const seeds=[
  {name:'Carrot',icon:'carrot',days:3,price:12,cost:1},
@@ -31,11 +32,32 @@ function freshStart(){
   stock:[5,2,1],friends:{},boots:false,room:null,
   beds:Array(6).fill(null),look:{skin:0,shirt:0,hair:0,style:0},layout:3,x:farmX,z:5.65,angle:pi,yaw:0}
 }
-let canSave=true;
-function readFarm(){
+// Keep the exact bytes we opened. A different slot value can be a newer
+// session in another tab, a restored backup or a cleared browser profile.
+let canSave=true,openedSave,saveIssue='';
+function slotReady(){
+ if(openedSave===undefined||saveIssue==='invalid'||saveIssue==='changed')return false;
  try{
-  const data=JSON.parse(localStorage.getItem(saveKey));
-  if([6,12,18,24].includes(data?.beds?.length)&&data.goods?.length>=3&&data.look&&data.day>0){
+  if(localStorage.getItem(saveKey)===openedSave)return true;
+  saveIssue='changed'
+ }catch{saveIssue='storage'}
+ return false
+}
+function readableFarm(data){
+ return Array.isArray(data?.beds)&&[6,12,18,24].includes(data.beds.length)&&
+  data.beds.every(b=>b===null||Number.isInteger(b.id)&&seeds[b.id]&&Number.isFinite(b.age)&&b.age>=0)&&
+  Array.isArray(data.goods)&&data.goods.length>=3&&Array.isArray(data.stock)&&data.look&&
+  typeof data.look==='object'&&Number.isInteger(data.day)&&data.day>0
+}
+function readFarm(){
+ try{if(slotAccessible)openedSave=localStorage.getItem(saveKey)}catch{}
+ if(openedSave===null)return freshStart();
+ canSave=false;
+ if(openedSave===undefined){saveIssue='storage';return freshStart()}
+ saveIssue='invalid';
+ try{
+  const data=JSON.parse(openedSave);
+  if(readableFarm(data)){
    // Move pre-pasture farm saves once. Keep interiors, town and the river in place.
    if(!data.layout&&!data.room&&data.x<7.3){
     data.x+=farmX;if(data.z< -1.16)data.z-=3
@@ -44,9 +66,9 @@ function readFarm(){
    if(data.layout!==3&&!data.room&&data.x<-9&&data.z>6.55){
     data.x=-16.84;data.z=1.1;data.angle=-pi/2;data.yaw=pi/2
    }
-   return {...freshStart(),journeyMode:'classic',...data,layout:3}
+   saveIssue='';canSave=true;return {...freshStart(),journeyMode:'classic',...data,layout:3}
   }
- }catch(e){canSave=false}
+ }catch{}
  return freshStart()
 }
 const farm=readFarm(),plots=[];

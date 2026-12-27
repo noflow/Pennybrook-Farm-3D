@@ -25,6 +25,7 @@ const play=(()=>{
  sys.oncancel=e=>{e.preventDefault();close()};
  function sheet(label,back){
   sys.replaceChildren();sys.scrollTop=0;
+  sys.setAttribute('aria-label',label);
   const h=make(sys,'div','titlebar');
   if(back)btn(h,'‹',back,'sysX').setAttribute('aria-label','Back');
   make(h,'h2','',label);
@@ -62,7 +63,7 @@ const play=(()=>{
     prefs[key]=!(prefs[key]??(key==='plan'));sync();saveFarm();open()
    });b.setAttribute('aria-pressed',String(prefs[key]??(key==='plan')))
   }
-  btn(main,'Backups & transfer',backups);
+  btn(main,'Backups & transfer',()=>backups());
   make(main,'small','',canSave?'Changes save with this farm. You can switch any time.':'Storage is unavailable. Download a backup before leaving.');
   btn(main,'Resume game',close,'goGreen')
  }
@@ -81,11 +82,17 @@ const play=(()=>{
   }
  },true);
  const yesterday=saveKey+'.yesterday';
- function snapshot(){try{localStorage.setItem(yesterday,JSON.stringify(farm))}catch{tell('No room for a daily backup.','bag')}}
+ function snapshot(){
+  if(!canSave||!slotReady())return;
+  try{localStorage.setItem(yesterday,JSON.stringify(farm))}catch{tell('No room for a daily backup.','bag')}
+ }
  function download(data=farm){
-  const blob=new Blob([JSON.stringify({game:'Pennybrook 3D',version:1,farm:data})],{type:'application/json'});
+  downloadText(JSON.stringify({game:'Pennybrook 3D',version:1,farm:data}),'Pennybrook-Farm-'+(activeSlot+1)+'-Day-'+data.day+'.json')
+ }
+ function downloadText(raw,name){
+  const blob=new Blob([raw],{type:'application/json'});
   const url=URL.createObjectURL(blob),a=make(sys,'a','');
-  a.href=url;a.download='Pennybrook-Farm-'+(activeSlot+1)+'-Day-'+data.day+'.json';a.click();a.remove();
+  a.href=url;a.download=name;a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),60000)
  }
  function read(raw){
@@ -105,10 +112,53 @@ const play=(()=>{
   if(d.townFair&&(!Array.isArray(d.townFair.shelf)||d.townFair.shelf.length!==3||!d.townFair.shelf.every(v=>v===null||typeof v.code==='string'&&[100,125,160].includes(v.rate))))throw Error();
   return d
  }
+ function recovery(main){
+  if(saveIssue==='invalid'){
+   make(main,'p','','We couldn’t open Farm '+(activeSlot+1)+'. Your original save is untouched. Restore a copy in another slot or tap × to play without saving.');
+   btn(main,'Download original save',()=>downloadText(openedSave,'Pennybrook-original-'+(activeSlot+1)+'.json'));
+   try{
+    const old=read(localStorage.getItem(saveKey+'.previous'));
+    btn(main,'Restore previous copy · Day '+old.day,()=>chooseSlot(old))
+   }catch{}
+   let spare;
+   for(let i=0;i<4;i++){
+    if(i===activeSlot)continue;
+    const key=slotName(i);
+    try{
+     const raw=localStorage.getItem(key),data=JSON.parse(raw);
+     if(raw===null)spare??=i;
+     if(!readableFarm(data))continue;
+     btn(main,'Open Farm '+(i+1)+' · Day '+data.day,()=>{
+      try{
+       if(localStorage.getItem(key)!==raw)return backups('That farm changed. Check again.');
+       localStorage.setItem(rootSlot+'.active',String(i));location.reload()
+      }catch{backups('Could not switch farms. Check device storage.')}
+     },'goGreen')
+    }catch{}
+   }
+   if(spare!==undefined)btn(main,'Start fresh in Farm '+(spare+1),()=>{
+    try{
+     if(localStorage.getItem(slotName(spare))!==null)return backups('That slot changed. Check again.');
+     localStorage.setItem(rootSlot+'.active',String(spare));location.reload()
+    }catch{backups('Could not switch farms. Check device storage.')}
+   })
+  }else if(saveIssue==='changed'){
+   make(main,'p','','This slot changed, perhaps in another tab. Download this farm before refreshing. You can import it into a different slot.')
+  }else{
+   make(main,'p','','The browser can’t save here. Download your farm before leaving. Check your device storage and browser settings.');
+   if(openedSave!==undefined)btn(main,'Try saving again',()=>{saveFarm();backups(canSave?'Farm saved!':'Still unable to save here.')})
+  }
+ }
  function backups(msg=''){
-  const main=sheet('Farm backups',open);
-  make(main,'strong','sysLead','Farm '+(activeSlot+1)+' · Day '+farm.day+' · '+farm.coins+' coins');
-  if(msg)make(main,'p','',msg);
+  const main=sheet(canSave?'Farm backups':'Saving paused',open);
+  if(msg)make(main,'p','',msg).setAttribute('role','status');
+  if(!canSave)recovery(main);
+  try{
+   const raw=localStorage.getItem(yesterday);
+   if(raw){const d=read(raw);btn(main,'Restore bedtime · Day '+d.day,()=>chooseSlot(d),'goGreen')}
+   else if(canSave)make(main,'small','','Your first bedtime creates a safety copy here.')
+  }catch{make(main,'small','','Bedtime copy unavailable.')}
+  make(main,'strong','sysLead',(saveIssue==='invalid'?'Temporary farm':'Farm '+(activeSlot+1))+' · Day '+farm.day+' · '+farm.coins+' coins');
   make(main,'p','','Save a copy to Files. On another device, open this menu and choose that file. Only use your own Pennybrook backups.');
   btn(main,'Download my farm',()=>{saveFarm();download()},'goGreen');
   const file=make(main,'input','');file.type='file';file.accept='.json,application/json';file.hidden=true;
@@ -123,11 +173,6 @@ const play=(()=>{
     chooseSlot(read(JSON.stringify(pack.farm)))
    }catch{backups('This file could not be opened. No farms were changed.')}
   };
-  try{
-   const raw=localStorage.getItem(yesterday);
-   if(raw){const d=read(raw);btn(main,'Restore bedtime · Day '+d.day,()=>chooseSlot(d))}
-   else make(main,'small','','Your first bedtime creates a safety copy here.')
-  }catch{make(main,'small','','Bedtime copy unavailable.')}
  }
  function chooseSlot(data){
   const main=sheet('Restore a copy',()=>backups());
@@ -135,24 +180,32 @@ const play=(()=>{
   make(main,'p','','Your current farm stays in slot '+(activeSlot+1)+'. Pick another slot, then open it from Display & saves.');
   for(let i=0;i<4;i++){
    if(i===activeSlot)continue;
-   const key=slotName(i),old=localStorage.getItem(key),name='Farm '+(i+1);
+   const key=slotName(i),name='Farm '+(i+1);
+   let old;
+   try{old=localStorage.getItem(key)}catch{return backups('Storage is unavailable. No farms changed.')}
    const write=()=>{
     try{
      if(localStorage.getItem(key)!==old)return backups('That slot changed. Please try again.');
-     if(old)localStorage.setItem(key+'.previous',old);
-     localStorage.setItem(key,JSON.stringify(data));backups('Saved to '+name+'. Open it in Display & saves → Farm slots.')
+     if(old!==null)localStorage.setItem(key+'.previous',old);
+     localStorage.setItem(key,JSON.stringify(data));backups('Saved to '+name+'. '+(saveIssue==='invalid'?'Tap Open '+name+' below.':'Open it in Display & saves → Farm slots.'))
     }catch{backups('Could not save this copy. Check your device storage.')}
    };
-   btn(main,name+(old?' · Occupied':' · Empty'),()=>{
-    if(!old)return write();
+   btn(main,name+(old!==null?' · Occupied':' · Empty'),()=>{
+    if(old===null)return write();
     const check=sheet('Replace '+name+'?',()=>chooseSlot(data));
     make(check,'p','','This replaces the other farm in that slot. Keep its file first if you want to play it again.');
     btn(check,'Keep existing farm',()=>chooseSlot(data));
-    btn(check,'Download existing farm',()=>download(JSON.parse(old)));
+    btn(check,'Download existing farm',()=>{
+     try{download(read(old))}catch{downloadText(old,'Pennybrook-original-'+(i+1)+'.json')}
+    });
     btn(check,'Replace '+name,write)
    });
-   const prior=localStorage.getItem(key+'.previous');
-   if(prior)btn(main,'Recover previous '+name,()=>chooseSlot(read(prior)))
+   try{
+    const prior=localStorage.getItem(key+'.previous');
+    if(prior)btn(main,'Recover previous '+name,()=>{
+     try{chooseSlot(read(prior))}catch{backups('This previous copy couldn’t open. No farms changed.')}
+    })
+   }catch{}
   }
  }
  return {prefs,mode,names,open,backups,snapshot,read,get paused(){return sys.open},
