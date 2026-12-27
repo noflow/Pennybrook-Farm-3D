@@ -290,7 +290,7 @@ function plant(i,id){
  if(farm.beds[i]||!(farm.stock[id]>0))return;
  machinery.sow(i,id);guidebook.event('plant');
  closePanel();perform(plots[i],'plant');drawBed(i);
- tell(seed.name+' planted  ·  '+seed.days+' nights'+(husbandry.bonus(i,id)?'  ·  +1 at harvest':''),seed.icon);saveFarm()
+ tell(seed.name+' planted  ·  '+husbandry.nights(id)+' nights'+(husbandry.bonus(i,id)?'  ·  +1 at harvest':''),seed.icon);saveFarm()
 }
 function workBed(s){
  const i=s.index,b=farm.beds[i];

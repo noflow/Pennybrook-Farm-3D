@@ -4,6 +4,14 @@
 
 A third-person farm for touch screens and desktop browsers. Start with six garden plots, a small watering can, a few seed packets and Biscuit the puppy. Tap **Menu → Outfit** to design your farmer.
 
+## Compare seeds before planting
+
+Tap an empty garden plot and choose **Compare seeds**. Tap a crop to see how much you could pick, the earliest harvest date and how soil nutrients change when you plant and pick. Try a different plant family to build up the soil. A rotation bonus and Gold quality each add one crop. Dates assume you water every day and include the shorter growing time of early varieties.
+
+In **Broad Acres**, plow a strip and choose **Seed drill → Compare seeds**. See how many plots you can plant with the next load and whether you need to refill or get more seeds. A harvest range means your route matters when you only have enough for part of the field.
+
+Browsing uses no seeds. Tap **Plant** in the garden or **Load** at the drill when ready. You can also pick a seed directly from the original menu.
+
 ## Bite forecast and trophy album
 
 At Willow Bend, Lily Lake, Pearl Pier or an offshore fishing ground, tap **Bite forecast**. Compare the current bite, an evening time and tomorrow at 7 AM. Gold hints show the next legendary fish and its hours. Cast in green during that window. The fish finder reveals the regular offshore lineup. Forecasts use your current rod and catch history, so check again after landing a fish.

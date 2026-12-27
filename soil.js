@@ -9,7 +9,8 @@ const soilCare=(()=>{
  const groups=()=>machinery.ownedFields();
  const allIds=()=>groups().flatMap(f=>f.ids);
  const state=i=>data.plots[i]??={n:50,weed:false};
- const tier=i=>state(i).n>=85?2:state(i).n>=60?1:0;
+ const level=n=>n>=85?2:n>=60?1:0;
+ const tier=i=>level(state(i).n);
  const grade=i=>Math.max(0,tier(i)-Number(state(i).weed));
  const weeds=i=>state(i).weed;
  const fertile=i=>state(i).n>=85;
@@ -47,14 +48,21 @@ const soilCare=(()=>{
   art[artwork(id,g)]='<g transform="scale(.86)">'+art[seeds[id].icon]+'</g><path fill="'+coin+'" stroke-width="1.5" d="m23 13 3 5 6 1-4 5 1 6-6-3-5 3 1-6-4-5 6-1Z"/>';
   extras[graded(id,g)]={icon:artwork(id,g),price:seeds[id].price+prices[g]}
  }
+ const sameFamily=(last,id)=>last!=null&&husbandry.family[last]===husbandry.family[id];
+ const planted=(n,last,id)=>Math.min(100,n+(last!=null&&!sameFamily(last,id)?15:0));
+ const picked=(n,last,id)=>clamp(n-(sameFamily(last,id)?25:15)+([8,12].includes(id)?15:0),0,100);
+ // Preview without creating plot state, applying mulch or consuming seeds.
+ function preview(i,id){
+  const s=data.plots[i],before=s?.n??50,n=planted(before+(s?farmworks.strawGain(i):0),s?.last,id);
+  const g=Math.max(0,level(n)-Number(!!s?.weed));
+  return {before,n,after:picked(n,s?.last,id),grade:g,quality:names[g],rotate:Number(husbandry.bonus(i,id))}
+ }
  function sow(i,id){
-  const s=state(i);s.cleared=false;
-  if(s.last!=null&&husbandry.family[s.last]!==husbandry.family[id])s.n=Math.min(100,s.n+15)
+  const s=state(i);s.cleared=false;s.n=planted(s.n,s.last,id)
  }
  function harvest(i,id,amount,fleet){
   const s=state(i),g=grade(i);
-  const repeated=s.last!=null&&husbandry.family[s.last]===husbandry.family[id];
-  s.n=clamp(s.n-(repeated?25:15)+([8,12].includes(id)?15:0),0,100);
+  s.n=picked(s.n,s.last,id);
   s.last=id;s.weed=false;s.cleared=false;
   const loaded=fleet?fleet.store(id,g,amount):0;
   const carry=amount-loaded;
@@ -216,10 +224,10 @@ const soilCare=(()=>{
   const name=b?seeds[b.id].name:machinery.tilled(i)?'Plowed soil':'Empty soil';
   dialog('Plot '+(i+1),'earth','farmBook soilBook');
   const back=()=>book(f,'',machinery.laneOf(i)),again=m=>{if(plotsAtHome(i))drawBed(i);machinery.soilChanged(i);inspect(i,seed,m)};
-  elm(content,'div','scHead',icon(b?artwork(b.id,g):'earth')+'<div><strong>'+name+'</strong><small>'+f.name+' · '+moisture(b)+(b&&!ready(b)?' · '+b.age+'/'+seeds[b.id].days+' nights':'')+'</small></div>');
+  elm(content,'div','scHead',icon(b?artwork(b.id,g):'earth')+'<div><strong>'+name+'</strong><small>'+f.name+' · '+moisture(b)+(b&&!ready(b)?' · '+b.age+'/'+husbandry.nights(b.id,!!b.early)+' nights':'')+'</small></div>');
   if(msg)hint(msg);
   if(b&&!ready(b)){
-   const left=seeds[b.id].days-b.age;
+   const left=husbandry.nights(b.id,!!b.early)-b.age;
    note(left+' watered '+(left===1?'night':'nights')+' to harvest'+(husbandry.bonus(i,b.id)?' · Rotation +1':''))
   }
   const gradeText=b?silos.price(b.id,g)+' coins today':g?'+'+prices[g]+' coins each':'Base price';
@@ -268,5 +276,5 @@ const soilCare=(()=>{
   tell('Weeds pulled! · '+names[grade(i)]+' crop · Tap again to '+(ready(bed(i))?'harvest':dry(bed(i))?'water':'inspect'),'weed')
  }
  function premium(){return data.gold>0}
- return {prices,tier,grade,sow,harvest,overnight,canFeed,feed,stock,kind,bin,binReady,weeds,pull,decorate,book,inspect,seedLink,link,compostLink,buyLink,summary,stacks,count,use,premium}
+ return {prices,tier,grade,preview,sow,harvest,overnight,canFeed,feed,stock,kind,bin,binReady,weeds,pull,decorate,book,inspect,seedLink,link,compostLink,buyLink,summary,stacks,count,use,premium}
 })();

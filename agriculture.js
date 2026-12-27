@@ -294,6 +294,64 @@ const husbandry=(()=>{
   action(row,'grainBtn'+(millReady()?' gold':''),icon('mill')+(millReady()?'Collect':'Windmill'),()=>goTo('mill'));
   if(production.activeCount())el(content,'p','grainTime',millStatus())
  }
+ const nights=(id,early=!!croft.d.cross[id])=>seeds[id].days-Number(!!early);
+ // A partial load can start at either end of a strip. Bound the harvest without picking a route.
+ function forecastSeed(ids,id,drill){
+  const stock=drill?croft.loadPlan(id):{total:farm.stock[id],ready:farm.stock[id]};
+  const count=Math.min(ids.length,stock.ready),plots=ids.map(i=>soilCare.preview(i,id));
+  const extra=farmworks.extra({strain:farm.country.variety,prolific:croft.d.cross[id]===2});
+  const amounts=plots.map(p=>1+extra+p.rotate+Number(p.grade===2)).sort((a,b)=>a-b);
+  const sum=a=>a.reduce((v,n)=>v+n,0);
+  const low=sum(amounts.slice(0,count)),high=sum(amounts.slice(amounts.length-count));
+  return {id,stock,count,plots,low,high,extra,days:nights(id)}
+ }
+ const span=(a,b)=>a===b?String(a):a+'–'+b;
+ const yieldLabel=p=>span(p.low,p.high)+(p.high===1?' crop':' crops');
+ function compare(ids,title,back,load){
+  const drill=!!load;
+  const choices=seeds.map((_,id)=>forecastSeed(ids,id,drill)).filter(p=>p.count)
+   .sort((a,b)=>b.low-a.low||a.days-b.days||a.id-b.id);
+  function list(){
+   dialog('Compare seeds','sprout','farmBook seedStudy');simpleUI.returnTo(back);
+   note(title+' · '+(drill?ids.length+' plowed plots':'One seed per plot')+' · Tap a crop to preview it.');
+   for(const p of choices){
+    const s=seeds[p.id];
+    const supply=drill?p.count+'/'+ids.length+' plots':p.plots[0].quality;
+    option(s.icon,s.name+' · '+yieldLabel(p),supply+' · '+p.days+' watered nights · '+dateOf(farm.day+p.days),()=>detail(p))
+   }
+   if(!choices.length)note('No seeds ready. Go back for supplies.');
+   option('exit','Back to seeds','Keep your current selection',back)
+  }
+  function detail(p){
+   const {id,plots,count,days,stock,extra}=p,s=seeds[id];
+   dialog(s.name,s.icon,'farmBook seedStudy');simpleUI.returnTo(list);
+   const dry=ids.filter(i=>!horizon.wet(i,farm.day)).length;
+   const range=key=>span(Math.min(...plots.map(v=>v[key])),Math.max(...plots.map(v=>v[key])));
+   const amount=drill?count+' of '+ids.length+' plots':'1 seed · '+plots[0].quality;
+   const card=el(content,'div','seedResult',icon(s.icon)+'<div><strong>'+yieldLabel(p)+' · '+dateOf(farm.day+days)+'</strong><small>'+amount+' · '+days+' watered nights</small></div>');
+   card.setAttribute('role','status');
+   if(drill){
+    const short=ids.length-count,missing=ids.length-stock.total;
+    const refill=short&&stock.total>count?' Refill the drill for another pass.':'';
+    const buy=missing>0?' Get '+missing+' more '+(missing===1?'seed':'seeds')+' to finish.':'';
+    note(stock.total+' seeds owned · '+stock.ready+' ready after loading.'+(short?' '+short+' plots left.'+refill+buy:' Enough for all plots.'))
+   }
+   action(content,'grainBtn sowNow',icon(drill?'drill':'sprout')+(drill?'Load ':'Plant ')+s.name,()=>{
+    if(drill)load(id);else plant(ids[0],id)
+   });
+   action(content,'grainBtn sowBack','Compare other seeds',list);
+   const soil=el(content,'div','seedSoil','');
+   for(const [label,key] of [['Now','before'],['Planted','n'],['Picked','after']])el(soil,'div','',label+'<strong>'+range(key)+'</strong>');
+   note('Soil nutrients out of 100 · '+family[id]+'.');
+   const rotation=plots.filter(v=>v.rotate).length,gold=plots.filter(v=>v.grade===2).length;
+   if(drill)note('Across all plowed plots, '+rotation+' earn a rotation bonus and '+gold+' start at gold. Each bonus adds one crop.');
+   else if(rotation||gold||plots[0].n>plots[0].before)note((rotation?'Rotation +1 crop. ':'')+(gold?'Gold +1 crop. ':'')+(plots[0].n>plots[0].before?'Planting adds nutrients.':''));
+   if(extra)note('Seed variety adds '+extra+' per plant.');
+   note(!dry?'Watered today.':drill?dry+' of '+ids.length+' plowed plots need water after planting.':'Water after planting today.');
+   note('Estimates assume daily water and unchanged crop quality. Meals and equipment can add more.'+(p.low!==p.high?' Your route decides which plots get seeds.':''))
+  }
+  list()
+ }
  function seedChoices(i){
   if(farm.beds[i])return;
   dialog('Choose a seed','sprout','farmBook');
@@ -306,14 +364,15 @@ const husbandry=(()=>{
    soilCare.seedLink(i);
    giftLink(()=>seedChoices(i))
   }else el(content,'div','grainHint','<strong>Plot '+(i+1)+'  ·  '+(streak||'Fresh soil')+'</strong><p>'+(recent.length?detail:'Pick a seed. Water it each day to help it grow.')+'</p>');
+  if(farm.stock.some(n=>n>0))action(content,'grainBtn compareSeed',icon('earth')+'Compare seeds',()=>compare([i],'Plot '+(i+1),()=>seedChoices(i)));
   const grid=el(content,'div','grainSeeds','');
   seeds.forEach((s,id)=>{
    if(!availableSeed(id)||simple&&!farm.stock[id])return;
    const extra=bonus(i,id);
-   const b=action(grid,'grainSeed'+(extra?' rotateCrop':''),icon(s.icon)+'<span>'+s.name+'<small>'+s.days+' nights'+(extra?' · +1':'')+'</small></span><b>×'+farm.stock[id]+'</b>',()=>plant(i,id),!farm.stock[id]);
+   const b=action(grid,'grainSeed'+(extra?' rotateCrop':''),icon(s.icon)+'<span>'+s.name+'<small>'+nights(id)+' nights'+(extra?' · +1':'')+'</small></span><b>×'+farm.stock[id]+'</b>',()=>plant(i,id),!farm.stock[id]);
    b.dataset.seed=id;
    if(!grid.querySelector('.lessonPick')&&farm.stock[id])guidebook.mark(b,'plant');
-   b.setAttribute('aria-label',s.name+', '+farm.stock[id]+' seeds, '+s.days+' watered nights'+(extra?', one extra at harvest':''))
+   b.setAttribute('aria-label',s.name+', '+farm.stock[id]+' seeds, '+nights(id)+' watered nights'+(extra?', one extra at harvest':''))
   });
   if(simple){
    if(!grid.childElementCount){
@@ -347,5 +406,5 @@ const husbandry=(()=>{
   note('Prices change every morning and show regular crops. Silver earns 4 extra coins and gold earns 9 extra coins per item.');
   option('town','Clover Seeds','Buy seeds in town',()=>goTo('seeds'))
  }
- return {family,millArt,approach,blockedMill,tapMill,products,bakedIcon,drawCrop,rotationFlag,bonus,collect,dressMill,attachMill,positionMill,refreshMill,millReady,millPanel,millStatus,gift,marketLink,fieldLinks,seedChoices,guide}
+ return {family,compare,nights,millArt,approach,blockedMill,tapMill,products,bakedIcon,drawCrop,rotationFlag,bonus,collect,dressMill,attachMill,positionMill,refreshMill,millReady,millPanel,millStatus,gift,marketLink,fieldLinks,seedChoices,guide}
 })();

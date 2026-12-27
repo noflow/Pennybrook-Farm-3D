@@ -75,3 +75,15 @@
  .grainHead>div{padding:10px}
  .grainEntry div{flex-wrap:wrap}
 }
+
+#panel .compareSeed,#panel.seedStudy button.choice,#panel.seedStudy .grainBtn{min-height:50px;height:auto;white-space:normal;overflow-wrap:anywhere}
+#panel.seedStudy .choice span{min-width:0}
+.seedStudy .sowBack{background:#fff8dc;color:#185b53;box-shadow:0 2px #aca777}
+.seedResult{display:flex;align-items:center;gap:10px;padding:13px;border-radius:17px;background:#155c52;color:#fff9db}
+.seedResult .ico{width:46px;height:46px;flex:none}
+.seedResult strong,.seedResult small{display:block;line-height:1.35}
+.seedResult strong{font-size:18px}
+#panel .seedResult small{color:#fff7cd;font-size:14px}
+.seedSoil{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}
+.seedSoil div{padding:10px 2px;border:1px solid #d9b878;border-radius:14px;background:#fff1cc;color:#684326;font-size:14px}
+.seedSoil strong{display:block;color:#154f46;font-size:17px;margin-top:4px}

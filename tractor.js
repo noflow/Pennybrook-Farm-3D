@@ -1507,15 +1507,22 @@ const machinery=(()=>{
   if(hay.tools.includes(id))return notice(area.field.hay?equipment(id)[2]:'Open the field menu to visit the hay meadows.');
   if(id==='spreader')return loadSpreader();
   if(id!=='drill')return notice(equipment(id)[2]);
+  drillMenu()
+ }
+ function drillMenu(){
   dialog('Fill the seed drill','drill','farmBook');
-  const ids=area.field.hay?[]:area.field.ids.filter(tilled);
+  const ids=area.field.hay?[]:eligible(area.field,'drill');
+  const load=id=>{
+   if(!area||area.job||!croft.loadPlan(id).total)return;
+   kit.seed=id;croft.fill(id);closePanel();saveFarm();paint();notice(seeds[id].name+' · '+croft.supply(id)+' seeds ready.')
+  };
   note(ids.length?ids.length+' plowed plots. One seed per plot.':'Plow empty soil first. Choose a seed for your next pass.');
-  seeds.forEach(({name,days,icon},id)=>{
-   const count=farm.stock[id]+(croft.d.bins[id]||0)+(croft.d.hopper[id]||0);if(!count)return;
-   const bonus=ids.slice(0,count).filter(i=>husbandry.bonus(i,id)).length;
-   option(icon,name+'  × '+count,days+' nights'+(bonus?'  ·  +'+bonus+' rotation bonus':''),()=>{
-    kit.seed=id;croft.fill(id);closePanel();saveFarm();paint();notice('Seed drill loaded with '+name.toLowerCase()+'.')
-   })
+  if(ids.length&&seeds.some((_,id)=>croft.loadPlan(id).total))option('earth','Compare seeds','Harvest, soil and drill coverage',()=>husbandry.compare(ids,area.field.name,drillMenu,load));
+  seeds.forEach(({name,icon},id)=>{
+   const {ready,total}=croft.loadPlan(id);if(!total)return;
+   const bonus=ids.filter(i=>husbandry.bonus(i,id)).length;
+   const label=husbandry.nights(id)+' nights'+(ready<total?' · '+ready+' per load':'')+(ids.length>ready?' · '+(ids.length-ready)+' plots short':'')+(bonus&&ready>=ids.length?' · +'+bonus+' rotation bonus':'');
+   option(icon,name+'  × '+total,label,()=>load(id))
   });
   option('drill','Seed shed','Bulk sacks, storage and new varieties',()=>croft.seedList());
   option('town','Get more seeds','Leave Broad Acres for Clover Seeds',()=>{leave();goTo('seeds')})

@@ -121,6 +121,12 @@ const croft=(()=>{
  const sale=(id)=>id<3||id===7||id===seasonIndex()+3||seeds[id].season===seasonIndex();
  const total=id=>(farm.stock[id]||0)+(d.hopper[id]||0)+(d.tender?d.bins[id]||0:0);
  const cap=()=>K.tractorTier>1?36:18;
+ const handLoad=()=>!!d.manual&&play.mode()>0&&!d.tender;
+ function loadPlan(id){
+  const loaded=d.hopper[id]||0,total=loaded+(farm.stock[id]||0)+(d.bins[id]||0);
+  const ready=handLoad()?Math.min(total,Math.max(loaded,cap())):total;
+  return {total,ready}
+ }
  function fill(id){
   for(const bag of [farm.stock,d.bins]){
    const n=Math.min(cap()-(d.hopper[id]||0),bag[id]||0);
@@ -128,11 +134,11 @@ const croft=(()=>{
   }
  }
  function feedDrill(id){
-  if(!d.hopper[id]&&(d.tender||!d.manual||!play.mode()))fill(id);
+  if(!d.hopper[id]&&!handLoad())fill(id);
   if(!d.hopper[id])return false;
   d.hopper[id]--;return true
  }
- const supply=id=>(!d.manual||!play.mode()||d.tender)?total(id)+(d.tender?0:d.bins[id]||0):d.hopper[id]||0;
+ const supply=id=>handLoad()?d.hopper[id]||0:total(id)+(d.tender?0:d.bins[id]||0);
  function seedList(msg=''){
   page('Seed shed','sprout',hub,msg);
   const manual=!!d.manual&&play.mode()>0;
@@ -301,5 +307,5 @@ const croft=(()=>{
   if(a)yards.tick(a,dt);
   if(d.pickup&&(d.pickup.elapsed+=dt)>=15){payDelivery(a);saveFarm()}
  }
- return {d,K,F,B,S,field,page,btn,row,pay,el,hub,design,section,seedList,seed,fill,feedDrill,supply,grain,lines,mills,mill,site,record,dawn,worldTick}
+ return {d,K,F,B,S,field,page,btn,row,pay,el,hub,design,section,seedList,seed,loadPlan,fill,feedDrill,supply,grain,lines,mills,mill,site,record,dawn,worldTick}
 })();

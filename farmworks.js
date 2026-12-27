@@ -153,9 +153,10 @@ const farmworks=(()=>{
   else if(d.stubble)delete d.stubble[i];
   if(fleet&&kit.headerTier>=2&&[7,13,14].includes(id))d.straw[i]=true
  }
+ const strawGain=i=>d.straw[i]?8:0;
  function mulch(i){
   if(d.stubble)delete d.stubble[i];
-  if(d.straw[i]){delete d.straw[i];const s=farm.soil.plots[i];if(s)s.n=Math.min(100,s.n+8)}
+  if(d.straw[i]){const s=farm.soil.plots[i];if(s)s.n=Math.min(100,s.n+strawGain(i));delete d.straw[i]}
  }
  function forage(msg='',f=field(),m=haymaking.meadows[0]){
   head('Forage yard','hay',farm.hay.loft+' hay · '+d.strawStock+' straw · '+estate.d.silage+' silage',msg);
@@ -224,5 +225,5 @@ const farmworks=(()=>{
   }
   d.payment={day:farm.day,total};record()
  }
- return {d,owned,list,field,back,tabs,choice,tiles,record,business,dealer,deal,work,extra,residue,mulch,forage,handling,night,protect,dawn}
+ return {d,owned,list,field,back,tabs,choice,tiles,record,business,dealer,deal,work,extra,residue,strawGain,mulch,forage,handling,night,protect,dawn}
 })();
