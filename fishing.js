@@ -98,6 +98,7 @@ function watchFish(id,scrollTop=0,album=null){
  content.append(nav);
  note((f.spot==null?'':classic.spots[f.spot]+' · ')+f.where);
  note(n?n+' caught'+(best?' · Best '+best+' cm':''):'Undiscovered · Catch one to fill in your journal.');
+ option('compass','Find this fish',waters.d.targetFish===id?'Your pinned fish':'Next bite and fishing spot',()=>angling.plan(id,()=>watchFish(id,scrollTop,album)));
  if(best)angling.bestNote(id);
  if(id==='meg')note('Star rod '+(farm.rod===2?'✓':'needed')+' · Ocean species '+Math.min(3,seaCount())+'/3. Let go during all three pulls.')
 }
@@ -120,7 +121,8 @@ function fishBook(ocean=!!voyage||onOceanPier()){
   const f=classic.fish[id],n=farm.catches[f.name]||0,best=farm.fishBest[id];
   if(!!f.ocean!==ocean)continue;
   const here=f.spot==null?'':classic.spots[f.spot]+' · ';
-  const active=(f.spot<6||f.spot==null||fleet.owned)&&classic.spots.some((_,i)=>classic.available(id,i));
+  const active=catchLimit()>0&&(f.spot==null||f.spot<6||fleet.owned&&(f.legend||waters.d.sonar))&&
+   (f.spot==null?[0,1,2]:[f.spot]).some(i=>classic.canHook(id,i));
   const row=document.createElement('button');row.onclick=()=>watchFish(id,panel.scrollTop);
   row.innerHTML='<img alt="" src="'+valleyArt[id][2]+'"><span><b>'+(f.legend?'★ ':f.rare?'Rare · ':'')+f.name+'</b><small>'+here+f.where+'</small><small>'+(n?n+' caught'+(best?' · Best '+best+' cm':''):'Undiscovered')+(aquarium.displayed(id)?' · On display':aquarium.available(id)?' · Ready to donate':'')+(active?' · Biting now':'')+'</small></span>';
   if(!n)row.className='unknown';list.append(row)

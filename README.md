@@ -14,6 +14,10 @@ Browsing uses no seeds. Tap **Plant** in the garden or **Load** at the drill whe
 
 ## Bite forecast and trophy album
 
+Choose a portrait in **Fish journal** or **Trophy album**, then **Find this fish → Pin this fish**. Look in **Bite forecast** or **Angling club** for its next spot, weather and hours. The planner checks through the same date next year. It can suggest gear, explain why Starfin gets the next bite or tell you when to cast outside green to avoid a legend. Recheck after landing a fish. Pinning is free and never casts a line.
+
+Try beating your own Rainbow trout, Sunfish or Starfin length at each fishing spot. Their portraits show **Spot bests** separately from the overall record. A known older catch location still counts. Older lengths without a location remain in the album without guessing where they came from.
+
 At Willow Bend, Lily Lake, Pearl Pier or an offshore fishing ground, tap **Bite forecast**. Compare the current bite, an evening time and tomorrow at 7 AM. Gold hints show the next legendary fish and its hours. Cast in green during that window. The fish finder reveals the regular offshore lineup. Forecasts use your current rod and catch history, so check again after landing a fish.
 
 Tap **Now** and choose **Cast at** a spot to play. A saved line or a full daily catch limit keeps new casts locked. You can also plan from **Menu → Farm → Harvest & Waters → Angling club**.

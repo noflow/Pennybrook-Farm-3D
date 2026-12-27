@@ -107,6 +107,10 @@ function bitePool(spot,day=S.day,minute=S.minute){
  const fresh=pool.filter(k=>lakeFish[k].spot!=null&&!farm.catches[lakeFish[k].name]);
  return fresh.length?fresh:pool
 }
+function canHook(id,spot,day=S.day,minute=S.minute){
+ if(!fishActive(id,spot,day,minute))return false;
+ return lakeFish[id].legend?lakeLegend(spot,day,minute)===id:bitePool(spot,day,minute).includes(id)
+}
 function pickFish(spot,good){
  const legend=lakeLegend(spot);
  if(spot>=3)return seaPick(spot,good,legend);
@@ -189,15 +193,16 @@ function reel(){
  const {min:low,range}=lakeFish[id];
  const cm=low+F(Math.random()*range)+(stars-1)*2;
  if(catchLimit()<=0)return false;
- const record=cm>(S.fishBest[id]||0);
+ const previous=S.fishBest[id]||0,record=cm>previous;
  if(record)S.fishBest[id]=cm;
  if(farm.reelDay!==farm.day){farm.reelDay=farm.day;farm.casts=0}
  const name=goods[id].name;
- farm.casts++;farm.catches[name]=(farm.catches[name]||0)+1;pack(name);angling.record(id,cm,stars,record,f.spot);
+ farm.casts++;farm.catches[name]=(farm.catches[name]||0)+1;pack(name);
+ const spotBest=angling.record(id,cm,stars,record,f.spot,previous);
  if(id==='starfish')S.starDue=false;
  if(lakeFish[id].legend)S.legendYears[id]=f.year;
  const leveled=earnSkill(xp);S.fish=null;save();
- return {id,cm,stars,xp,record,leveled,good:!!f.good,quick:f.quick,clean:!f.slips}
+ return {id,cm,stars,xp,record,spotBest,leveled,good:!!f.good,quick:f.quick,clean:!f.slips}
 }
 
 function newTask(id){
@@ -542,7 +547,7 @@ const lakeGame=(()=>{
   else o+=rays+ellipse(171,190,78,10,'#052642',.48)+'<image width="'+(id==='meg'?282:213)+'" height="151" x="'+(id==='meg'?30:64.5)+'" y="58" xlink:href="'+shoal.uri(id,!calm)+'"/>';
   for(let [x,y,r] of [[84,105,9],[263,129,10],[65,162,5],[279,95,5]])o+=glint(x,y,r);
   for(let j=0;j<3;j++)o+=burstStar(171+49*(j-1),213-(j===1?9:0),j===1?26:21,j<stars);
-  let detail=record?'New best!':'Best '+S.fishBest[id]+' cm';
+  let detail=record?'New best!':prize.spotBest?'Spot best!':'Best '+S.fishBest[id]+' cm';
   o+=cap(85,259,cm+' cm',25)+fishArt('trophy',155,272,30)+cap(236,259,detail,19,'#7e3a10');
   o+=cap(171,294,'Harvest Market · '+(goods[id].value+3)+' coins',17);
   o+=cap(171,321,'+'+xp+' XP'+(prize.leveled?' · Level up! +10 coins':clean?' · No slips!':''),19,'#076744');
@@ -982,7 +987,7 @@ const barnGame=(()=>{
 return {
  get active(){return lakeGame.active||barnGame.active},
  get line(){return S.fish},
- fishName:id=>goods[id]?.name||id,ids:speciesIds,fish:lakeFish,spots:lakeSpots,available:fishActive,legend:lakeLegend,bitePool,
+ fishName:id=>goods[id]?.name||id,ids:speciesIds,fish:lakeFish,spots:lakeSpots,available:fishActive,legend:lakeLegend,bitePool,canHook,
  startLake(i){if(catchLimit()<1||!canFishSpot(S.fish?.spot??i))return;stopMoving();lakeGame.start(i)},
  startBarn(id,practice=false,key=id){stopMoving();barnGame.open(id,practice,key)},
  tick(dt){
