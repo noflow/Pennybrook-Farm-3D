@@ -38,7 +38,7 @@ const shoal=(()=>{
    return path(d,skin)+'<g clip-path="'+url('cut')+'">'+scales+marks+line(d,'#06203d',12,.15)+line(d,ice,6,.47)+'</g>'+line(d,ink,2.8)
   }
   build({part,flesh,panel,fin,skin,wing,dark,back,side,belly,tip});
-  book[id]={key,defs,parts,motion}
+  book[id]={key,defs,parts,motion,palette:colors.split(' ').map(c=>parseInt(c,16))}
  }
  // Motion = seconds per beat, tail sweep, fin sweep, pitch, lift, burst, stroke.
  // Anatomy = eye x/y/radius, gill x/y, pectoral length, lip y and optional lip x.
@@ -492,5 +492,5 @@ const shoal=(()=>{
  }
  const lips={meg:[15,78],hammer:[21,77],sunRay:[23,76],wolfEel:[13,81],anglerfish:[23,90],oarfish:[17,80],starlight:[79,74]};
  const lip=id=>book[id].lip||lips[id];
- return {uri,rig,pose,swim,lip}
+ return {uri,rig,pose,swim,lip,profile:id=>book[id]}
 })();

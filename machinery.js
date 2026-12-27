@@ -206,9 +206,9 @@ function createFleet(kit){
    rod(p,ink,[x+s*w,y,z-d],[x+s*w,y+1.78,z-d],.065);
    box(p,c,x+s*w,y+.15,z,.09,.24,1.82*d);
    box(p,cream,x+s*w*.77,y+1.75,z+d+.04,.31,.16,.115);
-   box(p,ink,x+s*(w+.14),y+1.4,z+d,.32,.055,.07);
+   if(y!==1.14){box(p,ink,x+s*(w+.14),y+1.4,z+d,.32,.055,.07);
    box(p,ink,x+s*(w+.26),y+1.29,z+d,.176,.33,.084);
-   box(p,silver,x+s*(w+.26),y+1.29,z+d-.049,.147,.282,.04)
+   box(p,silver,x+s*(w+.26),y+1.29,z+d-.049,.147,.282,.04)}
   }
   box(p,ink,x,y+1.77,z,2*w+.26,.13,2*d+.25);
   box(p,c,x,y+1.88,z,2*w+.4,.13,2*d+.38);
@@ -259,7 +259,7 @@ function createFleet(kit){
  }
  function tractorTrim(body,wheels,frame,tier){
   if(tier===1)return;
-  const heavy=tier===3,c=heavy?0x2755b3:teal;
+  const heavy=tier===3,c=kit.paint||(heavy?0x2755b3:teal);
   cab(body,c,0,1.14,-.46,.771,.749);
   for(let s of [-1,1]){
    box(body,c,s*.977,1.53,-.79,heavy?1.35:.81,.164,1.5);
@@ -334,7 +334,8 @@ function createFleet(kit){
    const travel=dt&&!quietMotion.matches?dt*6:2;
    deployed+=clamp(n-deployed,-travel,travel);
    for(const {wing,rotor,stage} of pairs){
-    wing.scale.x=clamp(deployed-stage,0,1);
+    const open=clamp(deployed-stage,0,1);
+    wing.rotation.z=Math.sign(wing.position.x)*(1-open)*1.48;wing.scale.x=open?.56+.44*open:0;
     wing.visible=wing.scale.x>.001;
     if(rotor)rotor.rotation.x=phase
    }

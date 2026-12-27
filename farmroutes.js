@@ -12,6 +12,7 @@ const farmroutes=(()=>{
  const milk=()=>farm.pals.cow.count+ranch.substitutes('Milk');
  function dairy(msg=''){
   head('Milk collections','milk',milk()+' fresh milk · '+(d.milk||0)+' loaded',msg);
+  option('milk','Cold storage & tanker','Schedule commercial pickups',()=>waters.stock());
   const n=Math.min(12,milk());
   pay('milk','Call the dairy',0,'Send '+n+' milk with the collection truck · +'+n*17,()=>{
    ranch.useFood('Milk',n);farm.coins+=n*17;d.pickup=farm.day;return 'Milk collected · +'+n*17+' coins'

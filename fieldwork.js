@@ -87,6 +87,11 @@ const fieldwork=(()=>{
   const dirt=a.dirt=group(g);
   for(let j=0;j<18;j++)gem(dirt,0x835335,(-1)**j*.91,.57+(j*7%6)*.127,-1.32+(j%9)*.32,.36,.34,.39);
   batched(a,dirt);
+  a.clods=[1,2,3].map(n=>{
+   const g=group(dirt.parent),r=brushSeed(732+n);
+   for(let j=0;j<22;j++)gem(g,n===3?0x573827:0x94653d,(-1)**j*(.93+.2*r()),.31+n*.26+r()*.27,r()*3.31-1.66,.21+r()*.22,.08+r()*.17,.23);
+   batched(a,g);return g
+  });
   const spray=a.spray=group(g,0,0,-2.62);
   rod(spray,ink,[0,.48,1.46],[0,.72,0],.14);
   rod(spray,cream,[-1.05,1.21,0],[1.05,1.21,0],.72,12);
@@ -132,16 +137,16 @@ const fieldwork=(()=>{
    const p=a.cells[i].position;a.snow[i]=box(a.scene,0xe2f3ff,p.x,.127+.0325*d.snow,p.z,1.985,.065*d.snow,4.75)
   }
   // Instanced tyre marks keep draw calls constant even at the track limit.
-  const t=a.traces=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshLambertMaterial({color:mud()?0x583d31:d.snow?0x9eb3c2:0x866043,transparent:true,opacity:mud()?.78:.46,depthWrite:false}),640);
+  const t=a.traces=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshLambertMaterial({color:mud()?0x583d31:d.snow?0x9eb3c2:0x866043,transparent:true,opacity:mud()?.78:.46,depthWrite:false}),1280);
   t.count=0;t.frustumCulled=false;a.scene.add(t);d.tracks.forEach(mark=>trace(a,mark))
  }
  function trace(a,mark){
-  const [x,y,z,yaw]=mark,t=a.traces,b=new T.Object3D();
+  const [x,y,z,yaw,day,width=.93]=mark,t=a.traces,b=new T.Object3D();
   for(const side of [-1,1])for(const half of [-1,1]){
-   const offset=side*.93+half*.093;
+   const offset=side*width+half*.093;
    b.position.set(x+offset*Math.cos(yaw),y,z-offset*Math.sin(yaw));b.rotation.y=yaw+half*.37;
    b.scale.set(.19,.017,.54);b.updateMatrix();t.setMatrixAt(a.trackAt,b.matrix);
-   a.trackAt=(a.trackAt+1)%640;t.count=Math.min(t.count+1,640)
+   a.trackAt=(a.trackAt+1)%1280;t.count=Math.min(t.count+1,1280)
   }
   t.instanceMatrix.needsUpdate=true
  }
@@ -203,7 +208,7 @@ const fieldwork=(()=>{
   if(a.gps.visible){
    const f=a.field;a.gps.position.set(a.ops.passX(f,j.lane,j.span),0,(f.south+f.north)/2);a.gps.scale.z=(f.south-f.north+.8)/20
   }
-  a.dirt.visible=d.dirt>7;a.dirt.scale.y=.53+d.dirt*.006;
+  a.clods.forEach((g,i)=>g.visible=d.dirt>23+i*27);a.dirt.visible=d.dirt>7;a.dirt.scale.y=.53+d.dirt*.006;
   if(a.lights.visible)a.lights.children[2].scale.y=.82+.14*Math.sin(t*6);
   for(let i=0;i<a.drops.length;i++){
    const drop=a.drops[i];drop.visible=!quietMotion.matches&&(u==='wash'||u==='spray');
@@ -218,13 +223,14 @@ const fieldwork=(()=>{
   if(speed<.01)return;
   if(!a.lowFuel&&d.fuel<12){a.lowFuel=true;a.ops.notice('Low fuel · Visit the Garage in Farm office',5)}
   if(d.fuel>=12)a.lowFuel=false;
-  consume(dt*speed);
+  consume(dt*speed*(a.gearbox?.m?.usingCombine?1+.3*((kit.headerTier||1)-1):1+.3*((kit.tractorTier||1)-1)));
   a.distance+=dt*speed;
   if(a.distance>.78){
    a.distance=0;
    const mark=[p.x,plot(a,p) ? .208 : p.z>206 ? (p.z>269&&p.z<279?.201:.11) : .067,p.z,a.yaw].map(v=>+v.toFixed(3));
+   mark.push(farm.day,a.gearbox?.m?.usingCombine?1.45:.87+.066*(farm.machinery.tractorTier||1));
    if(mud()&&a.driving)yards.track(a,nearCell(a));
-   trace(a,mark);d.tracks.push(mark);if(d.tracks.length>160)d.tracks.shift()
+   trace(a,mark);d.tracks.push(mark);if(d.tracks.length>320)d.tracks.shift()
   }
   if(u!=='snow'&&u!=='spray')return;
   const offset=u==='snow'?2.51:-3.22;

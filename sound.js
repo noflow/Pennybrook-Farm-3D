@@ -215,20 +215,21 @@ const sound=(()=>{
    return
   }
   if(!active||!enabled||!ctx||document.hidden||ctx.state!=='running')return;
+  if(engine&&engine.voice!==voice)motor(null);
   if(!engine){
    const size=Math.floor(ctx.sampleRate*.4),buffer=ctx.createBuffer(1,size,ctx.sampleRate),samples=buffer.getChannelData(0);
-   const random=brushSeed(3275);
+   const random=brushSeed(3275+voice),pulse=[0,7,9,12,8][voice]||7;
    for(let i=0;i<size;i++){
-    const angle=i*2*Math.PI/size,phase=(i*5/size)%1;
+    const angle=i*2*Math.PI/size,phase=(i*pulse/size)%1;
     const thump=Math.exp(-phase*6)*Math.min(1,phase*70);
-    samples[i]=(random()-.5)*(.16+thump*.82)+(.09+.113*thump)*Math.sin(angle*20+.29*Math.sin(angle*5))+.041*Math.sin(angle*35)+.024*Math.sin(angle*46)
+    samples[i]=(random()-.5)*(.16+thump*.82)+(.09+.113*thump)*Math.sin(angle*(14+voice*3)+.29*Math.sin(angle*pulse))+.061*Math.sin(angle*pulse*3)+.024*Math.sin(angle*46)
    }
    const node=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
    node.buffer=buffer;node.loop=true;gain.gain.value=0;
    filter.type='lowpass';filter.frequency.value=520;
    node.connect(filter);filter.connect(gain);gain.connect(master);
    node.onended=()=>{node.disconnect();filter.disconnect();gain.disconnect()};
-   node.start();engine={node,gain,filter}
+   node.start();engine={node,gain,filter,voice}
   }
   const load=clamp(speed*.079+(working?.35:0),0,1);
   engine.filter.frequency.setTargetAtTime(395+voice*65+load*165,ctx.currentTime,.11);

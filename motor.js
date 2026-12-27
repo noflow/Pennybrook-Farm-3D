@@ -8,7 +8,9 @@ const motor=(()=>{
  function trailer(last,yaw,speed,dt,backing){
   if(!Number.isFinite(last))return yaw;
   const delta=Math.atan2(Math.sin(yaw-last),Math.cos(yaw-last));
-  return last+Math.sin(delta)*clamp(dt*speed/4.1,0,.65)*(backing?-.68:1)
+  const span=3.72+.46*(Number(k.wagon)||1);
+  const next=delta-Math.sin(delta)*clamp(dt*Math.abs(speed)/span,0,.65)*(backing?-.84:1);
+  return yaw-clamp(next,-1.31,1.31)
  }
  function equip(a,id){
   const b=a.gearbox;
@@ -102,6 +104,11 @@ const motor=(()=>{
   for(let i=0;i<5;i++)gem(b.smoke,i%2?0x9ea5a1:0xc7c4af,0,0,0,.08);
   b.beacon=gem(g,0xffca26,.638,3.23,-1.078,.32,.32,.32);
   const lights=b.lights=group(g),rear=b.rear=group(g),trim=b.trim=group(g),arm=b.arm=group(g,0,.68,-1);
+  b.pistons=[-1,1].map(s=>{
+   const pivot=group(g,.43*s,1.18,-1);
+   box(pivot,0x41596a,0,0,.236,.124,.128,.5);
+   const shaft=box(pivot,0xe5eef5,0,0,.58,.079,.084,1);return {pivot,shaft}
+  });
   for(const s of [-1,1]){
    box(lights,0xfffadb,s*.46,1.36,1.91,.31,.18,.12);
    box(rear,0xff301c,s*.85,1.46,-1.56,.31,.15,.09);
@@ -149,6 +156,10 @@ const motor=(()=>{
   b.beacon.visible=!!k.flash&&(quietMotion.matches||Math.sin(a.time*5)>0);
   b.trim.visible=!!k.trim&&m.frame.visible;
   b.arm.visible=!!k.tool&&m.frame.visible;b.arm.rotation.x=mix(b.arm.rotation.x,b.raised?.63:-.14,1-Math.exp(-dt*8));
+  for(const {pivot,shaft} of b.pistons){
+   const y=.94*Math.sin(b.arm.rotation.x)-.5,z=-.94*Math.cos(b.arm.rotation.x),len=Math.hypot(y,z)-.35;
+   pivot.rotation.x=Math.atan2(-y,z);shaft.scale.z=len;shaft.position.z=.35+len/2
+  }
   if(b.stuck)for(const w of m.wheels)w.hub.rotation.x+=dt*3;
   const label=b.stuck?'Stuck':(a.backing||b.reverse?'R ':b.grip?'4×4 ':'')+Math.round(speed*3.6)+' km/h · '+Math.ceil(estate.d.fuel)+'%';
   if(label!==b.label){b.label=label;b.panel.querySelector('span').textContent=label;b.panel.classList.toggle('hzWarn',b.stuck||estate.d.fuel<10)}

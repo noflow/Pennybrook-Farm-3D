@@ -4,12 +4,25 @@
 
 A third-person farm for touch screens and desktop browsers. Start with six garden plots, a small watering can, a few seed packets and Biscuit the puppy. Tap **Menu → Outfit** to design your farmer.
 
+## Harvest & Waters
+
+Open **Menu → Farm → Harvest & Waters** at home, or **Farm map → Manage** in the Farmstead. Return to the original management tools through **Farm hub**. No extra controls stay on screen while you explore.
+
+- **Brookside works** costs 90 coins for the land. Use the loan machines to clear rocks and stumps, dig a pond, haul soil, grade a pad, drain the pasture, gravel the road and finish the bridge. Steer with the stick or arrow keys. Tap a destination, press the activity button or use Auto. Back keeps every finished stop.
+- **Water supply** connects the existing reservoir, field pipes and sprinklers to an automatic pump. Choose river or spring pond, collect roof runoff and add drip lines in South Orchard. A pond keeps 20 units for fish. Drought stops river pumping.
+- **Fish farm** opens after the pond dig. Stock eggs, feed for three nights, breed two adults of one species for a chance at gold, sell to the market or fill the bistro special. Add an aerator, biofilter and a greenhouse on the level pad.
+- **Livestock centre** adds a parlour, poultry house, shearing shed, mixer drive, auto feeder and chilled tanker schedule. Feed and water adults with six bond to enter the show ring. A champion parent passes a production bonus to its offspring.
+- **Seasonal visits** open once a day. Set a ticket price before opening. Neighbours visit the displays and pay at the gate. Visit all three stops for a gift.
+- **Copper Tools** has an outdoor lot, test circuit, model comparisons, used machines, bidding, restoration and customization. Try a tractor for free. On field jobs, watch the cab mirrors, folding wings, hydraulics, crop movement and cut straw. Rain washes away tracks. Use the wash station for mud.
+- **Angling club** is also available through **Tackle & weekly cup** at fishing spots. Equip gear, buy worms, make corn and wheat dough or fit a spinner. Find active species offshore with sonar. Fish through the ice in winter. Cast in green, hook the bite and release before the line goes red. The catch picture stays on the results screen. The shelf stores personal bests and the last twelve competition results. Enter each seven-day cup before casting. Species-relative size and stars count toward the prize at the next season change.
+- Switch between 3D and illustrated fishing at the club. Difficulty, graphics, reduced motion and the existing save slots are preserved.
+
 ## Harvest Hills
 
 - On the Farmstead, choose **Menu → Farm map**. From home use **Menu → Farm → Farm map**. Switch between growth, soil and jobs. Tap a field or choose its large matching row below. The dots show animals, the player and machine crews, and a red square marks the tractor. The field list and job board still work.
 - Drive with the stick, release to brake, and use **Cab** to steer relative to the machine. Heavy tractors need more room. Rain makes undrained soil slick. Choose **Menu → Machine controls → Engage lock** for temporary traction. Low beams come on after dark or in rain until manually overridden.
 - Walk into the garage. Tap a workbench for service, wider tyres or automatic lights. With a tractor parked, tap an implement and choose **Attach** to watch the hookup. Reduced motion skips the animation. Manual field hookups and automatic passes are still available.
-- Use **Farm map → Manage → Shape land** to buy South Plains parcels and draw fields. **Join as A** combines sections on that parcel without removing crops. Fences mark letter boundaries and never block a wide implement. Choose **Apply** to commit. Matching letters can be worked together across parcels.
+- Use **Farm map → Manage → Farm hub → Shape land** to buy South Plains parcels and draw fields. **Join as A** combines sections on that parcel without removing crops. Fences mark letter boundaries and never block a wide implement. Choose **Apply** to commit. Matching letters can be worked together across parcels.
 - Under **Animals**, select an animal and its personality for favourite activities, parentage and inherited traits. Use **Nursery** for breeding. The livestock auction includes a temperament preview.
 - Under **Orchard**, buy a three-row block for apple, pear, peach, plum, cherry, orange or grape crops. Rows mature in three nights. Prune for a larger harvest and pick once per fruiting season. Drive the orchard tractor through a ripe row manually or choose Auto drive. Produce goes into the same storage as other fruit and grapes.
 - Open **Legacy** to check asset value, claim long-term badges and compete for one regional award each season. Three different titles earn a championship trophy. Progress is saved on this device with your farm.

@@ -48,6 +48,7 @@ const simpleUI=(()=>{
  function section(key){
   const [symbol,title]=groups[key];
   dialog(title,symbol,'picturePage');returnTo(menu);
+  if(key==='farm')option('sprout','Harvest & Waters','Work yards, farm visits and fishing',()=>waters.hub(()=>section('farm')));
   if(key==='farm')option('atlas','Farm map','Fields, animals, orchard and legacy',()=>steward.map());
   if(key==='bag'){
    option('can','Watering can',farm.level===2?'Irrigation is on':farm.water+' of '+capacity()+' pours left',riverPanel)

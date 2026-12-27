@@ -696,6 +696,7 @@ let lastFrame=0,dirty=true;
 function frame(now){
  const dt=clamp((now-(lastFrame||now-16))/1000,.001,.09);lastFrame=now;
  if(!document.hidden&&!play.paused){
+  if(valleyWorks.active){valleyWorks.tick(dt);requestAnimationFrame(frame);return}
   if(farmPlay.active){farmPlay.tick(dt);requestAnimationFrame(frame);return}
   if(machinery.active){if(classic.active)classic.tick(dt);else machinery.tick(dt);requestAnimationFrame(frame);return}
   if(race){raceFrame(dt);requestAnimationFrame(frame);return}

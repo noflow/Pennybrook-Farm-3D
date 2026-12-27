@@ -146,6 +146,7 @@ const acresPlus=(()=>{
 
  }
  function mount(a){
+  valleyWorks.mount(a);
   const g=group(a.scene),r=brushSeed(6734),mist=weather.rain,ice=estate.d.snow;
   a.ruts=[];
   for(let i=0;i<35;i++){
@@ -171,6 +172,7 @@ const acresPlus=(()=>{
   }
  }
  function tick(a,dt,speed){
+  valleyWorks.field(a,dt);
   a.distanceDriven=(a.distanceDriven||0)+speed*dt;
   const p=a.precip;if(!p)return;
   p.position.set(a.p.x,0,a.p.z);
@@ -184,6 +186,7 @@ const acresPlus=(()=>{
   attr.needsUpdate=true
  }
  function clear(a){
+  valleyWorks.clear(a);
   if(a.precip){a.precip.geometry.dispose();a.precip.material.dispose()}
  }
  return {dawn,lit,road,roadStep,river,grip,steer,suspension,crop,scenery,mount,tick,clear,weather}

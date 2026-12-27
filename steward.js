@@ -113,7 +113,7 @@ const steward=(()=>{
   };
   el(wrap,'stFoot','Tap a field · Blue = you · Red = tractor · Purple = '+(layer===2?'work':'crew'));
   const shortcuts=row();shortcuts.classList.add('stTabs');controls.append(shortcuts);
-  btn(shortcuts,'Fields',fieldDesk.open);btn(shortcuts,'Job board',fieldDesk.agenda);btn(shortcuts,'Manage',back);
+  btn(shortcuts,'Fields',fieldDesk.open);btn(shortcuts,'Job board',fieldDesk.agenda);btn(shortcuts,'Manage',()=>waters.hub(back));
   const quick=row();quick.classList.add('stTabs');controls.append(quick);
   btn(quick,'Orchard',()=>orchard());btn(quick,'Animals',()=>ranch.book('care'));btn(quick,'Legacy',()=>legacy());
   if(farm.roads.resume)option('tractor','Finish a pass','Open your saved field work',fieldDesk.agenda);
@@ -212,7 +212,7 @@ const steward=(()=>{
   if(!r)return fruit.forEach(([name,,price],id)=>pay(id===6?'grapes':'apple','Plant '+name,price*3,'Harvest in '+seasons[ripeSeason[id]]+' · Three nights to grow',()=>{
    d.rows[i]={id,planted:farm.day};return name+' planted'
   },m=>{M.repaint();orchard(m)}));
-  const pruned=r.trim===term(),qty=pruned?8:6;
+  const pruned=r.trim===term(),qty=(pruned?8:6)+waters.drip();
   el(content,'cfNotice',fruit[r.id][0]+' · '+stage(r));
   if(r.picked!==term())pay('build',pruned?'Pruned':'Prune row',0,'Shape branches for two extra fruits',()=>{r.trim=term();return 'Pruned · +2 fruit this season'},again,pruned?'Pruned for this season':'');
   if(available(r)){
@@ -229,7 +229,7 @@ const steward=(()=>{
  function pick(i,machine,a){
   const r=d.rows[i];
   if(!d.grove||!r||!available(r)||machine&&!d.picker)return 'No ripe fruit here';
-  const qty=(r.trim===term()?8:6)*(machine?1.5:1);
+  const qty=((r.trim===term()?8:6)+waters.drip())*(machine?1.5:1);
   if(r.id===6)farm.goods[20]+=qty;else pack(fruit[r.id][0],qty);
   r.picked=term();d.fruit+=qty;horizon.add(qty);
   if(a?.cropBunches?.[i])a.cropBunches[i].visible=false;
@@ -271,6 +271,10 @@ const steward=(()=>{
    for(const side of [-1,1]){
     const X=x+side*2.57;
     box(g,0x94704a,X,.04,106,1.48,.1,19);
+    if(waters.d.drip){
+     box(g,0x19505a,X+.38,.13,106,.083,.09,18);
+     for(let j=0;j<5;j++)oval(g,waters.drip()?0x56ccfa:0x425957,X+.38,.18,98+j*4,.18)
+    }
     if(r&&vine)for(const height of [1,1.7])box(g,0x665044,X,height,106,.079,.09,18);
     for(let n=0;n<5;n++){
      const z=98+4*n,berries=sections[n];

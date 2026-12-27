@@ -64,7 +64,7 @@ const ranch=(()=>{
   return love&&(rich()||pals[id].bond>=6||pals[id].traits?.includes('Silky'))?2:love||rich()||pals[id].bond>=2?1:0
  };
  const quality=id=>['Regular','Silver','Gold'][grade(id)];
- const yieldFor=id=>(kind(id).family==='hen'?3:kind(id).family==='duck'?2:1)+farmlife.bonus(id)+estate.yieldBonus(id)+(farm.barnTier>=2?1:0)+(haymaking.served()&&watered()?1:0)+(pals[id].bond>=(kind(id).family==='cow'?10:6)?1:0);
+ const yieldFor=id=>waters.bonus(id)+(kind(id).family==='hen'?3:kind(id).family==='duck'?2:1)+farmlife.bonus(id)+estate.yieldBonus(id)+(farm.barnTier>=2?1:0)+(haymaking.served()&&watered()?1:0)+(pals[id].bond>=(kind(id).family==='cow'?10:6)?1:0);
  const areaName={cow:'Clover pasture',sheep:'Cloud pasture',hen:'Hen run'};
  // Spread particularly large flocks into spare paddocks, keeping the original residents in place.
  function pens(){

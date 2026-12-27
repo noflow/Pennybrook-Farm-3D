@@ -31,7 +31,7 @@ const estate=(()=>{
  function weather(){
   if(d.weatherDay===farm.day)return;
   d.weatherDay=farm.day;
-  d.tracks=[];
+  d.tracks=rains(farm.day)?[]:d.tracks.filter(m=>farm.day-m[4]<3);
   d.snow=forecast(farm.day)===3?Math.min(3,d.snow+1):Math.max(0,d.snow-(seasonIndex()===3?1:3));
   d.cleared=[]
  }

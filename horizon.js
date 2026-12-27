@@ -166,6 +166,7 @@ const horizon=(()=>{
   const w=h.pipes[f.index],again=m=>water(f,m);
   head('Water network','drop',h.water+' / '+capacity()+' units · '+outlook(farm.day),msg);
   meter(h.water,capacity(),'Water in storage');
+  option('drop','Pump & orchard','Choose a source, roof drains and drip lines',()=>waters.irrigation());
   note('Piped fields draw water each dry morning. Unpiped fields keep their usual watering system. In a drought the basic sprinklers need help.');
   for(const [id,name,price,info] of [['barrel','Rain collectors',45,'Store 40 units · Catch 25 in rain'],['pond','Farm pond',145,'Store 100 units · Refill from springs'],['reservoir','Reservoir',310,'Store 250 units · More drought cover'],['pump','Electric pump',105,'Supply underground pipes']]){
    if(!h[id])pay('build','Build '+name,price,info,()=>{h[id]=true;if(id!=='pump')h.water=Math.min(capacity(),h.water+20)},m=>{machinery.repaint();again(m)})
@@ -227,5 +228,5 @@ const horizon=(()=>{
   for(let i=0;i<farm.beds.length;i++)if(farm.beds[i])drawBed(i);
   industry.dawn();homelands.dawn();county.dawn()
  }
- return {h,rank,lock,add,record,guide,link,settingsLink,settings,slots,career,repair,welcome,quality,pixelRatio,leaves,hazard,outlook,shield,flow,water,wind,weather,wet,warning,night,dawn,back,meter,sandbox}
+ return {h,capacity,rank,lock,add,record,guide,link,settingsLink,settings,slots,career,repair,welcome,quality,pixelRatio,leaves,hazard,outlook,shield,flow,water,wind,weather,wet,warning,night,dawn,back,meter,sandbox}
 })();

@@ -1,0 +1,271 @@
+'use strict';
+// All expansion data is additive. No old farm or inventory keys change meaning.
+const waters=(()=>{
+ const d=farm.waters=Object.assign({step:0,parts:0,fish:[],feed:0,food:0,flow:0,tank:0,medals:{},reservoir:0,festival:0,history:[],credit:0},farm.waters);
+ const {K,page,row,btn,el}=croft,{pay}=estate,h=horizon.h,M=machinery;
+ const jobs=[
+ ['Skid steer','Lift rocks and stumps',[[-8,7],[2,1],[10,5],[-9,-5]]],
+ ['Excavator','Scoop out the spring pond',[[-10,-4],[-8,-6],[-6,-4]]],
+ ['Dump trailer','Carry soil to the building pad',[[-6,-2],[8,-6],[-6,-2],[10,-4]]],
+ ['Bulldozer','Level the greenhouse pad',[[7,-6],[10,-6],[10,-3],[7,-3]]],
+ ['Excavator','Drain the pasture',[[-3,-4],[0,-4],[3,-4]]],
+ ['Dump trailer','Lay a gravel road',[[0,8],[0,5],[0,2],[0,-1]]],
+ ['Skid steer','Set the bridge in place',[[0,-2],[0,-5]]]
+ ];
+ const breeds=['Trout','Bass','Carp','Arctic char'],season=()=>seasonIndex(),fest=[
+ ['Blossom days','Flower garden','Meet the calves','Tulip trail'],
+ ['Berry days','Pick strawberries','Farm tour','Berry kitchen'],
+ ['Harvest days','Pumpkin patch','Corn maze','Hayride'],
+ ['Snow days','Christmas tree farm','Sleigh ride','Winter wreaths']
+ ];
+ let returnTo;
+ function hub(back){
+  returnTo=back||(()=>steward.map());
+  page('Harvest & Waters','sprout',returnTo);
+  option('barn','Farm hub','Tools, fields and farm management',()=>croft.hub());
+  option('build','Brookside works',d.step===7?'Pond & bridge complete':d.lot?jobs[d.step][1]:'Buy land and build a pond',()=>works());
+  option('drop','Water supply',h.water+' units · Pumps and orchard lines',()=>irrigation());
+  option('cow','Livestock centre','Feed mixer, dairy and bloodlines',()=>stock());
+  option('sun',fest[season()][0],'Welcome visitors to the farm',()=>visits());
+  option('tractor','Copper Tools','Walk the lot · Try, restore or buy',()=>dealer());
+  option('seaRod','Angling club','Tackle and weekly cup',()=>angling.club());
+  option('fish','Fish farm','Hatchery & aquaponics',()=>pond())
+ }
+ const home=()=>hub(returnTo);
+ function head(title,ic,msg){page(title,ic,home,msg);note(farm.coins+' coins · Day '+farm.day)}
+ function enter(k,i){valleyWorks.start(k,i)}
+ function works(msg=''){
+  head('Brookside works','build',msg);
+  if(!d.lot)return pay('build','Buy Brookside meadow',90,'A riverside plot with free loan machines',()=>{d.lot=true},works);
+  const job=jobs[d.step];
+  if(job){
+   option('tractor',job[0]+' · Start',job[1]+' · '+d.parts+' / '+job[2].length,()=>enter('land'));
+   note('Tap the glowing circle to drive. Work there or use Auto to finish this stage. Loan machines are included.');
+   jobs.forEach(([unit,name],i)=>note((i<d.step?'✓ ':i===d.step?'▶ ':'')+name))
+  }else option('atlas','Visit Brookside','Walk to the bridge, pond or greenhouse pad',()=>enter('land'));
+  if(d.step>=2)option('fish','Spring pond','Manage fish, pumps and filters',()=>pond())
+ }
+ function build(){
+  if(++d.parts===jobs[d.step][2].length){
+   d.parts=0;d.step++;horizon.add(8);
+   if(d.step===2)d.reservoir=100;
+   if(d.step===5)d.reservoir+=25;
+   if(d.step===7){farm.coins+=75;d.food+=4}
+   saveFarm();return true
+  }
+  saveFarm();return false
+ }
+ const drip=()=>d.dripDay===farm.day?2:0;
+ function irrigation(msg=''){
+  head('Water supply','drop',msg);
+  option('drop','Water network · '+h.water+' / '+horizon.capacity(),'Storage, river pump, underground pipes & pivots',()=>horizon.water());
+  if(!d.roof)pay('barn','Fit barn gutters',55,'Collect 35 extra units on rainy mornings',()=>{d.roof=true},irrigation);
+  else note('Roof runoff · +35 on rainy days');
+  if(h.pump){
+   note('Daily pump · Up to 30 units before irrigation. The river runs low during droughts.');
+   const r=row();
+   ['Off','River','Pond'].forEach((name,i)=>btn(r,name,()=>{d.flow=i;saveFarm();irrigation()},d.flow===i,i===2&&d.step<2))
+  }
+  if(d.step>=2)note('Spring pond · '+d.reservoir+' / '+(d.step>=5?125:100)+' · 20 kept for fish');
+  else option('build','Unlock pond supply','Excavate Brookside meadow',()=>works());
+  if(!d.drip)pay('apple','Install drip lines',75,'Use 3 units per morning · +2 fruit per row',()=>{d.drip=true},m=>{M.repaint();irrigation(m)},farm.steward.grove?'':'Buy South Orchard first');
+  else option('apple',d.dry?'Resume drip':'Pause drip',drip()?'Watered · +2 per row today':'Needs 3 stored units at dawn',()=>{d.dry=!d.dry;saveFarm();irrigation()})
+ }
+ function supply(){
+  if(d.pumped===farm.day)return;d.pumped=farm.day;
+  const rain=rains(farm.day),dry=estate.drought(farm.day);
+  if(d.step>=2)d.reservoir=Math.min(d.step>=5?125:100,d.reservoir+(rain?55:dry?0:d.step>=5?21:11));
+  const cap=horizon.capacity();
+  if(d.roof&&rain)h.water=Math.min(cap,h.water+35);
+  if(h.pump&&d.flow){
+   const n=Math.max(0,Math.min(30,cap-h.water,d.flow===2?d.reservoir-20:dry?0:30));
+   h.water+=n;if(d.flow===2)d.reservoir-=n
+  }
+  if(d.drip&&!d.dry&&h.water>=3){h.water-=3;d.dripDay=farm.day}
+ }
+ const barns=[['milk','Dairy parlour',165],['egg','Poultry house',100],['wool','Shearing shed',130]];
+ const bonus=id=>{
+  const unit=ranch.kind(id).unit;
+  return (d['unit'+unit]&&farm.feed===farm.day&&ranch.watered()?1:0)+(farm.pals[id]?.parents?.some(i=>d.medals[i])?1:0)
+ };
+ const fresh=()=>farm.pals.cow.count+ranch.substitutes('Milk');
+ function fill(){
+  const n=Math.min(48-d.tank,fresh());if(n>0){ranch.useFood('Milk',n);d.tank+=n}return n
+ }
+ function serve(){
+  if(!d.feed||estate.d.served===farm.day)return;
+  d.feed--;d.run=0;estate.d.served=farm.day;farm.ranch.meal=farm.feed=farm.ranch.water=d.served=farm.day;estate.milk()
+ }
+ function stock(msg=''){
+  head('Livestock centre','cow',msg);
+  const stalls=barns.filter(([id])=>d['unit'+id]);
+  if(stalls.length){
+   const ready=d.served!==farm.day&&estate.d.served!==farm.day&&d.feed>0;
+   option('tractor',ready?'Drive feed mixer':'Visit the barns',d.feed+' loads · '+(ready?'Fill each trough':d.served===farm.day||estate.d.served===farm.day?'Fed today':'Stock a load first'),()=>enter('feed'));
+   const r=row();btn(r,'Feed',()=>feed());btn(r,'Show ring',()=>ring());
+   if(d.unitmilk)btn(r,'Milk tank',()=>tank())
+  }
+  for(const [id,name,cost] of barns)if(!d['unit'+id])pay(id,'Build '+name,cost,'+1 '+id+' per collection when fed and watered',()=>{d['unit'+id]=true;d.run=0},stock);
+  option('pawPrint','Herd book','Buy, breed or care for animals',()=>ranch.book('care'))
+ }
+ function feed(msg=''){
+  page('Mixer shed','hay',()=>stock(),msg);note(d.feed+' loads · One feeds and waters the whole herd.');
+  pay('corn','Mix 3 loads',0,'2 corn + 1 wheat',()=>{soilCare.use(2,2);soilCare.use(7,1);d.feed+=3},feed,soilCare.count(2)<2||!soilCare.count(7)?'Need 2 corn and 1 wheat':'');
+  pay('hay','Buy 3 loads',18,'Fresh mixed ration',()=>{d.feed+=3},feed);
+  if(!d.robot)pay('build','Install auto feeder',155,'Serve one load each morning',()=>{d.robot=true},feed);
+  else option('hay',d.manual?'Turn on':'Turn off','Automatic feeding',()=>{d.manual=!d.manual;saveFarm();feed()})
+ }
+ function tank(msg=''){
+  page('Cold milk tank','milk',()=>stock(),msg);
+  if(!d.cool)return pay('milk','Install cooling tank',120,'Hold 48 milk for scheduled pickup',()=>{d.cool=true},tank);
+  note(d.tank+' / 48 chilled · '+fresh()+' available · Tankers pay 20 per unit.');
+  pay('milk','Chill milk',0,'Move up to '+Math.min(fresh(),48-d.tank)+' to the tank',()=>{fill()},tank,!fresh()?'Collect milk first':d.tank===48?'Tank full':'');
+  option('milk',d.fill?'Pause auto fill':'Enable auto fill','Chill available milk at dawn',()=>{d.fill=!d.fill;saveFarm();tank()});
+  note('Tanker · '+(d.pick?'Next day '+d.next:'Off')+(d.bill?' · Last pickup +'+d.bill:''));
+  const r=row();['Off','Daily','Every 2 days'].forEach((s,i)=>btn(r,s,()=>{d.pick=i;d.next=farm.day+i;saveFarm();tank()},(d.pick||0)===i))
+ }
+ function ring(msg=''){
+  page('Show ring','star',()=>stock(),msg);note('Raise bond to 6, then feed and water your adult. Champions earn 50 coins and their offspring give one extra product.');
+  const list=ranch.adults();
+  if(!list.length)note('Raise an animal first.');
+  for(const id of list){
+   const p=farm.pals[id],n=p.name||ranch.kind(id).name;
+   pay('heart',n,0,'Enter for a ribbon · Bond '+p.bond,()=>{d.medals[id]=farm.day;farm.coins+=50;return n+' won a blue ribbon!'},ring,d.medals[id]?'★ Champion':p.bond<6?'Bond '+p.bond+' / 6':farm.feed!==farm.day||!ranch.watered()?'Feed and water first':'')
+  }
+ }
+ function visits(msg=''){
+  const f=fest[season()];head(f[0],'sun',msg);
+  const day=d.festival===farm.day,fee=d.fee||4;
+  option('boot',day?'Visit the grounds':'Open the gates',f.slice(1).join(' · '),()=>{
+   if(!day){d.festival=farm.day;d.visitors=0;d.seen=0;d.maze=0;d.gate=0;saveFarm()}
+   enter('fest')
+  });
+  note(day?d.visitors+' admissions · +'+d.gate+' coins · '+d.seen+' / 3 activities':'One event each day. Higher admission brings fewer visitors. Explore all three stops for a seasonal gift.');
+  const r=row();[2,4,7].forEach(i=>btn(r,i+' coins',()=>{d.fee=i;saveFarm();visits()},fee===i,day))
+ }
+ function present(){
+  const i=season(),item=[0,4,5,7][i];farm.goods[item]=(farm.goods[item]||0)+3;horizon.add(10);return 'Tour complete · +3 '+seeds[item].name
+ }
+ const models=[null,['Rowan',180,78,1],['Spruce',390,140,1.3],['Cedar',720,215,1.6]];
+ const tier=()=>K.tractor?K.tractorTier||1:0;
+ function dealer(msg=''){
+  page('Copper Tools','tractor',room?.id==='tools'?()=>M.showroom():home,msg);
+  option('tractor','Walk the lot','Inspect a tractor up close or drive a lap',()=>enter('lot'));
+  const r=row();btn(r,'Used & auction',()=>auction());if(tier())btn(r,'Customize',()=>paint());
+  for(let i=1;i<=3;i++){
+   const [name,c,hp,fuel]=models[i];
+   option('tractor',name+' · '+hp+' hp',fuel+'× fuel · '+(i*3)+' rows with matching tools · '+(i===tier()?'Owned':c+' coins'),()=>inspect(i))
+  }
+ }
+ function equip(i){K.tractor=true;K.tractorTier=i;K.parked=false;estate.d.wear=0;estate.d.dirt=0;estate.d.fuel=100}
+ function update(fn){return msg=>{M.repaint();fn(msg)}}
+ function inspect(i,msg=''){
+  const [name,price,hp]=models[i];
+  page(name+' · '+hp+' hp','tractor',()=>dealer(),msg);
+  option('tractor','Test drive','Try the handling between four flags',()=>enter('test',i));
+  if(tier()>=i)return note(tier()===i?'Already in your fleet':'You already own a larger tractor.');
+  const credit=tier()?Math.floor(models[tier()][1]*.6):0;
+  pay('coin','Buy '+name,price-credit,'Trade credit '+credit+' · Attachments sold separately',()=>{equip(i)},update(dealer),M.zone?.job||M.zone?.trip?'Finish driving first':horizon.lock(i>=3?4:i>=2?3:1))
+ }
+ function auction(msg=''){
+  page('Used machinery','build',()=>dealer(),msg);
+  if(d.project){
+   const {i,part}=d.project;
+   note('Workshop · '+models[i][0]+' · '+part+' / 3');
+   return pay('build',['Repair gearbox','Rebuild engine','Refinish cab'][part],12,'Restore this tractor',()=>{
+    if(++d.project.part===3){
+     if(tier()<i) equip(i);else farm.coins+=Math.floor(models[i][1]*.48);
+     d.project=null;return 'Restoration complete!'
+    }
+   },update(auction),M.zone?.job||M.zone?.trip?'Finish driving first':'')
+  }
+  const i=Math.min(3,tier()+1),[name,c]=models[i];
+  const need=horizon.lock(i>=3?4:i>=2?3:1);if(need)return note(need);
+  if(tier()===3)return note('You own the largest tractor. Customize your Cedar in the showroom.');
+  const raise=Math.max(10,Math.ceil(c*.04));
+  const bid=Math.floor(.41*c)+raise*(d.bidDay===farm.day?d.bid:0);
+  const reserve=Math.floor(c*(.44+brushSeed(farm.day*47)()*.16));
+  note(name+' · Restoration takes 3 repairs at 12 coins each.');
+  pay('tractor','Used '+name,Math.floor(c*.65),'Skip bidding · Restore in the workshop',()=>{d.project={i,part:0}},auction);
+  pay('coin','Bid',bid,'Daily auction · Pay only when you win',()=>{
+   if(bid>=reserve){d.project={i,part:0};d.bid=0}
+   else{farm.coins+=bid;d.bid=d.bidDay===farm.day?d.bid+1:1;d.bidDay=farm.day}
+   return d.project?'You won!':'A neighbour bid higher. Raise by '+raise+'?'
+  },auction)
+ }
+ function paint(msg=''){
+  page('Custom shop','build',()=>dealer(),msg);
+  const r=row();
+  for(const [name,c] of [['Berry',0xc53545],['Mint',0x16987e],['Sky',0x327ac1],['Gold',0xf2a82f]])btn(r,name,()=>{K.paint=c;saveFarm();M.repaint();paint(name+' fitted')},K.paint===c);
+  for(const [key,title] of [['flash','Roof beacon'],['trim','Gold trim']])option('tractor',(K[key]?'Remove ':'Fit ')+title,'Included',()=>{K[key]=!K[key];saveFarm();M.repaint();paint()});
+  option('tractor','Wheel upgrades','Flotation tyres and service',()=>steward.shop());
+  option('tractor','See your tractor','Walk the lot',()=>enter('lot'))
+ }
+ function pond(msg=''){
+  head('Fish farm','fish',msg);
+  if(d.step<2)return option('build','Dig a spring pond','Buy Brookside and complete two jobs',()=>works());
+  const cap=d.air?8:4;
+  option('fish','Visit the pond',d.fish.length+' / '+cap+' fish · '+d.food+' days of feed',()=>enter('pond'));
+  note('One ration feeds all fish overnight. Eggs hatch into fry, then juveniles, then adults. Adults wait safely for sale.');
+  const r=row();btn(r,'Stock',()=>eggs());btn(r,'Supplies',()=>supplies());btn(r,'Sell',()=>sell());
+  if(d.last)note(d.last);
+  const ages=['Egg','Fry','Juvenile','Adult'];
+  for(const f of d.fish)note((f.gold?'★ Gold ':'')+breeds[f.type]+' · '+ages[f.age]);
+  if(d.step>=4){
+   if(!d.house)pay('build','Aquaponic greenhouse',135,'Turn 4 nutrients into 3 carrots each morning',()=>{d.house=true},pond);
+   else note('Greenhouse · '+d.credit+' nutrients · '+(d.grown||0)+' carrots grown')
+  }else note('Level Brookside to unlock the greenhouse.')
+ }
+ function eggs(msg=''){
+  page('Hatchery','fish',()=>pond(),msg);
+  const full=d.fish.length>=(d.air?8:4);
+  breeds.forEach((name,type)=>{
+   const pair=d.fish.filter(f=>f.age===3&&f.type===type);
+   pay('fish','Stock '+name,9+type*2,'One egg · Three fed nights',()=>{d.fish.push({age:0,type})},eggs,full?'Pond full':'');
+   if(pair.length>=2)pay('heart','Breed '+name,0,'Keep both parents · Chance of gold',()=>{
+    const gold=Math.random()<(pair.some(f=>f.gold)?.34:.09);
+    d.fish.push({age:0,type,gold});d.spawn=farm.day;return gold?'A golden egg!':'Egg laid'
+   },eggs,full?'Pond full':d.spawn===farm.day?'One clutch per day':'')
+  })
+ }
+ function supplies(msg=''){
+  page('Pond supplies','drop',()=>pond(),msg);note(d.food+' rations · '+d.credit+' nutrients');
+  pay('coin','Buy 5 rations',15,'Five nights',()=>{d.food+=5},supplies);
+  pay('wheat','Mill 4 rations',0,'1 wheat',()=>{soilCare.use(7,1);d.food+=4},supplies,soilCare.count(7)?'':'Need wheat');
+  if(!d.air)pay('build','Aerator',100,'Increase pond capacity to 8',()=>{d.air=true},supplies);
+  if(!d.filter)pay('drop','Biofilter',80,'Double nutrients from feed',()=>{d.filter=true},supplies)
+ }
+ function sell(msg=''){
+  page('Fish buyers','coin',()=>pond(),msg);
+  const wanted=farm.day%4;
+  note('Bistro special · '+breeds[wanted]+' · One order a day. Market buys any adult. Gold pays triple.');
+  const adults=d.fish.filter(f=>f.age===3);
+  if(!adults.length)note('No adults yet.');
+  for(const f of adults){
+   const base=(25+f.type*5)*(f.gold?3:1);
+   for(const b of f.type===wanted&&d.table!==farm.day?[true,false]:[false]){
+    const price=b?base+24:base;
+    pay('fish',(b?'Bistro':'Market')+' · '+(f.gold?'Gold ':'')+breeds[f.type],0,'Sell for '+price,()=>{
+     d.fish.splice(d.fish.indexOf(f),1);farm.coins+=price;if(b)d.table=farm.day;return '+'+price+' coins'
+    },sell)
+   }
+  }
+ }
+ function dawn(){
+  if(d.day===farm.day)return;d.day=farm.day;
+  d.run=0;
+  if(d.robot&&!d.manual&&d.feed>0&&farm.feed!==farm.day)serve();
+  if(d.cool&&d.fill)fill();
+  if(d.pick&&d.next<=farm.day){
+   const payment=d.tank*20;if(payment)d.bill=payment;farm.coins+=payment;d.tank=0;d.next=farm.day+d.pick
+  }
+  if(d.fish.length){
+   if(d.food>0){
+    d.food--;d.fish.forEach(f=>f.age=Math.min(3,f.age+1));d.credit+=d.filter?4:2;d.last='Fed this morning'
+   }else d.last='Growth paused · Add feed'
+  }
+  if(d.house&&d.credit>=4){d.credit-=4;farm.goods[0]=(farm.goods[0]||0)+3;d.grown=(d.grown||0)+3}
+  angling.settle()
+ }
+ return {d,hub,home,works,stock,feed,irrigation,drip,bonus,visits,dealer,inspect,pond,dawn,supply,jobs,build,barns,serve,fest,present,models,breeds}
+})();

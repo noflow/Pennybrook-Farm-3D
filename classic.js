@@ -117,7 +117,8 @@ function pickFish(spot,good){
  return choices[F(Math.random()*choices.length)]
 }
 
-function castZone(spot){
+function castZone(spot){const z=baseZone(spot);z.half+=angling.aimBonus();return z}
+function baseZone(spot){
  if(spot>=6)return {centre:[.29,.64,.5][spot-6],half:(spot===8?.094:.118)+.012*S.rod+(S.slow?.04:0)};
  if(spot===5&&lakeLegend(spot)==='meg')return {centre:.71,half:S.slow?.115:.077};
  return {centre:[.36,.62,.48][spot%3],half:.124+.027*S.rod+(S.slow?.032:0)}
@@ -129,12 +130,13 @@ function cast(i,aim=0){
  const id=pickFish(i,good);
  if(i<3&&lakeFish[id].legend&&fishActive('starfish',i))S.starDue=true;
  S.fish={spot:i,id,good,year:dateInfo().year,stage:'wait',castTime:S.elapsed,at:S.elapsed+3.45-S.rod*.58-(good?.88:0)};
+ angling.cast(S.fish,aim);
  return true
 }
 function hookFish(){
  const f=S.fish;
  if(!f||f.stage==='fight'||S.elapsed<f.at)return false;
- Object.assign(f,{stage:'fight',quick:S.elapsed-f.at<=(S.slow?2.6:1.75),progress:f.good?14:0,
+ Object.assign(f,{stage:'fight',quick:S.elapsed-f.at<=(S.slow?2.6:1.75)+(f.hook||0),progress:f.good?14:0,
    tension:10,time:0,slips:0,rest:false});
  return true
 }
@@ -156,7 +158,7 @@ function stepFish(dt,held){
  if(!f||f.stage!=='fight'||!(dt>0))return false;
  dt=M(dt,.1);
  f.time+=dt*(S.slow?.78:1);
- const pulling=fishPull(f),easy=S.slow?.8:1,mega=f.id==='meg';
+ const pulling=fishPull(f),easy=(S.slow?.8:1)*(f.drag||1),mega=f.id==='meg';
  if(!held){
   f.tension=X(0,f.tension-dt*(88+S.rod*8));
   if(f.tension<36)f.rest=false
@@ -166,7 +168,7 @@ function stepFish(dt,held){
    f.slips++;f.rest=true;f.progress=X(0,f.progress-(mega?17:8))
   }else{
    const speed=lakeFish[f.id].pace;
-   f.progress=M(100,f.progress+dt*(speed+S.rod*1.6)*(pulling?(mega?0:.57):1));
+   f.progress=M(100,f.progress+dt*(speed+S.rod*1.6+(f.reel||0))*(pulling?(mega?0:.57):1));
    if(f.progress>=100)return reel()
   }
  }
@@ -184,7 +186,7 @@ function reel(){
  if(catchLimit()<=0)return false;
  if(farm.reelDay!==farm.day){farm.reelDay=farm.day;farm.casts=0}
  const name=goods[id].name;
- farm.casts++;farm.catches[name]=(farm.catches[name]||0)+1;pack(name);
+ farm.casts++;farm.catches[name]=(farm.catches[name]||0)+1;pack(name);angling.record(id,cm,stars);
  if(id==='starfish')S.starDue=false;
  if(lakeFish[id].legend)S.legendYears[id]=f.year;
  const leveled=earnSkill(xp);S.fish=null;save();
@@ -260,6 +262,7 @@ const lakeGame=(()=>{
    grad('green',['#bafc59','#42c631'])+grad('float',['#ff8057','#e42319']);
   defs+=gradient('angler-aura',[[0,'#fff8bd',1],[.45,'#a0fff7',.79],[1,'#55f3fb',0]],true);
   for(let k of ['rod','trophy'])defs+='<image id="angler-'+k+'" width="1" height="1" preserveAspectRatio="none" xlink:href="'+ART[k][2]+'"/>';
+  if(angling.enabled){scene.innerHTML='<defs>'+defs+'</defs>';return}
   if(spot>=3){scene.innerHTML='<defs>'+defs+'</defs>'+oceanView(W,H,spot);return}
   let width=X(W,H*1.63),height=X(H,W/2.03),x=(W-width)*[.018,.49,.982][spot];
   scene.innerHTML='<defs>'+defs+'</defs><image x="'+N(x)+'" y="0" width="'+N(width)+'" height="'+N(height)+'" preserveAspectRatio="none" xlink:href="'+LAKE[2]+'"/>'
@@ -528,7 +531,8 @@ const lakeGame=(()=>{
   o+=rect(16,60,310,163,19,url('blue'),edge(ink,3));
   let rays='';
   for(let i=0;i<14;i++)rays+=spin(171,141,360*i/14,path('M0 0 L-8 -77 Q0 -87 8 -77Z','#8cfff3','opacity=".14"'));
-  o+=rays+ellipse(171,190,78,10,'#052642',.48)+'<image width="'+(id==='meg'?282:213)+'" height="151" x="'+(id==='meg'?30:64.5)+'" y="58" xlink:href="'+shoal.uri(id,!calm)+'"/>';
+  if(angling.enabled&&angling.photo)o+='<image x="18" y="62" width="306" height="159" preserveAspectRatio="xMidYMid slice" xlink:href="'+angling.photo+'"/>';
+  else o+=rays+ellipse(171,190,78,10,'#052642',.48)+'<image width="'+(id==='meg'?282:213)+'" height="151" x="'+(id==='meg'?30:64.5)+'" y="58" xlink:href="'+shoal.uri(id,!calm)+'"/>';
   for(let [x,y,r] of [[84,105,9],[263,129,10],[65,162,5],[279,95,5]])o+=glint(x,y,r);
   for(let j=0;j<3;j++)o+=burstStar(171+49*(j-1),213-(j===1?9:0),j===1?26:21,j<stars);
   let detail=record?'New best!':'Best '+S.fishBest[id]+' cm';
@@ -559,7 +563,8 @@ const lakeGame=(()=>{
   if(!dialog.open)return;
   const stage=current(),f=S.fish;
   if(prize||f)showFish(prize?.id||f.id);
-  let view=prize?result():water(f,stage)+status(f,stage)+control(f,stage);
+  if(angling.enabled)angling.render({stage,f,spot,prize,t:local,elapsed:S.elapsed,pull:f?.stage==='fight'&&fishPull(f),held,calm,aim:aimValue()});
+  let view=prize?result():(angling.enabled?'':water(f,stage))+status(f,stage)+control(f,stage);
   if(!prize){const k=stage==='aim'?lakeLegend(spot):lakeFish[f.id].legend?f.id:null;
    let desc=k?'Legendary · '+goods[k].name:dateInfo().name+' · '+weatherNames[sky()]+' · '+timeString();
    view+=pill(cx-139,deck[1]-40,278,31,k?'gold':'blue')+cap(cx,deck[1]-24,desc,15,k?ink:ivory)
@@ -571,17 +576,18 @@ const lakeGame=(()=>{
   spot=S.fish?.spot??i;local=phase=0;held=false;prize=owner=null;info=mode='';
   calm=S.calm||!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   dialog.setAttribute('aria-label',fishingPlace()+' fishing');
+  if(angling.enabled)angling.start(spot);
   dialog.showModal();layoutView();press.focus({preventScroll:true});lastFrame=0
  }
  function stop(){
   if(!dialog.open)return;
-  owner=null;held=false;prize=null;dialog.close();
+  owner=null;held=false;prize=null;dialog.close();angling.stop();
   play.innerHTML='';scene.innerHTML='';lastFrame=0;save();fishPanel()
  }
  function activate(token){
   if(!dialog.open||owner!==null)return;
   switch(current()){
-   case 'landed':if(!catchLimit())return stop();prize=null;phase=local=0;break;
+   case 'landed':if(!catchLimit())return stop();prize=null;phase=local=0;if(angling.enabled){angling.stop();angling.start(spot)}break;
    case 'aim':cast(spot,aimValue());sound.play("water",.48);save();break;
    case 'wait':return;
    case 'bite':hookFish();if(S.fish?.id==='meg')sound.play('water',.75);save();break;
@@ -623,7 +629,7 @@ const lakeGame=(()=>{
   if(owner==='switch')release('switch');else activate('switch')
  });
  leave.addEventListener('click',stop);
- dialog.addEventListener('close',()=>{if(owner!==null)release()});
+ dialog.addEventListener('close',()=>{if(!dialog.open){if(owner!==null)release();angling.stop()}});
  dialog.addEventListener('cancel',e=>{e.preventDefault();stop()});
  window.addEventListener('blur',()=>release());
  document.addEventListener('visibilitychange',()=>{if(document.hidden)release()});
@@ -969,7 +975,7 @@ const barnGame=(()=>{
 return {
  get active(){return lakeGame.active||barnGame.active},
  get line(){return S.fish},
- ids:speciesIds,fish:lakeFish,spots:lakeSpots,available:fishActive,legend:lakeLegend,
+ fishName:id=>goods[id]?.name||id,ids:speciesIds,fish:lakeFish,spots:lakeSpots,available:fishActive,legend:lakeLegend,
  startLake(i){if(catchLimit()<1||!canFishSpot(S.fish?.spot??i))return;stopMoving();lakeGame.start(i)},
  startBarn(id,practice=false,key=id){stopMoving();barnGame.open(id,practice,key)},
  tick(dt){
