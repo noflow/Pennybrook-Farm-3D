@@ -210,12 +210,26 @@ const ranch=(()=>{
   link();
   if(farm.barnTier<3)option('build','Expand the barn','Unlock more spaces',projects)
  }
+ function cuddle(id){
+  const p=pals[id];
+  if(p.petted===farm.day)return;
+  p.petted=farm.day;p.bond=Math.min(10,p.bond+1)
+ }
+ function supplies(again,onlyMissing=false){
+  if(estate.d.milkhouse&&(!fed()||!watered())&&adults().some(id=>kind(id).unit==='milk'&&!done(id)&&!farm.rounds?.[id]))
+   note('The parlour collects milk as soon as food and water are ready. Cuddle your dairy animals first for better quality.');
+  const fill=water=>{
+   if(water?watered():fed())return;
+   if(water)data.water=farm.day;else farm.feed=farm.day;
+   const milk=estate.milk();saveFarm();
+   again((water?'Fresh water for everyone!':'Breakfast is ready for the whole herd!')+(milk?' · '+milk+' milk collected':''))
+  };
+  if(!onlyMissing||!fed())option('corn',fed()?'Feeders full':'Fill the feeders',farm.barnTier===3?'Grand barn · Automatic':'Free hay for the whole herd',()=>fill(false),fed());
+  if(!onlyMissing||!watered())option('drop',watered()?'Troughs full':'Fill water troughs','Use the pasture pump · Free for the whole herd',()=>fill(true),watered())
+ }
  function care(){
-  const fill=()=>{farm.feed=farm.day;estate.milk();saveFarm();book('care','Breakfast is ready for the whole herd!')};
-  option('corn',fed()?'Feeders full':'Fill the feeders',farm.barnTier===3?'Grand barn · Automatic':'Free hay for the whole herd',fill,fed());
-  option('drop',watered()?'Troughs full':'Fill water troughs','Use the pasture pump · Free for the whole herd',()=>{
-   data.water=farm.day;estate.milk();saveFarm();book('care','Fresh water for everyone!')
-  },watered());
+  farmlife.roundLink();
+  supplies(msg=>book('care',msg));
   option('corn','Feed mixer','Choose a blend for extra produce',()=>homelands.mixer());
   soilCare.compostLink();
   haymaking.feed(msg=>book('care',msg));
@@ -311,7 +325,7 @@ const ranch=(()=>{
   }
   if(!adult(id))note('Little ones grow while you sleep. Give them a cuddle today!');
   option('heart',k.unit==='milk'?'Brush '+p.name:'Pet '+p.name,p.petted===farm.day?'Again for fun':'Daily care · +½ heart',()=>{
-   if(p.petted!==farm.day){p.petted=farm.day;p.bond=Math.min(10,p.bond+1);saveFarm()}
+   if(p.petted!==farm.day){cuddle(id);saveFarm()}
    if(machinery.active){closePanel();return machinery.pet(id)}
    animal(id,p.name+' is happy!')
   });
@@ -379,6 +393,6 @@ const ranch=(()=>{
   option('drop','Feed & water',watered()?'Troughs full':'Fill troughs',()=>book('care'));
   option('barn','My herd',space(),()=>book())
  }
- return {ids,breed,kind,adult,pens,yard,grade,yieldFor,morning,link,market,visit,book,animal,pen,
+ return {ids,breed,kind,adult,cuddle,supplies,pens,yard,grade,yieldFor,morning,link,market,visit,book,animal,pen,
   arrive,free,waiting,hasYoung,checkup,careLink,watered,mood,choreText,space,give,substitutes,useFood,adults,quality}
 })();

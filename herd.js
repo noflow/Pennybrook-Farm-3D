@@ -140,7 +140,24 @@ const herdArt=(()=>{
   content.append(pic)
  }
  // The rear wall and two flanks of each stall leave the original friend in front.
- const rigs=new Map();
+ const rigs=new Map(),bays=['cow','sheep','hen'];
+ // The existing rail signs share a target with their small care badges.
+ function signs(root){
+  const badges=bays.map((_,j)=>{
+   const x=(j-1)*5.2+.93,ask=group(root,x,.75,-1.09),done=group(root,x,.75,-1.09);
+   for(const b of [ask,done])b.rotation.x=-.48;
+   box(ask,0xffc13a,0,0,0,.63,.69,.09);
+   box(ask,0x572c18,0,.1,.06,.115,.29,.06);
+   box(ask,0x572c18,0,-.17,.06,.115,.109,.06);
+   box(done,0x116851,0,0,0,.63,.69,.09);
+   box(done,0xfff7d4,-.129,-.064,.06,.243,.103,.06,-.79);
+   box(done,0xfff7d4,.071,.019,.06,.443,.106,.06,.92);
+   return [bake(ask,false),bake(done,false)]
+  });
+  return pens=>badges.forEach(([ask,done],i)=>{
+   done.visible=pens[bays[i]].every(farmlife.settled);ask.visible=!done.visible
+  })
+ }
  function tapStall(x,y){
   let best=null,distance=Infinity;
   for(const [id,rig] of rigs){
@@ -151,19 +168,26 @@ const herdArt=(()=>{
     best=id;distance=d
    }
   }
+  for(const [i,pen] of bays.entries()){
+   const cx=(i-1)*5.2,p=project(cx,.7,-1.1),q=project(cx+.94,.75,-1.09);
+   const dx=Math.max(p.x-x,0,x-q.x),dy=y-p.y;
+   if((p.visible||q.visible)&&dx<Math.max(24,(q.x-p.x)*.69)&&dy>=-Math.max(13,(q.x-p.x)*.47)&&dy<Math.max(35,(q.x-p.x)*.54)&&Math.hypot(dx,dy)<distance){
+    farmlife.rounds(pen);return true
+   }
+  }
   if(!best)return false;
   const gate=places.find(s=>s.kind===ranch.yard(best));
   travel({...gate,resident:best},true);return true
  }
  function stalls(root){
-  const live=group(root);
-  let previous='';
+  const live=group(root),showSigns=signs(root);
+  let previous='',pens;
   function refresh(){
    live.clear();rigs.clear();
-   const groups=ranch.pens();
-   for(const [i,pen] of ['cow','sheep','hen'].entries()){
+   pens=ranch.pens();
+   for(const [i,pen] of bays.entries()){
     const slots=[[-1.54,-4.99],[1.54,-4.99],[-1.54,-2.71],[1.54,-2.71]];
-    for(const [j,id] of groups[pen].slice(1).entries()){
+    for(const [j,id] of pens[pen].slice(1).entries()){
      const rig=make(ranch.breed(id),live,id),[x,z]=slots[j],s=size(id)*.816;
      const px=(i-1)*5.18+x;
      rig.root.position.set(px,.056,z);
@@ -175,6 +199,7 @@ const herdArt=(()=>{
   return t=>{
    const stamp=farm.day+':'+farm.ranch.ids.join(',');
    if(stamp!==previous){refresh();previous=stamp}
+   showSigns(pens);
    let i=0;
    for(const rig of rigs.values()){
     const phase=t+i++*1.16;

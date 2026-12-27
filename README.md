@@ -30,7 +30,13 @@ After the tour, choose **Ride again** for a summer farm tour, autumn hayride or 
 
 ## Sunny Barn breakfast
 
+Tap a **stall sign** in Sunny Barn or open **My herd → Care → Care rounds**. A yellow exclamation mark means someone in the stall needs attention. A green check means everyone there is healthy, fed, watered and cuddled today. Babies count too. You can finish a round in the pasture or after reloading your save.
+
+Choose a friend to see what they need. **Cuddle** counts as that animal’s daily pet or brush. **Next** leads to another friend, starting with anyone who needs extra help. For adults, check the amount and quality of their produce before playing the usual chore. If you own the automatic parlour, cuddle your dairy animals before you finish feeding and watering them.
+
 Tap an animal in its stall or pasture and choose **Care check**. Follow the hint to hand-feed, wash or treat that friend. Hand-feeding tops up one animal’s fullness. Use **Feed & water** for free hay and water for everyone.
+
+Open **Feed mixer** from a friend’s checkup to see their matching blend first if they can still earn a bonus. The preview warns you if the recipe will use a Silver or Gold crop. Regular crops work just as well. Tap **Back to recipes** to keep your ingredients.
 
 Tap the green mixer inside Sunny Barn or open **My herd → Care → Feed mixer**. Preview a recipe, pick **Hay** or **Silage**, then tap **Mix & serve**. Only the last tap spends ingredients. The mixer costs 120 coins. Each blend uses one base plus one crop and feeds and waters the herd. Wheat boosts milk, corn boosts eggs, soybeans boost wool and tomatoes boost truffles. Each matching adult with an unfinished chore gets one extra item. The automatic parlour can collect milk right away. Mix once per day.
 

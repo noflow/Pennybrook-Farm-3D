@@ -20,6 +20,7 @@ function carePanel(journal=false){
   note(fed?'The animals are fed! Choose a friend to help.':'Breakfast first! Feed the herd to unlock today’s chores.');
   if(!fed)option('corn','Fill the feeders','Hay and grain from the barn  ·  Free',()=>feedAnimals())
  }
+ farmlife.roundLink();
  option('cow','My herd',ranch.space()+' · Care & nursery',()=>ranch.book());
  option('drop','Feed & water','Troughs and homegrown feed',()=>ranch.book('care'));
  if(!machinery.active)option('barn','Explore the farmstead','Larger pastures and the farm garage',()=>machinery.visit('barn'));
@@ -82,7 +83,7 @@ function petPanel(id,status=''){
    travel({x:dogPos.x,z:dogPos.z},true)
   })
  }else option('heart',id==='cow'?'Brush '+p.name:'Pet '+p.name,loved||p.bond>=10?'Again for fun':'Daily care  ·  +½ heart',()=>{
-  if(p.petted!==farm.day){p.petted=farm.day;p.bond=Math.min(10,p.bond+1);saveFarm()}
+  if(p.petted!==farm.day){ranch.cuddle(id);saveFarm()}
   closePanel();
   if(machinery.active)return machinery.pet(id);
   const s=places.find(v=>v.kind===id);

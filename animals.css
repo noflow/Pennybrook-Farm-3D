@@ -52,3 +52,15 @@
 .mixPreview{text-align:center;padding:12px;background:#ffecb9;color:#593919;font-weight:800;border-radius:14px}
 .mixBook .choice:enabled:first-of-type{background:#196448;color:white;box-shadow:0 3px #104b34}
 .mixBook .choice:enabled:first-of-type small{color:#fff9cb}
+
+#panel.careRounds .choice{min-height:54px;height:auto;white-space:normal;overflow-wrap:anywhere}
+.careRounds .choice span,.careReply div{min-width:0}
+#panel .stallLabel{font-size:16px;line-height:1.4;color:#165749;margin:5px 0 0;border-bottom:2px solid #d7c598;padding-bottom:5px}
+.careReply{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:8px;background:#185e54;color:#fff9df;padding:12px;border-radius:16px}
+.careReply .ico{width:44px;height:44px}
+.careReply b{grid-column:1/-1;border-top:1px solid #92c5ae;padding-top:6px}
+#panel .careReply small{display:block;color:#fff1b6;font-size:14px}
+.careStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.careStats .fwStat{padding:9px 3px;margin:0;text-align:center;overflow-wrap:anywhere;font-size:13px}
+.careStats b{display:block;font-size:17px}
+@media(max-width:360px){#panel.careRounds #content{padding:10px}.careStats .fwStat{font-size:12px}}
