@@ -48,6 +48,7 @@ const stitchClub=(()=>{
   const n=finished();
   const quests=()=>textiles.open(3,back);
   postcards.link(quests);
+  ribbonRides.link(quests);
   note('Sewing Circle · '+n+' of 5. Read a letter to start. There’s no time limit. Finish all five for the Valley quilt print.');
   const order=cards.map((q,id)=>({q,id,rank:ready(id)?0:complete(q)?3:started(q)?1:2}));
   for(const {q,id} of order.sort((a,b)=>a.rank-b.rank)){

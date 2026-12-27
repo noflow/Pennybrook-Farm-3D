@@ -41,12 +41,16 @@ const textiles=(()=>{
   {id:'frog',card:true,name:'Lily leapers',note:'Little green frogs peeping out of the lake.',col:['#213968','#88cc53','#fffbca']},
   {id:'hummer',card:true,name:'Jewel wings',note:'Tiny hummingbirds in the waterfall mist.',col:['#ccebd1','#006558','#c43755']},
   {id:'orca',card:true,name:'Orca splash',note:'A pod of orcas off Pearl Pier.',col:['#2395b0','#192640','#f5fff2']},
-  {id:'aurora',card:true,name:'Northern lights',note:'A sky full of stars and ribbons of colour.',col:['#211b56','#57edbc','#e493ff']}
+  {id:'aurora',card:true,name:'Northern lights',note:'A sky full of stars and ribbons of colour.',col:['#211b56','#57edbc','#e493ff']},
+  {id:'tulip',ride:0,name:'Tulip parade',note:'Pink tulips on a sunny blue morning.',col:['#94e1e7','#c62254','#167547']},
+  {id:'jam',ride:1,name:'Jam jars',note:'Little pots of berry jam with linen lids.',col:['#ffda7a','#ac1544','#235f66']},
+  {id:'jack',ride:2,name:'Pumpkin patch',note:'Smiling pumpkins on a moonlit night.',col:['#342853','#ff902b','#93cd52']},
+  {id:'bell',ride:3,name:'Sleigh bells',note:'Gold bells tied with a scarlet bow.',col:['#185c56','#ffda64','#ec3549']}
  ];
  const design=id=>designs.find(d=>d.id===id);
  const price=d=>d.season===seasonIndex()?8:d.price;
  const special=()=>designs.find(d=>d.season===seasonIndex());
- const owned=d=>!!d&&(!d.price&&!d.hide&&!d.card&&d.pal==null||Number.isInteger(farm.patternBook?.[d.id])&&farm.patternBook[d.id]>0);
+ const owned=d=>!!d&&(!d.price&&!d.hide&&!d.card&&d.pal==null&&d.ride==null||Number.isInteger(farm.patternBook?.[d.id])&&farm.patternBook[d.id]>0);
  function learn(d){
   if(!farm.patternBook||typeof farm.patternBook!=='object'||Array.isArray(farm.patternBook))farm.patternBook={};
   farm.patternBook[d.id]=farm.day
@@ -169,6 +173,29 @@ const textiles=(()=>{
     for(const s of [-1,1])dot(light,s*6,-9,6,11,s*.6);
     dot(ink,0,4,19,12);dot('#ffd24a',-5,4,4,11);dot('#ffd24a',5,4,3,10);
     dot(light,12,2,2.2)
+   }else if(d.id==='tulip'){
+    rect(light,-2,-3,4,28);
+    for(const s of [-1,1])dot(light,8*s,14,5,12,s*.68);
+    for(const j of [-1,0,1])dot(j===1?'#fa4870':ink,j*9,-9,8,j?14:16,j*.38);
+    dot('#ff97a6',-8,-10,2,7,-.24)
+   }else if(d.id==='jam'){
+    rect(ink,-14,-7,28,20);dot(ink,0,13,14,7);
+    rect('#fff5dd',-14,0,28,12);
+    dot(ink,0,6,4);dot(light,2,2,3,2,-.48);
+    rect(light,-16,-17,32,9);
+    for(let j=-2;j<=2;j++)dot('#fff5dd',j*6,-8,3.7,3);
+    rect('#fff5',-11,-15,4,4)
+   }else if(d.id==='jack'){
+    dot(light,3,-16,4,9,.35);dot(light,-5,-15,9,4,.29);
+    for(const s of [-1,1])dot('#d55c18',s*9,3,11,14);
+    dot(ink,0,3,14,17);
+    for(const s of [-1,1])dot(base,s*6,1,2.6,3.2);
+    dot(base,0,8,7,4);dot(ink,0,6,8,3)
+   }else if(d.id==='bell'){
+    dot(ink,0,1,13,15);rect(ink,-13,1,26,11);
+    dot(ink,0,12,17,4);dot(ink,0,19,4);
+    for(const s of [-1,1])dot(light,s*7,-13,9,5,s*-.51);
+    dot('#fffbd9',-7,1,2,6,.11);dot('#ff7b64',0,-12,4)
    }else if(d.id==='stars'){
     g.fillStyle=ink;g.beginPath();
     for(let j=0;j<10;j++){const a=j*pi/5,r=j%2?9:22;g.lineTo(Math.sin(a)*r,-Math.cos(a)*r)}

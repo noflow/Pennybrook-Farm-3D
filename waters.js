@@ -253,7 +253,7 @@ const waters=(()=>{
  function passengers(){
   const day=farm.day,n=season(),ride=rideName();
   page(ride,n===3?'snow':'wagon',()=>visits());
-  note('Invite a guest to ride with you. Extra rides are just for fun.');
+  note(d.hostRibbons?.[n]?'Invite a guest. Finish a full lap for a souvenir picture!':'Invite a guest. Guide all three visitors to earn a ribbon and unlock ride pictures.');
   guests.slice(0,d.visitors).forEach((name,i)=>{
    const b=option(i<guided()?'heart':'boot','Ride with '+name,i<guided()?'You helped at '+request(i).place:'Visiting today',()=>{
     if(b.isConnected&&day===farm.day&&d.seen===3&&i<d.visitors)enter('fest',{passenger:i})
@@ -297,6 +297,7 @@ const waters=(()=>{
    enter('fest')
   });
   if(done)option(n===3?'snow':n===0?'flower':'wagon',n===0?'Flower cart':'Ride again',n===0?'Invite a friend for a ride':rideName()+' · Pick a guest',passengers,!d.visitors);
+  ribbonRides.link(()=>visits());
   note(day?d.visitors+' / '+visitorLimit()+' visitors · +'+d.gate+' coins · '+d.seen+' / 3 activities':'Choose admission before opening. Expect '+visitorLimit()+' visitors · Up to '+fee*visitorLimit()+' coins.');
   if(!day){
    const r=row();[2,4,7].forEach(i=>btn(r,i+' coins',()=>{d.fee=i;saveFarm();visits()},fee===i))

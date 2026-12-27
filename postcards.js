@@ -172,5 +172,5 @@ const postcards=(()=>{
   note('Only your game is in the picture. Postcards stay in this farm save.');
   back()
  }
- return {link,arrive,match}
+ return {link,arrive,match,compress}
 })();

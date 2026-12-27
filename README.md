@@ -85,7 +85,20 @@ You can also choose **Walk with Gus**, **Walk with Bea** or **Walk with Finn** w
 
 After the tour, choose **Flower cart** in spring or **Ride again** in the other seasons. Invite a visitor for a loop around the tulips, a summer farm tour, an autumn hayride or a winter sleigh ride. Look for people you helped near their stops. Extra rides do not repeat the tour reward.
 
-Tap **Wear** on a ribbon in the gate book or **Menu → Outfit**. See it on your straw hat, cap or knit hat, or tap **Take off** to put it away. You keep every award and its original date, including ribbons from older saves.
+Tap **Wear** on a ribbon in the gate book or **Menu → Outfit**. See it on your hat, or tap **Take off** to put it away. You keep every award and its original date, including ribbons from older saves.
+
+### Ribbon rides
+
+Earn the season’s ribbon, or use one from an earlier year. After today’s three stops, tap **Flower cart** or **Ride again** and invite Gus, Bea or Finn. Ride the whole loop. Tap **Photo → Keep photo** to save a picture together and unlock a clothing print. Each first picture unlocks one print. Extra laps do not repeat the tour gift or the ribbon XP.
+
+| Season | Ride | Print |
+| --- | --- | --- |
+| Spring | Flower cart | Tulip parade |
+| Summer | Farm tour | Jam jars |
+| Autumn | Hayride | Pumpkin patch |
+| Winter | Sleigh ride | Sleigh bells |
+
+See **Ribbon rides** at the gates or in **Outfit → Patterns → Quests**. Try your prize on, or take another ride with a different guest. **Replace photo** changes just that season’s picture. Back leaves the previous one alone. All four pictures come from the game and stay in the farm save.
 
 ## Sunny Barn breakfast
 
