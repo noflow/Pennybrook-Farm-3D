@@ -86,14 +86,16 @@ function watchFish(id,scrollTop=0,album=null){
   $('.fishBrowse').children[dir>0?2:0].focus({preventScroll:true})
  }
  action('Previous fish','‹',()=>step(-1));
- action(album?'Back to album':'Back to fish journal',album?'Back to album':'Back to journal',()=>{
+ function back(){
   if(album)return album.back(id);
   fishBook(ocean);panel.scrollTop=scrollTop;
   const row=$('.fishCards').children[i];
   row.focus({preventScroll:true});
   const box=row.getBoundingClientRect();
   if(box.top<$('#title').getBoundingClientRect().bottom||box.bottom>panel.getBoundingClientRect().bottom)row.scrollIntoView({block:'center'})
- });
+ }
+ simpleUI.returnTo(back);
+ action(album?'Back to album':'Back to fish journal',album?'Back to album':'Back to journal',back);
  action('Next fish','›',()=>step(1));
  content.append(nav);
  note((f.spot==null?'':classic.spots[f.spot]+' · ')+f.where);

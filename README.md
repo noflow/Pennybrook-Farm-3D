@@ -65,6 +65,10 @@ The calendar, seed shop, guide and harvest contracts now account for early varie
 
 ## Bite forecast and trophy album
 
+Tap a fish in **Bite forecast** to check its next bite. For a fish that swims in several places, choose **Any spot** or a particular spot, then tap **Pin**. Follow the pin from **My day** or **Angling club**. Pick Willow Bend or Lily Lake for the same freshwater spots. You still need to visit a fishing spot to cast.
+
+In **Trophy album**, tap a portrait to see a ruler for that species. Compare your best lengths, see how many centimetres to aim for next and check which spots still need a record. A dash means there is no known measurement at that spot. Your old personal best still counts.
+
 Choose a portrait in **Fish journal** or **Trophy album**, then **Find this fish → Pin this fish**. Look in **Bite forecast** or **Angling club** for its next spot, weather and hours. The planner checks through the same date next year. It can suggest gear, explain why Starfin gets the next bite or tell you when to cast outside green to avoid a legend. Recheck after landing a fish. Pinning is free and never casts a line.
 
 Try beating your own Rainbow trout, Sunfish or Starfin length at each fishing spot. Their portraits show **Spot bests** separately from the overall record. A known older catch location still counts. Older lengths without a location remain in the album without guessing where they came from.

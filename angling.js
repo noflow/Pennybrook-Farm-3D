@@ -78,12 +78,38 @@ const angling=(()=>{
  const measured=()=>classic.ids.filter(id=>farm.fishBest[id]>0).sort((a,b)=>farm.fishBest[b]-farm.fishBest[a]);
  const clockText=m=>(Math.floor(m/60)%12||12)+':'+String(Math.floor(m%60)).padStart(2,'0')+(m>=720?' PM':' AM');
  const localBest=(id,i)=>d.bestTrips?.[id]?.spot===i?farm.fishBest[id]:d.spotLengths?.[id]?.[i];
+ // Shared species can be chased at one particular casting spot. A missing
+ // preference still means any water, including on farms with an older pin.
+ const habitats=id=>classic.fish[id].spot!=null?[]:id==='goldfish'?[0,2]:[0,1,2];
+ const homeSpot=id=>id===d.targetFish&&habitats(id).includes(d.targetSpot)?d.targetSpot:null;
+ const marked=(id,i)=>id===d.targetFish&&(homeSpot(id)==null||homeSpot(id)===i);
+ function lengthGoal(id,cm){
+  const f=classic.fish[id],top=f.min+f.range+3;
+  return cm>=top?'Top length reached!':'Try for '+(cm+1)+' cm'
+ }
+ function ruler(id){
+  const f=classic.fish[id],best=farm.fishBest[id],spots=habitats(id);
+  if(!best)return;
+  const board=el(content,'recordRuler');
+  el(board,'','Personal best · '+best+' cm','strong');
+  el(board,'',lengthGoal(id,best),'small');
+  const scale=Math.max(best,f.min+f.range+3);
+  function measure(name,cm){
+   const line=el(board,'measureLine');
+   el(line,'',name);el(line,'',cm?cm+' cm':'—','b');
+   const track=el(line,'measureScale');
+   track.setAttribute('aria-hidden','true');
+   if(cm)el(track,'','','i').style.width=Math.min(100,100*cm/scale)+'%'
+  }
+  if(!spots.length)measure('Best',best);
+  else{
+   for(const spot of spots)measure(classic.spots[spot],localBest(id,spot));
+   if(spots.some(i=>!localBest(id,i)))el(board,'','— No length recorded here yet.','small')
+  }
+ }
  function bestNote(id){
   const trip=d.bestTrips?.[id];
-  if(classic.fish[id].spot==null){
-   const lengths=[0,1,2].filter(i=>localBest(id,i)).map(i=>classic.spots[i]+' '+localBest(id,i)+' cm');
-   if(lengths.length)note('Spot bests · '+lengths.join(' · '))
-  }
+  ruler(id);
   if(!trip)return;
   el(content,'tripNote',classic.spots[trip.spot]+' · '+dateOf(trip.day)+' · Year '+(1+Math.floor((trip.day-1)/28))+' · '+clockText(trip.minute)+' · '+skies[forecast(trip.day)]+' · '+trip.stars+(trip.stars===1?' star':' stars'))
  }
@@ -111,8 +137,8 @@ const angling=(()=>{
  }
  // Try the current minute, then each change of hour through the same date next year.
  // No trial casts, time advances, bait use or changes to the random sequence.
- function nextBite(id){
-  const f=classic.fish[id],spots=f.spot==null?[0,1,2]:[f.spot];
+ function nextBite(id,preferred=homeSpot(id)){
+  const f=classic.fish[id],spots=f.spot!=null?[f.spot]:preferred==null?habitats(id):[preferred];
   if(id==='meg'&&(farm.rod<2||seaCount()<3))return {hint:'Bring the Star rod and catch 3 ocean species. You have '+Math.min(3,seaCount())+' of 3.'};
   if(f.local>=10&&farm.rod<2)return {hint:'Get the Star rod from the Tackle box or Copper Tools.'};
   if(f.spot>=6&&!fleet.owned)return {hint:'Get a fishing boat at Copper Tools. Launch at Pearl Pier.'};
@@ -132,7 +158,7 @@ const angling=(()=>{
      const green=!!f.legend,avoid=!green&&!!classic.legend(spot,day,start);
      let end=(Math.floor(start/60)+1)*60;
      while(end<1320&&classic.canHook(id,spot,day,end)&&(green||!!classic.legend(spot,day,end)===avoid))end+=60;
-     return {spot,day,start,end,hint:green?'Aim for green to hook this legend.':avoid?'Cast outside green. A legend gets green casts.':f.rare?'Aim for green to help this rare fish bite.':'Try a cast here. Other fish may bite too.'}
+     return {spot,day,start,end,hint:green?'Aim for green to hook this legend.':avoid?'Cast outside green. A legend gets green casts.':id==='starfish'?'Starfin gets the next freshwater bite!':f.rare?'Aim for green to help this rare fish bite.':'Try a cast here. Other fish may bite too.'}
     }
    }
   }
@@ -144,15 +170,18 @@ const angling=(()=>{
   if(!classic.ids.includes(id))return;
   const t=nextBite(id);
   const date=t.day===farm.day?'Today':t.day&&dateOf(t.day)+(Math.floor((t.day-1)/28)>Math.floor((farm.day-1)/28)?' next year':'');
-  option('compass','Pinned · '+classic.fishName(id),t.day?classic.spots[t.spot]+' · '+date+' · '+timing(t):t.hint,()=>plan(id,exit))
+  const spot=homeSpot(id);
+  option('compass','Pinned · '+classic.fishName(id),t.day?classic.spots[t.spot]+' · '+date+' · '+timing(t):(spot!=null?classic.spots[spot]+' · ':'')+t.hint,()=>plan(id,exit))
  }
- function plan(id,exit,msg=''){
-  const f=classic.fish[id],t=nextBite(id),pin=d.targetFish===id;
+ function plan(id,exit,msg='',preferred=homeSpot(id)){
+  const f=classic.fish[id],places=habitats(id);
+  if(!places.includes(preferred))preferred=null;
+  const t=nextBite(id,preferred),pin=d.targetFish===id&&preferred===homeSpot(id);
   page('Find this fish','fish',exit,msg);
   const card=el(content,'fishPlan'),img=el(card,'','','img');
   img.src=valleyArt[id][2];img.alt='';
   el(card,'',(f.legend?'★ ':'')+f.name,'strong');
-  const spot=t.spot??f.spot;
+  const spot=t.spot??preferred??f.spot;
   if(spot!=null)el(card,'',(spot<3?'Willow Bend or Lily Lake':spot<6?'Pearl Pier':'By boat')+' · '+classic.spots[spot]);
   if(t.day){
    const when=t.day===farm.day?'Today':t.day===farm.day+1?'Tomorrow':dateOf(t.day)+' · Year '+(1+Math.floor((t.day-1)/28));
@@ -160,17 +189,34 @@ const angling=(()=>{
    el(card,'',timing(t),'b')
   }
   el(card,'',t.hint);
+  if(places.length){
+   const buttons=el(content,'fishPlaces');
+   buttons.setAttribute('role','group');buttons.setAttribute('aria-label','Choose a fishing spot');
+   for(const i of [null,...places]){
+    const cm=i==null?farm.fishBest[id]:localBest(id,i);
+    const b=btn(buttons,i==null?'Any spot':classic.spots[i],()=>plan(id,exit,'',i),preferred===i);
+    el(b,'',cm?'Best '+cm+' cm':'No record','small')
+   }
+  }
+  const cm=preferred==null?farm.fishBest[id]:localBest(id,preferred);
+  if(cm)el(card,'',(preferred==null?'Best':'Here')+' · '+cm+' cm · '+lengthGoal(id,cm),'b');
   if(classic.line)note('Finish your line at '+classic.spots[classic.line.spot]+'. Check again after each catch.');
   if(catchLimit()<=0)note('All done for today. Your next trip starts tomorrow.');
   if(f.legend&&farm.legendYears[id]===1+Math.floor((farm.day-1)/28))note('Already caught this year! Legends return next year.');
-  pay('compass',pin?'Unpin fish':'Pin this fish',0,pin?'Remove from your forecast':'Follow in Bite forecast and Angling club',()=>{
-   if(pin)delete d.targetFish;else d.targetFish=id;
+  const label=preferred==null?'Pin this fish':'Pin at '+classic.spots[preferred];
+  pay('compass',pin?'Unpin fish':label,0,pin?'Remove from your forecast':'Follow in My day and Bite forecast',()=>{
+   delete d.targetSpot;
+   if(pin)delete d.targetFish;
+   else{d.targetFish=id;if(preferred!=null)d.targetSpot=preferred}
    return pin?'Pin removed.':f.name+' pinned!'
-  },s=>plan(id,exit,s));
+  },s=>plan(id,exit,s,preferred));
   if(!voyage){
    if(f.spot>=6&&!fleet.owned)option('skiff','Walk to Copper Tools','Fishing boats',()=>goTo('tools'));
    else if(f.ocean&&!onOceanPier())option('skiff','Walk to Pearl Pier','Shell Beach',()=>goTo('pier'));
-   if(!f.ocean)option('fish','Walk to Willow Bend','Freshwater fishing',()=>goTo('fish'))
+   if(!f.ocean){
+    option('fish','Walk to Willow Bend','Freshwater fishing',()=>goTo('fish'));
+    option('lilyBowl','Walk to Lily Lake','The same spots at the woodland pier',()=>goTo('trail3'))
+   }
   }else if(f.spot>=6&&!voyage.isle&&waterAt(pos)?.spot!==spot)option('skiff','Sail to '+classic.spots[spot],'Set a course',()=>setCourse(banks[spot-6]));
   note('Uses your current rod and catches. A new catch can change the plan.')
  }
@@ -185,7 +231,7 @@ const angling=(()=>{
   }
  }
  // Planning from the club never grants remote casting. Boat grounds keep their sonar upgrade.
- function outlook(exit,when=0){
+ function outlook(exit,when=0,focus=''){
   const shore=onOceanPier(),bank=voyage&&!voyage.isle?waterAt(pos):null;
   const spots=classic.spots.map((_,i)=>i).filter(canFishSpot);
   const place=voyage?(bank?.name||'Pearl Sound'):shore?'Pearl Pier':exit===fishPanel?fishingPlace():'Freshwater';
@@ -202,22 +248,33 @@ const angling=(()=>{
   if(!when&&line)note('Line out at '+classic.spots[line.spot]+'. The forecast is for your next cast.');
   if(!left&&when!==2)note('Daily limit reached. You can fish again tomorrow.');
   if(when)note('Preview with your current rod and catches. Fishing now can change the next bite.');
+  note('Tap a fish to see its next bite or pin it for later.');
+  function details(b,id,spot){
+   const key=spot+'-'+id;
+   b.type='button';
+   b.onclick=()=>plan(id,()=>outlook(exit,when,key),'',spot);
+   if(key===focus)requestAnimationFrame(()=>{
+    if(b.isConnected){b.focus({preventScroll:true});b.scrollIntoView({block:'center'})}
+   })
+  }
   for(const spot of spots){
    const legend=legendWindow(spot,day,minute),pool=classic.bitePool(spot,day,minute);
    const box=el(content,'biteCard');
    el(box,'',classic.spots[spot],'strong');
    if(legend){
     const timing=legend.start===minute?'Until '+clockText(legend.end):clockText(legend.start)+' – '+clockText(legend.end);
-    el(box,'biteGold',(legend.id===d.targetFish?'Pinned · ':'')+'★ '+classic.fishName(legend.id)+' · '+timing+' · Cast in green')
+    const b=el(box,'biteGold',(legend.id===d.targetFish?'Pinned · ':'')+'★ '+classic.fishName(legend.id)+' · '+timing+' · Cast in green','button');
+    details(b,legend.id,spot)
    }
    if(spot>=6&&!d.sonar)el(box,'','Fit a boat fish finder to see the other species here.');
    else for(const id of pool){
-    const f=classic.fish[id],best=farm.fishBest[id],line=el(box,'biteFish'+(d.targetFish===id?' wanted':''));
+    const f=classic.fish[id],best=farm.fishBest[id],pin=marked(id,spot),line=el(box,'biteFish'+(pin?' wanted':''),'','button');
+    details(line,id,spot);
     const img=el(line,'','','img');img.src=valleyArt[id][2];img.alt='';
     el(line,'',f.name+(f.rare?' · Rare':''),'span');
     el(line,'',best?best+' cm':farm.catches[f.name]?'Caught':'New','b');
     const cm=localBest(id,spot);
-    if(d.targetFish===id||cm&&cm!==best)el(line,'',[d.targetFish===id?'Pinned':'',cm?'Here · '+cm+' cm':''].filter(Boolean).join(' · '),'small')
+    if(pin||cm&&cm!==best)el(line,'',[pin?'Pinned':'',cm?'Here · '+cm+' cm':''].filter(Boolean).join(' · '),'small')
    }
    if(spot===5&&!legend&&(farm.rod<2||seaCount()<3))el(box,'','Megalodon needs the Star rod and 3 ocean species ('+Math.min(3,seaCount())+'/3).');
    if(exit===fishPanel&&!when&&!line&&left>0)btn(box,'Cast at '+classic.spots[spot],()=>{
@@ -430,5 +487,5 @@ const angling=(()=>{
   cam.lookAt(0,wide?.39:.73,wide?2.45:3.3);
   W.draw(scene,cam)
  }
- return {get enabled(){return !d.flat},get photo(){return photo},start,stop,render,club,outlook,plan,bestNote,record,settle,aimBonus,cast,model}
+ return {get enabled(){return !d.flat},get photo(){return photo},start,stop,render,club,outlook,plan,pinned,bestNote,record,settle,aimBonus,cast,model}
 })();
