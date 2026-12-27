@@ -7,9 +7,10 @@ const angling=(()=>{
  function club(fn){
   back=fn||waters.home;
   page('Angling club','fish',back);
+  option('fish','Bite forecast','Check local waters and plan tomorrow',()=>outlook(again));
   option('seaRod','Tackle box',rodNames[farm.rod]+' · '+bait[d.bait||0],()=>gear());
   option('star','Weekly cup',d.contest?.week===week()?'Entered · '+d.contest.cm+' cm':'Compete with three neighbours',()=>cup());
-  option('fish','Trophy shelf',Object.keys(farm.fishBest).length+' species measured',shelf);
+  option('fish','Trophy album',measured().length+' / '+classic.ids.length+' personal bests',()=>shelf());
   option('atlas',d.flat?'View · Illustrated':'View · 3D','Tap to switch fishing views',()=>{d.flat=!d.flat;saveFarm();again()});
   if(!d.flat&&seasonIndex()===3)note('Winter · Ice fishing is open at the lake. Your float lands in an ice hole.');
   if(d.sonar){
@@ -43,7 +44,8 @@ const angling=(()=>{
  const rivals=t=>{
   const r=brushSeed(t+528);return ['Finn','Bea','Gus'].map((name,i)=>({name,score:32+Math.floor(r()*35)+10*i}))
  };
- function record(id,cm,stars){
+ function record(id,cm,stars,best,spot){
+  if(best)(d.bestTrips??={})[id]={spot,day:farm.day,minute:Math.floor(farm.minutes),stars};
   const c=d.contest,profile=classic.fish[id],score=Math.round(100*(cm-profile.min)/Math.max(1,profile.range))+stars*4;
   if(c?.week===week()&&(!c.id||score>c.score))Object.assign(c,{id,cm,score})
  }
@@ -62,16 +64,90 @@ const angling=(()=>{
   if(!c)pay('fish','Join free',0,'Your next catches count automatically',()=>{d.contest={week:week(),score:0,cm:0}},cup);
   else list.push({name:c.id?'You · '+classic.fishName(c.id)+' '+c.cm+' cm':'You',score:c.score});
   list.sort((a,b)=>b.score-a.score).forEach((e,i)=>note((i+1)+'. '+e.name+' · '+e.score+' points'));
-  option('star','Past results','Trophies and records',shelf)
+  option('star','Past results','Trophies and records',()=>shelf('Cup'))
  }
- function shelf(){
-  page('Trophy shelf','star',again);
-  for(const e of d.history)note((e.place===1?'🏆 ':'')+'Week '+(e.week+1)+' · #'+e.place+' · '+classic.fishName(e.id)+' '+e.cm+' cm · +'+e.prize);
-  if(!Object.keys(farm.fishBest).length)note('Land a fish to display it here.');
-  for(const [id,n] of Object.entries(farm.fishBest).sort((a,b)=>b[1]-a[1])){
-   const li=option('fish',classic.fishName(id),n+' cm · Personal best',()=>fishBook(!!classic.fish[id]?.ocean));
-   const img=document.createElement('img');img.src=shoal.uri(id,false);img.width=62;img.height=42;img.alt='';li.append(img)
+ const measured=()=>classic.ids.filter(id=>farm.fishBest[id]>0).sort((a,b)=>farm.fishBest[b]-farm.fishBest[a]);
+ const clockText=m=>(Math.floor(m/60)%12||12)+':'+String(Math.floor(m%60)).padStart(2,'0')+(m>=720?' PM':' AM');
+ function bestNote(id){
+  const trip=d.bestTrips?.[id];
+  if(!trip)return;
+  el(content,'tripNote',classic.spots[trip.spot]+' · '+dateOf(trip.day)+' · Year '+(1+Math.floor((trip.day-1)/28))+' · '+clockText(trip.minute)+' · '+skies[forecast(trip.day)]+' · '+trip.stars+(trip.stars===1?' star':' stars'))
+ }
+ function shelf(tab='All',focus,exit=again){
+  page('Trophy album','fish',exit);
+  const list=measured(),r=row();
+  for(const key of ['All','Freshwater','Ocean','Cup'])btn(r,key,()=>shelf(key,null,exit),key===tab);
+  if(tab==='Cup'){
+   if(!d.history.length)note('Enter the weekly cup and land a fish. Results arrive next season.');
+   for(const e of d.history)note('Week '+(e.week+1)+' · #'+e.place+' · '+classic.fishName(e.id)+' '+e.cm+' cm · +'+e.prize+' coins');
+   option('star','Weekly cup','View this week’s scores',()=>cup());return
   }
+  const ids=list.filter(id=>tab==='All'||!!classic.fish[id].ocean===(tab==='Ocean'));
+  note(list.length+' / '+classic.ids.length+' species measured · Longest first');
+  if(!ids.length)note('Land a fish to add its portrait here.');
+  const grid=el(content,'catchGrid');
+  for(const id of ids){
+   const f=classic.fish[id],trip=d.bestTrips?.[id],card=el(grid,'catchCard','','button');
+   const img=el(card,'','','img');img.src=valleyArt[id][2];img.alt='';
+   el(card,'',f.name,'strong');el(card,'',farm.fishBest[id]+' cm'+(trip?' · '+'★'.repeat(trip.stars):''),'b');
+   el(card,'',trip?classic.spots[trip.spot]+' · Day '+trip.day:'Personal best','small');
+   card.onclick=()=>watchFish(id,0,{ids,back:k=>shelf(tab,k,exit)});
+   if(focus===id){card.focus({preventScroll:true});card.scrollIntoView({block:'center'})}
+  }
+ }
+ // Species change on whole hours. Show the first legend window left before bedtime.
+ function legendWindow(spot,day,minute){
+  for(let start=minute;start<1320;start=(Math.floor(start/60)+1)*60){
+   const id=classic.legend(spot,day,start);
+   if(!id)continue;
+   let end=(Math.floor(start/60)+1)*60;
+   while(end<1320&&classic.legend(spot,day,end)===id)end+=60;
+   return {id,start,end}
+  }
+ }
+ // Planning from the club never grants remote casting. Boat grounds keep their sonar upgrade.
+ function outlook(exit,when=0){
+  const shore=onOceanPier(),bank=voyage&&!voyage.isle?waterAt(pos):null;
+  const spots=classic.spots.map((_,i)=>i).filter(canFishSpot);
+  const place=voyage?(bank?.name||'Pearl Sound'):shore?'Pearl Pier':exit===fishPanel?fishingPlace():'Freshwater';
+  page('Bite forecast','fish',exit);
+  if(!spots.length){note('Sail to a fishing ground to check the bite.');option('skiff','Ocean chart','Find the fishing grounds',seaChart);return}
+  const day=farm.day+Number(when===2),later=Math.max(1080,(Math.floor(farm.minutes/60)+1)*60);
+  const minute=[farm.minutes,later,420][when],left=catchLimit(),line=classic.line;
+  const r=row();r.classList.add('biteTimes');
+  btn(r,'Now',()=>outlook(exit),!when);
+  if(later<1320)btn(r,clockText(later),()=>outlook(exit,1),when===1);
+  btn(r,'Tomorrow',()=>outlook(exit,2),when===2);
+  el(content,'tripNote',place+' · '+dateOf(day)+' · '+clockText(minute)+' · '+skies[forecast(day)]);
+  if(!when&&line)note('Line out at '+classic.spots[line.spot]+'. The forecast is for your next cast.');
+  if(!left&&when!==2)note('Daily limit reached. You can fish again tomorrow.');
+  if(when)note('Preview with your current rod and catches. Fishing now can change the next bite.');
+  for(const spot of spots){
+   const legend=legendWindow(spot,day,minute),pool=classic.bitePool(spot,day,minute);
+   const box=el(content,'biteCard');
+   el(box,'',classic.spots[spot],'strong');
+   if(legend){
+    const timing=legend.start===minute?'Until '+clockText(legend.end):clockText(legend.start)+' – '+clockText(legend.end);
+    el(box,'biteGold','★ '+classic.fishName(legend.id)+' · '+timing+' · Cast in green')
+   }
+   if(spot>=6&&!d.sonar)el(box,'','Fit a boat fish finder to see the other species here.');
+   else for(const id of pool){
+    const f=classic.fish[id],best=farm.fishBest[id],line=el(box,'biteFish');
+    const img=el(line,'','','img');img.src=valleyArt[id][2];img.alt='';
+    el(line,'',f.name+(f.rare?' · Rare':''),'span');
+    el(line,'',best?best+' cm':farm.catches[f.name]?'Caught':'New','b')
+   }
+   if(spot===5&&!legend&&(farm.rod<2||seaCount()<3))el(box,'','Megalodon needs the Star rod and 3 ocean species ('+Math.min(3,seaCount())+'/3).');
+   if(exit===fishPanel&&!when&&!line&&left>0)btn(box,'Cast at '+classic.spots[spot],()=>{
+    if(!classic.line&&catchLimit()>0&&canFishSpot(spot))classic.startLake(spot)
+   })
+  }
+  note('Lengths are your personal bests. Green casts hook active legends first.'+(spots[0]<3?' New local fish get priority in freshwater.':' Green casts also improve your chances of rare fish.'));
+  const n=measured().length;
+  option('fish','Trophy album',n+' personal best'+(n===1?'':'s'),()=>{
+   if(exit===fishPanel)back=fishPanel;
+   shelf('All',null,()=>outlook(exit,when))
+  })
  }
  // A flexible spine, tail and paired fins keep the silhouette legible from above.
  const shapes=new Map();
@@ -272,5 +348,5 @@ const angling=(()=>{
   cam.lookAt(0,wide?.39:.73,wide?2.45:3.3);
   W.draw(scene,cam)
  }
- return {get enabled(){return !d.flat},get photo(){return photo},start,stop,render,club,record,settle,aimBonus,cast,model}
+ return {get enabled(){return !d.flat},get photo(){return photo},start,stop,render,club,outlook,bestNote,record,settle,aimBonus,cast,model}
 })();

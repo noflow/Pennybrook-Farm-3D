@@ -38,13 +38,13 @@ function fishingPier(){
  spot('fish',x-.289,z,1.66,1.18)
 }
 function catchLimit(){return 4+farm.rod-(farm.reelDay===farm.day?farm.casts:0)}
-function fishPool(){
- const s=seasonIndex(),w=forecast(farm.day);
+function fishPool(day=farm.day,minute=farm.minutes){
+ const s=seasonIndex(day),w=forecast(day);
  const ids=[0,s+1,s+1];
- if(farm.minutes<600)ids.push(5,5);
- if(farm.minutes>=1080)ids.push(6,6);
+ if(minute<600)ids.push(5,5);
+ if(minute>=1080)ids.push(6,6);
  if(w)ids.push([0,7,9,8][w],[0,7,9,8][w]);
- if(farm.rod===2&&(w||farm.minutes>=1080||farm.minutes<600))ids.push(10+s,10+s);
+ if(farm.rod===2&&(w||minute>=1080||minute<600))ids.push(10+s,10+s);
  return ids
 }
 function earnSkill(xp){
@@ -66,10 +66,10 @@ function fishCount(){
  return classic.ids.filter(id=>farm.catches[classic.fish[id].name]).length+' of '+classic.ids.length+' species caught'
 }
 // Keep the journal light. Only the selected portrait needs live joints.
-function watchFish(id,scrollTop=0){
+function watchFish(id,scrollTop=0,album=null){
  const f=classic.fish[id],ocean=!!f.ocean,n=farm.catches[f.name]||0,best=farm.fishBest[id];
- const ids=classic.ids.filter(k=>!!classic.fish[k].ocean===ocean),i=ids.indexOf(id);
- dialog('Fish journal','fish','watchFish');
+ const ids=album?.ids||classic.ids.filter(k=>!!classic.fish[k].ocean===ocean),i=ids.indexOf(id);
+ dialog(album?'Trophy album':'Fish journal','fish','watchFish');
  const frame=document.createElement('div');
  frame.className='fishTank'+(f.legend?' legend':f.rare?' rare':'');
  frame.innerHTML='<div class="fishIndex">'+(ocean?'Ocean':'Freshwater')+'  ·  '+(i+1)+' / '+ids.length+'</div>'+
@@ -82,11 +82,12 @@ function watchFish(id,scrollTop=0){
   const b=document.createElement('button');b.setAttribute('aria-label',label);b.innerHTML=html;b.onclick=fn;nav.append(b);return b
  };
  function step(dir){
-  watchFish(ids[(i+dir+ids.length)%ids.length],scrollTop);
+  watchFish(ids[(i+dir+ids.length)%ids.length],scrollTop,album);
   $('.fishBrowse').children[dir>0?2:0].focus({preventScroll:true})
  }
  action('Previous fish','‹',()=>step(-1));
- action('Back to fish journal','Back to journal',()=>{
+ action(album?'Back to album':'Back to fish journal',album?'Back to album':'Back to journal',()=>{
+  if(album)return album.back(id);
   fishBook(ocean);panel.scrollTop=scrollTop;
   const row=$('.fishCards').children[i];
   row.focus({preventScroll:true});
@@ -97,6 +98,7 @@ function watchFish(id,scrollTop=0){
  content.append(nav);
  note((f.spot==null?'':classic.spots[f.spot]+' · ')+f.where);
  note(n?n+' caught'+(best?' · Best '+best+' cm':''):'Undiscovered · Catch one to fill in your journal.');
+ if(best)angling.bestNote(id);
  if(id==='meg')note('Star rod '+(farm.rod===2?'✓':'needed')+' · Ocean species '+Math.min(3,seaCount())+'/3. Let go during all three pulls.')
 }
 function fishBook(ocean=!!voyage||onOceanPier()){
@@ -135,6 +137,7 @@ function fishPanel(){
  dialog(fishingPlace(),'fish');
  const remaining=catchLimit(),ocean=onOceanPier(),bank=voyage&&waterAt(pos);
  if(ocean)boatLink();
+ option('fish','Bite forecast',fishingPlace()+' · Now, later and tomorrow',()=>angling.outlook(fishPanel));
  option('seaRod','Tackle & weekly cup','Fishing gear, records and camera',()=>angling.club(fishPanel));
  note(rodNames[farm.rod]+'  ·  '+dateOf(farm.day)+'  ·  '+skies[forecast(farm.day)]+'  ·  '+formatTime());
  note(remaining?remaining+' catches left. Cast in green, hook at the bite, then reel in short bursts. Release before the line turns red!':'That’s your catch for today. Come back tomorrow!');

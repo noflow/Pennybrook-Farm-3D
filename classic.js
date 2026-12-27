@@ -86,7 +86,7 @@ function fishActive(id,spot,day=S.day,minute=S.minute){
  if(id==='meg'&&(S.rod<2||seaCount()<3))return false;
  if(f.local!=null){
   if(f.legend&&S.legendYears[id]===d.year)return false;
-  return fishPool().includes(f.local)
+  return fishPool(day,minute).includes(f.local)
  }
  if(id==='goldfish')return spot!==1&&light;
  if(id==='starfish')return (totalCaught()+1)%(5-S.rod)===0||!!S.starDue;
@@ -96,18 +96,25 @@ function fishActive(id,spot,day=S.day,minute=S.minute){
  if(f.hours&&(minute<f.hours[0]*60||minute>=f.hours[1]*60))return false;
  return !f.skies||f.skies.includes(sky(day,minute))
 }
-function lakeLegend(spot){
- return legends.find(id=>fishActive(id,spot))
+function lakeLegend(spot,day=S.day,minute=S.minute){
+ return legends.find(id=>fishActive(id,spot,day,minute))
+}
+// The forecast and the actual draw share the same priority rules. Never sample a cast for a preview.
+function bitePool(spot,day=S.day,minute=S.minute){
+ if(spot<3&&fishActive('starfish',spot,day,minute))return ['starfish'];
+ const pool=speciesIds.filter(k=>!lakeFish[k].legend&&k!=='starfish'&&fishActive(k,spot,day,minute));
+ if(spot>=3)return pool;
+ const fresh=pool.filter(k=>lakeFish[k].spot!=null&&!farm.catches[lakeFish[k].name]);
+ return fresh.length?fresh:pool
 }
 function pickFish(spot,good){
  const legend=lakeLegend(spot);
  if(spot>=3)return seaPick(spot,good,legend);
  if(good&&legend)return legend;
- if(fishActive('starfish',spot))return 'starfish';
- // Give an undiscovered seasonal fish priority when the player finds its habitat.
- const pool=speciesIds.filter(k=>!lakeFish[k].legend&&k!=='starfish'&&fishActive(k,spot));
- const found=S.found,fresh=pool.filter(k=>lakeFish[k].spot!=null&&!found[k]);
- if(fresh.length)return fresh[F(Math.random()*fresh.length)];
+ const pool=bitePool(spot);
+ if(pool[0]==='starfish')return 'starfish';
+ const found=S.found;
+ if(pool.every(k=>lakeFish[k].spot!=null&&!found[k]))return pool[F(Math.random()*pool.length)];
  const choices=[];
  for(const k of pool){
   let weight=lakeFish[k].spot!=null?5:k==='goldfish'?3:2;
@@ -181,12 +188,12 @@ function reel(){
  const xp=(id==='meg'?65:lakeFish[id].legend?24:id==='starfish'?10:lakeFish[id].spot!=null?7:4)+(stars-1)*2+(f.slips===0?1:0);
  const {min:low,range}=lakeFish[id];
  const cm=low+F(Math.random()*range)+(stars-1)*2;
+ if(catchLimit()<=0)return false;
  const record=cm>(S.fishBest[id]||0);
  if(record)S.fishBest[id]=cm;
- if(catchLimit()<=0)return false;
  if(farm.reelDay!==farm.day){farm.reelDay=farm.day;farm.casts=0}
  const name=goods[id].name;
- farm.casts++;farm.catches[name]=(farm.catches[name]||0)+1;pack(name);angling.record(id,cm,stars);
+ farm.casts++;farm.catches[name]=(farm.catches[name]||0)+1;pack(name);angling.record(id,cm,stars,record,f.spot);
  if(id==='starfish')S.starDue=false;
  if(lakeFish[id].legend)S.legendYears[id]=f.year;
  const leveled=earnSkill(xp);S.fish=null;save();
@@ -975,7 +982,7 @@ const barnGame=(()=>{
 return {
  get active(){return lakeGame.active||barnGame.active},
  get line(){return S.fish},
- fishName:id=>goods[id]?.name||id,ids:speciesIds,fish:lakeFish,spots:lakeSpots,available:fishActive,legend:lakeLegend,
+ fishName:id=>goods[id]?.name||id,ids:speciesIds,fish:lakeFish,spots:lakeSpots,available:fishActive,legend:lakeLegend,bitePool,
  startLake(i){if(catchLimit()<1||!canFishSpot(S.fish?.spot??i))return;stopMoving();lakeGame.start(i)},
  startBarn(id,practice=false,key=id){stopMoving();barnGame.open(id,practice,key)},
  tick(dt){

@@ -4,6 +4,14 @@
 
 A third-person farm for touch screens and desktop browsers. Start with six garden plots, a small watering can, a few seed packets and Biscuit the puppy. Tap **Menu → Outfit** to design your farmer.
 
+## Bite forecast and trophy album
+
+At Willow Bend, Lily Lake, Pearl Pier or an offshore fishing ground, tap **Bite forecast**. Compare the current bite, an evening time and tomorrow at 7 AM. Gold hints show the next legendary fish and its hours. Cast in green during that window. The fish finder reveals the regular offshore lineup. Forecasts use your current rod and catch history, so check again after landing a fish.
+
+Tap **Now** and choose **Cast at** a spot to play. A saved line or a full daily catch limit keeps new casts locked. You can also plan from **Menu → Farm → Harvest & Waters → Angling club**.
+
+Open **Trophy album** from the forecast or club. Filter by freshwater or ocean, tap a fish and use the arrows to browse your records. New personal bests remember the spot, day, time, weather and stars. Older records keep their original lengths. **Cup** lists the last twelve weekly results.
+
 ## Open farm ribbons
 
 Open **Menu → Farm → Harvest & Waters** and choose **Blossom days**, **Berry days**, **Harvest days** or **Snow days**. Pick an admission price before opening the gates. The preview shows how many visitors to expect and how much you can earn if everyone arrives.
@@ -42,7 +50,7 @@ Open **Menu → Farm → Harvest & Waters** at home, or **Farm map → Manage** 
 - **Livestock centre** adds a parlour, poultry house, shearing shed, mixer drive, auto feeder and chilled tanker schedule. Feed and water adults with six bond to enter the show ring. A champion parent passes a production bonus to its offspring.
 - **Seasonal visits** open once a day. Set a ticket price before opening. Neighbours visit the displays and pay at the gate. Visit all three stops for a gift.
 - **Copper Tools** has an outdoor lot, test circuit, model comparisons, used machines, bidding, restoration and customization. Try a tractor for free. On field jobs, watch the cab mirrors, folding wings, hydraulics, crop movement and cut straw. Rain washes away tracks. Use the wash station for mud.
-- **Angling club** is also available through **Tackle & weekly cup** at fishing spots. Equip gear, buy worms, make corn and wheat dough or fit a spinner. Find active species offshore with sonar. Fish through the ice in winter. Cast in green, hook the bite and release before the line goes red. The catch picture stays on the results screen. The shelf stores personal bests and the last twelve competition results. Enter each seven-day cup before casting. Species-relative size and stars count toward the prize at the next season change.
+- **Angling club** is also available through **Tackle & weekly cup** at fishing spots. Equip gear, buy worms, make corn and wheat dough or fit a spinner. Find active species offshore with sonar. Fish through the ice in winter. Cast in green, hook the bite and release before the line goes red. The catch picture stays on the results screen. The trophy album stores personal bests and the last twelve competition results. Enter each seven-day cup before casting. Species-relative size and stars count toward the prize at the next season change.
 - Switch between 3D and illustrated fishing at the club. Difficulty, graphics, reduced motion and the existing save slots are preserved.
 
 ## Harvest Hills

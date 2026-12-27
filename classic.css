@@ -73,3 +73,19 @@
  .pupPage .choice{min-height:42px;padding:5px 10px}
 }
 #angler::backdrop,#barnPlay::backdrop{backdrop-filter:none;background:#163c40}
+
+/* Angling club and local bite reports */
+#panel .tripNote{background:#14575a;color:#fffde6;border-radius:14px;padding:11px 14px;font-size:15px;line-height:1.35;font-weight:750}
+#panel .biteTimes{display:flex;gap:6px}
+#panel .biteTimes button{flex:1;min-width:0;padding:5px 2px;font-size:14px}
+#panel .biteCard{background:#fffef5;border:1px solid #d3bd88;border-radius:17px;display:grid;gap:7px;padding:12px;color:#264945;font-size:15px}
+.biteCard strong{font-size:18px}
+.biteGold{background:#ffedb2;border-radius:10px;padding:7px;color:#744018;font-weight:750}
+.biteFish{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:7px}
+.biteFish img{width:48px;height:30px;object-fit:contain}
+.biteFish b{font-size:14px;color:#185f60}
+#panel .catchGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#panel .catchCard{display:flex;flex-direction:column;justify-content:flex-start;gap:5px;padding:0 0 10px;height:auto;min-width:0;border-radius:17px;overflow:hidden;background:#fffdf0;border:1px solid #ceab77;box-shadow:0 3px #be975b;font-size:15px}
+.catchCard img{width:100%;height:84px;object-fit:contain;background:radial-gradient(ellipse at top,#8beced,#207897)}
+.catchCard b{color:#136060}
+#panel .catchCard small,#panel .catchCard strong{padding:0 4px;line-height:1.25}
