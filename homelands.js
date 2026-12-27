@@ -1,7 +1,12 @@
 'use strict';
 const homelands=(()=>{
  const {head,pay,d}=estate,h=horizon.h,kit=h.feed??={day:0,mixes:0};
- const types=[['Dairy','milk',7,'Wheat'],['Layer','egg',2,'Corn'],['Fleece','wool',12,'Grain'],['Forager','truffle',1,'Tomato']];
+ const types=[
+  ['Dairy','milk',7,'cow','Look for golden stalks that a mill turns into flour.'],
+  ['Layer','egg',2,'hen','Look for kernels growing on a cob.'],
+  ['Fleece','wool',12,'sheep','Find green beans that grow in fuzzy pods.'],
+  ['Forager','truffle',1,'pig','Find a juicy red fruit that grows on a vine.']
+ ];
  const coats=['Classic','Chestnut','Midnight','Golden'];
  function coat(id,parents){
   const p=farm.pals[id],source=parents?.[Math.floor(Math.random()*2)];
@@ -43,10 +48,54 @@ const homelands=(()=>{
    benefit?recipe[0]+' blend · '+seeds[recipe[2]].name+' for +1 '+recipe[1]:'See who can get a bonus today';
   option('corn','Feed mixer',text,()=>mixer('',id))
  }
+ // A practice round never writes to the farm. The same recipe drives the real mixer.
+ function matchFood(back,friend){
+  const queue=[...types],first=friend?queue.findIndex(r=>r[1]===ranch.kind(friend).unit):farm.day%queue.length;
+  queue.push(...queue.splice(0,first));
+  let turn=0;
+  function draw(){
+   const recipe=queue[turn],[name,unit,id,breed,hint]=recipe;
+   const pal=(friend&&ranch.kind(friend).unit===unit?friend:null)||readyFor(unit)[0];
+   dialog('Breakfast match','hay','farmBook matchFood');simpleUI.returnTo(back);
+   const card=document.createElement('div');card.className='mealFriend';
+   const who=pal?farm.pals[pal].name:breed[0].toUpperCase()+breed.slice(1);
+   const product=u=>u==='egg'||u==='truffle'?u+'s':u;
+   card.innerHTML=icon(pal?ranch.breed(pal):breed)+'<div><small>Recipe '+(turn+1)+' of 4 · '+who+'</small><strong>Which crop boosts '+product(unit)+'?</strong></div>';
+   content.append(card);
+   const reply=document.createElement('p');reply.setAttribute('role','status');reply.textContent=hint;content.append(reply);
+   const choices=document.createElement('div');choices.className='mealChoices';content.append(choices);
+   const crops=[...types];
+   for(let j=3;j>0;j--){
+    const other=Math.floor(Math.random()*(j+1));[crops[j],crops[other]]=[crops[other],crops[j]]
+   }
+   for(const [,other,k] of crops){
+    const b=document.createElement('button');b.innerHTML=icon(seeds[k].icon)+seeds[k].name;choices.append(b);
+    b.onclick=()=>{
+     if(!b.isConnected||b.disabled)return;
+     if(k!==id){
+      b.disabled=true;reply.textContent=seeds[k].name+(k===12?' boost ':' boosts ')+product(other)+'. '+hint;return
+     }
+     for(const el of choices.children)el.disabled=true;
+     b.classList.add('match');b.append(' ✓');
+     reply.textContent=seeds[id].name+(id===12?' make':' makes')+' the '+name+' blend!'+(turn===3?' All four matched!':'');
+     footer.remove();exit.remove();
+     const next=option(turn===3?'star':'next',turn===3?'Play again':'Next friend','Practice is free',()=>{
+      turn=(turn+1)%4;draw()
+     });
+     if(kit.day!==farm.day&&d.mixer)option('corn','Preview '+name+' blend','Check who gets a bonus',()=>blend(recipe,back));
+     content.append(exit);next.focus({preventScroll:true});next.scrollIntoView({block:'nearest'})
+    }
+   }
+   const footer=document.createElement('p');footer.textContent='Practice only. Keep all your crops.';content.append(footer);
+   const exit=option('exit','Back to mixer','',back)
+  }
+  draw()
+ }
  function mixer(msg='',friend){
   const again=m=>mixer(m,friend);
   head('Feed mixer','corn',farm.hay.loft+' hay · '+d.silage+' silage',msg);
   if(friend)option(ranch.breed(friend),'Back to '+farm.pals[friend].name,'Care check',()=>farmlife.visit(friend));
+  option('hay','Breakfast match','Learn all four recipes for free',()=>matchFood(()=>again(),friend));
   if(kit.day===farm.day){
    note(kit.name+' served! Everyone has food and water. Mix again tomorrow.');
    farmlife.roundLink();
@@ -119,6 +168,50 @@ const homelands=(()=>{
   }
   option('exit','Dairy & feed','',()=>barn())
  }
+ // Partial strokes are temporary. Only a full trough changes the farm.
+ const pump={x:2.6,z:.1,day:0,strokes:0,start:-1};
+ function pumpWater(){
+  stopMoving();
+  if(ranch.watered())return farmlife.rounds();
+  if(pump.day!==farm.day){pump.day=farm.day;pump.strokes=0}
+  pump.start=clock;pump.strokes++;
+  if(pump.strokes<3){
+   const hint=pump.strokes===2&&d.milkhouse&&farm.feed===farm.day?'One more tap starts the parlour!':'Tap the pump again!';
+   return tell(pump.strokes+' / 3 · '+hint,'drop')
+  }
+  pump.strokes=0;
+  const result=ranch.fillSupply(true);
+  celebrate(pump,1.55,'drop');tell(canSave?result:'Water ready · Could not save','drop')
+ }
+ function buildPump(g,root){
+  const x=pump.x,iron=0x204a66,blue=0x1977af,brass=0xffc45e;
+  const lever=group(root,x,1.57,-.64),water=group(root,x,0,pump.z),stream=group(root,x,1.05,pump.z);
+  box(g,iron,x,.14,-.64,.82,.28,.59);
+  tube(g,blue,x,.86,-.64,.185,.223,1.34,10);
+  for(const y of [.36,1.39])tube(g,brass,x,y,-.64,.242,.242,.09,10);
+  box(g,blue,x,1.24,-.31,.28,.24,.93);
+  tube(g,brass,x,1.11,pump.z,.132,.159,.20,10);
+  tube(g,iron,x,1.57,-.64,.15,.15,.49,10).rotation.x=pi/2;
+  box(lever,iron,.38,0,0,1.07,.101,.121);
+  box(lever,0xe74735,.82,0,0,.41,.198,.23);
+  box(g,iron,x,.11,pump.z,1.04,.2,.72);
+  for(const s of [-1,1]){
+   box(g,blue,x+s*.51,.31,pump.z,.12,.53,.88);
+   box(g,blue,x,.31,pump.z+s*.39,1.11,.53,.12);
+   box(g,0xddeee8,x,.57,pump.z+s*.39,1.15,.065,.13)
+  }
+  box(water,0x4acbe9,0,0,0,.91,.034,.66);
+  oval(water,0xd5f6ff,-.17,.021,.14,.38,.011,.084,7);
+  tube(stream,0x83e4fa,0,-.5,0,.062,.079,1,7);
+  for(const part of [lever,water,stream])bake(part,false);
+  return t=>{
+   const n=ranch.watered()?3:pump.day===farm.day?pump.strokes:0;
+   const age=t-pump.start,stroke=!quietMotion.matches&&age>=0&&age<.6?Math.sin(pi*age/.6):0;
+   lever.rotation.z=.42-.88*stroke;
+   water.visible=n>0;water.position.y=.24+n*.102;
+   stream.visible=stroke>.1;stream.scale.y=1.05-water.position.y
+  }
+ }
  function station(root){
   const g=group(root),m=group(root,-4.17,1.02,2.85),light=group(root,4.17,1.67,2.85);
   for(const side of [-1,1]){
@@ -131,10 +224,14 @@ const homelands=(()=>{
   tube(g,0x91b6bf,4.17,1.29,2.85,.51,.58,.61,14);
   tube(g,0x1b5353,4.17,1.61,2.85,.31,.53,.13,12);gem(light,0x8dff94,0,.03,0,.31,.18,.31);
   for(let k=0;k<5;k++)box(m,k%2?0xdeb637:0xaf8b28,.36*Math.cos(k*1.26),.05,.36*Math.sin(k*1.26),.27,.23,.28).rotation.y=k;
+  const pumpTick=buildPump(g,root);
   bake(g,false);bake(m,false);
-  return t=>{light.visible=!!d.milkhouse&&ranch.watered()&&farm.feed===farm.day;if(d.mixer&&!quietMotion.matches)m.rotation.y=t*2.9}
+  return t=>{pumpTick(t);light.visible=!!d.milkhouse&&ranch.watered()&&farm.feed===farm.day;if(d.mixer&&!quietMotion.matches)m.rotation.y=t*2.9}
  }
  function tap(x,y){
+  const top=project(pump.x,1.65,-.64),base=project(pump.x,.24,pump.z);
+  const w=Math.abs(base.y-top.y);
+  if((top.visible||base.visible)&&Math.abs(x-base.x)<Math.max(24,w*.52)&&Math.abs(y-(base.y+top.y)/2)<Math.max(24,w*.68))return pumpWater(),true;
   for(const side of [-1,1]){
    const p=project(side*4.17,.93,2.85),q=project(side*4.17,0,2.85);
    if(p.visible&&Math.hypot(p.x-x,p.y-y)<Math.max(26,Math.abs(p.y-q.y)*1.14)){side>0?parlour():mixer();return true}

@@ -30,6 +30,10 @@ After the tour, choose **Ride again** for a summer farm tour, autumn hayride or 
 
 ## Sunny Barn breakfast
 
+Tap the **blue hand pump** beside the middle stall three times. Watch the basin fill and check the water in all three stalls. The last stroke waters the whole herd. You can still use **Fill water troughs** in Care. With the automatic parlour, finishing breakfast and water starts milking from either the herd book or an animal’s page.
+
+Tap the green mixer and try **Breakfast match**. Read the clue, pick a crop and see what it helps your animals produce. You can play all four rounds for free, even before buying a mixer or owning every animal. Practice uses no crops. With a mixer, choose **Preview** after a match to check the ingredients and serve the real blend.
+
 Tap a **stall sign** in Sunny Barn or open **My herd → Care → Care rounds**. A yellow exclamation mark means someone in the stall needs attention. A green check means everyone there is healthy, fed, watered and cuddled today. Babies count too. You can finish a round in the pasture or after reloading your save.
 
 Choose a friend to see what they need. **Cuddle** counts as that animal’s daily pet or brush. **Next** leads to another friend, starting with anyone who needs extra help. For adults, check the amount and quality of their produce before playing the usual chore. If you own the automatic parlour, cuddle your dairy animals before you finish feeding and watering them.

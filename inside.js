@@ -94,6 +94,7 @@ function insideHouse(g){
 function insideBarn(g,root){
  // A full-width aisle leaves all three stalls accessible from either end.
  const trim=0xffedbf,red=0xb93c28,wood=0x915330;
+ const drinkingWater=group(root);
  box(g,wood,0,-.21,-1.21,16.14,.33,11.14);
  for(let j=-17;j<=17;j++){
   const x=j*.456;
@@ -142,8 +143,9 @@ function insideBarn(g,root){
   const pail=group(g,x+2.176,0,-3.87);
   tube(pail,0x537379,0,.196,0,.301,.213,.392,11);
   tube(pail,0xa2b9b5,0,.385,0,.327,.327,.059,11);
-  tube(pail,0x3d9fa9,0,.418,0,.278,.278,.016,11);
-  oval(pail,0xa8eeec,-.04,.431,.058,.286,.009,.047,7);
+  tube(pail,0x334653,0,.416,0,.278,.278,.016,11);
+  tube(drinkingWater,0x3d9fa9,x+2.176,.429,-3.87,.278,.278,.016,11);
+  oval(drinkingWater,0xa8eeec,x+2.136,.442,-3.812,.286,.009,.047,7);
   block(x,-3.93,5.16,5.06);
   for(let k=0;k<89;k++){
    const n=Math.sin(k*541.7+j),m=Math.cos(k*84.3-j);
@@ -178,9 +180,11 @@ function insideBarn(g,root){
  rug(g,0,3.61,1.85,1.06,red);
  for(let s of [-1,1])box(g,trim,s*.186,.087,3.59,.47,.047,.118).rotation.y=s*.6;
  spot('exit',0,3.92,1.042,.46);
+ bake(drinkingWater,false);
+ block(2.6,-.30,1.19,1.52);
  const original=livestock(root,true),herd=herdArt.stalls(root),station=homelands.station(root);
  for(const s of [-1,1])block(s*4.17,2.85,1.48,1.13);
- herd(0);return t=>{original(t);herd(t);station(t)}
+ herd(0);return t=>{original(t);herd(t);station(t);drinkingWater.visible=ranch.watered()}
 }
 function insideShop(g,root,people,d){
  for(let s of [-1,1]){

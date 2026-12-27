@@ -18,6 +18,7 @@ function carePanel(journal=false){
  if(journal)note('Day '+farm.day+'  ·  '+ranch.choreText()+' done. '+(farm.minutes>=1140?'The animals are in the barn for the night.':'Visit Sunny Barn or the farmstead to care for the herd.'));
  else{
   note(fed?'The animals are fed! Choose a friend to help.':'Breakfast first! Feed the herd to unlock today’s chores.');
+  if(room?.id==='barn'&&!ranch.watered())note('Tap the blue hand pump beside the middle stall three times to fill the troughs.');
   if(!fed)option('corn','Fill the feeders','Hay and grain from the barn  ·  Free',()=>feedAnimals())
  }
  farmlife.roundLink();
@@ -42,8 +43,9 @@ function carePanel(journal=false){
  if(journal&&room?.id!=='barn')option('barn','Walk to the barn','Visit the animals in their stalls',()=>goTo('barn'))
 }
 function feedAnimals(id){
- if(farm.feed!==farm.day){farm.feed=farm.day;saveFarm()}
- id?petPanel(id,'Breakfast is served! The feeders are full.'):carePanel()
+ const msg=ranch.fillSupply(false);
+ if(id)return petPanel(id,msg);
+ carePanel();if(msg)tell(msg,'hay')
 }
 function bondBar(p){
  const line=document.createElement('div');line.className='hearts';

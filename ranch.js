@@ -215,15 +215,17 @@ const ranch=(()=>{
   if(p.petted===farm.day)return;
   p.petted=farm.day;p.bond=Math.min(10,p.bond+1)
  }
+ // The pump, animal cards and herd book all trigger the same parlour check.
+ function fillSupply(water){
+  if(water?watered():fed())return '';
+  if(water)data.water=farm.day;else farm.feed=farm.day;
+  const milk=estate.milk();saveFarm();
+  return (water?'Fresh water for everyone!':'Breakfast is ready for the whole herd!')+(milk?' · '+milk+' milk collected':'')
+ }
  function supplies(again,onlyMissing=false){
   if(estate.d.milkhouse&&(!fed()||!watered())&&adults().some(id=>kind(id).unit==='milk'&&!done(id)&&!farm.rounds?.[id]))
    note('The parlour collects milk as soon as food and water are ready. Cuddle your dairy animals first for better quality.');
-  const fill=water=>{
-   if(water?watered():fed())return;
-   if(water)data.water=farm.day;else farm.feed=farm.day;
-   const milk=estate.milk();saveFarm();
-   again((water?'Fresh water for everyone!':'Breakfast is ready for the whole herd!')+(milk?' · '+milk+' milk collected':''))
-  };
+  const fill=water=>{const result=fillSupply(water);if(result)again(result)};
   if(!onlyMissing||!fed())option('corn',fed()?'Feeders full':'Fill the feeders',farm.barnTier===3?'Grand barn · Automatic':'Free hay for the whole herd',()=>fill(false),fed());
   if(!onlyMissing||!watered())option('drop',watered()?'Troughs full':'Fill water troughs','Use the pasture pump · Free for the whole herd',()=>fill(true),watered())
  }
@@ -318,7 +320,7 @@ const ranch=(()=>{
   checkup(id);
   const parents=p.parents?.map(i=>pals[i]?.name).filter(Boolean);
   if(parents?.length)note('Family · '+parents.join(' + '));
-  if(!fed())option('corn','Fill the feeders','Free hay for the whole herd',()=>{farm.feed=farm.day;estate.milk();saveFarm();animal(id,'Breakfast is served!')});
+  if(!fed())option('corn','Fill the feeders','Free hay for the whole herd',()=>animal(id,fillSupply(false)));
   if(adult(id)&&fed()&&!done(id)){
    const action={milk:'Milk '+p.name,wool:'Shear '+p.name,egg:'Gather eggs',truffle:'Hunt for truffles'}[k.unit];
    option(k.unit,action,yieldFor(id)+' × '+quality(id).toLowerCase()+' '+k.goods.toLowerCase()+' · Three stars earn one extra',()=>play(id,false))
@@ -393,6 +395,6 @@ const ranch=(()=>{
   option('drop','Feed & water',watered()?'Troughs full':'Fill troughs',()=>book('care'));
   option('barn','My herd',space(),()=>book())
  }
- return {ids,breed,kind,adult,cuddle,supplies,pens,yard,grade,yieldFor,morning,link,market,visit,book,animal,pen,
+ return {ids,breed,kind,adult,cuddle,fillSupply,supplies,pens,yard,grade,yieldFor,morning,link,market,visit,book,animal,pen,
   arrive,free,waiting,hasYoung,checkup,careLink,watered,mood,choreText,space,give,substitutes,useFood,adults,quality}
 })();
