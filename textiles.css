@@ -3,6 +3,11 @@
 #panel.wardrobe.fabricBook:not(:has(.lookPreview)){scroll-padding-top:76px}
 .fabricStats,.fabricLabel{display:flex;align-items:center;gap:12px}
 .fabricStats{justify-content:space-between;font-size:15px;color:#105f54}
+.fabricBrowse{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;color:#165e53;font-size:15px}
+#panel .fabricBrowse button{min-height:46px;height:auto;padding:7px 4px;background:#196c62;color:white;border-color:#145449;box-shadow:0 2px #103f39;font-size:16px}
+#panel.wardrobe :is(.fabricBrowse,.fabricShelf,.wearTabs) button:focus-visible{outline:3px solid #1756a6;outline-offset:2px}
+#panel.wardrobe .titlebar h1{min-width:0;overflow-wrap:anywhere}
+@media(max-width:379px){#panel.wardrobe .titlebar{gap:4px;padding-inline:9px}#panel.wardrobe .titlebar h1{font-size:15px;line-height:1.12}#panel.wardrobe .titlebar h1 .ico{display:none}}
 .fabricSpot{padding:12px;background:#175e55;color:#fff6cb;border-radius:12px;text-align:center}
 #panel .sewReady{background:#fff1b1;border-color:#be7a24}
 #panel .sewDone:disabled{opacity:1;filter:none;color:#114e48;background:#ddf2df;border-color:#6e9a78;box-shadow:none}

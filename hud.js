@@ -131,7 +131,8 @@ function dressPanel(turn=0,message='',tab=0,close=false){
  dismount();
  dialog('My farmer','hat','wardrobe');
  const view={turn,close},mirror=fittingMirror(view);
- textiles.link(mirror);
+ if(simpleUI.on)simpleUI.returnTo(simpleUI.menu);
+ textiles.link(mirror,()=>dressPanel(view.turn,'',tab,view.close));
  const status=wardrobeElement(content,'fittingStatus',message);status.setAttribute('role','status');
  const tabs=wardrobeElement(content,'wearTabs'),rows=wardrobeElement(content,'outfitRows');
  const names={

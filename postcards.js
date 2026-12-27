@@ -18,8 +18,8 @@ const postcards=(()=>{
  const wearing=q=>textiles.owned(print(q))&&farm.look.print===q.print;
  const here=q=>!room&&!voyage&&!greenroads.driving&&!riding&&dist(pos,q)<1.21;
  const stored=q=>farm.postcards?.[q.id];
- function link(){
-  option('atlas','Postcard trail',done()+' of 4 pictures · Win five more prints',list)
+ function link(quests){
+  option('atlas','Postcard trail',done()+' of 4 pictures · Win five more prints',()=>list(quests))
  }
  function match(d){
   const q=cards.find(c=>c.print===d.id&&!owned(c));
@@ -32,34 +32,36 @@ const postcards=(()=>{
  function message(msg){
   if(msg)wardrobeElement(content,'fittingStatus',msg).setAttribute('role','status')
  }
- function list(){
+ function list(quests=()=>textiles.open(3)){
   heading('Postcard trail');
+  simpleUI.returnTo(quests);
   note('Dress up, walk to a view and strike a pose. Each picture wins a print. Collect all four to wear the Northern lights!');
   for(const q of cards){
    const hint=owned(q)?'✓ '+reward(q).name+' · Day '+farm.patternBook[q.id]:
     (wearing(q)?'Ready to pose':textiles.owned(print(q))?'Wear '+print(q).name:'Find '+print(q).name);
-   const b=option('hat',q.title,hint+' · '+q.place,()=>page(q));
+   const b=option('hat',q.title,hint+' · '+q.place,()=>page(q,'',false,()=>list(quests)));
    b.replaceChild(textiles.swatch(b,reward(q)),b.firstChild)
   }
   if(done()===4)bonus();
-  option('spool','All clothing quests','Sewing Circle and postcards',()=>textiles.open(3))
+  option('spool','All clothing quests','Sewing Circle and postcards',quests)
  }
  function bonus(){
   option('star','Northern lights','Your prize for all four pictures',()=>textiles.preview(textiles.design('aurora'),3))
  }
- function back(){option('atlas','Postcard trail',done()+' of 4 pictures',list)}
- function page(q,msg='',retake=false){
+ function back(trail=list){option('atlas','Postcard trail',done()+' of 4 pictures',trail)}
+ function page(q,msg='',retake=false,trail=list){
   const d=print(q),won=owned(q),shot=stored(q);
   heading(q.title);message(msg);
+  simpleUI.returnTo(retake?()=>page(q,'',false,trail):trail);
   if(won&&!retake){
    if(typeof shot?.pic==='string'&&shot.pic.length<=24000&&/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(shot.pic)){
     const photo=wardrobeElement(content,'postPhoto','','img');
     photo.alt=q.place+' · '+d.name+' · '+(poses[shot.pose]||poses[0]);photo.src=shot.pic
    }
    note(q.place+' · Day '+(shot?.day||farm.patternBook[q.id])+' · '+d.name);
-   option('hat','Try '+reward(q).name,'Your postcard prize',()=>textiles.preview(reward(q),3));
+   option('hat','Try '+reward(q).name,'Your postcard prize',()=>textiles.preview(reward(q),3,'',undefined,dressPanel,()=>page(q,'',false,trail)));
    if(done()===4)bonus();
-   option('atlas','Take another picture','Keep the old one until you choose Replace',()=>page(q,'',true))
+   option('atlas','Take another picture','Keep the old one until you choose Replace',()=>page(q,'',true,trail))
   }else{
    const label=wardrobeElement(content,'fabricLabel');textiles.swatch(label,d);
    const info=wardrobeElement(label,'');wardrobeElement(info,'',d.name,'strong');wardrobeElement(info,'',q.place,'small');
@@ -70,17 +72,17 @@ const postcards=(()=>{
    }else if(!wearing(q)){
     estate.pay('hat','Wear '+d.name,0,'Change your print for free',()=>{
      farm.look.print=d.id;return 'Ready for '+q.place+'!'
-    },m=>{if(canSave){changeLook();dirty=true}page(q,m,retake)})
+    },m=>{if(canSave){changeLook();dirty=true}page(q,m,retake,trail)})
    }else{
     option('compass',here(q)?'Choose a pose':'Walk to '+q.place,'Wearing '+d.name+' ✓',()=>{
-     if(here(q))return studio(q);
+     if(here(q))return studio(q,trail);
      if(voyage)endVoyage();closePanel();if(room)leaveRoom();greenroads.onFoot();dismount();
      travel({x:q.x,z:q.z,postcard:q.id},true)
     })
    }
    if(!won)note('Prize · '+reward(q).name)
   }
-  back()
+  back(trail)
  }
  function arrive(stop){
   const q=cards.find(c=>c.id===stop.postcard);
@@ -129,8 +131,9 @@ const postcards=(()=>{
   }
   return null
  }
- function studio(q){
+ function studio(q,trail=list){
   heading(q.title);
+  simpleUI.returnTo(()=>page(q,'',false,trail));
   const pic=wardrobeElement(content,'postPhoto','','canvas');pic.width=660;pic.height=440;
   pic.setAttribute('role','img');
   const bar=wardrobeElement(content,'wearTabs'),status=wardrobeElement(content,'fittingStatus','Getting ready…');
@@ -164,7 +167,7 @@ const postcards=(()=>{
   },m=>{
    if(!canSave||!kept){status.textContent=m;return}
    if(!retake)celebrate(pos,2.5,'star');
-   page(q,m)
+   page(q,m,false,trail)
   });
   note('Only your game is in the picture. Postcards stay in this farm save.');
   back()

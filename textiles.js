@@ -368,49 +368,80 @@ const textiles=(()=>{
   });
   option('exit','Pattern book','Come back any time',()=>open(2))
  }
- function trails(){
+ function trails(back){
   const hides=designs.filter(d=>d.hide);
   note(hides.filter(owned).length+' of '+hides.length+' found. Look for giant spools and solve their riddles. You can try as often as you like.');
   for(const d of hides){
    if(owned(d)){
-    const row=option('hat',d.name+' ✓',d.place+' · Found day '+farm.patternBook[d.id],()=>preview(d,2));
+    const row=option('hat',d.name+' ✓',d.place+' · Found day '+farm.patternBook[d.id],()=>preview(d,2,'',undefined,back));
+    row.dataset.print=d.id;
     const sample=swatch(row,d);row.replaceChild(sample,row.firstChild)
    }else option('spool','Walk to '+d.place,d.clue,()=>walkTo(d))
   }
-  option('hat','My farmer','',dressPanel)
+  option('hat','My farmer','',back)
  }
- function open(tab=0){
+ function shelfFor(tab){
+  if(tab===2)return designs.filter(d=>d.hide&&owned(d));
+  if(tab>2)return [];
+  const shelf=designs.filter(d=>tab?d.price:owned(d));
+  if(tab)shelf.unshift(...shelf.splice(shelf.indexOf(special()),1));
+  return shelf
+ }
+ function open(tab=0,back=dressPanel,focus=''){
   heading('Pattern book');
+  simpleUI.returnTo(back);
+  if(focus)requestAnimationFrame(()=>{
+   if(!stats.isConnected)return;
+   const b=Array.from(content.querySelectorAll('[data-print]')).find(button=>button.dataset.print===focus);
+   if(b){b.focus({preventScroll:true});b.scrollIntoView({block:'nearest'})}
+  });
   const count=designs.filter(d=>d.col&&owned(d)).length;
   const stats=wardrobeElement(content,'fabricStats');
   wardrobeElement(stats,'',count+' / '+(designs.length-1)+' prints','strong');
   wardrobeElement(stats,'',farm.coins+' coins','strong');
   const tabs=wardrobeElement(content,'wearTabs');
   ['My prints','Shop','Find','Quests'].forEach((name,n)=>{
-   const b=wardrobeElement(tabs,'',name,'button');b.setAttribute('aria-pressed',n===tab);b.onclick=()=>open(n)
+   const b=wardrobeElement(tabs,'',name,'button');b.setAttribute('aria-pressed',n===tab);
+   b.onclick=()=>{open(n,back);content.querySelector('.wearTabs [aria-pressed=true]')?.focus({preventScroll:true})}
   });
-  if(tab===2)return trails();
-  if(tab===3)return stitchClub.list();
+  if(tab===2)return trails(back);
+  if(tab===3)return stitchClub.list(back);
   note(tab?'Hazel’s cloth counter · Try any print for free. The window print costs 8 coins this season, usually 16.':'Pick a print to try it on. Choose Plain cloth to show your own colours again.');
   const list=wardrobeElement(content,'fabricShelf');
-  const shelf=designs.filter(d=>tab?d.price:owned(d));
-  if(tab)shelf.unshift(...shelf.splice(shelf.indexOf(special()),1));
-  for(const d of shelf){
+  for(const d of shelfFor(tab)){
    const b=wardrobeElement(list,'fabricTile','','button');swatch(b,d);
    if(tab&&d===special())b.classList.add('seasonPrint');
    const tag=wardrobeElement(b,'');wardrobeElement(tag,'',d.name,'strong');
    const wearing=d.id===equipped();
    const deal=tab&&d===special()?seasons[d.season]+' · ':'';
    wardrobeElement(tag,'',deal+(wearing?'Wearing':owned(d)?'Try on':price(d)+' coins'),'small');
-   b.setAttribute('aria-pressed',wearing);b.onclick=()=>preview(d,tab)
+   b.dataset.print=d.id;
+   b.setAttribute('aria-pressed',wearing);b.onclick=()=>preview(d,tab,'',undefined,back)
   }
-  option('hat','My farmer','Change clothes and colours',dressPanel)
+  option('hat','My farmer','Change clothes and colours',back)
  }
- function preview(d,tab,msg='',view={turn:0,close:false}){
+ function preview(d,tab,msg='',view={turn:0,close:false},back=dressPanel,returnPage){
   heading('Try it on');
+  const shelf=shelfFor(tab),i=shelf.indexOf(d),list=()=>open(tab,back,d.id);
+  simpleUI.returnTo(returnPage||list);
   const sample={...farm.look,print:d.id};
   fittingMirror(view,sample);
+  if(i>=0&&shelf.length>1){
+   const controls=wardrobeElement(content,'fabricBrowse');
+   function arrow(step,word){
+    const b=wardrobeElement(controls,'',word,'button');
+    b.onclick=()=>{
+     if(!b.isConnected)return;
+     const next=shelf[(i+step+shelf.length)%shelf.length];
+     preview(next,tab,'',view,back,returnPage);
+     const nav=content.querySelector('.fabricBrowse');
+     (step>0?nav?.lastElementChild:nav?.firstElementChild)?.focus({preventScroll:true})
+    }
+   }
+   arrow(-1,'‹ Prev');wardrobeElement(controls,'',(i+1)+' / '+shelf.length,'strong');arrow(1,'Next ›')
+  }
   const label=wardrobeElement(content,'fabricLabel');swatch(label,d);
+  label.setAttribute('role','status');
   const tag=wardrobeElement(label,'');wardrobeElement(tag,'',d.name,'strong');wardrobeElement(tag,'',d.note,'small');
   if(msg)wardrobeElement(content,'fittingStatus',msg).setAttribute('role','status');
   if(owned(d)){
@@ -422,7 +453,7 @@ const textiles=(()=>{
     saveFarm();
     if(!canSave){
      if(old==null)delete farm.look.print;else farm.look.print=old;
-     return preview(d,tab,'No change made. Free device storage to save.',view)
+     return preview(d,tab,'No change made. Free device storage to save.',view,back,returnPage)
     }
     changeLook();dirty=true;dressPanel(view.turn,d.id==='plain'?'Plain cloth':d.name+' is on!',0,view.close)
    },wearing)
@@ -431,13 +462,13 @@ const textiles=(()=>{
    estate.pay('coin','Buy print',price(d),deal+'You have '+farm.coins+' coins. Keep it forever.',()=>{
     learn(d);
     return 'Yours! '+farm.coins+' coins left.'
-   },msg=>preview(d,tab,msg,view))
+   },msg=>preview(d,tab,msg,view,back,returnPage))
   }
   if(owned(d))postcards.match(d);
-  option('exit','Pattern book','',()=>open(tab))
+  option('exit','Pattern book','',list)
  }
- function link(view){
-  const b=wardrobeElement(view.controls,'lookTurn fabricLink','Patterns','button');b.onclick=()=>open()
+ function link(view,back){
+  const b=wardrobeElement(view.controls,'lookTurn fabricLink','Patterns','button');b.onclick=()=>open(0,back)
  }
  return {link,open,piece,sew,build,riddle,tap,tapWindow,learn,owned,preview,swatch,design,walkTo,display,refreshWindow,counter,
   finds:()=>designs.filter(d=>d.hide&&owned(d)).length}

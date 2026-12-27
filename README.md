@@ -8,6 +8,8 @@ A third-person farm for touch screens and desktop browsers. Start with six garde
 
 Tap **Menu → Outfit → Patterns**. **Picnic check** and **Sailor stripe** are free. Try either on, turn around to see the matching satchel and tap **Wear this print**. To go back to solid colours, choose **Plain cloth → Remove print**. The print fits every garment, so you can change clothes without buying it again.
 
+Try **Prev** and **Next** to compare prints on your farmer. The mirror keeps your turn and zoom as you browse. Browsing costs nothing and leaves your outfit alone. The top **Back** arrow returns to the swatch you just viewed. You can also use it to leave a quest, postcard or photo pose without starting over at the farm menu.
+
 **Shop** opens Hazel’s cloth counter from anywhere. You can also find it at Clover Seeds. Preview Daisy patch (6 coins), Cherry pie (12), Honey flight (18) or Starry night (28). Only **Buy print** spends coins. Purchased patterns stay in **My prints** even when you take them off.
 
 Tap the hanging cloth in the right window of Clover Seeds to try this season's special. Clover bunnies in spring, Melon slices in summer, Maple fox in autumn and Snow crystals in winter each cost **8 coins** in their season and **16 coins** otherwise. No print disappears when the season ends.

@@ -44,17 +44,18 @@ const stitchClub=(()=>{
   return n<goal?q.what+' · '+n+'/'+goal:dressed(q)?'Ready to show':'Wear '+q.look[2]
  }
  const finished=()=>cards.filter(complete).length;
- function list(){
+ function list(back=dressPanel){
   const n=finished();
-  postcards.link();
+  const quests=()=>textiles.open(3,back);
+  postcards.link(quests);
   note('Sewing Circle · '+n+' of 5. Read a letter to start. There’s no time limit. Finish all five for the Valley quilt print.');
   const order=cards.map((q,id)=>({q,id,rank:ready(id)?0:complete(q)?3:started(q)?1:2}));
   for(const {q,id} of order.sort((a,b)=>a.rank-b.rank)){
-   const b=option(portraitKey(id),q.title,progress(q),()=>page(id));
+   const b=option(portraitKey(id),q.title,progress(q),()=>page(id,false,'',quests));
    if(ready(id))b.classList.add('sewReady')
   }
   if(n===5)option('star','Valley quilt','Your Sewing Circle prize',()=>textiles.preview(textiles.design('quilt'),3));
-  option('hat','My farmer','',dressPanel)
+  option('hat','My farmer','',back)
  }
  function link(){
   const n=cards.filter((q,id)=>ready(id)).length;
@@ -65,18 +66,19 @@ const stitchClub=(()=>{
   const b=option('spool',q.title,progress(q),()=>page(id,true));
   if(ready(id))b.classList.add('sewReady')
  }
- function page(id,visiting=false,msg=''){
+ function page(id,visiting=false,msg='',quests=()=>textiles.open(3)){
   const q=cards[id],d=prize(q),name=villagers[id].name;
   const earned=complete(q),a=started(q);
   dialog('Sewing Circle',portraitKey(id),'wardrobe fabricBook');
+  simpleUI.returnTo(visiting?()=>conversation(id):quests);
   const label=wardrobeElement(content,'fabricLabel');textiles.swatch(label,d);
   const tag=wardrobeElement(label,'');wardrobeElement(tag,'',q.title,'strong');
   wardrobeElement(tag,'',(earned?'You earned ':'Win ')+d.name,'small');
   note('“'+(earned?q.thanks:q.words)+'” — '+name);
   if(msg)wardrobeElement(content,'fittingStatus',msg).setAttribute('role','status');
-  const refresh=m=>{if(!canSave)updateQuestBadge();page(id,visiting,m)};
+  const refresh=m=>{if(!canSave)updateQuestBadge();page(id,visiting,m,quests)};
   if(earned){
-   option('hat','Try '+d.name,'Yours to wear any time',()=>textiles.preview(d,3));
+   option('hat','Try '+d.name,'Yours to wear any time',()=>textiles.preview(d,3,'',undefined,dressPanel,()=>page(id,visiting,'',quests)));
    if(finished()===5)option('star','Valley quilt','You finished all five letters!',()=>textiles.preview(textiles.design('quilt'),3))
   }else if(!a){
    note(q.how);
@@ -107,7 +109,7 @@ const stitchClub=(()=>{
    }
   }
   if(visiting)option('talk','Back to '+name,'',()=>conversation(id));
-  option('spool','All clothing quests','',()=>textiles.open(3))
+  option('spool','All clothing quests','',quests)
  }
  return {list,link,conversationLink,ready}
 })();
