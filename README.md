@@ -638,8 +638,9 @@ Tap a pasture animal in Broad Acres or choose **Menu → Animals → Visit the b
 
 - Fill the feeders for free each morning. Earn produce by finishing the games. Practice rounds are always available and give no items or XP.
 - **Milking** — Hold Squeeze and release in the green zone. Good timing fills the pail twice as fast.
-- **Egg hunt** — Remember which three nests hold eggs before the straw covers them.
-- **Shearing** — Swipe over all seven wool puffs in three strokes for a perfect round. You can also tap them individually.
+- **Egg hunt** — Look for the numbered nests with eggs before the straw covers them. Screen readers announce the nest numbers during the reveal and how many eggs you have found.
+- **Shearing** — Swipe over all seven wool puffs in three strokes for a perfect round. A fast swipe also clips the puffs along its path. You can still tap each one.
+- The barn games keep the board in place between actions. Idle animation follows the device’s reduced motion setting.
 - Three stars earn a bonus item. At Harvest Market milk sells for 17 coins, eggs for 7 and wool for 19. Friendship also boosts your harvest at three hearts for hens and sheep, and five for cows.
 - Tap your puppy or open **Menu → Animals → My animals → your dog**. **Stay home** keeps the dog by your farmhouse steps. **Follow me** calls your dog back from anywhere. This choice carries over after sleep and reloads.
 - Tap your dog for outdoor fetch or choose **Puppy games** for fetch, brushing, treasure hunting, a missing glove, lost chicks and a crystal code. In **Trick school**, remember three to seven moves in sequence. The first completed routine each day earns 10 coins and builds friendship.

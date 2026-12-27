@@ -659,7 +659,7 @@ const barnGame=(()=>{
  const titles={hen:'Egg hunt',cow:'Milking time',sheep:'Shearing time'};
  const brown='#542a1a',blue='#064a61',ivory='#fff7d9',gold='#ffe298';
  const {sin,cos,PI}=Math;
- let t,practice,reward,calm,elapsed,peek,charge,owner,trail,began,fx,tipText;
+ let t,practice,reward,calm,peek,charge,owner,trail,trailChanged,fx,tipText;
  let W,H,l,r,u,b,c,wide,hit,back,primary,spots=[],buttons=[],pen,sill,deck;
  const penLine=(color,n)=>'stroke="'+color+'" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+n+'"';
  const line=(d,color,n)=>path(d,'none',penLine(color,n));
@@ -740,6 +740,7 @@ const barnGame=(()=>{
   else if(state==='look')o+=artAt('egg',0,17,70,67)+shine(24,-33,8);
   else if(state==='found')o+=ellipse(0,-6,15,15,'#027752')+line('M-7 -6l5 5 9 -11','#fff7a6',4);
   else if(state==='empty')o+=line('M-8 -7h16','#f9bf74',4);
+  if(state==='look'||state==='plain')o+=tag(-45,-31,24,24)+label(-33,-19,num,14,ivory);
   return move(x,y,k,0,o)
  }
 
@@ -751,7 +752,7 @@ const barnGame=(()=>{
   const side=wide?M(space*.80,span*.28):M(space-gap*1.75-(practice?26:4),span*.446,214);
   const centerY=wide?(sill+pen)/2+(practice?16:9):sill-gap*.805;
   const ay=wide?sill-14:centerY-gap*.79;
-  let o=ground(hor,ay,side)+artAt('hen',hor,ay+(calm?0:sin(elapsed*3)*2),side);
+  let o=ground(hor,ay,side)+'<g class="barnIdle">'+artAt('hen',hor,ay,side)+'</g>';
   let bx=hor+side*.46,by=ay+5;
   o+=ground(bx,by,side*.6)+artAt('basket',bx,by,side*.64);
   for(let j=0;j<taskCount(t);j++)o+=artAt('egg',bx+((j%2)-.5)*side*.18+(j===2?side*.1:0),by-side*(j===2?.22:.139),side*.226);
@@ -776,11 +777,10 @@ const barnGame=(()=>{
    const px=c+x*s,py=ay+y*s,k=M(100,s*.27);
    spots.push([px,py,k*.49,k*.49]);
    if(t.done.includes(i)){o+=shine(px,py,7);continue}
-   const glow=calm?0:sin(elapsed*3+i);
    o+=ellipse(px,py+3,k*.474,k*.47,'#532810',.46)+ellipse(px,py,k*.464,k*.46,'#ffdb66')+ellipse(px,py,k*.418,k*.416,'#1b937b');
-   o+=artAt('wool',px,py+k*.38+glow,k*.805)+shine(px+k*.266,py-k*.246,5+glow)
+   o+='<g class="barnIdle woolIdle" style="animation-delay:-'+(i/3)+'s">'+artAt('wool',px,py+k*.38,k*.805)+shine(px+k*.266,py-k*.246,5)+'</g>'
   }
-  if(trail.length>1)o+=line('M'+trail.map(p=>p.join(' ')).join(' L'),'#fffacc',4);
+  if(!calm&&trail.length>1)o+=line('M'+trail.map(p=>p.join(' ')).join(' L'),'#fffacc',4);
   return o
  }
  function bucket(x,y,k,f){
@@ -795,7 +795,7 @@ const barnGame=(()=>{
  function cow(){
   const s=M((sill-pen-(practice?26:0))*.945,(r-l)*.715,372),by=sill-12;
   const ax=c-s*.18,px=c+s*.332,k=s/300;
-  let o=ground(ax,by,s)+artAt('cow',ax,by+(calm?0:sin(elapsed*3)*2),s);
+  let o=ground(ax,by,s)+'<g class="barnIdle">'+artAt('cow',ax,by,s)+'</g>';
   o+=bucket(px,by+6,k,taskCount(t)/6);
   if(fx&&fx.ttl>0){
    const age=1-fx.ttl/.63;
@@ -827,7 +827,9 @@ const barnGame=(()=>{
   if(t.id==='cow')return o+milkDial();
   let title=t.id==='hen'?(peek>0?'Remember the eggs!':'Tap the nests with eggs'):'Swipe across the wool';
   let desc=t.id==='hen'?(peek>0?'The straw will cover them soon':t.misses?'Keep looking. Three are hidden!':'Find all three without a miss'):'Use 3 swipes for a bonus, or tap each puff';
-  tell(title+' '+desc+(peek>0?' Nests '+t.order.slice(0,3).map(n=>n+1).join(', '):''),'');
+  const spoken=peek>0?' Eggs in nests '+t.order.slice(0,3).map(n=>n+1).join(', ')+'.':
+   ' '+taskCount(t)+' of '+taskTotal(t.id)+(t.id==='hen'?' eggs found.':' puffs clipped.');
+  tell(title+(peek>0?'':'.')+spoken+' '+desc,'');
   return o+label(c,y+24,title,20)+label(c,y+50,desc,wide?17:14,blue)
  }
  function feedback(){
@@ -867,6 +869,7 @@ const barnGame=(()=>{
  }
  function draw(){
   if(!dialog.open)return;
+  trailChanged=false;
   const image=reward?result():topBar()+(t.id==='hen'?eggs():t.id==='cow'?cow():fleece())+lower()+feedback();
   sprites.innerHTML='<g font-family="Trebuchet MS,Arial,sans-serif" font-weight="bold">'+image+'</g>';
   action.hidden=!reward&&t.id!=='cow';exit.hidden=!!reward;targets.hidden=!!reward;
@@ -874,7 +877,15 @@ const barnGame=(()=>{
   if(!action.hidden)location(action,primary);
   if(!reward)buttons.forEach((el,i)=>{
     const [x,y,rx,ry]=spots[i];
-    location(el,[x-rx,y-ry,2*rx,2*ry]);el.setAttribute('aria-disabled',String(t.done.includes(i)||peek>0));el.tabIndex=t.done.includes(i)||peek>0?-1:0
+    location(el,[x-rx,y-ry,2*rx,2*ry]);
+    const done=t.done.includes(i),off=done||peek>0;
+    if(el.getAttribute('aria-disabled')!==String(off)){
+     el.setAttribute('aria-disabled',String(off));el.tabIndex=off?-1:0
+    }
+    if(done&&!el.dataset.found){
+     el.dataset.found='1';
+     el.setAttribute('aria-label',el.getAttribute('aria-label')+(t.id==='hen'?t.order.indexOf(i)<3?' · Egg found':' · Empty':' · Clipped'))
+    }
   })
  }
  function open(id,trial,key){
@@ -882,7 +893,7 @@ const barnGame=(()=>{
   practice=trial;
   t=practice?newTask(id):startTask(id,key);if(!t)return;t.key=key;
   calm=S.calm||!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  action._done=null;reward=owner=fx=null;elapsed=charge=0;trail=[];tipText='';
+  action._done=null;reward=owner=fx=null;charge=0;trail=[];tipText='';
   peek=id==='hen'&&!t.done.length?(S.slow?4:2.65):0;
   targets.innerHTML='';buttons=[];
   const n=id==='hen'?6:id==='sheep'?7:0;
@@ -893,7 +904,7 @@ const barnGame=(()=>{
    el.addEventListener('pointerdown',e=>{
     if(!e.isPrimary||e.button!==0||peek>0||owner!==null||reward||t.done.includes(i))return;
     e.preventDefault();
-    if(id==='sheep'){owner=e.pointerId;began=true;trail=[];dialog.setPointerCapture?.(owner)}
+    if(id==='sheep'){owner=e.pointerId;trail=[pointerXY(e)];dialog.setPointerCapture?.(owner)}
     tap(i,true)
    });
    buttons.push(el);targets.append(el)
@@ -910,7 +921,6 @@ const barnGame=(()=>{
  function tap(n,first){
   if(!dialog.open||peek>0||reward)return;
   const kind=barnMove(t,n,first);if(!kind)return;
-  began=false;
   const point=spots[n]||[c,sill];
   fx={kind,x:point[0],y:point[1],ttl:.63};
   if(taskCount(t)===taskTotal(t.id)){
@@ -940,22 +950,29 @@ const barnGame=(()=>{
  }
  function tick(dt){
   if(!dialog.open||reward)return;
-  elapsed+=dt;
-  peek=X(0,peek-dt);if(fx)fx.ttl-=dt;
-  if(t.id==='cow'&&owner!==null)charge=(charge+dt*(S.slow?.56:.87))%2;
-  draw()
+  // Static boards stay mounted. Keep the timing meter at full game speed.
+  let repaint=trailChanged&&!calm;
+  if(peek>0){peek=X(0,peek-dt);if(!peek)repaint=true}
+  if(fx?.ttl>0){fx.ttl-=dt;if(fx.ttl<=0||!calm)repaint=true}
+  if(t.id==='cow'&&owner!==null){charge=(charge+dt*(S.slow?.56:.87))%2;repaint=true}
+  if(repaint)draw()
  }
- dialog.addEventListener('pointermove',e=>{
+ function pointerXY(e){
+  const box=dialog.getBoundingClientRect();
+  return [N((e.clientX-box.left)*W/(box.width||innerWidth)),N((e.clientY-box.top)*H/(box.height||innerHeight))]
+ }
+ function swipe(e){
   if(e.pointerId!==owner||t.id!=='sheep'||reward)return;
-  const box=dialog.getBoundingClientRect(),x=(e.clientX-(box.left||0))*W/(box.width||innerWidth),y=(e.clientY-(box.top||0))*H/(box.height||innerHeight);
-  const [ox,oy]=trail.at(-1)||[x,y];
-  trail.push([N(x),N(y)]);if(trail.length>8)trail.shift();
+  const [x,y]=pointerXY(e),[ox,oy]=trail.at(-1)||[x,y];
+  if(x===ox&&y===oy)return;
+  trail.push([x,y]);trailChanged=true;if(trail.length>8)trail.shift();
   const dx=x-ox,dy=y-oy;
   for(let i=0;i<spots.length&&!reward;i++){
    const [px,py,rx]=spots[i],a=clamp(((px-ox)*dx+(py-oy)*dy)/(dx*dx+dy*dy||1),0,1);
-   if(Math.hypot(px-ox-dx*a,py-oy-dy*a)<=X(rx,hit*.5)&&!t.done.includes(i))tap(i,began)
+   if(Math.hypot(px-ox-dx*a,py-oy-dy*a)<=X(rx,hit*.5)&&!t.done.includes(i))tap(i,false)
   }
- });
+ }
+ dialog.addEventListener('pointermove',swipe);
  action.addEventListener('pointerdown',e=>{
   if(reward){action._done=e.pointerId;return}
   if(!e.isPrimary||e.button!==0||t.id!=='cow')return;
@@ -963,7 +980,7 @@ const barnGame=(()=>{
  });
  // Ignore the release click of the final squeeze. A new press is needed to leave.
 
- dialog.addEventListener('pointerup',e=>release(e.pointerId,true));
+ dialog.addEventListener('pointerup',e=>{swipe(e);release(e.pointerId,true)});
  for(const name of ['pointercancel','lostpointercapture'])dialog.addEventListener(name,e=>release(e.pointerId,false));
  action.addEventListener('keydown',e=>{
   if(e.key!=='Enter'&&e.key!==' ')return;
@@ -981,7 +998,7 @@ const barnGame=(()=>{
  dialog.addEventListener('cancel',e=>{e.preventDefault();stop()});
  window.addEventListener('blur',()=>release(null,false));
  document.addEventListener('visibilitychange',()=>{if(document.hidden)release(null,false)});
- window.addEventListener('resize',()=>{if(dialog.open)layoutBoard()});
+ window.addEventListener('resize',()=>{if(dialog.open){release(null,false);layoutBoard()}});
  return {get active(){return !!dialog.open},open,stop,tick}
 })();
 return {

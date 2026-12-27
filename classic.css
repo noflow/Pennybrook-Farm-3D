@@ -10,6 +10,13 @@
 #barnBoard{display:block;pointer-events:none;width:100%;height:100%}
 #barnPlay button{position:absolute;touch-action:none;transform:none;border-radius:19px;background:none}
 #barnTargets button{border-radius:50%}
+/* Only the little idle bob moves. Keep the illustrated board and controls in place. */
+@media(prefers-reduced-motion:no-preference){
+ #barnSprites .barnIdle{--bob:2px;animation:choreBob 2.1s ease-in-out infinite}
+ #barnSprites .woolIdle{--bob:1px}
+ body:has(#system[open]) .barnIdle{animation-play-state:paused}
+}
+@keyframes choreBob{25%{transform:translateY(var(--bob))}75%{transform:translateY(calc(-1 * var(--bob)))}}
 #barnHint{position:absolute;top:0;left:0;overflow:hidden;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap}
 #barnPlay button:focus-visible{outline:3px solid #fffde8;outline-offset:0;box-shadow:0 0 0 5px #1b3d49}
 #angler,#barnPlay{--top:env(safe-area-inset-top,0px);--right:env(safe-area-inset-right,0px);--bottom:env(safe-area-inset-bottom,0px);--left:env(safe-area-inset-left,0px);overscroll-behavior:none;outline:0}
