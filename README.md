@@ -213,6 +213,8 @@ Open **Field map → Farm office → Farm hub** in Broad Acres. The new tools st
 
 ## A day on the farm
 
+Look back as you walk in the rain, run through winter snow or play fetch on Shell Beach. Your boots, your puppy’s paws and your horse’s hooves leave different tracks that fade away. Battery quality skips tracks and draws fewer raindrops and flakes. Your device’s Reduce Motion setting still shows the seasons and cloud cover while hiding falling weather, fluttering insects and chimney smoke.
+
 The opening screen shows sunrise at the windmill. Visit your farmhouse bed to see the same valley at dusk, tomorrow’s weather and highlights such as new clothing prints, fishing records, ribbons and pets. Tap **plots could ripen** to see a count by crop. The forecast uses current watering, early varieties and crop health. Weather, workers and pests can still affect the harvest. Choose **Check chores** before 10 PM to help dry crops or visit the herd. At 10 PM it’s time to sleep.
 
 **Saving paused?** Tap the gear → **Backups & transfer**. Download your farm before leaving. If the browser is full, free some space and tap **Try saving again**. If a different copy appeared in this slot, refresh after downloading your work and import your file into a separate slot.

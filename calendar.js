@@ -66,8 +66,9 @@ const weatherFX=(()=>{
   skyLight.cloudCover.value=storm?1:wet?.84:snow?.72:.27+.045*(farm.day%4);
   skyLight.stormLight.value=storm?1:wet?.64:snow?.37:0;
   surface.season.value=s;surface.wetSky.value=wet?1:0;
-  rain.visible=wet;flakes.visible=!wet&&(snow||s===2);
-  pollen.visible=!w&&s!==3;butterfly.visible=butterfly.visible&&s<2&&!w;
+  const calm=quietMotion.matches;
+  rain.visible=wet&&!calm;flakes.visible=!wet&&!calm&&(snow||s===2);
+  pollen.visible=!calm&&!w&&s!==3;butterfly.visible=!calm&&butterfly.visible&&s<2&&!w;
   if(w){
    const k=(storm?.86:snow?.58:.65)*(1-late*.8);
    sky.material.uniforms.top.value.lerp(overcast,k);sky.material.uniforms.low.value.lerp(climateTint,k);
@@ -76,7 +77,7 @@ const weatherFX=(()=>{
    env.stars.visible=false
   }
   if(!rain.visible&&!flakes.visible)return;
-  const n=wet?(storm?225:147):snow?208:44;
+  const n=Math.ceil((wet?(storm?225:147):snow?208:44)*(horizon.h.quality===0?.54:1));
   mat.size=snow?.078:.099;mat.color.setHex(snow?0xf6fbff:0xffa23e);mat.opacity=.8;
   geo.setDrawRange(0,wet?n*2:n);
   for(let i=0;i<n;i++){

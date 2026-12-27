@@ -109,6 +109,7 @@ function stopMoving(){
 }
 let viewTilt,viewLength,toolFocus=0;
 function warp(x,z,turn,view){
+ hoofprints.clear();
  greenroads.onFoot();
  dismount();rideButton();
  chips.clear();settleResource(null);
@@ -489,6 +490,7 @@ function walk(dt){
  footShade.position.set(pos.x,ground(pos.x,pos.z)+.028,pos.z);
  animateFarmer(dt,fast);
  if(!greenroads.driving)walkPuppy(dt);else greenroads.driveHome(dt);
+ hoofprints.tick(dt);
  if(moveSpeed>.01||!active||!nearby(active)){
   let best=Infinity;active=null;
   for(let s of places){
@@ -553,12 +555,16 @@ for(let sign of [-1,1]){
  oval(wing,0xffdf3f,sign*.066,0,-.078,.126,.034,.144);bake(wing,false)
 }
 function breeze(t){
+ const calm=quietMotion.matches;
  smoke.forEach((puff,i)=>{
+  puff.visible=!calm;
+  if(calm)return;
   const u=(t*.223+i*.2)%1;
   puff.position.set(homeSite.x-1.95+1.46*u*u,5.22+2.53*u,homeSite.z-.8+.16*Math.sin(u*9));
   puff.scale.setScalar(.82+u*.98);puff.material.opacity=.46*(1-u)
  });
- butterfly.visible=farm.minutes<1090;
+ butterfly.visible=!calm&&farm.minutes<1090;
+ if(!butterfly.visible)return;
  butterfly.position.set(farmX+3.6*Math.sin(t*.41)+.21,.63+.27*Math.cos(t*2.18),1.57+1.45*Math.cos(t*.74));
  butterfly.rotation.y=t*.52;
  butterfly.children.forEach((wing,i)=>wing.rotation.z=(i?1:-1)*(.51+.71*Math.sin(t*20)))
