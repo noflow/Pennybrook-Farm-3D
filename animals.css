@@ -92,6 +92,10 @@ body:has(#panel.brushing[open]) > :not(#view,#panel,dialog){visibility:hidden}
 .brushText{min-width:0;flex:1;overflow-wrap:anywhere}
 .brushText strong{display:block;color:#ffe08a;font-size:17px}
 #panel .brushAct{min-width:104px;min-height:54px;height:auto;padding:9px;color:#53301b;background:#ffdf8d;border-color:#ffe7b5;font-size:16px}
+#panel.mixing .mixPad{cursor:grab}
+#panel.mixing .mixPad:active{cursor:grabbing}
+#panel .mixPreview+button.choice{background:#e0f4ef;border-color:#508778;color:#154d4b}
+#panel.mixBook .choice{min-height:52px;height:auto;white-space:normal;overflow-wrap:anywhere}
 #panel.brushing button:focus-visible{outline:3px solid #fff;box-shadow:0 0 0 7px #0c4743}
 @media(max-height:420px){#panel.brushing[open]{padding-top:calc(env(safe-area-inset-top) + 3px);padding-bottom:calc(env(safe-area-inset-bottom) + 5px)}#panel.brushing .titlebar,#panel .brushCard{padding:4px 8px}#panel .brushSpot{width:48px;height:48px}#panel .brushAct{min-height:46px}}
 @media(max-width:370px){#panel.brushing #title .ico{display:none}#panel .brushAct{padding:6px;font-size:15px}}

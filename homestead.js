@@ -140,7 +140,7 @@ function upgradeOptions(){
    if(farm[prop]!==tier||farm.day<day||farm.coins<price)return;
    farm.coins-=price;farm[prop]++;
    farm.barnWing=farm.barnTier>=2;
-   if(farm.barnTier===3)farm.feed=farm.day;
+   if(key==='barn'&&farm.barnTier===3){farm.feed=farm.day;estate.milk()}
    syncUpgrades();gardenShade();
    if(!room&&!canWalk(pos.x,pos.z))warp(barnSite.x,barnSite.z+3.8,0,pi);
    saveFarm();dialog(name+' built!',key);

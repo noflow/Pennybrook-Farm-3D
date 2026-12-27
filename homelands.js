@@ -117,7 +117,8 @@ const homelands=(()=>{
   option('cow','Make silage','Ferment corn or mix standard meals',()=>estate.livestock());
   option('exit','Dairy & feed','',()=>barn())
  }
- function blend([name,unit,id],back){
+ function blend(recipe,back,baseReady='',mixed=false){
+  const [name,unit,id]=recipe;
   const day=farm.day,crop=seeds[id],friends=readyFor(unit);
   dialog(name+' blend',crop.icon,'farmBook mixBook');
   note(friends.length?'One extra '+unit+' each for '+friends.map(k=>farm.pals[k].name).join(', ')+'.':'No extra '+unit+' today. Only grown animals with unfinished chores give a bonus.');
@@ -130,12 +131,13 @@ const homelands=(()=>{
   simpleUI.returnTo(()=>back());
   const bases=document.createElement('div');bases.className='mixBases';bases.setAttribute('role','group');bases.setAttribute('aria-label','Feed base');content.append(bases);
   const stock=base=>base==='hay'?farm.hay.loft:d.silage;
-  let chosen='';
+  let chosen=baseReady,prepared=mixed;
   for(const base of ['hay','silage']){
    const b=document.createElement('button');
    b.innerHTML=icon(base==='hay'?'hay':'corn')+'<span>'+base+' × '+stock(base)+'</span>';
-   b.disabled=!stock(base);b.setAttribute('aria-pressed','false');bases.append(b);
+   b.disabled=!stock(base);b.setAttribute('aria-pressed',String(base===chosen));bases.append(b);
    b.onclick=()=>{
+    if(chosen!==base)prepared=false;
     chosen=base;
     for(const el of bases.children)el.setAttribute('aria-pressed',String(el===b));
     update()
@@ -143,19 +145,132 @@ const homelands=(()=>{
   }
   const preview=document.createElement('div');preview.className='mixPreview';preview.setAttribute('role','status');content.append(preview);
   const missing=()=>day!==farm.day||kit.day===farm.day?'Check today’s menu again':!d.mixer?'Buy the mixer first':!soilCare.count(id)?'Harvest '+crop.name.toLowerCase()+' first':!d.silage&&!farm.hay.loft?'Bring hay or make silage':!chosen||!stock(chosen)?'Tap hay or silage':'';
+  const manual=option('hay','Mix by hand','Try the mixer before serving',()=>{
+   if(!manual.isConnected||missing())return;
+   handMix(recipe,chosen,item,done=>blend(recipe,back,chosen,done))
+  });
   const stir=pay('corn','Mix & serve',0,'Feeds and waters the whole herd',()=>{
    if(missing()||ingredient()!==item||!soilCare.use(id))return 'Check your ingredients again.';
    if(chosen==='silage')d.silage--;else farm.hay.loft--;
    kit.day=farm.feed=farm.ranch.meal=farm.ranch.water=day;kit.unit=unit;kit.name=name;kit.mixes=(kit.mixes||0)+1;
    const n=estate.milk();horizon.add(3);
-   return 'Mixed 1 '+chosen+' and 1 '+item+(n?' · '+n+' milk collected':'')
+   return 'Mixed 1 '+chosen+' and 1 '+item+(n?' · '+n+' milk collected':'')+(friends.length?' · '+farm.pals[friends[0]].name+' loves it!':'')
   },back);
   function update(){
    const reason=missing();stir.disabled=!!reason;
-   preview.textContent=reason||'1 '+chosen+' + 1 '+item+' → '+name+' blend'
+   manual.hidden=!!reason||prepared;
+   preview.textContent=reason||(prepared?'Ready! ':'')+'1 '+chosen+' + 1 '+item+' → '+name+' blend'
   }
   update();
   option('exit','Back to recipes','Keep all ingredients',()=>back())
+ }
+ // One shared tabletop. All steps are a preview until the normal recipe confirmation.
+ let mill,session;
+ function mixingTable(){
+  const {scene}=valleyWorks.world(),cam=new T.OrthographicCamera(-2,2,2,-2,.1,45);
+  const table=group(scene),paddle=group(scene),food=group(scene),mixes={};
+  const random=brushSeed(1409);
+  for(let i=-12;i<=12;i++){
+   box(table,[0xdda166,0xe4af74,0xeab176][(i+12)%3],0,-.14,i*.63,23,.27,.621);
+   for(const x of [-2.56,2.56])tube(table,0xa16d41,x,0,i*.63,.038,.038,.012,7)
+  }
+  box(table,0x5a9497,0,.023,0,3.95,.05,3.75);
+  for(const x of [-1.79,1.79]){
+   box(table,0xfff5ce,x,.056,0,.074,.02,3.74);
+   for(let i=-7;i<=7;i++)box(table,cream,x*.93,.056,i*.25,.04,.018,.127)
+  }
+  tube(table,0x194c41,0,.139,0,1.22,1.03,.18,36);
+  tube(table,0x218575,0,.56,0,1.43,1.1,.82,40);
+  tube(table,0x614630,0,.982,0,1.39,1.39,.03,40);
+  ring(table,0xffdda2,0,1,0,1.4,.073).rotation.x=pi/2;
+  for(let j=0;j<10;j++){
+   const a=tau*j/10;
+   oval(table,0xffcf6c,Math.sin(a)*1.35,.83,Math.cos(a)*1.35,.095)
+  }
+  for(let j=0;j<85;j++){
+   const a=tau*random(),r=2.17+random()*1.86;
+   box(table,j%3?0xf9dc70:0x99511e,r*Math.sin(a),.044,r*Math.cos(a),.05,.046,.17).rotation.y=a
+  }
+  tube(paddle,0x774127,0,1.31,0,.098,.13,.52,12);
+  box(paddle,0x437475,.46,1.46,0,1.22,.134,.17);
+  tube(paddle,0xf35333,1,1.65,0,.147,.131,.43,14);
+  tube(paddle,0xffb332,1,1.875,0,.148,.145,.05,14);
+  box(paddle,0xefc483,-.63,1.235,0,.93,.29,.13);
+  for(const node of [paddle,table])bake(node,false);
+  for(const code of ['hay','silage',7,2,12,1]){
+   const base=typeof code==='string',pile=group(food);
+   const color={hay:0xefbb39,silage:0x93a343,7:0xffefa1,2:0xffc224,12:0x65c14b,1:0xea4e31}[code];
+   if(base)tube(pile,color,0,1.05,0,1.31,1.31,.092,42);
+   for(let i=0;i<(base?99:32);i++){
+    const a=i*2.4,r=Math.sqrt((i+.55)/(base?99:32))*1.18,x=Math.sin(a)*r,z=Math.cos(a)*r;
+    if(base)box(pile,i%4?color:0xd59840,x,1.111+random()*.05,z,.095,.09,.25).rotation.y=a;
+    else{
+     oval(pile,color,x,1.2,z,.18,.17,code===1?.18:.29,8).rotation.y=a;
+     if(code===1)oval(pile,0x429242,x,1.286,z,.071,.042,.094,6)
+    }
+   }
+   mixes[code]=bake(pile,false)
+  }
+  cam.position.set(0,8.3,6.8);cam.lookAt(0,.81,0);cam.updateMatrixWorld();
+  return {scene,cam,food,mixes,paddle}
+ }
+ function handMix([name,unit,id],base,item,exit){
+  mill??=mixingTable();
+  dialog('Mix by hand','corn','brushing mixing');simpleUI.returnTo(()=>exit(false));
+  const {el}=croft,pad=el(content,'brushPad mixPad'),card=el(content,'brushCard'),text=el(card,'brushText');
+  el(text,'',name+' blend','strong');text.setAttribute('role','status');
+  const hint=el(text,''),action=el(card,'brushAct','','button');
+  const a=session={pad,id,base,i:0,t:0,angle:0,paint:1,update:true};
+  const labels=['Add base','Add crop','Stir 1 / 3','Stir 2 / 3','Stir 3 / 3','Review'];
+  const describe=()=>{
+   hint.textContent=a.i<2?'Add 1 '+(a.i?item:base)+'. Nothing spent yet.':a.i<5?'Turn the handle or tap Stir.':'Ready! Check the recipe before serving.';
+   action.textContent=labels[a.i];a.update=true
+  };
+  function step(){
+   if(session!==a||!pad.isConnected||play.paused)return;
+   if(a.i===5)return exit(true);
+   a.i++;a.t=0;describe()
+  }
+  action.onclick=step;describe();action.focus({preventScroll:true});
+  let drag;
+  pad.onpointerdown=e=>{
+   if(e.button!==0||!e.isPrimary||a.i<2||a.i>=5)return;
+   const b=pad.getBoundingClientRect(),x=b.x+b.width/2,y=b.y+b.height/2;
+   e.preventDefault();pad.setPointerCapture(e.pointerId);
+   drag={id:e.pointerId,x,y,angle:Math.atan2(e.clientY-y,e.clientX-x),travel:0}
+  };
+  pad.onpointermove=e=>{
+   if(!drag||drag.id!==e.pointerId||a.i>=5)return;
+   const x=e.clientX-drag.x,y=e.clientY-drag.y;
+   if(Math.hypot(x,y)<23)return;
+   const next=Math.atan2(y,x),change=next-drag.angle;
+   drag.travel+=Math.atan2(Math.sin(change),Math.cos(change));drag.angle=next;
+   if(Math.abs(drag.travel)>=tau/3){drag.travel=0;step()}
+  };
+  pad.onlostpointercapture=()=>{drag=null}
+ }
+ function mixTick(dt){
+  const a=session;if(!a)return false;
+  if(!panel.open||!a.pad.isConnected){session=null;dirty=true;return false}
+  const {scene,cam,paddle,food,mixes}=mill,calm=quietMotion.matches;
+  const goal=Math.max(0,a.i-2)*tau/3;
+  a.paint+=dt;a.t+=dt;
+  if(!a.update&&a.w===innerWidth&&a.h===innerHeight&&a.calm===calm&&(a.sleep||a.paint<1/30))return true;
+  if(a.update||a.w!==innerWidth||a.h!==innerHeight||a.calm!==calm){
+   a.w=innerWidth;a.h=innerHeight;a.update=false;a.calm=calm;
+   const b=a.pad.getBoundingClientRect(),scale=Math.max(1,Math.min(b.width/3.72,b.height/3.65));
+   const x=b.left+b.width/2,y=b.top+b.height/2;
+   Object.assign(cam,{left:-x/scale,right:(a.w-x)/scale,top:y/scale,bottom:(y-a.h)/scale});cam.updateProjectionMatrix();
+   for(const g of Object.values(mixes))g.visible=false;
+   mixes[a.base].visible=a.i>=1;mixes[a.id].visible=a.i>=2
+  }
+  a.angle=calm?goal:Math.min(goal,a.angle+a.paint*4.87);a.paint=0;
+  const rise=calm?0:.88*Math.pow(Math.max(0,1-a.t/.45),2);
+  mixes[a.base].position.y=a.i===1?rise:0;mixes[a.id].position.y=a.i===2?rise:0;
+  paddle.visible=a.i>=2;paddle.rotation.y=-a.angle;
+  food.rotation.y=-a.angle*.79;mixes[a.id].rotation.y=-a.angle*.38;
+  a.sleep=a.angle===goal&&!rise;
+  valleyWorks.draw(scene,cam);return true
  }
  function parlour(msg=''){
   head('Milking station','milk',(farm.feed===farm.day?'Fed':'Hungry')+' · '+(ranch.watered()?'Watered':'Needs water'),msg);
@@ -248,5 +363,5 @@ const homelands=(()=>{
  function tick(a){a.county.mixer.visible=!!d.mixer}
  function night(){kit.due=farm.ranch.pairs.filter(p=>p.due===farm.day+1).length}
  function dawn(){kit.births=(kit.births||0)+(kit.due||0);kit.due=0}
- return {barn,mixer,recipeLink,enter,night,dawn,coat,feedBonus,tap,mount,tick,station}
+ return {barn,mixer,mixTick,recipeLink,enter,night,dawn,coat,feedBonus,tap,mount,tick,station}
 })();

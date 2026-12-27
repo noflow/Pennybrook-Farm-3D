@@ -60,6 +60,10 @@ Open **Feed mixer** from a friend’s checkup to see their matching blend first 
 
 Tap the green mixer inside Sunny Barn or open **My herd → Care → Feed mixer**. Preview a recipe, pick **Hay** or **Silage**, then tap **Mix & serve**. Only the last tap spends ingredients. The mixer costs 120 coins. Each blend uses one base plus one crop and feeds and waters the herd. Wheat boosts milk, corn boosts eggs, soybeans boost wool and tomatoes boost truffles. Each matching adult with an unfinished chore gets one extra item. The automatic parlour can collect milk right away. Mix once per day.
 
+For hands-on mixing, choose a base and tap **Mix by hand**. Add the base and the crop, then make a circle around the red handle or tap **Stir** three times. Choose **Review** to check the ingredients. Only **Mix & serve** uses stock. You can still mix directly from the recipe.
+
+When the troughs are full, a meadow hay bale, a neighbour filling the feeders or a new Grand Barn can start your automatic milking parlour too. A hand-milking game already in progress stays yours to finish.
+
 ## Brookside pond garden
 
 Open **Menu → Farm → Harvest & Waters → Fish farm** after the first two Brookside jobs. Stock eggs and buy or mill feed in Supplies. Tap the pond water or **Feed fish** to toss a ration. One ration covers the whole pond. Feeding by hand adds an extra nutrient overnight. Automatic feeding remains on unless you switch to hand feeding in Supplies. Eggs stay near the bank until they hatch.

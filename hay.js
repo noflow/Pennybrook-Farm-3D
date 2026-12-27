@@ -62,7 +62,8 @@ const haymaking=(()=>{
   option('hay',served()?'Meadow hay served':'Serve a hay bale',words(data.loft)+' in loft · +1 item per adult with water today',()=>{
    if(!data.loft||served())return;
    data.loft--;data.served=farm.day;farm.feed=farm.day;
-   saveFarm();back('One bale feeds the whole herd. Fill the troughs and play each chore for an extra item.')
+   const n=estate.milk();saveFarm();
+   back('One bale feeds the whole herd.'+(n?' Parlour collected '+n+' milk.':'')+(ranch.watered()?' +1 per remaining chore.':' Fill the troughs for one extra item per chore.'))
   },!data.loft||served())
  }
  Object.assign(art,{

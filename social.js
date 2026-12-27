@@ -120,7 +120,7 @@ function visitChoices(id){
  const thirsty=beds(dry,h===5?6:h),ripe=beds(ready,h===5?6:3);
  const count=n=>n+' bed'+(n===1?'':'s');
  if(h>=2)choices.push(['water',thirsty,thirsty.length?count(thirsty.length)+'  ·  I brought my own can':'No dry crops']);
- if(h>=3)choices.push(['feed',farm.feed===farm.day?[]:[0],farm.feed===farm.day?'Already fed':'You still get to milk, gather eggs and shear']);
+ if(h>=3)choices.push(['feed',farm.feed===farm.day?[]:[0],farm.feed===farm.day?'Already fed':estate.d.milkhouse?'The parlour collects milk once troughs are full':'You still get to milk, gather eggs and shear']);
  if(h>=4)choices.push(['pick',ripe,ripe.length?count(ripe.length)+' into your bag  ·  Saves meal bonuses':'Nothing ripe yet']);
  if(h>=2)choices.push(['bring',[0],'+'+(h===5?3:2)+' '+resources[supplyFor[id]][0].toLowerCase()+' for your bag']);
  return choices
@@ -199,7 +199,7 @@ function tickVisit(sleep=false){
   if(j.kind==='bring'){
    const k=supplyFor[id];amount=j.bundle;craft.bag[k]=owned(k)+amount
   }else if(j.kind==='feed'){
-   if(s.end>s.arrive&&farm.feed!==farm.day){farm.feed=farm.day;amount=1}
+   if(s.end>s.arrive&&farm.feed!==farm.day){farm.feed=farm.day;amount=1;estate.milk()}
   }else if(b&&b.id===s.seed){
    if(j.kind==='water'&&dry(b)){b.wet=true;amount=1}
    if(j.kind==='pick'&&ready(b))amount=husbandry.collect(i,false).amount;
