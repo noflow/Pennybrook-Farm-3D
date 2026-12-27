@@ -45,12 +45,15 @@ const textiles=(()=>{
   {id:'tulip',ride:0,name:'Tulip parade',note:'Pink tulips on a sunny blue morning.',col:['#94e1e7','#c62254','#167547']},
   {id:'jam',ride:1,name:'Jam jars',note:'Little pots of berry jam with linen lids.',col:['#ffda7a','#ac1544','#235f66']},
   {id:'jack',ride:2,name:'Pumpkin patch',note:'Smiling pumpkins on a moonlit night.',col:['#342853','#ff902b','#93cd52']},
-  {id:'bell',ride:3,name:'Sleigh bells',note:'Gold bells tied with a scarlet bow.',col:['#185c56','#ffda64','#ec3549']}
+  {id:'bell',ride:3,name:'Sleigh bells',note:'Gold bells tied with a scarlet bow.',col:['#185c56','#ffda64','#ec3549']},
+  {id:'bone',fetch:true,name:'Lucky bones',note:'Cream biscuit bones with a little heart.',col:['#bc2951','#fff4cd','#ffbd4c']},
+  {id:'skimmer',fetch:true,name:'Dragonflies',note:'Jewel blue wings above the river reeds.',col:['#163f63','#51e5de','#ffd37a']},
+  {id:'volley',fetch:true,name:'Beach balls',note:'Bright beach balls and sea spray.',col:['#39bdca','#f23e4c','#ffcf39']}
  ];
  const design=id=>designs.find(d=>d.id===id);
  const price=d=>d.season===seasonIndex()?8:d.price;
  const special=()=>designs.find(d=>d.season===seasonIndex());
- const owned=d=>!!d&&(!d.price&&!d.hide&&!d.card&&d.pal==null&&d.ride==null||Number.isInteger(farm.patternBook?.[d.id])&&farm.patternBook[d.id]>0);
+ const owned=d=>!!d&&(!d.price&&!d.hide&&!d.card&&!d.fetch&&d.pal==null&&d.ride==null||Number.isInteger(farm.patternBook?.[d.id])&&farm.patternBook[d.id]>0);
  function learn(d){
   if(!farm.patternBook||typeof farm.patternBook!=='object'||Array.isArray(farm.patternBook))farm.patternBook={};
   farm.patternBook[d.id]=farm.day
@@ -196,6 +199,27 @@ const textiles=(()=>{
     dot(ink,0,12,17,4);dot(ink,0,19,4);
     for(const s of [-1,1])dot(light,s*7,-13,9,5,s*-.51);
     dot('#fffbd9',-7,1,2,6,.11);dot('#ff7b64',0,-12,4)
+   }else if(d.id==='bone'){
+    g.rotate(-.49);
+    rect(ink,-15,-5,30,10);
+    for(const x of [-15,15])for(const y of [-5,5])dot(ink,x,y,6);
+    dot(light,-3,-17,4,7,-.73);dot(light,3,-17,4,7,.73)
+   }else if(d.id==='skimmer'){
+    for(const s of [-1,1]){
+     dot(ink,12*s,-10,13,5,-.55*s);
+     dot('#b7ffff',11*s,1,12,4,.34*s);
+     dot(light,22*s,19,1.8)
+    }
+    dot(light,0,4,2.5,17);dot(light,0,-12,5);
+    for(const y of [3,9,14])rect(base,-3,y,6,1.5)
+   }else if(d.id==='volley'){
+    dot('#fff9e5',0,0,20);
+    for(let k=0;k<3;k++){
+     g.fillStyle=[ink,light,'#2363ba'][k];
+     g.beginPath();g.moveTo(-5,-5);g.arc(0,0,20,k*tau/3,k*tau/3+1.03);g.fill()
+    }
+    dot('#fff9e5',-5,-5,4);dot('#fffc',-10,-8,3,5,.6);
+    for(const s of [-1,1])dot('#fffe',23*s,-17,2.5)
    }else if(d.id==='stars'){
     g.fillStyle=ink;g.beginPath();
     for(let j=0;j<10;j++){const a=j*pi/5,r=j%2?9:22;g.lineTo(Math.sin(a)*r,-Math.cos(a)*r)}
@@ -498,5 +522,6 @@ const textiles=(()=>{
   const b=wardrobeElement(view.controls,'lookTurn fabricLink','Patterns','button');b.onclick=()=>open(0,back)
  }
  return {link,open,piece,sew,build,riddle,tap,tapWindow,learn,owned,preview,swatch,design,walkTo,display,refreshWindow,counter,
+  clothMap:d=>material(d).map,
   finds:()=>designs.filter(d=>d.hide&&owned(d)).length}
 })();

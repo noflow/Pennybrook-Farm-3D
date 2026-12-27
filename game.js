@@ -135,6 +135,7 @@ function arrive(){
  followRoute=false;
  if(!s?.kind){
   if(s?.postcard)return postcards.arrive(s);
+  if(s?.fetchStop)return fetchTrail.arrive(s.fetchStop);
   if(s?.gateApproach&&dist(pos,s)<.9){greenroads.along(s.trip);return}
   if(s?.gate&&dist(pos,s)<.9){greenroads.enter(s.trip);return}
   if(s?.visitFarm&&dist(pos,s)<.71){farmArrival(s.visitFarm);return}

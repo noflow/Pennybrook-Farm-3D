@@ -592,8 +592,10 @@ function puppy(){
   for(let i=-1;i<2;i++)oval(a,cream,i*.045,-.304,.069,.063,.076,.108,7);
   paws.push([bake(a,false,coatPaint),x*z])
  }
+ const dress=fetchTrail.accessory(p);
  let stride=0,blend=0,last=0;
- return {root,animate(t,speed,joy){
+ return {root,dress,animate(t,speed,joy){
+  dress();
   const dt=clamp(t-last,0,.09);last=t;
   blend=mix(blend,Math.min(1,speed/2.12),1-Math.exp(-dt*13));
   stride=(stride+dt*speed*4.38)%tau;

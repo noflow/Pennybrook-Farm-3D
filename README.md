@@ -14,7 +14,19 @@ Try **Prev** and **Next** to compare prints on your farmer. The mirror keeps you
 
 Tap the hanging cloth in the right window of Clover Seeds to try this season's special. Clover bunnies in spring, Melon slices in summer, Maple fox in autumn and Snow crystals in winter each cost **8 coins** in their season and **16 coins** otherwise. No print disappears when the season ends.
 
-There are 27 wearable prints in all. Two are free, eight are for sale, six come from lost spools, six come from the Sewing Circle and five come from the Postcard trail. No purchases are needed to finish the quests.
+There are 34 wearable prints. Two are free, eight are for sale, six come from lost spools, six from the Sewing Circle, five from the Postcard trail, four from Ribbon rides and three from the Fetch trail. No purchases are needed to finish the clothing quests.
+
+### Fetch trail
+
+Tap your puppy → **Fetch trail** or use **Outfit → Patterns → Quests → Fetch trail**. Choose a place. If your dog is waiting at home, tap **Follow me**. Walk there together, tap **Throw the ball** and stand still while your pup brings it back.
+
+| Stop | Matching print and bandana |
+| --- | --- |
+| Garden gate | Lucky bones |
+| Willow Bend | Dragonflies |
+| Shell Beach | Beach balls |
+
+Play in any order, even on the same day. A regular game of outdoor fetch at a stop counts too when your pup is following you. Try a print on your farmer, tie it on your dog or take the bandana off. Win all three for **Match my outfit**. Your pup’s bandana will follow any print or plain shirt colour you wear. Replaying fetch keeps the usual daily friendship limit.
 
 ### Find the lost spools
 

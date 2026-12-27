@@ -74,6 +74,7 @@ function petPanel(id,status=''){
    petPanel('dog',p.name+(p.stay?' will wait by the farmhouse.':' is coming along!'))
   });
   option('dog','Puppy games','Trick school, fetch and five more challenges',puppyGames);
+  fetchTrail.link(()=>petPanel('dog'));
   if(!p.stay||dog.root.visible&&dist(dogPos,pos)<2.26)option('ball','Play fetch',p.played===farm.day||p.bond>=10?'Play again for fun':'Bring the ball back  ·  +½ heart',playFetch)
  }else if(!fed)option('corn','Fill the feeders','Feed the herd before collecting',()=>feedAnimals(id));
  else if(done)note('All done today. Come back after a night’s sleep.');
@@ -161,6 +162,7 @@ function moveFetch(dt){
    const p=farm.pals.dog;
    if(p.played!==farm.day){p.played=farm.day;p.bond=Math.min(10,p.bond+1);saveFarm()}
    cancelFetch();petUntil=clock+1.37;celebrate(dogPos,dogPos.y+1.18,'heart');tell('Good catch, '+p.name+'!','heart')
+   fetchTrail.returned(state)
   }
  }
  return speed
