@@ -129,19 +129,66 @@ const estate=(()=>{
    const day=farm.day+i;
    table.innerHTML+='<span>'+icon(weatherIcon(day))+'<b>'+dateOf(day)+'</b>'+climate(day)+'</span>'
   }
-  note('Harvest dates assume daily water and healthy plants. Each season lasts seven nights.');
+  note('Tap a crop to compare seven planting days. Harvest dates assume daily water and healthy plants.');
   for(let j=-1;j<4;j++){
    const names=seeds.map((s,i)=>[s,i]).filter(([s,i])=>(i<3||i===7?-1:i<7?i-3:s.season)===j);
    note(j===-1?'Sold all year':seasons[j]+' seeds'+(j===seasonIndex()?' · In season':''));
-   for(const [s,i] of names)option(s.icon,s.name+' · '+s.days+' nights','Plant today → '+dateOf(farm.day+s.days)+' · '+farm.stock[i]+' seeds',()=>calendarDetail(i))
+   for(const [s,i] of names){
+    const days=husbandry.nights(i);
+    option(s.icon,s.name+' · '+days+' nights','Plant today → '+dateOf(farm.day+days)+' · '+farm.stock[i]+' in bag',()=>sowPlan(i,selected().ids,calendar))
+   }
   }
   back()
  }
- function calendarDetail(id){
-  const s=seeds[id];head(s.name,s.icon,husbandry.family[id]+' · '+silos.price(id)+' coins today');
-  note('Next seven planting dates and expected harvests');
-  for(let i=0;i<7;i++)note(dateOf(farm.day+i)+'  →  '+dateOf(farm.day+i+s.days));
-  option('sprout','Back to calendar','',calendar)
+ // Count only growing nights, including planting day. Dawn fills pipes after orchard use.
+ function sowWeek(id,ids){
+  const f=fields().find(f=>f.ids.includes(ids[0])),days=husbandry.nights(id);
+  const mornings=waters.outlook(waters.d.flow,days+5);
+  const run=Array.from({length:days+6},(_,i)=>{
+   const day=farm.day+i,pipe=mornings[i-1]?.irrigated.includes(f.index);
+   const dry=pipe?0:ids.filter(k=>!horizon.wet(k,day)).length;
+   const water=dry?dry<ids.length?'Water dry plots':'Water by hand':rains(day)?'Rain helps':'Irrigated';
+   return {day,dry,water}
+  });
+  return Array.from({length:7},(_,i)=>{
+   const day=farm.day+i,nights=run.slice(i,i+days);
+   return {day,nights,pick:day+days,hand:nights.filter(n=>n.dry).length}
+  })
+ }
+ function sowPlan(id,ids,exit,day=farm.day,choose){
+  const {el,btn}=croft,s=seeds[id],f=fields().find(f=>f.ids.includes(ids[0]));
+  const week=sowWeek(id,ids),plan=week[day-farm.day],best=week.reduce((a,b)=>a.hand<=b.hand?a:b);
+  const again=t=>sowPlan(id,ids,exit,t,choose);
+  dialog('Watering plan','drop','farmBook eoPage');simpleUI.returnTo(exit);
+  const card=el(content,'eoPlan');
+  card.setAttribute('role','status');
+  el(card,'',s.name+' · '+f.name,'strong');
+  el(card,'','Plant '+(day===farm.day?'today':dateOf(day))+' → Pick '+dateOf(plan.pick),'b');
+  el(card,'',plan.hand?'Hand water '+plan.hand+' of '+plan.nights.length+' days':'No hand watering expected');
+  const offer=sellsOn(id,day)&&!(id>=16&&horizon.lock(2));
+  const own=croft.loadPlan(id).total;
+  el(card,'',own+(own===1?' seed':' seeds')+' owned · '+(offer?'Shop · '+s.cost+(s.cost===1?' coin':' coins')+' each':'Stored seeds only'));
+  if(day!==best.day&&best.hand<plan.hand)option('can','Try '+dateOf(best.day),'Save '+(plan.hand-best.hand)+' watering '+(plan.hand-best.hand===1?'day':'days'),()=>again(best.day));
+  if(choose)option('drill','Use '+dateOf(day),'Review this date in Crop planner',()=>choose(day));
+  for(const n of plan.nights){
+   const row=el(content,'eoNight'+(n.dry?' dry':''));
+   el(row,'',dateOf(n.day),'b');el(row,'',horizon.outlook(n.day));el(row,'',n.water,'strong')
+  }
+  note('Compare planting days · Pick a date to preview it.');
+  const grid=el(content,'eoWeek');
+  for(const p of week){
+   const b=btn(grid,'',()=>again(p.day),p.day===day);
+   el(b,'',p.day===farm.day?'Today':dateOf(p.day),'b');
+   el(b,'','Pick '+dateOf(p.pick));el(b,'',p.hand?'Water '+p.hand+(p.hand===1?' day':' days'):'No hand watering','strong')
+  }
+  if(exit===calendar&&fields().length>1){
+   note('Try a different field');
+   const tabs=el(content,'eoTabs');
+   for(const k of fields())btn(tabs,k.name,()=>sowPlan(id,k.ids,exit,day),k===f)
+  }
+  note(husbandry.family[id]+' · '+silos.price(id,0,plan.pick)+' coins per regular crop on harvest day. Plan assumes healthy plants and the same pump settings.');
+  if(horizon.h.pipes[f.index])option('drop','Check the pump','See the next three mornings',()=>waters.waterPlan(waters.d.flow,()=>again(day)));
+  option('exit','Back','Keep my seeds',exit)
  }
  function crops(f=selected(),msg=''){
   head('Field care','drop',f.name+' · '+condition(f),msg);
@@ -356,5 +403,5 @@ const estate=(()=>{
   for(const r of d.badges.slice(-5).reverse())note('★ '+seasons[r.season%4]+' · '+r.name+' · '+r.score);
   back()
  }
- return {show,d,link,office,harvesting,livestock,auction,garage,business,condition,crops,wet,drought,climate,bedtime,calendar,warning,overnight,dawn,inherit,yieldBonus,milk,deliver,head,pay,refresh}
+ return {show,d,link,office,harvesting,livestock,auction,garage,business,condition,crops,wet,drought,climate,bedtime,calendar,sowPlan,warning,overnight,dawn,inherit,yieldBonus,milk,deliver,head,pay,refresh}
 })();

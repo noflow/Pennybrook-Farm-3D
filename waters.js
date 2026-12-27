@@ -97,20 +97,20 @@ const waters=(()=>{
   h.water=day.water;d.reservoir=day.pond;
   if(day.orchard)d.dripDay=farm.day
  }
- function outlook(source=d.flow){
+ function outlook(source=d.flow,count=3){
   let water=h.water,pond=d.reservoir;
   const fields=M.ownedFields();
-  return [1,2,3].map(i=>{
-   const day=farm.day+i,s=intake(day,water,pond,source),miss=[];
+  return Array.from({length:count},(_,i)=>{
+   const day=farm.day+i+1,s=intake(day,water,pond,source),miss=[],irrigated=[];
    water=horizon.collected(day,s.water);pond=s.pond;
    if(d.drip&&!d.dry&&!s.orchard)miss.push('South Orchard');
    let used=s.orchard?3:0;
    for(const f of fields){
     const cost=horizon.drawFor(f,day);
     if(cost>water)miss.push(f.name);
-    else{water-=cost;used+=cost}
+    else{water-=cost;used+=cost;if(cost)irrigated.push(f.index)}
    }
-   return {day,water,pond,pumped:s.pumped,used,miss}
+   return {day,water,pond,pumped:s.pumped,used,miss,irrigated}
   })
  }
  const sources=['Off','River','Pond'];

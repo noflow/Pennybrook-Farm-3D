@@ -162,7 +162,7 @@ function supplyPanel(status='',bulk=1){
   if(!seedForSale(i))return;
   if(i>=16&&horizon.lock(2)){option(s.icon,s.name,horizon.lock(2),()=>horizon.career());return}
   const free=i===0&&farm.coins===0&&!farm.stock.some(Boolean),qty=free?1:bulk,cost=free?0:s.cost*qty;
-  option(s.icon,s.name+(qty>1?' × '+qty:'')+'  ·  '+(free?'Gift':cost+' coin'+(cost===1?'':'s')),farm.stock[i]+' in bag  ·  '+s.days+' nights  ·  '+silos.price(i)+' coins today'+(trading.active(i)?' · Signed':''),()=>{
+  option(s.icon,s.name+(qty>1?' × '+qty:'')+'  ·  '+(free?'Gift':cost+' coin'+(cost===1?'':'s')),farm.stock[i]+' in bag  ·  '+husbandry.nights(i)+' nights  ·  '+silos.price(i)+' coins today'+(trading.active(i)?' · Signed':''),()=>{
    if(farm.coins<cost)return;
    farm.coins-=cost;farm.stock[i]+=qty;saveFarm();supplyPanel('+'+qty+' '+s.name.toLowerCase()+(qty===1?' seed':' seeds'),bulk)
   },farm.coins<cost)

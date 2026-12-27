@@ -12,6 +12,14 @@ In **Broad Acres**, plow a strip and choose **Seed drill → Compare seeds**. Se
 
 Browsing uses no seeds. Tap **Plant** in the garden or **Load** at the drill when ready. You can also pick a seed directly from the original menu.
 
+### Find an easier watering day
+
+From a seed preview, choose **Watering plan**. Tap a date to see which mornings bring rain, which plots get irrigation and when to water by hand. The plan compares seven planting dates and suggests the earliest one with the fewest hand-watering days. It assumes healthy crops and unchanged equipment, pump settings and orchard use. Check the pump if a field might run short.
+
+You can also choose a crop in **Planting calendar** or open **Field map → a field → Crop planner**. The planner estimates a full planting using current soil quality, rotation and variety bonuses. Choose **Use** to review a different planting date before scheduling a job. Browsing never orders seeds or starts a machine.
+
+The calendar, seed shop, guide and harvest contracts now account for early varieties. Existing plants keep the growing time they had at planting. Contract deadlines stay the same.
+
 ## Bite forecast and trophy album
 
 Choose a portrait in **Fish journal** or **Trophy album**, then **Find this fish → Pin this fish**. Look in **Bite forecast** or **Angling club** for its next spot, weather and hours. The planner checks through the same date next year. It can suggest gear, explain why Starfin gets the next bite or tell you when to cast outside green to avoid a legend. Recheck after landing a fish. Pinning is free and never casts a line.

@@ -98,28 +98,37 @@ const fieldDesk=(()=>{
   const row=el('div','rdButtons rdDates');
   for(let t=farm.day;t<=last;t++)choice(row,t===farm.day?'Today':dateOf(t),()=>fn(t),t===day)
  }
- const sale=(id,day)=>id<3||id===7||id===seasonIndex(day)+3||seeds[id].season===seasonIndex(day);
  function plan(f,day=farm.day){
   page('Crop planner','sprout',()=>detail(f));
   const ids=f.ids.filter(i=>!bed(i)),slots=ids.length?ids:f.ids;
   note(f.name+' · '+(ids.length?ids.length+' open plots':'Plan the next crop after harvest')+' · Choose a planting day.');
   dates(day,farm.day+6,t=>plan(f,t));
-  note('Estimated profit uses regular market prices on harvest day and includes seed costs. Allow extra time for dry days. Wages and fuel are separate.');
+  note('Full field estimate based on harvest prices, seed costs and current soil. Wages and fuel are separate.');
   const list=seeds.map((s,id)=>{
-   const bonus=slots.filter(i=>husbandry.bonus(i,id)).length+(croft.d.cross[id]===2?slots.length:0),harvest=day+s.days-Number(!!croft.d.cross[id]),qty=slots.length;
-   const cost=qty*s.cost,profit=(qty+bonus)*silos.price(id,0,harvest)-cost;
-   return {id,s,bonus,cost,profit,harvest,qty}
-  }).filter(p=>sale(p.id,day)||croft.supply(p.id)).sort((a,b)=>b.profit-a.profit);
-  for(const {id,s,bonus,cost,profit,harvest,qty} of list){
-   option(s.icon,s.name+' · '+(profit>=0?'+':'')+profit+' coins',dateOf(harvest)+' · Seeds '+cost+' coins · '+(bonus?'Rotation +'+bonus:'No rotation bonus')+' · '+(sale(id,day)?'In season':'Stored seeds only')+(seasonIndex(day)!==seasonIndex(harvest)?' · Next season':''),()=>{
+   const harvest=day+husbandry.nights(id),qty=slots.length,stock=croft.loadPlan(id);
+   const sale=sellsOn(id,day)&&!(id>=16&&horizon.lock(2));
+   if(!sale&&!stock.total)return;
+   const cost=qty*s.cost,extra=farmworks.extra({strain:farm.country.variety,prolific:croft.d.cross[id]===2});
+   const prices=[0,1,2].map(g=>silos.price(id,g,harvest));
+   let profit=-cost,amount=0,bonus=0,gold=0;
+   for(const i of slots){
+    const p=soilCare.preview(i,id),n=1+extra+p.rotate+Number(p.grade===2);
+    bonus+=p.rotate;gold+=Number(p.grade===2);amount+=n;profit+=n*prices[p.grade]
+   }
+   return {id,s,sale,stock,bonus,cost,profit,harvest,qty,amount,gold,extra}
+  }).filter(Boolean).sort((a,b)=>b.profit-a.profit);
+  for(const {id,s,sale,stock,bonus,cost,profit,harvest,qty,amount,gold,extra} of list){
+   const open=()=>{
     page(s.name,s.icon,()=>plan(f,day));
-    note(f.name+' · '+dateOf(day)+' to '+dateOf(harvest)+' · '+(s.days-Number(!!croft.d.cross[id]))+' watered nights');
-    note(husbandry.family[id]+' · '+(qty+bonus)+' estimated crops. '+croft.supply(id)+' of '+qty+' seeds for the drill.');
-    if(!sale(id,day)&&croft.supply(id)<qty)note('The shop will be out of season. Only stored seeds can be used.');
+    note(f.name+' · '+dateOf(day)+' to '+dateOf(harvest)+' · '+husbandry.nights(id)+' watered nights');
+    note(husbandry.family[id]+' · '+amount+' estimated crops from '+qty+' seeds. Rotation +'+bonus+' · Gold +'+gold+' · Variety +'+extra*qty+'.');
+    note(stock.total+' seeds owned · '+Math.min(stock.ready,qty)+' ready after loading.'+(stock.total<qty?(sale?' Buy '+(qty-stock.total)+' more to fill the field.':' Only stored seeds can be used.'):''));
+    option('drop','Watering plan','Compare planting days and water needs',()=>estate.sowPlan(id,slots,open,day,t=>plan(f,t)));
     option('drill','Plan planting',dateOf(day)+' · '+qty+' seeds needed',()=>schedule(f,id,day,'drill'));
     option('header','Plan harvest',dateOf(harvest)+' · Check readiness first',()=>schedule(f,id,harvest,'header'));
     option('workers','Choose planter','Set a shift this season',()=>crew(f,id))
-   })
+   };
+   option(s.icon,s.name+' · '+(profit>=0?'+':'')+profit+' coins',dateOf(harvest)+' · Seeds '+cost+' coins · '+amount+' crops · '+(sale?'In season':stock.total<qty?'Short '+(qty-stock.total)+' seeds':'Stored seeds only')+(seasonIndex(day)!==seasonIndex(harvest)?' · Next season':''),open)
   }
  }
  function schedule(f,seed=kit.seed||0,day=farm.day,tool='plow'){

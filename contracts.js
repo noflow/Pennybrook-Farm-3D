@@ -340,14 +340,14 @@ const deliveries=(()=>{
   if(!here&&can)btn(content,'grainBtn',icon('town')+'Walk to Harvest Market',()=>walkTo(t));
   if(available.length)btn(content,'dlBack',icon('parcel')+'Pack available goods',()=>packBox(t));
   if(row.left){
-   const time=t.due-farm.day,planted=supply.crop.filter(b=>seed.days-b.age<=time).length;
+   const time=t.due-farm.day,days=husbandry.nights(id),planted=supply.crop.filter(b=>husbandry.remaining(b)<=time).length;
    const need=Math.max(0,row.left-planted-supply.loaded);
-   const guide=need?(time<seed.days?'New seeds will not ripen in time. Check your pantry or harvest extra from rich soil.':
+   const guide=need?(time<days?'New seeds will not ripen in time. Check your pantry or harvest extra from rich soil.':
     need>supply.seed&&!seedForSale(id)?'Seeds are out of season. Check your pantry or try growing extra on rich soil.':
-    'Plant '+need+' more by '+dateOf(t.due-seed.days)+' and water for '+seed.days+' nights.'):(supply.loaded?'Unload your trailer and pick any remaining crops.':'Water daily, clear weeds and pick when ready.');
+    'Plant '+need+' more by '+dateOf(t.due-days)+' and water for '+days+' nights.'):(supply.loaded?'Unload your trailer and pick any remaining crops.':'Water daily, clear weeds and pick when ready.');
    note(row.left+' still needed · '+planted+' planted in time'+(supply.loaded?' · '+supply.loaded+' on trailer':'')+'. '+guide);
    option('sprout','Crop fields',supply.seed+' seeds in your bag',()=>{if(machinery.active)machinery.leave();fieldPanel()});
-   if(need>supply.seed&&seedForSale(id)&&time>=seed.days)option('sprout','Clover Seeds','Buy '+seed.name.toLowerCase()+' seeds for '+seed.cost+' each',()=>{if(machinery.active)machinery.leave();goTo('seeds')})
+   if(need>supply.seed&&seedForSale(id)&&time>=days)option('sprout','Clover Seeds','Buy '+seed.name.toLowerCase()+' seeds for '+seed.cost+' each',()=>{if(machinery.active)machinery.leave();goTo('seeds')})
   }
   if(t.box.length)btn(content,'dlBack','Unpack to bag',()=>{if(book.active.includes(t)&&commit(t,()=>restore(t)))detail(t,'Unpacked. Your price is still locked.')});
   btn(content,'dlBack','Harvest contracts',trading.offers);

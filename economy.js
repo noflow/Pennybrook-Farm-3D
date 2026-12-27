@@ -170,8 +170,8 @@ const trading=(()=>{
    const needed=Math.max(0,n-s.crop.length-s.bag-s.stored-s.loaded);
    const missing=Math.max(0,needed-s.seed);
    const loose=s.bag+s.stored,toPick=Math.max(0,n-loose-s.loaded);
-   const nights=s.crop.map(b=>Math.max(0,seed.days-b.age)).sort((a,b)=>a-b);
-   const wait=needed?seed.days:nights[toPick-1]||0;
+   const nights=s.crop.map(husbandry.remaining).sort((a,b)=>a-b);
+   const wait=Math.max(needed?husbandry.nights(id):0,nights[Math.min(toPick,nights.length)-1]||0);
    const shopping=missing?'Buy '+missing+' seed'+(missing===1?'':'s')+' for '+missing*seed.cost+' coins today. ':'';
    const growing=needed?'Plant '+needed+' more. '+shopping:'';
    const harvest=toPick?(wait?'Water for '+wait+' more night'+(wait===1?'':'s')+' to pick on '+dateOf(day+wait)+'.':'Your crop is ready to pick.'):'You have enough for this contract.';

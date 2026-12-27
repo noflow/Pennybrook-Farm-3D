@@ -295,6 +295,7 @@ const husbandry=(()=>{
   if(production.activeCount())el(content,'p','grainTime',millStatus())
  }
  const nights=(id,early=!!croft.d.cross[id])=>seeds[id].days-Number(!!early);
+ const remaining=b=>Math.max(0,nights(b.id,!!b.early)-b.age);
  // A partial load can start at either end of a strip. Bound the harvest without picking a route.
  function forecastSeed(ids,id,drill){
   const stock=drill?croft.loadPlan(id):{total:farm.stock[id],ready:farm.stock[id]};
@@ -340,6 +341,7 @@ const husbandry=(()=>{
     if(drill)load(id);else plant(ids[0],id)
    });
    action(content,'grainBtn sowBack','Compare other seeds',list);
+   option('drop','Watering plan','Find the easiest day to plant',()=>estate.sowPlan(id,ids,()=>detail(p)));
    const soil=el(content,'div','seedSoil','');
    for(const [label,key] of [['Now','before'],['Planted','n'],['Picked','after']])el(soil,'div','',label+'<strong>'+range(key)+'</strong>');
    note('Soil nutrients out of 100 · '+family[id]+'.');
@@ -400,11 +402,11 @@ const husbandry=(()=>{
    const grid=el(content,'div','grainGuide','');
    for(const id of list){
     const s=seeds[id],picked=data.picked[id]||0;
-    el(grid,'div','grainEntry','<div>'+icon(s.icon)+'<strong>'+s.name+'</strong>'+(picked?'<b title="Harvested">✓</b>':'')+'</div><p>'+family[id]+'</p><small>'+s.days+' nights · '+silos.price(id)+' coins today</small><small>'+uses[id]+'</small>')
+    el(grid,'div','grainEntry','<div>'+icon(s.icon)+'<strong>'+s.name+'</strong>'+(picked?'<b title="Harvested">✓</b>':'')+'</div><p>'+family[id]+'</p><small>'+nights(id)+' nights · '+silos.price(id)+' coins today</small><small>'+uses[id]+'</small>')
    }
   }
   note('Prices change every morning and show regular crops. Silver earns 4 extra coins and gold earns 9 extra coins per item.');
   option('town','Clover Seeds','Buy seeds in town',()=>goTo('seeds'))
  }
- return {family,compare,nights,millArt,approach,blockedMill,tapMill,products,bakedIcon,drawCrop,rotationFlag,bonus,collect,dressMill,attachMill,positionMill,refreshMill,millReady,millPanel,millStatus,gift,marketLink,fieldLinks,seedChoices,guide}
+ return {family,compare,nights,remaining,millArt,approach,blockedMill,tapMill,products,bakedIcon,drawCrop,rotationFlag,bonus,collect,dressMill,attachMill,positionMill,refreshMill,millReady,millPanel,millStatus,gift,marketLink,fieldLinks,seedChoices,guide}
 })();

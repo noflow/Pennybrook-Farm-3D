@@ -16,4 +16,16 @@
 .eoForecast span{display:flex;align-items:center;flex-direction:column;min-width:76px;text-align:center;font-size:11px;border-radius:12px;flex:1;padding:7px 3px;background:#fff6d9;border:1px solid #e7ce96}
 .eoForecast span:first-child{background:#d3ebd4}
 .eoForecast .ico{width:31px;height:31px}
+#panel.eoPage .eoTabs button,#panel.eoPage button.choice{min-height:48px;white-space:normal;height:auto;overflow-wrap:anywhere}
+.eoPlan{background:linear-gradient(120deg,#125d51,#25536c);border-radius:17px;padding:14px;color:#f7fff3;display:grid;gap:5px;font-size:15px}
+.eoPlan strong{font-size:19px;color:#ffe6a5}
+.eoPlan b{font-size:16px}
+.eoNight{display:grid;grid-template-columns:1fr 1fr 1.2fr;align-items:center;gap:4px;padding:9px;border:1px solid #aed4ca;background:#e5f7f3;color:#145352;border-radius:12px;font-size:14px;overflow-wrap:anywhere}
+.eoNight strong{text-align:right}
+.eoNight.dry{background:#fff2cf;color:#713c11;border-color:#e3bc6c}
+.eoWeek{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(116px,100%),1fr));gap:8px}
+#panel .eoWeek button{display:grid;gap:3px;min-width:0;min-height:76px;height:auto;padding:7px 3px;font-size:14px;background:#fffef4;color:#4e3927;border:2px solid #d7bd84;border-radius:14px;white-space:normal;line-height:1.26;overflow-wrap:anywhere}
+.eoWeek b{font-size:16px}
+#panel .eoWeek button[aria-pressed=true]{background:#165d53;color:#fffbea;border-color:#10423c}
+#panel .eoWeek button[aria-pressed=true] b{text-decoration:underline;text-underline-offset:2px}
 @media(min-width:700px){.eoTiles{grid-template-columns:repeat(3,minmax(0,1fr))}}

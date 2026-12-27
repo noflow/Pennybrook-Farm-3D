@@ -9,5 +9,6 @@ const rains=day=>[1,2].includes(forecast(day));
 const wetDay=day=>farm.level===2||rains(day);
 const weatherIcon=day=>['sun','rain','storm','snow'][forecast(day)];
 const seasonCrop=()=>3+seasonIndex();
-const seedForSale=i=>i<3||i===seasonCrop()||i===7||seeds[i].season===seasonIndex();
+const sellsOn=(i,day)=>i<3||i===seasonIndex(day)+3||i===7||seeds[i].season===seasonIndex(day);
+const seedForSale=i=>sellsOn(i,farm.day);
 const availableSeed=i=>farm.stock[i]>0||seedForSale(i);
