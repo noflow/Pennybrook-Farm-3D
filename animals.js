@@ -62,6 +62,7 @@ function petPanel(id,status=''){
  const prize=id==='cow'?'At 5 hearts, earn an extra jug.':id==='hen'?'At 3 hearts, find an extra egg.':id==='sheep'?'At 3 hearts, earn an extra fleece.':'At 3 hearts, unlock a golden ball.';
  const mood=doggy?'Loves chasing the ball and ear scratches.':id==='cow'?'A gentle grazer who loves a good brushing.':id==='sheep'?'A woolly friend who loves ear scratches.':'A curious explorer who loves a feather rub.';
  note(status||mood);
+ if(!doggy)ranch.checkup(id);
  if(!doggy&&fed&&!done)note(ranch.mood(id)+' · '+ranch.quality(id)+' quality · '+(ranch.grade(id)===2?'Top price today!':'Water, grain and petting improve quality.'));
  if(!doggy)note((farm.barnBest[id]?'Best  ·  '+'★'.repeat(farm.barnBest[id])+'  ·  ':'')+'Earn a bonus item with three stars!');
  if(doggy){

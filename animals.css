@@ -44,3 +44,11 @@
  .ranchBook #content{padding:9px 12px;gap:8px}
  .snoutGrid button{height:44px}
 }
+
+.mixBases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mixBases button{min-height:64px;height:auto;padding:8px 3px;gap:5px;background:#fffdf2;border-color:#b58b54;box-shadow:0 3px #9c7146;text-transform:capitalize;white-space:normal;overflow-wrap:anywhere}
+.mixBases button[aria-pressed=true]{background:#d9f7dc;border:3px solid #196448;color:#104b34;box-shadow:inset 0 2px #a1d9b4}
+.mixBases .ico{width:30px;height:30px}
+.mixPreview{text-align:center;padding:12px;background:#ffecb9;color:#593919;font-weight:800;border-radius:14px}
+.mixBook .choice:enabled:first-of-type{background:#196448;color:white;box-shadow:0 3px #104b34}
+.mixBook .choice:enabled:first-of-type small{color:#fff9cb}

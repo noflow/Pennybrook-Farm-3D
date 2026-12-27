@@ -34,21 +34,62 @@ const homelands=(()=>{
   }
   option('exit','Dairy & feed','',()=>barn())
  }
+ // The preview is local to the open panel. Only the final stir spends ingredients.
+ const readyFor=unit=>ranch.adults().filter(id=>ranch.kind(id).unit===unit&&farm.pals[id].collected!==farm.day);
  function mixer(msg=''){
   head('Feed mixer','corn',farm.hay.loft+' hay · '+d.silage+' silage',msg);
-  if(!d.mixer)pay('build','Buy feed mixer',120,'Mix custom rations with your own crops',()=>{d.mixer=true},mixer);
-  if(kit.day===farm.day)note(kit.name+' ration served. Make a new blend tomorrow.');
-  note('Feed and water every animal. The chosen group gives one extra item if fed before collection.');
-  for(const [name,unit,id] of types){
-   const base=d.silage?'silage':'hay';
-   pay(seeds[id].icon,name+' blend',0,'1 '+base+' + 1 '+seeds[id].name+' · Extra '+unit,()=>{
-    if(d.silage)d.silage--;else farm.hay.loft--;
-    soilCare.use(id);kit.day=farm.feed=farm.ranch.meal=farm.ranch.water=farm.day;kit.unit=unit;kit.name=name;kit.mixes++;
-    const n=estate.milk();horizon.add(3);return name+' served'+(n?' · '+n+' milk collected':'')
-   },mixer,!d.mixer?'Buy the mixer first':kit.day===farm.day?'Already served':!farm.hay.loft&&!d.silage?'Need hay or silage':!soilCare.count(id)?'Need '+seeds[id].name:'')
+  if(kit.day===farm.day){
+   note(kit.name+' served! Everyone has food and water. Mix again tomorrow.');
+   for(const id of ranch.adults().filter(id=>feedBonus(id))){
+    const done=farm.pals[id].collected===farm.day;
+    option(ranch.breed(id),farm.pals[id].name,done?'Collected today':'+1 '+kit.unit+' waiting · '+ranch.mood(id),()=>ranch.animal(id))
+   }
+  }else{
+   if(!d.mixer)pay('build','Buy feed mixer',120,'Mix custom rations with your own crops',()=>{d.mixer=true},mixer);
+   note('Pick a recipe to see who gets an extra treat. One blend feeds and waters everyone for the day.');
+   for(const recipe of types){
+    const [name,unit,id]=recipe,n=readyFor(unit).length;
+    option(seeds[id].icon,name+' blend',seeds[id].name+' × '+soilCare.count(id)+' in bag · '+(n?'+'+n+' '+unit+' today':'No extra '+unit+' today'),()=>blend(recipe))
+   }
   }
+  option('drop','Free hay & water','Fill feeders and troughs without a mixer',()=>ranch.book('care'));
   option('cow','Make silage','Ferment corn or mix standard meals',()=>estate.livestock());
   option('exit','Dairy & feed','',()=>barn())
+ }
+ function blend([name,unit,id]){
+  const day=farm.day,crop=seeds[id],friends=readyFor(unit);
+  dialog(name+' blend',crop.icon,'farmBook mixBook');
+  note(friends.length?'One extra '+unit+' each for '+friends.map(k=>farm.pals[k].name).join(', ')+'.':'No extra '+unit+' today. Only grown animals with unfinished chores give a bonus.');
+  if(d.milkhouse&&readyFor('milk').some(k=>!farm.rounds?.[k]))note('The parlour will milk ready animals right away.');
+  note('Choose one base to go with 1 '+crop.name.toLowerCase()+' ('+soilCare.count(id)+' in your bag).');
+  const bases=document.createElement('div');bases.className='mixBases';bases.setAttribute('role','group');bases.setAttribute('aria-label','Feed base');content.append(bases);
+  const stock=base=>base==='hay'?farm.hay.loft:d.silage;
+  let chosen='';
+  for(const base of ['hay','silage']){
+   const b=document.createElement('button');
+   b.innerHTML=icon(base==='hay'?'hay':'corn')+'<span>'+base+' × '+stock(base)+'</span>';
+   b.disabled=!stock(base);b.setAttribute('aria-pressed','false');bases.append(b);
+   b.onclick=()=>{
+    chosen=base;
+    for(const el of bases.children)el.setAttribute('aria-pressed',String(el===b));
+    update()
+   }
+  }
+  const preview=document.createElement('div');preview.className='mixPreview';preview.setAttribute('role','status');content.append(preview);
+  const missing=()=>day!==farm.day||kit.day===farm.day?'Check today’s menu again':!d.mixer?'Buy the mixer first':!soilCare.count(id)?'Harvest '+crop.name.toLowerCase()+' first':!d.silage&&!farm.hay.loft?'Bring hay or make silage':!chosen||!stock(chosen)?'Tap hay or silage':'';
+  const stir=pay('corn','Mix & serve',0,'Feeds and waters the whole herd',()=>{
+   if(missing()||!soilCare.use(id))return 'Check your ingredients again.';
+   if(chosen==='silage')d.silage--;else farm.hay.loft--;
+   kit.day=farm.feed=farm.ranch.meal=farm.ranch.water=day;kit.unit=unit;kit.name=name;kit.mixes=(kit.mixes||0)+1;
+   const n=estate.milk();horizon.add(3);
+   return 'Mixed 1 '+chosen+' and 1 '+crop.name.toLowerCase()+(n?' · '+n+' milk collected':'')
+  },mixer);
+  function update(){
+   const reason=missing();stir.disabled=!!reason;
+   preview.textContent=reason||'1 '+chosen+' + 1 '+crop.name.toLowerCase()+' → '+name+' blend'
+  }
+  update();
+  option('exit','Back to recipes','Keep all ingredients',()=>mixer())
  }
  function parlour(msg=''){
   head('Milking station','milk',(farm.feed===farm.day?'Fed':'Hungry')+' · '+(ranch.watered()?'Watered':'Needs water'),msg);
@@ -93,5 +134,5 @@ const homelands=(()=>{
  function tick(a){a.county.mixer.visible=!!d.mixer}
  function night(){kit.due=farm.ranch.pairs.filter(p=>p.due===farm.day+1).length}
  function dawn(){kit.births=(kit.births||0)+(kit.due||0);kit.due=0}
- return {barn,enter,night,dawn,coat,feedBonus,tap,mount,tick,station}
+ return {barn,mixer,enter,night,dawn,coat,feedBonus,tap,mount,tick,station}
 })();

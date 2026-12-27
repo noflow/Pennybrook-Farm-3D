@@ -48,17 +48,30 @@ const farmlife=(()=>{
   }
   back()
  }
+ function tip(id){
+  const p=care(id);
+  if(p.food<30)return 'Give hay by hand';
+  if(p.clean<30)return 'Time for a wash';
+  if(p.health<50)return 'Needs a health check';
+  if(farm.feed!==farm.day)return 'Fill the feeders';
+  if(!ranch.watered())return 'Fill the troughs';
+  if(farm.pals[id].petted!==farm.day)return 'Ready for a cuddle';
+  return 'Fed, watered and loved'
+ }
  function visit(id,msg=''){
   const p=care(id),again=m=>visit(id,m),pal=farm.pals[id];
   head(pal.name,ranch.breed(id),ranch.kind(id).name+' · '+pal.traits.join(' + '),msg);
   for(const [k,label,c] of [['food','Fullness','#ca8f30'],['clean','Cleanliness','#238fa4'],['health','Health','#338550']]){
    const e=document.createElement('div');e.className='fwStat';e.innerHTML='<b>'+label+' · '+p[k]+'%</b><div><i style="width:'+p[k]+'%;background:'+c+'"></i></div>';content.append(e)
   }
-  if(p.food<100)pay('hay','Give hay by hand',0,'A free helping for '+pal.name,()=>{p.food=100},again);
-  if(p.clean<100)pay('drop','Brush and wash',0,'Clean this animal',()=>{p.clean=100},again);
-  if(p.health<100)pay('heart','Call the vet',15,'Treat immediately and restore full health',()=>{p.health=100},again);
+  note(tip(id)+(healthy(id)?'':' · Helps restore quality'));
+  if(p.food<100)pay('hay','Give hay by hand',0,'A free helping for '+pal.name,()=>{p.food=100;return pal.name+' munches the last bite!'},again);
+  if(p.clean<100)pay('drop','Brush and wash',0,'Clean this animal',()=>{p.clean=100;return pal.name+' is squeaky clean!'},again);
+  if(p.health<100)pay('heart','Call the vet',15,'Treat immediately and restore full health',()=>{p.health=100;return pal.name+' feels better!'},again);
   else note('Vet check · No treatment needed.');
   option('heart','Visit '+pal.name,'Pet and collect produce',()=>ranch.animal(id));
+  option('drop','Feed & water','Free hay and water for the whole herd',()=>ranch.book('care'));
+  option('corn','Feed mixer','Preview custom blends',()=>homelands.mixer());
   option('cow','Animal health','',()=>herd())
  }
  function pasture(msg=''){
@@ -183,5 +196,5 @@ const farmlife=(()=>{
    }
   }
  }
- return {crop,bonus,healthy,pastureSide,night,dawn,herd,growing,glass,vineyard,spread,contest}
+ return {crop,bonus,healthy,tip,visit,pastureSide,night,dawn,herd,growing,glass,vineyard,spread,contest}
 })();

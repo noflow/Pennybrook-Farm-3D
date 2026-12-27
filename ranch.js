@@ -57,7 +57,7 @@ const ranch=(()=>{
  const choreText=()=>count()+' / '+adults().length+' chores';
  const description=id=>kind(id).name+(adult(id)?'':' · '+kind(id).young);
  const label=id=>adult(id)?kind(id).name:kind(id).young;
- const mood=id=>!fed()?'Hungry':!watered()?'Thirsty':grade(id)===2?'Delighted':grade(id)===1?'Happy':'Content';
+ const mood=id=>!fed()?'Hungry':!watered()?'Thirsty':!farmlife.healthy(id)?'Needs care':grade(id)===2?'Delighted':grade(id)===1?'Happy':'Content';
  const grade=id=>{
   if(!fed()||!watered()||!farmlife.healthy(id))return 0;
   const love=pals[id].petted===farm.day;
@@ -216,6 +216,7 @@ const ranch=(()=>{
   option('drop',watered()?'Troughs full':'Fill water troughs','Use the pasture pump · Free for the whole herd',()=>{
    data.water=farm.day;estate.milk();saveFarm();book('care','Fresh water for everyone!')
   },watered());
+  option('corn','Feed mixer','Choose a blend for extra produce',()=>homelands.mixer());
   soilCare.compostLink();
   haymaking.feed(msg=>book('care',msg));
   option('wheat',rich()?'Grain served':'Serve grain mix',data.grain+' portions · One feeds the whole herd today',()=>{
@@ -300,6 +301,7 @@ const ranch=(()=>{
   if(p.traits)note(p.traits.join(' · '));steward.palLink(id);
   if(message)note(message);
   banner(type,description(id)+' · '+mood(id),summary(id));
+  checkup(id);
   const parents=p.parents?.map(i=>pals[i]?.name).filter(Boolean);
   if(parents?.length)note('Family · '+parents.join(' + '));
   if(!fed())option('corn','Fill the feeders','Free hay for the whole herd',()=>{farm.feed=farm.day;estate.milk();saveFarm();animal(id,'Breakfast is served!')});
@@ -319,6 +321,10 @@ const ranch=(()=>{
   if(farm.minutes<1140)option('barn','Visit '+p.name,areaName[yard(id)],()=>find(id));
   option('cow','My herd',space(),()=>book());
   if(adult(id)&&!waiting(id)&&!hasYoung(id)&&!machinery.active&&room?.id!=='barn')option('home','Find a new home','Free a barn space',()=>relocate(id))
+ }
+ function checkup(id){
+  const extra=adult(id)&&!done(id)&&homelands.feedBonus(id)?' · +1 '+kind(id).unit:'';
+  option('heart','Care check',farmlife.tip(id)+extra,()=>farmlife.visit(id))
  }
  function careLink(id){
   option('drop','Feed & water',(!watered()?'Fill troughs':rich()?'Troughs full · Grain served':'Troughs full · Mix grain')+(done(id)||!adult(id)?'':' · '+quality(id)+' goods'),()=>book('care'))
@@ -374,5 +380,5 @@ const ranch=(()=>{
   option('barn','My herd',space(),()=>book())
  }
  return {ids,breed,kind,adult,pens,yard,grade,yieldFor,morning,link,market,visit,book,animal,pen,
-  arrive,free,waiting,hasYoung,careLink,watered,mood,choreText,space,give,substitutes,useFood,adults,quality}
+  arrive,free,waiting,hasYoung,checkup,careLink,watered,mood,choreText,space,give,substitutes,useFood,adults,quality}
 })();

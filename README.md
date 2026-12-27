@@ -4,6 +4,12 @@
 
 A third-person farm for touch screens and desktop browsers. Start with six garden plots, a small watering can, a few seed packets and Biscuit the puppy. Tap **Menu → Outfit** to design your farmer.
 
+## Sunny Barn breakfast
+
+Tap an animal in its stall or pasture and choose **Care check**. Follow the hint to hand-feed, wash or treat that friend. Hand-feeding tops up one animal’s fullness. Use **Feed & water** for free hay and water for everyone.
+
+Tap the green mixer inside Sunny Barn or open **My herd → Care → Feed mixer**. Preview a recipe, pick **Hay** or **Silage**, then tap **Mix & serve**. Only the last tap spends ingredients. The mixer costs 120 coins. Each blend uses one base plus one crop and feeds and waters the herd. Wheat boosts milk, corn boosts eggs, soybeans boost wool and tomatoes boost truffles. Each matching adult with an unfinished chore gets one extra item. The automatic parlour can collect milk right away. Mix once per day.
+
 ## Brookside pond garden
 
 Open **Menu → Farm → Harvest & Waters → Fish farm** after the first two Brookside jobs. Stock eggs and buy or mill feed in Supplies. Tap the pond water or **Feed fish** to toss a ration. One ration covers the whole pond. Feeding by hand adds an extra nutrient overnight. Automatic feeding remains on unless you switch to hand feeding in Supplies. Eggs stay near the bank until they hatch.
