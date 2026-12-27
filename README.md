@@ -4,6 +4,12 @@
 
 A third-person farm for touch screens and desktop browsers. Start with six garden plots, a small watering can, a few seed packets and Biscuit the puppy. Tap **Menu → Outfit** to design your farmer.
 
+## Brookside pond garden
+
+Open **Menu → Farm → Harvest & Waters → Fish farm** after the first two Brookside jobs. Stock eggs and buy or mill feed in Supplies. Tap the pond water or **Feed fish** to toss a ration. One ration covers the whole pond. Feeding by hand adds an extra nutrient overnight. Automatic feeding remains on unless you switch to hand feeding in Supplies. Eggs stay near the bank until they hatch.
+
+After levelling Brookside, build the aquaponic greenhouse and tap **Greenhouse** to choose carrots, radishes, tomatoes, strawberries or cabbage. The nutrient meter previews tomorrow’s harvest. Spare nutrients carry over and crops go to your bag each morning. Carrots remain the default for existing greenhouses.
+
 ## Harvest & Waters
 
 Open **Menu → Farm → Harvest & Waters** at home, or **Farm map → Manage** in the Farmstead. Return to the original management tools through **Farm hub**. No extra controls stay on screen while you explore.

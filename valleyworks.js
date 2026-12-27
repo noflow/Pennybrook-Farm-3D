@@ -189,8 +189,10 @@ const valleyWorks=(()=>{
     const t=tau*i/24;gem(g,i%2?0xb2ad92:0x788688,-8+Math.sin(t)*5*b,.14,-5+Math.cos(t)*4*b,.72,.48,.66)
    }
    if(!v.swim.length)d.fish.forEach((f,i)=>{
-    const a=angling.model(['trout','bass','carp','char'][f.type],f.gold);
-    a.root.scale.setScalar(.18+f.age*.28);v.swim.push(a);v.scene.add(a.root)
+    const a=f.age?angling.model(['trout','bass','carp','char'][f.type],f.gold):{root:group(null),tail:group(null),egg:true};
+    if(a.egg)for(let j=0;j<6;j++)oval(a.root,f.gold?0xffc428:0xffb77b,Math.cos(j*2)*.18,.07,Math.sin(j*2)*.18,.22);
+    else a.root.scale.setScalar(.18+f.age*.28);
+    v.swim.push(a);v.scene.add(a.root)
    });
    if(d.air&&!v.bubbles.length)for(let j=0;j<8;j++)v.bubbles.push(oval(v.scene,0xd2fcff,-9+.41*Math.sin(j),.3,-6+.48*Math.cos(j),.17));
    if(d.filter)box(g,0x245a6c,-12,.44,-3,1.57,1.17,.76)
@@ -199,7 +201,15 @@ const valleyWorks=(()=>{
   if(done(3))box(g,0xc49a72,9,.12,-5,stage>3?8:2*parts,.16,7);
   if(d.house){
    shed(g,9,-5,0x9cded9);
-   for(const s of [-1,1])for(let i=0;i<12;i++)oval(g,0x5eb54b,9+s*1.87,.65,-8+i*.48,.87,.91,.71)
+   const [id,,cost]=w.growing();
+   for(const s of [-1,1]){
+    box(g,0x336360,9+s*1.87,.51,-5,1.65,.67,6.65);
+    box(g,0x54c9c9,9+s*1.87,.87,-5,1.51,.055,6.4);
+    for(let i=0;i<4;i++){
+     const tray=group(g,9+s*1.87,.74,-7.29+i*1.52);
+     crop(tray,id,Math.max(1,Math.floor(seeds[id].days*Math.min(1,d.credit/cost))));
+    }
+   }
   }
   if(done(4))box(g,0x4297ab,-4+(stage>4?7:parts*1.5),.065,-4,stage>4?14:parts*3,.1,1.92);
   if(done(5)){
@@ -340,6 +350,7 @@ const valleyWorks=(()=>{
  function exit(){const i=v.i;finish(v.k==='test'?()=>w.inspect(i):backTo())}
  function task(){
   const a=v;if(!a||a.busy||a.rideTime>0)return;
+  if(a.k==='pond'&&w.canScatter())return toss(V(-8,0,-4));
   if(a.done)return exit();
   if(!a.near){a.dest=a.target.clone();a.work=true;return}
   a.dest=null;a.busy=a.maze?.26:.86;a.work=false
@@ -347,7 +358,7 @@ const valleyWorks=(()=>{
  function complete(){
   const {k,i,index,job,run,t}=v;
   if(k==='land'){
-   if(!job)return finish(index===0?()=>w.pond():index===2?()=>w.irrigation():()=>w.works());
+   if(!job)return finish(index===0?()=>w.pond():index===2?(d.house?()=>w.greenhouse():()=>w.pond()):()=>w.irrigation());
    if(w.build())return finish(()=>w.works(d.step===7?'Bridge open · +75 coins and 4 fish rations':'Job complete · +8 XP'));
    v.index++;v.g.children[0].geometry.dispose();v.g.clear();yard()
   }else if(k==='feed'){
@@ -397,10 +408,39 @@ const valleyWorks=(()=>{
   const key=e.key.toLowerCase(),down=event==='keydown';v.keys[key]=down;
   if(down&&!e.repeat){if(key==='escape')exit();else if(key===' '||key==='e')task()}
  },true);
+ function toss(point){
+  if(!w.scatter())return;
+  const p=v.actor.position;
+  v.dest=null;v.work=false;
+  v.actor.rotation.y=Math.atan2(point.x-p.x,point.z-p.z);
+  v.meal={at:v.t,point,from:p.clone().add(V(0,1.2,0)),crumbs:[],waves:[]};
+  const m=v.meal;
+  for(let n=0;n<15;n++)m.crumbs.push(oval(v.scene,n%2?0xffd681:0xb0652d,0,0,0,.121,.11,.11));
+  for(let j=0;j<3;j++){
+   const o=ring(v.scene,0xc8fcf2,point.x,.23,point.z,.51,.023);
+   o.rotation.x=-pi/2;m.waves.push(o)
+  }
+ }
+ function feedScene(a){
+  const m=a.meal;if(!m)return 0;
+  const age=a.t-m.at,low=quietMotion.matches;
+  m.crumbs.forEach((o,i)=>{
+   const f=low?1:clamp(age*1.78-i*.019,0,1),r=.14+.046*i;
+   o.position.copy(m.from).lerp(m.point,f);
+   o.position.x+=f*r*Math.cos(i*2.4);o.position.z+=f*r*Math.sin(i*2.4);
+   o.position.y+=.245+Math.sin(pi*f)*1.41;o.visible=age<1.18+i*.075
+  });
+  m.waves.forEach((o,i)=>{
+   const f=(age-.4-i*.31)/1.21;
+   o.visible=!low&&f>=0&&f<1;o.scale.setScalar(.22+Math.max(0,f)*3.4)
+  });
+  return low?0:Math.min(1,age*1.25,Math.max(0,3.4-age))
+ }
  hud.addEventListener('pointerdown',e=>{
   if(!v||e.target!==hud||v.busy)return;
   const ray=new T.Raycaster(),a=V();ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},v.cam);
   if(ray.ray.intersectPlane(new T.Plane(up,0),a)){
+   if(v.k==='pond'&&w.canScatter()&&Math.hypot((a.x+8)/5.2,(a.z+5)/4.26)<1)return toss(a);
    a.x=clamp(a.x,-15,15);a.z=clamp(a.z,-11,11);v.auto=false;v.dest=a;v.work=!v.done&&a.distanceTo(v.target)<2.35;
    if(v.work&&!v.done)v.dest.copy(v.target);
    else if(v.k==='lot'){
@@ -465,7 +505,7 @@ const valleyWorks=(()=>{
    if(r<1){p.x=-8+5.2*rx/(r||1);p.z=-5+4.2*(r?rz/r:1);a.dest=null}
    if(d.step===7&&Math.abs(p.x)<1.98&&Math.abs(p.z+4)<2.71)p.y=.26
   }
-  if(person)person.animate(dt,a.t,speed,false,{wave:a.busy?1:0});
+  if(person)person.animate(dt,a.t,speed,false,{wave:a.busy?1:0,throwing:a.meal&&!quietMotion.matches?Math.sin(pi*clamp((a.t-a.meal.at)*2,0,1)):0});
   else{
    for(const wheel of a.wheels)wheel.rotation.x+=dt*speed/wheel.userData.wheel;
    sound.motor(speed,!!a.busy,k==='test'?i:2);
@@ -476,13 +516,16 @@ const valleyWorks=(()=>{
    a.busy=Math.max(0,a.busy-dt);
    if(!a.busy){a.dest=null;a.work=false;complete();if(!v)return}
   }
-  a.swim.forEach(({root,tail},i)=>{
-   const t=a.t*.75+i*.81;root.position.set(-8+Math.cos(t)*3.1,.24,-5+Math.sin(t)*2.1);root.rotation.y=-t-pi/2;tail.rotation.y=.47*Math.sin(t*7)
+  const nearFeed=feedScene(a);
+  a.swim.forEach(({root,tail,egg},i)=>{
+   if(egg){root.position.set(-8+Math.cos(i*4)*3.88,.19,-5+Math.sin(i*4)*2.89);return}
+   const t=a.t*.75+i*.81;root.position.set(-8+Math.cos(t)*3.1,.24,-5+Math.sin(t)*2.1);root.rotation.y=-t-pi/2;tail.rotation.y=.47*Math.sin(t*7);
+   if(nearFeed){const target=a.meal.point,angle=t+i*1.51;root.position.lerp(V(-8+(target.x+8)*.73+1.04*Math.cos(angle),.34,-5+(target.z+5)*.73+1.04*Math.sin(angle)),nearFeed);root.rotation.y=mix(root.rotation.y,-angle,nearFeed)}
   });
   a.bubbles.forEach((o,i)=>o.position.y=.18+((i*.23+a.t)%1)*.59);
-  const name=k==='pond'?'Spring pond · '+d.fish.length+' fish':a.rideTime>0?(seasonIndex()===3?'Sleigh ride':seasonIndex()===2?'Hayride':'Farm tour'):a.picked>0?a.collect:a.maze?'Corn maze · '+(d.maze+1)+' / '+maze.length:job?(d.step===2?d.parts%2?'Unload soil':'Load soil':job[1]):k==='lot'?w.models[a.index+1][0]:k==='test'?w.models[i][0]+' · Flag '+(a.index+1)+'/4':
-   k==='feed'?a.run?(a.index%2?'Feed barn ':'Enter barn ')+(1+(a.index>>1))+' / '+(points.length/2):'Livestock centre':k==='fest'?(a.gift||w.fest[seasonIndex()][a.index+1]||'Tour complete')+' · +'+d.gate:['Pond','Bridge','Water'][a.index];
-  const label=k==='pond'?'Fish farm':a.rideTime>0?'Riding…':a.busy?'Working…':a.done?'Finish':k==='lot'?'Inspect':!a.near?'Go here':k==='fest'?a.maze?'Turn':!a.index?['Pick','Pick','Pick','Decorate'][seasonIndex()]:'Visit':job?'Work':k==='feed'?a.index%2?'Feed':'Enter':k==='test'?'Pass':'Open';
+  const name=k==='pond'?(w.handFed()?'Fed tonight · +1 nutrient':w.canScatter()?'Tap the water to feed':d.fish.length?'Get feed in Supplies':'Buy eggs in Stock'):a.rideTime>0?(seasonIndex()===3?'Sleigh ride':seasonIndex()===2?'Hayride':'Farm tour'):a.picked>0?a.collect:a.maze?'Corn maze · '+(d.maze+1)+' / '+maze.length:job?(d.step===2?d.parts%2?'Unload soil':'Load soil':job[1]):k==='lot'?w.models[a.index+1][0]:k==='test'?w.models[i][0]+' · Flag '+(a.index+1)+'/4':
+   k==='feed'?a.run?(a.index%2?'Feed barn ':'Enter barn ')+(1+(a.index>>1))+' / '+(points.length/2):'Livestock centre':k==='fest'?(a.gift||w.fest[seasonIndex()][a.index+1]||'Tour complete')+' · +'+d.gate:['Pond','Water supply','Greenhouse'][a.index];
+  const label=k==='pond'?(w.canScatter()?'Feed fish':'Fish farm'):a.rideTime>0?'Riding…':a.busy?'Working…':a.done?'Finish':k==='lot'?'Inspect':!a.near?'Go here':k==='fest'?a.maze?'Turn':!a.index?['Pick','Pick','Pick','Decorate'][seasonIndex()]:'Visit':job?'Work':k==='feed'?a.index%2?'Feed':'Enter':k==='test'?'Pass':'Open';
   if(act.textContent!==label)act.textContent=label;
   act.disabled=!!a.busy||a.rideTime>0;auto.hidden=a.done||k==='lot'||k==='land'&&!job;
   if(auto.textContent!==(a.auto?'Stop':'Auto'))auto.textContent=a.auto?'Stop':'Auto';

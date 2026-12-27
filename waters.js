@@ -201,20 +201,62 @@ const waters=(()=>{
   option('tractor','Wheel upgrades','Flotation tyres and service',()=>steward.shop());
   option('tractor','See your tractor','Walk the lot',()=>enter('lot'))
  }
+ // Feeding by hand replaces one automatic ration. Growth still happens at dawn.
+ const crops=[[0,3,4],[3,3,5],[1,2,5],[4,2,6],[6,2,6]];
+ const growing=()=>crops.find(([id])=>id===d.crop)||crops[0];
+ const cropNames={0:'carrots',3:'radishes',1:'tomatoes',4:'strawberries',6:'cabbages'};
+ const handFed=()=>d.handDay===farm.day;
+ const canScatter=()=>d.step>=2&&d.fish.length>0&&d.food>0&&!handFed();
+ function scatter(){
+  if(!canScatter())return false;
+  d.food--;d.handDay=farm.day;saveFarm();
+  if(!canSave){d.food++;delete d.handDay;return false}
+  return true
+ }
  function pond(msg=''){
   head('Fish farm','fish',msg);
   if(d.step<2)return option('build','Dig a spring pond','Buy Brookside and complete two jobs',()=>works());
-  const cap=d.air?8:4;
-  option('fish','Visit the pond',d.fish.length+' / '+cap+' fish · '+d.food+' days of feed',()=>enter('pond'));
-  note('One ration feeds all fish overnight. Eggs hatch into fry, then juveniles, then adults. Adults wait safely for sale.');
-  const r=row();btn(r,'Stock',()=>eggs());btn(r,'Supplies',()=>supplies());btn(r,'Sell',()=>sell());
-  if(d.last)note(d.last);
-  const ages=['Egg','Fry','Juvenile','Adult'];
-  for(const f of d.fish)note((f.gold?'★ Gold ':'')+breeds[f.type]+' · '+ages[f.age]);
+  const n=d.fish.length,cap=d.air?8:4,adults=d.fish.filter(f=>f.age===3).length;
+  option('fish','Visit the pond',n+' / '+cap+' fish · '+(!n?'Stock some eggs':handFed()?'Fed for tonight':!d.food?'Out of feed':d.food+' rations · Tap the water'),()=>enter('pond'));
+  const r=row();r.classList.add('wbRow');
+  btn(r,'Stock',()=>eggs());btn(r,'Supplies',()=>supplies());btn(r,'Sell'+(adults?' ('+adults+')':''),()=>sell());
+  if(n&&!d.food&&!handFed())option('wheat','Get fish feed','Growth pauses when feed runs out',()=>supplies());
   if(d.step>=4){
-   if(!d.house)pay('build','Aquaponic greenhouse',135,'Turn 4 nutrients into 3 carrots each morning',()=>{d.house=true},pond);
-   else note('Greenhouse · '+d.credit+' nutrients · '+(d.grown||0)+' carrots grown')
-  }else note('Level Brookside to unlock the greenhouse.')
+   if(!d.house)pay('build','Aquaponic greenhouse',135,'Grow five crops using pond nutrients',()=>{d.house=true},pond);
+   else{
+    const [id,qty,cost]=growing();
+    option(seeds[id].icon,'Greenhouse · '+seeds[id].name,d.credit+' stored · '+qty+' for '+cost+' nutrients',()=>greenhouse())
+   }
+  }else note('Level Brookside to unlock the greenhouse.');
+  if(!n)return note('Tap Stock to hatch eggs. A single ration feeds the whole pond each night.');
+  const ages=['Egg','Fry','Juvenile','Adult'],list=el(content,'wbStock');
+  for(const f of d.fish){
+   const cell=el(list,'wbFish'+(f.gold?' wbGold':''));
+   const img=el(cell,'','','img');img.alt='';img.src=shoal.uri(['trout','bass','carp','sockeye'][f.type],false);
+   const copy=el(cell,'');el(copy,'',(f.gold?'★ ':'')+breeds[f.type],'strong');
+   el(copy,'',ages[f.age]+(f.age===3?' · Ready':' · '+(3-f.age)+' more '+(f.age===2?'night':'nights')),'small')
+  }
+  note(handFed()?'Fed by hand · One extra nutrient at dawn.':d.handOnly?'Hand feeding is on. Tap the water each day.':'Feed by hand for an extra nutrient. Otherwise one ration is used automatically at dawn.');
+  if(d.last)note('Last night · '+d.last)
+ }
+ function greenhouse(msg=''){
+  if(!d.house)return pond();
+  page('Greenhouse','sprout',()=>pond(),msg);
+  const [id,qty,cost]=growing(),income=d.fish.length&&(handFed()||!d.handOnly&&d.food)?(d.filter?4:2)+Number(handFed()):0;
+  const block=el(content,'wbMeter');
+  el(block,'',d.credit+' stored · +'+income+' tonight','strong');
+  const meter=el(block,'','', 'progress');meter.max=cost;meter.value=Math.min(cost,d.credit);meter.setAttribute('aria-label','Nutrients stored');
+  const gap=Math.max(0,cost-d.credit-income);
+  el(block,'',gap?'Need '+gap+' more for '+cropNames[id]:'Tomorrow · +'+qty+' '+cropNames[id],'span');
+  if(d.lastCrop)note('Last harvest · '+d.lastCrop);
+  note('Choose one crop. Fish supply nutrients overnight. Unused nutrients carry over.');
+  const grid=el(content,'wbStock');
+  for(const [i,n,c] of crops){
+   const b=btn(grid,'',()=>{if(d.crop===i)return;d.crop=i;saveFarm();greenhouse()},id===i);
+   b.classList.add('wbSeed');b.innerHTML=icon(seeds[i].icon);
+   el(b,'',seeds[i].name,'strong');el(b,'',n+' for '+c+' nutrients','small')
+  }
+  option('drop','Pond supplies','Feed, aerator and biofilter',()=>supplies())
  }
  function eggs(msg=''){
   page('Hatchery','fish',()=>pond(),msg);
@@ -230,6 +272,7 @@ const waters=(()=>{
  }
  function supplies(msg=''){
   page('Pond supplies','drop',()=>pond(),msg);note(d.food+' rations · '+d.credit+' nutrients');
+  option('fish',d.handOnly?'Feeding · By hand':'Feeding · Auto',d.handOnly?'Tap to restore automatic feeding':'Tap to feed by hand only',()=>{d.handOnly=!d.handOnly;saveFarm();supplies()});
   pay('coin','Buy 5 rations',15,'Five nights',()=>{d.food+=5},supplies);
   pay('wheat','Mill 4 rations',0,'1 wheat',()=>{soilCare.use(7,1);d.food+=4},supplies,soilCare.count(7)?'':'Need wheat');
   if(!d.air)pay('build','Aerator',100,'Increase pond capacity to 8',()=>{d.air=true},supplies);
@@ -260,12 +303,20 @@ const waters=(()=>{
    const payment=d.tank*20;if(payment)d.bill=payment;farm.coins+=payment;d.tank=0;d.next=farm.day+d.pick
   }
   if(d.fish.length){
-   if(d.food>0){
-    d.food--;d.fish.forEach(f=>f.age=Math.min(3,f.age+1));d.credit+=d.filter?4:2;d.last='Fed this morning'
-   }else d.last='Growth paused · Add feed'
+   const manual=d.handDay===farm.day-1;
+   if(manual||d.food>0&&!d.handOnly){
+    if(!manual)d.food--;
+    d.fish.forEach(f=>f.age=Math.min(3,f.age+1));
+    const gained=(d.filter?4:2)+Number(manual);
+    d.credit+=gained;d.last=(manual?'Hand fed':'Auto fed')+' · +'+gained+' nutrients'
+   }else d.last='Growth paused · '+(d.food?'Feed by hand':'Add feed')
   }
-  if(d.house&&d.credit>=4){d.credit-=4;farm.goods[0]=(farm.goods[0]||0)+3;d.grown=(d.grown||0)+3}
+  const [id,qty,cost]=growing();
+  if(d.house&&d.credit>=cost){
+   d.credit-=cost;farm.goods[id]=(farm.goods[id]||0)+qty;d.grown=(d.grown||0)+qty;
+   d.lastCrop=qty+' '+cropNames[id]+' on day '+farm.day
+  }
   angling.settle()
  }
- return {d,hub,home,works,stock,feed,irrigation,drip,bonus,visits,dealer,inspect,pond,dawn,supply,jobs,build,barns,serve,fest,present,models,breeds}
+ return {d,hub,home,growing,greenhouse,handFed,canScatter,scatter,works,stock,feed,irrigation,drip,bonus,visits,dealer,inspect,pond,dawn,supply,jobs,build,barns,serve,fest,present,models,breeds}
 })();
