@@ -140,6 +140,8 @@ function arrive(){
  destination=null;route=[];
  followRoute=false;
  if(!s?.kind){
+  if(s?.digGarden)return growing.dig();
+  if(s?.fieldSite)return growing.expand('',true);
   if(s?.fixFence)return growing.fence(true);
   if(s?.postcard)return postcards.arrive(s);
   if(s?.fetchStop)return fetchTrail.arrive(s.fetchStop);
@@ -238,7 +240,7 @@ function tapWorld(x,y){
   dismount();petPanel('dog');return
  }
  if(!room&&county.villageTap(x,y))return;
- if(chapter()===9&&(aquarium.tap(x,y)||husbandry.tapMill(x,y)))return;
+ if((chapter()===9&&aquarium.tap(x,y))||(chapter()>=8&&growing.hasMill()&&husbandry.tapMill(x,y)))return;
  if(room&&cottageAt(room.id)){
   const f=cottageAt(room.id),a=rayToGround(x,y,.96);
   if(a&&Math.abs(a.x-f.desk.x)<1.26&&Math.abs(a.z+.303)<.78)return travel(f.desk,true)
@@ -690,6 +692,7 @@ function markers(){
   if(s.kind==='derby')visible=visible&&d<9;
   if(s.kind==='hive')visible=visible&&s===hive&&d<6;
   if(s.kind==='mill')visible=visible&&d<10;
+  if(s.kind==='fields'&&openBeds()<6)visible=false;
   if(s.kind==='stable')visible=visible&&d<10;
   if(s.kind==='mineLift'||s.kind==='exhibit'||s.kind==='donate')visible=false;
   if(s.kind==='furnace')visible=visible&&d>1.62;

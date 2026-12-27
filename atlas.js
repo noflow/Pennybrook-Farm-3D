@@ -50,7 +50,7 @@ function valleyDrawing(){
  rect(-19.75,43,3.5,19.8,'#994d30',.18);rect(-21.11,57,6.22,5.92,'#994d30',.16);
  for(let i=0;i<23;i++)rect(-18-(i<17?1.44:2.77),43.15+i*.84,i<17?2.88:5.54,.703,'#f7c177',.1);
  lake(-68,-25,9,5.5);lake(-21,-36.1,3.21,3.15);lake(31.26,friendFarms[1].z+.934,2.5,2.43);
- const roads=valleyRoads.map(({points,width})=>{
+ const roads=valleyRoads.filter(r=>!r.ready||r.ready()).map(({points,width})=>{
   const curve=new T.CatmullRomCurve3(points.map(([x,z])=>V(x,0,z)));
   return {width,d:'M'+curve.getPoints(points.length*4).map(p=>p.x.toFixed(2)+' '+p.z.toFixed(2)).join('L')}
  });
@@ -97,8 +97,8 @@ function valleyDrawing(){
   rect(x-.75,z-1,1.5,2.7,'#fff7b9');disc(x,z-1.4,2.16,1.59,i===1?'#ab6bb9':'#d98693');
   disc(x-.37,z-2,.64,.43,'#ffefc6')
  }
- rect(-30.6,-5.8,10.2,11.4,'#9ac663',1.3);
- for(const [i,{x,z}] of grove.entries()){
+ if(growing.hasOrchard())rect(-30.6,-5.8,10.2,11.4,'#9ac663',1.3);
+ if(growing.hasOrchard())for(const [i,{x,z}] of grove.entries()){
   const a=farm.orchard[i];
   if(a&&(!a.cut||a.age))stamp('Oak',x,z,.35+.109*a.age);
   else disc(x,z,.6,.5,a?'#8d6442':'#b79d60')
@@ -118,8 +118,8 @@ function valleyDrawing(){
  cabin(sites.home.x,sites.home.z,'#da5548',1.31);
  if(stableStop)cabin(stableStop.anchor.x,stableStop.anchor.z,'#238579',.93);
  if(chapter()>=4)cabin(sites.barn.x,sites.barn.z,'#af453a',1.35);
- else rect(sites.barn.x-2.6,sites.barn.z-2.2,5.2,4.4,'#c29a60',.2);
  if(craft.built)cabin(shedAt.x,shedAt.z,'#5886ab',1.13);
+ if(!growing.hasMill())return svg;
  const m=sites.mill;
  svg+='<g transform="translate('+m.x+' '+m.z+')" stroke="#845931" stroke-width=".36"><path d="M-1.94 1.7H1.94L1-3H-1Z" fill="#ffdc9b"/><path d="m-1-3 1-1 1 1" fill="#d35b4a"/></g>';
  for(const a of [-1,1])line('M'+(m.x-2.21)+' '+(m.z-1-2.21*a)+'l4.42 '+4.42*a,'#fff9df',.77);
@@ -133,8 +133,13 @@ function directory(){
    if(key==='workshop'&&!craft.built){if(chapter()<6)return}
    else if(key!=='farm'&&!growing.allowed({kind:key}))return;
    if(key==='barn'&&chapter()===3){name='Barn site';art='build'}
+   if(key==='mill'&&!growing.hasMill()){name='Windmill site';art='build'}
+   if(key==='orchard'&&!farm.land){name='Orchard site';art='build'}
    if(key==='produce')go=()=>growing.market();
-   if(key==='fields')go=()=>growing.garden()
+   if(key==='fields'){
+    if(!openBeds()){name='Garden site';art='sprout'}
+    go=()=>growing.garden()
+   }
   }
   if(at)list.push({key,name,art,x:at.x,z:at.z,group,go,rank})
  }
@@ -396,7 +401,7 @@ openValleyMap=(region='all')=>{
   }
   // The illustrated roofs stay tappable even if their labels don't fit.
   const roof=[
-   ['garden',{x:42.62,z:6.51}],['rest',{x:-99,z:-7}],['aquarium',{x:19.23,z:-10.43}],['home',sites.home],['barn',sites.barn],...(stableStop?[['stable',stableStop.anchor]]:[]),
+   ['garden',{x:42.62,z:6.51}],['rest',{x:-99,z:-7}],['aquarium',{x:19.23,z:-10.43}],['home',sites.home],...(chapter()>=4?[['barn',sites.barn]]:[]),...(stableStop?[['stable',stableStop.anchor]]:[]),
    ...friendFarms.map(f=>[f.house,{x:f.x,z:f.z-4.67*f.dir}]),
    ...shops.map(d=>[d.id,{x:doors[d.id].x+3.09,z:doors[d.id].z}]),
    ...(craft.built?[['workshop',shedAt]]:[])

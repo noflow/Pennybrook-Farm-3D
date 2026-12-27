@@ -35,7 +35,7 @@ function freshStart(){
 // Only a brand-new career opts in. Older saves are merged with freshStart()
 // when read, so a missing chapter must never put an existing farm back at day one.
 function smallFarm(){
- return {...freshStart(),stock:[3,0,0],beginning:{v:1,step:0,seen:0,dates:{}}}
+ return {...freshStart(),stock:[3,0,0],beginning:{v:1,step:0,seen:0,garden:false,dates:{}}}
 }
 // Keep the exact bytes we opened. A different slot value can be a newer
 // session in another tab, a restored backup or a cleared browser profile.
@@ -81,7 +81,12 @@ function chapter(){
  const b=farm.beginning;
  return farm.journeyMode==='career'&&b?.v===1&&Number.isInteger(b.step)&&b.step>=0&&b.step<9?b.step:9
 }
-function openBeds(){return chapter()<2?3:farm.beds.length}
+// Only an untouched first garden is bare. Never bury a crop from a save.
+if(chapter()===0){
+ const begun=farm.harvest>0||farm.beds.some(Boolean);
+ farm.beginning.garden=begun||farm.beginning.garden===true
+}
+function openBeds(){return chapter()===0&&!farm.beginning.garden?0:chapter()<2?3:farm.beds.length}
 for(let i=3;i<seeds.length;i++){farm.stock[i]??=0;farm.goods[i]??=0}
 if(rains(farm.day))for(const b of farm.beds)if(b&&b.age<seeds[b.id].days)b.wet=true;
 farm.look.cap??=0;farm.look.denim??=0;
@@ -411,7 +416,7 @@ function chore(s){
  if(s.kind==='tree')return visitTree(s.index);
  if(s.kind==='pasture')return machinery.visit('barn');
  if(s.kind==='fields')return s.tractorTrip?machinery.enter(s.tractorTrip):fieldPanel();
- if(s.kind==='mill')return husbandry.millPanel();
+ if(s.kind==='mill')return growing.mill();
  if(s.kind==='festival')return festivalPanel();
  if(s.kind==='feed')return carePanel();
  if(s.livestock){

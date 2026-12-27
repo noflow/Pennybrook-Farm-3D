@@ -2,25 +2,27 @@
 
 [Play the farm prototype](https://noflow.github.io/Pennybrook-Farm-3D/) · [Play the original Pennybrook Farm](https://noflow.github.io/Pennybrook-Farm/)
 
-A third-person farm for touch screens and desktop browsers. Grandma left you three carrot seeds, three garden beds, a full watering can and Biscuit the puppy. Start with one little sprout and build your way to a working farm.
+A third-person farm for touch screens and desktop browsers. Grandma left you a cottage, three carrot seeds, a full watering can and Biscuit the puppy. The rest is grass. Dig a garden and turn it into a working farm.
 
 ## Start small
 
 New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your current farm and choose **Menu → System → Start small → an empty farm → Start small**. You can also find the four farm slots in **Display & saves**. Existing farms keep their progress and access. Sandbox still starts with its full equipment and 50,000 coins.
 
+Tap **Dig three beds** in Grandma’s letter. Your farmer walks to the grass and digs a free garden. Tap **Plant** beside a new bed. You can walk across future building sites until you build there. Buildings, field markers, gates and paths appear as you finish projects. Existing crops and buildings stay in place. Older farms keep their access and equipment. Unbuilt workshop and orchard sites stay grassy until you build or buy them.
+
 Tap the green action at the top of **Menu** for help with your next job. Your farmer walks to the spot. Use **Nearby** to pick a bed or **Menu → Garden** to check every plot. Tap the clock for **My day**. Use **Places** outdoors or **Map** indoors to visit new destinations. **Gather** becomes **Build** when the workshop project opens. Explore, play with Biscuit and change your outfit whenever you like.
 
 | Chapter | What to do | What opens |
 | --- | --- | --- |
-| First sprouts | Tap **Plant a seed**, choose carrot, water the bed and sleep at home. | Grandma’s broken fence |
+| First sprouts | Dig three beds, plant a carrot, water it and sleep at home. | Grandma’s broken fence |
 | Mend the fence | Fit the three rails beside the cottage. | A second row of beds, five seeds and Clover Seeds |
 | First basket | Water each day. After three watered nights, pick a carrot and sell it at Harvest Market. | Gathering wood and stone, and the barn project |
-| Raise Sunny Barn | Take 3 wood and 2 stone to the timber frame. | Poppy the hen |
+| Raise Sunny Barn | Bring 3 wood and 2 stone to the barn site and tap **Raise Sunny Barn**. | Poppy the hen |
 | Poppy’s breakfast | Feed Poppy, fill her trough and find the eggs under the straw. | Buttercup, Cloud and fishing at Willow Bend |
-| Cottage field | Harvest two different kinds of crops and buy six more beds for 45 coins. Earlier harvests count. | More land, the feed mixer and the workshop project |
+| Cottage field | Harvest two kinds of crops. Tap **Add six beds** to walk to the meadow, then prepare the field for 45 coins. Earlier harvests count. | More land, the feed mixer and the workshop project |
 | Your workshop | Take 6 wood and 4 stone to the building lot. | The workbench, mine, house rooms, cooking and orchard land |
-| Put down roots | Buy West Orchard for 85 coins. Your apple sapling grows on its own. Pick fruit after four nights. | Clothing patterns and Copper Tools |
-| Big wheels | Buy the Rowan tractor at Copper Tools for 180 coins. | Broad Acres and the full farm menu |
+| Put down roots | Buy West Orchard for 85 coins. Your apple sapling grows on its own. Pick fruit after four nights. | Clothing patterns, Copper Tools and windmill plans |
+| Big wheels | Take 4 wood and 2 stone to the windmill site. Build the mill, then buy the Rowan tractor at Copper Tools for 180 coins. | Broad Acres and the full farm menu |
 
 Tap **Farm path → Farm scrapbook** to see the stickers you’ve earned and the day you earned them. After Big wheels, find your scrapbook in **My day**. You can grow extra crops, take breaks or explore between chapters. There’s no deadline. Tap **Quiet mornings** to skip the daily checklist while keeping new chapter messages.
 

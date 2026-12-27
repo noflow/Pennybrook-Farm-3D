@@ -49,44 +49,42 @@ function addPlots(){
   const s={kind:'plot',x,z,r:1.86,h:.36,index:i,art:group(parent,x,0,z)};
   exterior.places.push(s);plots.push(s);drawBed(i)
  }
- fields.forEach(({outline,marker},i)=>{outline.visible=i*6>=plots.length;marker.visible=!outline.visible})
 }
 function buildFields(){
  const fixed=group(scene);
  for(let [i,f] of fields.entries()){
-  const outline=f.outline=group(scene,f.x,0,f.z);
-  const paint=parseInt(fieldPaint[i].slice(1),16);
-  // Leave the turf visible on unclaimed land. Painted flags mark the next plots.
+  // Meadow grass gives way to the actual beds. No survey flags on vacant land.
+  const meadow=group(scene,f.x,0,f.z);
+  farmLayers.push({layer:meadow,ready:()=>i*6>=openBeds()});
   for(let j=0;j<15;j++){
    const x=Math.sin(8.3*j+i)*1.93,z=Math.cos(5.4*j+i)*1.18;
-   tuft(outline,x,.016,z,.24);
-   if(j%3===0)daisy(outline,x,.164,z,.072,j%2?0xffce57:cream)
+   tuft(meadow,x,.016,z,.24);
+   if(j%3===0)daisy(meadow,x,.164,z,.072,j%2?0xffce57:cream)
   }
-  for(let a of [-1,1])for(let b of [-1,1]){
-   const x=a*2.214,z=b*1.451;
-   tube(outline,honey,x,.19,z,.056,.064,.379,7);
-   tube(outline,cream,x,.339,z,.063,.063,.062,7)
-  }
-  tube(outline,timber,2.213,.548,1.452,.026,.038,1.062,7);
-  box(outline,paint,1.996,.94,1.452,.44,.269,.057);
-  box(outline,cream,2.117,.94,1.49,.038,.26,.012);
-  bake(outline,false,foliage);
+  bake(meadow,false,foliage);
   const marker=f.marker=group(scene,f.x+2.29,0,f.z+1.48);
   box(marker,timber,0,.28,0,.088,.56,.085);
   box(marker,0x915031,0,.54,0,.534,.476,.087);
   box(marker,0xffd58a,0,.788,0,.576,.051,.123);
   bake(marker,false,foliage);
   shape(marker,geo('plane',()=>new T.PlaneGeometry()),fieldLabel(i),0,.542,.048,.485,.427,1);
+  const corners=group(scene);
+  const tilled=()=>openBeds()>=(i+1)*6;
+  farmLayers.push({layer:corners,ready:tilled},{layer:marker,ready:tilled});
   for(let s of [-1,1])for(let t of [-1,1]){
    const x=f.x+s*2.36,z=f.z+t*1.639;
-   tuft(fixed,x,.021,z,.326);daisy(fixed,x,.187,z,.092,i%2?0xfff6cd:0xffaf42)
+   tuft(corners,x,.021,z,.326);daisy(corners,x,.187,z,.092,i%2?0xfff6cd:0xffaf42)
   }
+  bake(corners,false,foliage)
  }
  for(const k of [-1,1])box(fixed,timber,-11.83+k*.426,.465,6.976,.105,.93,.124);
  bake(fixed,true,foliage);
  const sign=group(scene,-11.83,0,6.976);
  board(sign,'GARDEN',0,.922,0,1.453,.485,0x238275,'FIELDS',.19);
- block(-11.83,6.976,1.49,.188);spot('fields',-11.83,6.32,1.23,1.39).model=sign;
+ block(-11.83,6.976,1.49,.188);
+ const ready=()=>openBeds()>=6;
+ blockers.at(-1).ready=ready;farmLayers.push({layer:fixed,ready},{layer:sign,ready});
+ spot('fields',-11.83,6.32,1.23,1.39).model=sign;
  addPlots()
 }
 function overviewField(i){
@@ -147,11 +145,13 @@ function fieldPanel(message='',selected=null,nearbyList=null){
  note(farm.coins+' coins  ·  '+plots.length+' of '+fields.length*6+' garden plots  ·  '+(machinery.plotCount()-plots.length)+' more at Broad Acres');
  if(n<fields.length){
   const {name,price}=fields[n];
-  option('coin','Add 6 plots  ·  '+price+' coins',name+'  ·  18 plots in Broad Acres'+(farm.coins<price?'  ·  Save '+(price-farm.coins)+' more coins':''),()=>{
-   if(farm.coins<price||farm.beds.length!==6*n)return;
-   farm.coins-=price;farm.beds.push(...Array(6).fill(null));
-   addPlots();gardenShade();saveFarm();fieldPanel(name+' is ready. Choose any + to plant.',n)
-  },farm.coins<price)
+  estate.pay('coin','Add 6 plots',price,name+'  ·  18 plots in Broad Acres',()=>{
+   farm.beds.push(...Array(6).fill(null))
+  },msg=>{
+   if(!canSave)return fieldPanel(msg);
+   addPlots();growing.syncSite();gardenShade();dirty=true;
+   fieldPanel(name+' is ready. Choose any + to plant.',n)
+  })
  }
  soilCare.link();
  workers.link();

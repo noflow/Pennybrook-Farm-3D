@@ -80,7 +80,7 @@ const production=(()=>{
   }
   return null
  }
- const here=()=>!room&&places.some(p=>p.kind==='mill'&&nearby(p));
+ const here=()=>growing.hasMill()&&!room&&places.some(p=>p.kind==='mill'&&nearby(p));
  function open(){
   if(machinery.active)machinery.leave();
   if(here()&&!voyage)return book();

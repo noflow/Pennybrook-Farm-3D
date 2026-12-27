@@ -130,9 +130,9 @@ function selectSurface(id,objects,preview=false){
    edge(0,-4.18,5.29,.14,1.55,1.16);
    if(id==='home')ovalShade(0,-2.99,2.8,2.27,1,'#0f0')
   }else{
-   for(let s of plots)edge(s.x,s.z,.675,.68,.315,.34);
+   for(let s of plots)if(s.index<openBeds())edge(s.x,s.z,.675,.68,.315,.34);
    if(!preview)for(const item of farm.yard.items)if(item.type==='lamp'||forgeGlows[item.type])ovalShade(item.x,item.z,2.82,2.83,.88,'#0f0');
-   if(!preview)for(let [u,v] of [[homeSite.x,homeSite.z+3.22],[barnSite.x,barnSite.z+3.19],...streetLights.map(p=>[p.x,p.z]),...shops.map(d=>[doors[d.id].x,doors[d.id].z])]){
+   if(!preview)for(let [u,v] of [[homeSite.x,homeSite.z+3.22],...(chapter()>=4?[[barnSite.x,barnSite.z+3.19]]:[]),...streetLights.map(p=>[p.x,p.z]),...shops.map(d=>[doors[d.id].x,doors[d.id].z])]){
     ovalShade(u,v,3.55,3.56,.96,'#0f0')
    }
    for(let side of [-1,1])for(let x of [1.2,2.82,4.37,5.82]){
@@ -140,7 +140,7 @@ function selectSurface(id,objects,preview=false){
    }
    for(let k of [-1,1]){
     if(!preview)ovalShade(homeSite.x+k*1.96,homeSite.z+2.6,1.93,.89,.86);
-    if(!preview)ovalShade(barnSite.x+k*2.28,barnSite.z+2.68,1.78,.71,.68);
+    if(!preview&&chapter()>=4)ovalShade(barnSite.x+k*2.28,barnSite.z+2.68,1.78,.71,.68);
     for(let s of shops)ovalShade(doors[s.id].x+.02,doors[s.id].z+k*1.86,1.18,.92,.78)
    }
   }

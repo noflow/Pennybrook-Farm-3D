@@ -10,10 +10,10 @@ function createMiniMap(drawing,bounds){
  let outside=false,lastX,lastZ,lastYaw,lastHeading,lastRoute;
  const beam=ctx.createRadialGradient(0,0,4,0,0,59);
  beam.addColorStop(0,'#1178cc6b');beam.addColorStop(1,'#1178cc00');
- let layout,season,count,built,trees,orchard,stage,loading,ready=false,last=-1;
+ let layout,season,count,built,trees,orchard,stage,mill,loading,ready=false,last=-1;
  const orchardStage=()=>farm.orchard.reduce((n,a)=>n*8+(!a?0:a.cut&&!a.age?1:2+a.age),0);
  function prepare(){
-  layout=farm.yard;season=seasonIndex();count=plots.length;built=craft.built;stage=chapter();
+  layout=farm.yard;season=seasonIndex();count=openBeds();built=craft.built;stage=chapter();mill=growing.hasMill();
   trees=treeRevision;orchard=orchardStage();
   const img=loading=new Image();
   img.onload=()=>{
@@ -96,7 +96,7 @@ function createMiniMap(drawing,bounds){
    return
   }
   if(t-last<.033)return;
-  if(layout!==farm.yard||season!==seasonIndex()||count!==plots.length||built!==craft.built||stage!==chapter()||trees!==treeRevision||orchard!==orchardStage())prepare();
+  if(layout!==farm.yard||season!==seasonIndex()||count!==openBeds()||built!==craft.built||stage!==chapter()||mill!==growing.hasMill()||trees!==treeRevision||orchard!==orchardStage())prepare();
   if(!ready)return;
   const moved=pos.x!==lastX||pos.z!==lastZ||yaw!==lastYaw||heading!==lastHeading||destination!==lastRoute;
   if(!moved&&t-last<.20)return;

@@ -68,7 +68,10 @@ const greenroads=(()=>{
  function build(){
   homeGate=group(scene,X,0,Z);
   const g=group(homeGate);lane(g);bake(g,false);markersFor(homeGate);
-  for(const s of [-1,1])block(X+s*1.72,Z,.17,8.05);
+  for(const s of [-1,1]){
+   block(X+s*1.72,Z,.17,8.05);blockers.at(-1).ready=()=>chapter()===9
+  }
+  farmLayers.push({layer:homeGate,ready:()=>chapter()===9});
   fieldDesk.names()
  }
  function fade(from,cam){
@@ -112,7 +115,7 @@ const greenroads=(()=>{
  }
  function cross(old){
   if((route.length&&!destination?.gate)||Math.abs(pos.x-X)>1.6||old.z<=Z||pos.z>Z||lift>.1)return false;
-  if(chapter()<9){pos.z=Z+.25;stopMoving();growing.later('acres');return true}
+  if(chapter()<9)return false
   enter(destination?.trip);return true
  }
  function along(trip){travel({x:X,z:Z-.65,gate:true,trip},true)}

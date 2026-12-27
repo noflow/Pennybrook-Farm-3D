@@ -57,6 +57,19 @@ function terrain(){
 }
 // Retain the original centre lines so the travel map matches the built trails.
 const valleyRoads=[];
+// Keep future paths and fences out of the permanent terrain mesh. Draw them
+// in the original order so the seeded woods and gathering nodes stay put.
+const farmLayers=[];
+function stageGround(ready,draw){
+ const start=staticLayer.children.length,road=valleyRoads.length,first=blockers.length;
+ draw();
+ const layer=group(scene);
+ for(const part of staticLayer.children.slice(start))layer.add(part);
+ bake(layer,false);
+ farmLayers.push({layer,ready});
+ for(const r of valleyRoads.slice(road))r.ready=ready;
+ for(const b of blockers.slice(first))b.ready=ready
+}
 function trail(points,width,y=.01){
  valleyRoads.push({points,width});
  const curve=new T.CatmullRomCurve3(points.map(p=>V(p[0],0,p[1]))),len=Math.ceil(curve.getLength()*2.4);
@@ -329,14 +342,24 @@ function meadow(){
 function landscape(){
  trail([[-5,21],[-5.34,6.8],[-5.15,3.3],[-5.34,-3.68],[-7.16,-5.62],[-10.35,-5.8]],1.7);
  trail([[-5.32,-3.37],[-3.74,-4.94],[-1.42,-5.12],[3.2,-4.42],[7.25,-3.87],[9.2,-3.9]],1.8,.013);
- trail([[-1.38,-5.12],[-1.34,-6.98]],1.61,.016);
+ stageGround(()=>chapter()>=4,()=>trail([[-1.38,-5.12],[-1.34,-6.98]],1.61,.016));
  trail([[-5.2,2.45],[-2.49,2.37],[3.44,2.36],[6.1,2.15],[9,2.17]],1.39,.012);
- trail([[-5.23,5.87],[-10.93,5.94],[-17.42,6.14]],1.406,.014);
- trail([[-5.22,1.06],[-11.46,1.06],[-18,1.06],[-25.09,1.06],[-30.94,1.06]],1.224,.015);
- trail([[-11.46,-3.14],[-11.46,1.13],[-11.46,5.85]],.915,.018);
- trail([[-17.435,6.16],[-17.435,1.15],[-17.435,-5.39]],1.054,.019);
- for(const x of [-23.2,-27.02])trail([[x,-5.92],[x,1.18],[x,5.06]],.884,.017);
- orchardFences();
+ stageGround(()=>growing.hasOrchard()||openBeds()>=18,()=>{
+  trail([[-5.23,5.87],[-10.93,5.94],[-17.42,6.14]],1.406,.014)
+ });
+ stageGround(()=>growing.hasOrchard(),()=>{
+  trail([[-5.22,1.06],[-11.46,1.06],[-18,1.06],[-25.09,1.06],[-30.94,1.06]],1.224,.015)
+ });
+ stageGround(()=>growing.hasOrchard()||openBeds()>=12,()=>{
+  trail([[-11.46,-3.14],[-11.46,1.13],[-11.46,5.85]],.915,.018)
+ });
+ stageGround(()=>growing.hasOrchard()||openBeds()>=18,()=>{
+  trail([[-17.435,6.16],[-17.435,1.15],[-17.435,-5.39]],1.054,.019)
+ });
+ stageGround(()=>growing.hasOrchard(),()=>{
+  for(const x of [-23.2,-27.02])trail([[x,-5.92],[x,1.18],[x,5.06]],.884,.017);
+  orchardFences()
+ });
  trail([[11.98,-3.9],[14,-3.84],[17.9,-3.9],[21,-3.9]],2.06);
   fence([17,-19],[17,-5.65],8,honey);
   fence([17,-2.15],[17,11],8,honey);

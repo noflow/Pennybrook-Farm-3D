@@ -3,7 +3,7 @@ const offers={stall:['basket','My stall'],showTent:['star','Fair'],pasture:['bar
  seeds:['sprout','Enter'],produce:['basket','Enter'],tools:['can','Enter'],bed:['moon','Sleep'],
  stove:['cookpot','Cook'],chest:['chest','Store'],dining:['supper','Eat'],wardrobe:['hat','Dress'],exit:['exit','Exit'],feed:['heart','Feed']};
 function townOffer(s){
- if(chapter()===3&&s.kind==='barn')return ['build','Build'];
+ if(chapter()===3&&s.kind==='barn'||s.kind==='mill'&&!growing.hasMill())return ['build','Build'];
  if(chapter()<9&&s.kind==='keeper')return [roomType(room.id).icon,room.id==='produce'?'Sell':'Shop'];
  if(s.kind==='spool')return ['spool','Solve'];
  if(s.delivery)return [deliveries.placesInfo.find(p=>p.id===s.kind).icon,'Orders'];

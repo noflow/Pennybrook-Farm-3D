@@ -1,35 +1,27 @@
 'use strict';
-let buildLot,benchSpot,lotFrame,workshopShell;
+let buildLot,benchSpot,workshopShell;
 function updateLot(){
- lotFrame.visible=!craft.built;workshopShell.visible=!!craft.built;
+ buildLot.model.visible=workshopShell.visible=!!craft.built;
  buildLot.kind=craft.built?'workshop':'site';
  if(craft.built)doors.workshop=buildLot;
  if(buildLot.pin)buildLot.pin.dataset.symbol=''
 }
 function workshopOutside(){
  const {x,z}=shedAt,g=group(scene,x,0,z);
- workshopShell=group(g);lotFrame=group(g);
- const frame=group(lotFrame),shop=group(workshopShell);
- const plank=0xffc672,paint=0x187968;
- block(x,z,4.7,3.77);contact(g,0,0,6.47,5.49);
+ workshopShell=group(g);
+ const shop=group(workshopShell),paint=0x187968;
+ block(x,z,4.7,3.77);
+ blockers.at(-1).ready=()=>!!craft.built;
+ contact(g,0,0,6.47,5.49);
  for(const a of [-1,1]){
   for(const b of [-1,1]){
-   box(frame,timber,a*2.164,.628,b*1.739,.204,1.256,.187);
-   box(frame,plank,a*2.164,1.252,b*1.739,.273,.101,.242);
    box(shop,timber,a*2.224,1.388,b*1.817,.219,2.771,.188)
   }
-  box(frame,plank,a*2.164,.25,0,.209,.239,3.592);
-  box(frame,plank,0,.25,a*1.739,4.42,.239,.209);
-  for(let j=0;j<6;j++)box(frame,honey,a*1.65,.36+j*.126,-.418,.741,.117,2.08);
-  for(let j=0;j<4;j++)gem(frame,0x85959b,a*(.37+j*.31),.319,.72,.665,.635,.594,1);
   windowBox(shop,a*1.517,1.546,1.871,.888,1.1,false);
   for(let i=0;i<5;i++)box(shop,timber,a*(1.084+.188*i),.613,1.982,.168,.668,.201);
   lantern(shop,a*.934,2.032,2.063);
   const side=group(shop,2.333*a,1.561,0);side.rotation.y=pi/2*a;windowBox(side,0,0,0,1.71,1.22,false)
  }
- for(let j=-3;j<=3;j++)box(frame,timber,j*.607,.144,0,.591,.139,3.338);
- box(frame,timber,0,.968,1.845,.18,1.936,.18);
- bake(frame);board(lotFrame,'WORKSHOP LOT',0,1.562,1.914,2.461,.69,0x277665);
  box(shop,0xf2ad59,0,1.397,0,4.58,2.701,3.659);
  for(let j=-9;j<=9;j++)box(shop,j%2?0xdc883e:0xea9e4e,j*.231,1.29,1.835,.209,2.579,.045);
  for(const h of [.216,2.555])box(shop,timber,0,h,0,4.78,.231,3.78);

@@ -113,6 +113,7 @@ const machinery=(()=>{
  }
  function dealer(){
   if(chapter()<8)return growing.later();
+  if(!growing.hasMill())return growing.path('Build your windmill before buying a tractor.');
   if(area)leave();
   closePanel();if(voyage)endVoyage();
   if(room?.id==='tools')return showroom();
@@ -120,6 +121,7 @@ const machinery=(()=>{
   travel({...places.find(s=>s.kind==='tools'),homeTask:{tractor:true}},true)
  }
  function shopLink(){
+  if(!growing.hasMill())return option('mill','Windmill plans','Build the mill to open the tractor showroom',()=>growing.path());
   option('tractor','Tractors & attachments',kit.tractor?equipment('tractor')[0]+'  ·  '+tools.filter(owned).length+' of 7 attachments':'Rowan tractor  ·  180 coins',dealer)
  }
  function wideLink(){
@@ -139,6 +141,7 @@ const machinery=(()=>{
   if(!kit.tractor)option('town','Shop for a tractor','Walk to Copper Tools in town',dealer)
  }
  function showroom(message=''){
+  if(!growing.hasMill())return growing.path('Build your windmill to open the tractor showroom.');
   if(room?.id!=='tools')return dealer();
   dialog('Copper Tools','tractor','farmBook');
   if(chapter()===9)option('tractor','Outdoor showroom','Test drives, restoration & auctions',()=>waters.dealer());
@@ -2316,7 +2319,7 @@ const machinery=(()=>{
   a.scene.clear()
  }
  function prepare(){
-  if(area||queued||prepared?.key===groundKey())return;
+  if(chapter()<9||area||queued||prepared?.key===groundKey())return;
   queued=true;
   (window.requestIdleCallback||((fn)=>setTimeout(fn,100)))(()=>{
    queued=false;if(area||document.hidden)return;
@@ -2333,8 +2336,9 @@ const machinery=(()=>{
    // These programs use the farm's linear fog and a different shadow setup.
    try{
     for(const mat of a.fieldMaterials)if(mat.map)renderer.initTexture?.(mat.map);
-    if(renderer.compileAsync)renderer.compileAsync(sky,lens).catch(()=>{});
-    else renderer.compile(sky,lens)
+    // Only start compilation. Three's compileAsync keeps polling materials
+    // that may already be disposed if the player changes season or fields.
+    renderer.compile(sky,lens)
    }catch(e){/* The normal draw path can compile on older WebGL drivers. */}
    a.previewLights=[direct,hemi]
   },{timeout:950})

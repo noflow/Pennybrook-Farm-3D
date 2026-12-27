@@ -54,6 +54,7 @@ function farmProjects(){
  board(gate,'WEST ORCHARD',0,2.775,0,2.823,.652,0x206f5e,'WEST ORCHARD',.56);
  hideable(gate,-19.24,1.06,.48,3.624,3.464);
  orchardSign=spot('orchard',-18.45,1.06,1.678,1.624);
+ orchardSign.model=gate;
  for(let i=0;i<9;i++){
   const x=orchardRows[Math.floor(i/3)],z=orchardBeds[i%3];
   const g=group(scene,x,0,z),tree=group(g);
@@ -149,10 +150,14 @@ function orchardPanel(msg=''){
  if(chapter()===9)option('apple','South Orchard','Commercial fruit rows and vines',()=>steward.orchard());
  note(farm.coins+' coins  ·  '+(msg||'Trees take four nights to grow. Pick two fruits every two days after that.'));
  if(!farm.land){
-  option('coin','Buy land  ·  85 coins','Three tree spaces and a free apple sapling',()=>{
-   if(farm.land||farm.coins<85)return;
-   farm.coins-=85;farm.land=true;farm.orchard[0]={age:0,id:0,rest:0};refreshOrchard();gardenShade();saveFarm();orchardPanel('Apple sapling planted!')
-  },farm.coins<85);return
+  estate.pay('coin','Buy land',85,'Three tree spaces and a free apple sapling',()=>{
+   farm.land=true;farm.orchard[0]={age:0,id:0,rest:0}
+  },msg=>{
+   if(!canSave)return orchardPanel(msg);
+   refreshOrchard();growing.syncSite();gardenShade();dirty=true;
+   if(!room&&!canWalk(pos.x,pos.z))warp(orchardSign.x,orchardSign.z,-pi/2,pi/2);
+   orchardPanel('Apple sapling planted!')
+  });return
  }
  if(farm.orchard.length<9){
   const slots=farm.orchard.length,price=slots===3?70:125;

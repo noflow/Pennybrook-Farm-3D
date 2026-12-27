@@ -155,9 +155,12 @@ function sitePlan(){
  note('The old building lot is just south of your fields. Collect wood and stone in Cedar Woods to put up your first workshop.');
  supplyGrid(workshopCost);
  const ready=canMake(workshopCost),here=!room&&nearby(buildLot);
- if(ready&&here)option('build','Build now',costLabel(workshopCost),()=>{
+ if(ready&&here)estate.pay('build','Build now',0,costLabel(workshopCost),()=>{
   if(craft.built||room||!nearby(buildLot)||!paySupplies(workshopCost))return;
-  craft.built=true;updateLot();saveFarm();dirty=true;renderer.shadowMap.needsUpdate=true;
+  warp(buildLot.x,buildLot.z,pi,0);craft.built=true
+ },msg=>{
+  if(!canSave||!craft.built){sitePlan();note(msg);return}
+  updateLot();growing.syncSite();gardenShade();dirty=true;
   dialog('Workshop built!','workshop','kit');note('Smelt ore in the furnace on the left. Tap the workbench to craft tools and decorations.');
   option('workshop','Go inside','Visit your new workshop',workshopTrip);
   option('compass','Look around','See the finished building',()=>{closePanel();warp(shedAt.x,shedAt.z+8,pi,0);saveFarm()})
