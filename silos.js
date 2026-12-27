@@ -86,7 +86,11 @@ const silos=(()=>{
    }
   }
   if(!amount)return;
+  // Save the first sale and the barn invitation in the same transaction.
+  const first=chapter()===2&&farm.harvest>0;
+  if(first)farm.beginning.sold=true;
   const paid=commit(moves,amount);
+  if(first&&!paid)delete farm.beginning.sold;
   if(paid){guidebook.event('sell');saveFarm()}
   marketPanel(paid?'Earned '+amount+' coins':failed)
  }

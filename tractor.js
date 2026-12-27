@@ -103,6 +103,7 @@ const machinery=(()=>{
  });
  let area;
  function visit(destination='fields'){
+  if(chapter()<9)return growing.later();
   closePanel();
   if(room?.id==='barn'&&destination==='barn'){
    leaveRoom();enter('barn');return
@@ -111,6 +112,7 @@ const machinery=(()=>{
 
  }
  function dealer(){
+  if(chapter()<8)return growing.later();
   if(area)leave();
   closePanel();if(voyage)endVoyage();
   if(room?.id==='tools')return showroom();
@@ -139,11 +141,13 @@ const machinery=(()=>{
  function showroom(message=''){
   if(room?.id!=='tools')return dealer();
   dialog('Copper Tools','tractor','farmBook');
-  option('tractor','Outdoor showroom','Test drives, restoration & auctions',()=>waters.dealer());
+  if(chapter()===9)option('tractor','Outdoor showroom','Test drives, restoration & auctions',()=>waters.dealer());
   const total=tools.filter(owned).length;
   note(farm.coins+' coins  ·  '+(message||(kit.tractor?total+' of 7 attachments owned':'Buy a tractor first, then choose your tools.')));
-  preview(kit.tool||'plow');wideLink();tradeLink();
+  if(chapter()===9){preview(kit.tool||'plow');wideLink();tradeLink()}
+  else preview('tractor');
   for(const id of Object.keys(gear)){
+   if(chapter()===8&&id!=='tractor')continue;
    const [name,cost,detail]=equipment(id);
    const locked=id!=='tractor'&&!kit.tractor;
    if(id==='mower')note('Hay equipment · A full set costs 200 coins.');
@@ -153,10 +157,11 @@ const machinery=(()=>{
     if(id==='drill'&&!kit.plow)note('You will also need the plow to prepare the soil.');
     const purchase=option('coin','Buy for '+cost+' coins',farm.coins-cost+' coins left after purchase',()=>{
      if(room?.id!=='tools'||owned(id)||farm.coins<cost||id!=='tractor'&&!kit.tractor)return;
-     const previous=kit.tool;
+     const previous=kit.tool,graduating=chapter()===8;
      farm.coins-=cost;kit[id]=true;if(id!=='tractor'&&!kit.parked)kit.tool=id;
      saveFarm();
      if(!canSave){farm.coins+=cost;delete kit[id];kit.tool=previous;return showroom('Saving unavailable. Purchase cancelled.')}
+     if(graduating)return growing.finish();
      showroom(name+' delivered to Broad Acres!')
     });
     if(id==='tractor')guidebook.mark(purchase,'tractor');
@@ -164,8 +169,10 @@ const machinery=(()=>{
    },owned(id)||locked||farm.coins<cost);
    if(id==='tractor')guidebook.mark(gearChoice,'tractor')
   }
-  hayLink();
-  option('sprout','Go to Broad Acres','Walk to the Fields sign on your farm',visit).classList.add('acresLink');
+  if(chapter()===9){
+   hayLink();
+   option('sprout','Go to Broad Acres','Walk to the Fields sign on your farm',visit).classList.add('acresLink')
+  }
   option('can','Other equipment','Watering upgrades, horses and more',()=>toolsPanel())
  }
  // The tractor faces local +Z. Its running gear and hitch stay independent
@@ -2344,6 +2351,7 @@ const machinery=(()=>{
   sun.position.copy(sunOffset);
  }
  function enter(destination='fields'){
+  if(chapter()<9)return growing.later();
   if(area)return;
   closePanel();stopMoving();work=null;messageBox.classList.remove('show');
   const chosen=sections[kit.field],f=chosen&&open(chosen)?chosen:sections[0];

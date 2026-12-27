@@ -165,7 +165,7 @@ function gatherMotion(w,u,pose){
  }
  active=null;strikeMeter.hidden=true;
  renderer.shadowMap.needsUpdate=true;
- const next=s.level!=null?mineProgress(s):!craft.built&&canMake(workshopCost)?'  ·  Workshop ready to build!':'  ·  '+owned(k)+' in bag';
+ const next=s.level!=null?mineProgress(s):chapter()>=6&&!craft.built&&canMake(workshopCost)?'  ·  Workshop ready to build!':'  ·  '+owned(k)+' in bag';
  tell('+'+n+' '+resources[k][0].toLowerCase()+extra+next,k);
  celebrate(s.anchor,1.1,k);saveFarm()
 }
@@ -202,7 +202,7 @@ function tapGather(x,y){
  const ray=new T.Raycaster();
  ray.setFromCamera({x:x/innerWidth*2-1,y:1-y/innerHeight*2},camera);
  for(const s of places){
-  if(s.kind!=='gather'||(picked(s)&&!s.timber)||!s.root.visible||dist(pos,s)>12||s.cover?.fade>.36||(!room&&pinObscured(s)))continue;
+   if(s.kind!=='gather'||!growing.allowed(s)||(picked(s)&&!s.timber)||!s.root.visible||dist(pos,s)>12||s.cover?.fade>.36||(!room&&pinObscured(s)))continue;
   const {x:u,z:v}=s.anchor;
   if(s.timber){
    // Use the actual crown or trunk, not the empty space in its bounding box.

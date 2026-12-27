@@ -55,8 +55,8 @@ const twilight=(()=>{
   }
   if(thirsty)note(count(thirsty,'dry plot')+' · Only watered crops grow overnight.');
   else if(wet&&!ripe)note(count(wet,'watered plot')+' · Healthy plants grow one stage tonight.');
-  const fed=farm.feed===farm.day,water=ranch.watered();
-  if(fed&&water)note('✓ The herd has food and fresh water.');
+  const barn=chapter()>=4,fed=!barn||farm.feed===farm.day,water=!barn||ranch.watered();
+  if(barn&&fed&&water)note(chapter()===4?'✓ Your hen has food and fresh water.':'✓ The herd has food and fresh water.');
   if(!forced&&(thirsty||!fed||!water)){
    const tasks=[thirsty?'Water crops':'',!fed?'Fill feeders':'',!water?'Fill troughs':''].filter(Boolean);
    option('orders','Check chores',tasks.join(' · '),()=>guidebook.planner())

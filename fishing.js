@@ -142,7 +142,7 @@ function fishPanel(){
  const remaining=catchLimit(),ocean=onOceanPier(),bank=voyage&&waterAt(pos);
  if(ocean)boatLink();
  option('fish','Bite forecast',fishingPlace()+' · Now, later and tomorrow',()=>angling.outlook(fishPanel));
- option('seaRod','Tackle & weekly cup','Fishing gear, records and camera',()=>angling.club(fishPanel));
+ if(chapter()>=7)option('seaRod','Tackle & weekly cup','Fishing gear, records and camera',()=>angling.club(fishPanel));
  note(rodNames[farm.rod]+'  ·  '+dateOf(farm.day)+'  ·  '+skies[forecast(farm.day)]+'  ·  '+formatTime());
  note(remaining?remaining+' catches left. Cast in green, hook at the bite, then reel in short bursts. Release before the line turns red!':'That’s your catch for today. Come back tomorrow!');
  if(classic.line){
@@ -168,6 +168,6 @@ function fishPanel(){
   option('skiff','Ocean chart','Sail to another fishing ground or island',seaChart)
  }
  option('basket','Fish journal',fishCount(),fishBook);
- if(!bank)option('can','Visit Copper Tools','Upgrade your rod in town',()=>goTo('tools'));
+ if(chapter()>=8&&!bank)option('can','Visit Copper Tools','Upgrade your rod in town',()=>goTo('tools'));
  skillNote()
 }

@@ -61,6 +61,7 @@ speech.onclick=()=>visitNeighbour(speech.person);
 speech.className='squareChat';speech.hidden=true;$('#markers').append(speech);
 function showTownChat(){
  speech.hidden=true;
+ if(chapter()<9)return;
  if(!speech.isConnected)$('#markers').append(speech);
  if(room||doorMotion||pos.x<15)return;
  for(const m of meetups){

@@ -2,7 +2,29 @@
 
 [Play the farm prototype](https://noflow.github.io/Pennybrook-Farm-3D/) · [Play the original Pennybrook Farm](https://noflow.github.io/Pennybrook-Farm/)
 
-A third-person farm for touch screens and desktop browsers. Start with six garden plots, a small watering can, a few seed packets and Biscuit the puppy. Tap **Menu → Outfit** to design your farmer.
+A third-person farm for touch screens and desktop browsers. Grandma left you three carrot seeds, three garden beds, a full watering can and Biscuit the puppy. Start with one little sprout and build your way to a working farm.
+
+## Start small
+
+New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your current farm and choose **Menu → System → Start small → an empty farm → Start small**. You can also find the four farm slots in **Display & saves**. Existing farms keep their progress and access. Sandbox still starts with its full equipment and 50,000 coins.
+
+Tap the green action at the top of **Menu** for help with your next job. Your farmer walks to the spot. Use **Nearby** to pick a bed or **Menu → Garden** to check every plot. Tap the clock for **My day**. Use **Places** outdoors or **Map** indoors to visit new destinations. **Gather** becomes **Build** when the workshop project opens. Explore, play with Biscuit and change your outfit whenever you like.
+
+| Chapter | What to do | What opens |
+| --- | --- | --- |
+| First sprouts | Tap **Plant a seed**, choose carrot, water the bed and sleep at home. | Grandma’s broken fence |
+| Mend the fence | Fit the three rails beside the cottage. | A second row of beds, five seeds and Clover Seeds |
+| First basket | Water each day. After three watered nights, pick a carrot and sell it at Harvest Market. | Gathering wood and stone, and the barn project |
+| Raise Sunny Barn | Take 3 wood and 2 stone to the timber frame. | Poppy the hen |
+| Poppy’s breakfast | Feed Poppy, fill her trough and find the eggs under the straw. | Buttercup, Cloud and fishing at Willow Bend |
+| Cottage field | Harvest two different kinds of crops and buy six more beds for 45 coins. Earlier harvests count. | More land, the feed mixer and the workshop project |
+| Your workshop | Take 6 wood and 4 stone to the building lot. | The workbench, mine, house rooms, cooking and orchard land |
+| Put down roots | Buy West Orchard for 85 coins. Your apple sapling grows on its own. Pick fruit after four nights. | Clothing patterns and Copper Tools |
+| Big wheels | Buy the Rowan tractor at Copper Tools for 180 coins. | Broad Acres and the full farm menu |
+
+Tap **Farm path → Farm scrapbook** to see the stickers you’ve earned and the day you earned them. After Big wheels, find your scrapbook in **My day**. You can grow extra crops, take breaks or explore between chapters. There’s no deadline. Tap **Quiet mornings** to skip the daily checklist while keeping new chapter messages.
+
+The rest of this guide describes the full farm. The usual career levels, equipment prices and difficulty settings still apply. New and returning farmers can choose Manual or Auto when working at Broad Acres.
 
 ## The pattern book
 
@@ -240,7 +262,7 @@ If a save won’t open, the game leaves it and its bedtime copy alone. Keep the 
 - Tap the gear on a menu or go to **Menu → System → Difficulty & controls**. Press **P** on a keyboard. You can switch mid-game, even during a tractor pass. Changing difficulty leaves your Career or Sandbox choice in place.
 - **Little Farmer** starts with Grandma’s hints, automatic passes, free fuel and service, slower games, protection from new weather damage and no fee on new loans. **Family Farmer** is the default. **Farm Simulator** starts with manual steering, more crop risks, higher fuel and service costs, faster games and a 12% fee on new loans. You can override steering in the field.
 - Choose half, normal or double clock speed. Switch on left-handed controls to swap the stick and actions. **Backups & transfer** downloads your farm as a JSON file. Import it on a second device into another slot, then open that slot under **Display & saves**. Sleeping also keeps a local copy of the previous day.
-- **My day** shows the chores and orders that need attention. Tap a row to go there. Find Grandma’s five lessons here or in System. You can turn off the morning checklist.
+- **My day** shows the chores and orders that need attention. Tap a row to go there. On a new career, follow **Farm path**. The full menu also has Grandma’s five lessons. You can turn off the morning checklist.
 - On Broad Acres, follow the cut stalks, furrows and windblown grain. Watch the engine, exhaust, steering and working rollers. Take a walk to see your animals visit feed racks and troughs, graze, play and rest. Young animals follow a parent.
 - Enter the farmhouse and open **Rooms**. Watch TV, change the lights, use the fireplace, take a bath, read a story or sleep upstairs.
 - In **Town**, walk to **My market stall**. Tap each shelf to display a product and set its price. Seven visitors come per day. A sale uses one item from your bag. Each customer has different favourites.
@@ -258,7 +280,7 @@ If a save won’t open, the game leaves it and its bedtime copy alone. Keep the 
 
 Open **Menu → Farm → County guide**. The guide also lives in the farm office and help menu.
 
-- **Career** begins with Grandma’s letter and a broken fence on a fresh farm. Repair it, explore, harvest, deliver and claim trophies. Six levels unlock seeds, equipment, orchards, factories, crews and a gold finish. Farms made before this update retain their purchases and have open career gates.
+- **Career** begins with Grandma’s letter and the Farm path. Earn XP as you grow. Six career levels unlock seeds, equipment, orchards, factories, crews and a gold finish. Returning farms keep their purchases and existing level rules.
 - **Display & saves** has four local slots. The original key remains slot 1. Start a new career or a sandbox with 50,000 coins and a fleet in an empty slot. Each browser keeps its own saves. Choose Battery, Balanced or Detail and try the new hats and overalls from the portrait.
 - **Town life** has daily parcels, lunch at the café and seasonal gatherings after 4 pm. Look for shoppers and neighbours around the square.
 - **County roads** connects the valley's farmstead to Granite Pass, Riverbend and Mariner Bay. Open **Menu → GPS** for a route or a nearby stop's services. The three regional fields add 108 plots for a maximum of 648. Cut and replant pines, saw boards and deliver them to Union freight or Port Penny.
@@ -621,7 +643,7 @@ The full daily wage comes out of your coins on the first successful task. Worker
 ## Expand the farm
 
 - Open **Menu → Farm → Crop fields** or use the Fields sign. The closest garden field opens first. Switch fields with the numbered tabs. Each map matches the six plots on the ground. Blue edges mean the crop needs water, and gold means it is ripe. Tap a plot to walk to it and plant, check, water or harvest. Tap the field heading to walk to its entrance.
-- Start with six garden plots in Home field. Cottage, Meadow and West fields add six garden plots apiece for 45, 95 and 160 coins. Each opens an 18-plot field in Broad Acres, including those same six plots. Irrigation covers your entire farm.
+- Home field grows from three beds to six when you mend the fence. Cottage, Meadow and West fields add six garden plots apiece for 45, 95 and 160 coins. Each opens an 18-plot field in Broad Acres, including those same six plots. Irrigation covers your entire farm.
 - Open **Menu → Build → Farm projects → Visit West Orchard** or follow the path between the fields to the arch. The first row costs 85 coins and includes an apple sapling. Add two more rows for 70 and 125 coins, for nine trees in all.
 - Tap an open mound or choose a spot at the gate. Apple, pear, peach, plum, cherry and orange saplings cost 18 coins each. Trees take four nights to mature. Pick two fruits per tree every other day, either by tapping the tree or using the gate.
 - **Farm projects** also offers free farmhouse colours and house and barn upgrades.

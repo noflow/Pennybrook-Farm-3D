@@ -1,0 +1,581 @@
+'use strict';
+// A career grows through the ordinary work of playing. Never infer progress
+// from a wallet balance, the date alone or a player opening a menu.
+const growing=(()=>{
+ const chapters=[
+  ['carrot','First sprouts','Water a seed and sleep.','Grandma’s fence'],
+  ['build','Mend the fence','Put three rails back beside the cottage.','Six beds and five more seeds'],
+  ['basket','First basket','Pick a crop and sell it at Harvest Market.','Gathering and the barn site'],
+  ['barn','Raise Sunny Barn','Find 3 wood and 2 stone. Build on the timber frame.','Poppy the hen'],
+  ['hen','Poppy’s breakfast','Feed her, fill the water trough and gather eggs.','Buttercup, Cloud and river fishing'],
+  ['sprout','Cottage field','Harvest two kinds of crops and save 45 coins for six new beds.','More land and a workshop project'],
+  ['workshop','Your workshop','Collect 6 wood and 4 stone to finish the building.','Mining, home crafts and orchard land'],
+  ['apple','Put down roots','Buy West Orchard for 85 coins and pick your first fruit.','Clothing hunts and Copper Tools'],
+  ['tractor','Big wheels','Save 180 coins and buy the Rowan tractor.','Broad Acres and the full farm menu']
+ ];
+ const timber={wood:3,rock:2},link={kind:'farmPath'};
+ const sleep=()=>homeTrip('bed');
+ const stamp=()=>farm.beginning;
+ const varieties=()=>Object.keys(farm.agriculture.picked).length;
+ const label=k=>resources[k][0].toLowerCase();
+ const fenceSpot=()=>({x:homeSite.x-2.53,z:homeSite.z+4.13,fixFence:true});
+ function record(n){
+  const b=stamp();
+  const complete=n===0?farm.beds.some(v=>v?.age>0)||farm.harvest>0:
+   n===1?horizon.h.fixed:n===2?b.sold:n===3?b.barn:
+   n===4?farm.pals.hen.collected>0:n===5?farm.beds.length>=12:
+   n===6?craft.built:n===7?farm.land&&farm.orchard.some(a=>a?.rest>0):farm.machinery.tractor;
+  if(complete){
+   (b.dates??={})[n]=farm.day;
+   b.step=n+1
+  }
+ }
+ function rollback(n){
+  const b=stamp();b.step=n;delete b.dates[n];invalidate()
+ }
+ // Run only after the save succeeds. A full or stale slot must not reveal
+ // new buildings, plots or chapters after a rolled-back transaction.
+ function reveal(previous){
+  const n=chapter();
+  if(previous===1){for(const p of plots)p.art.visible=p.index<openBeds();county.repair()}
+  if(previous===5){addPlots();gardenShade()}
+  if(previous===6)updateLot();
+  syncSite();active=null;dirty=true;renderer.shadowMap.needsUpdate=true;
+  tell('Opened · '+chapters[previous][3],chapters[previous][0])
+ }
+ function allowed(s){
+  const n=chapter();
+  if(n===9||!s?.kind)return true;
+  if(s.fixture)return n>=7;
+  switch(s.kind){
+   case 'home':case 'bed':case 'wardrobe':case 'water':case 'exit':case 'fields':return true;
+   case 'plot':return s.index<openBeds();
+   case 'produce':return n>2||n===2&&farm.harvest>0;
+   case 'seeds':return n>=2;
+   case 'keeper':return room?.id==='produce'||room?.id==='seeds'||room?.id==='tools'&&n>=8;
+   case 'gather':return n>=7||n>=3&&(s.mat==='wood'||s.mat==='rock');
+   case 'woods':case 'barn':return n>=3;
+   case 'feed':case 'hen':return n>=4;
+   case 'cow':case 'sheep':case 'fish':return n>=5;
+   case 'site':return n>=6;
+   case 'hall':case 'stove':case 'dining':case 'chest':case 'mine':case 'mineLift':
+   case 'workshop':case 'furnace':case 'benchSpot':case 'orchard':return n>=7;
+   case 'tree':return n>=7&&farm.land;
+   case 'tools':case 'spool':return n>=8;
+   default:return false
+  }
+ }
+ let frame,hidden=[];
+ function build(){
+  if(chapter()<4){
+   // Use the same footprint, pillars and doorway as the barn to come.
+   const g=frame=group(world,barnSite.x,0,barnSite.z);
+   const post=0xac6132,cut=0xffd491;
+   for(const z of [-2.16,2.16]){
+    for(const x of [-2.64,2.64]){
+     box(g,0x907764,x,.21,z,.51,.42,.51);
+     box(g,post,x,1.52,z,.225,2.46,.225);
+     box(g,cut,x,2.78,z,.26,.096,.26);
+     box(g,0xdb9450,x*.84,2.21,z,.146,1.34,.15).rotation.z=Math.sign(x)*.71
+    }
+    box(g,post,0,2.69,z,5.64,.21,.19);
+    box(g,cut,0,2.81,z,5.64,.043,.205)
+   }
+   for(let j=-1;j<=1;j++)for(let i=0;i<3;i++){
+    box(g,i===1?0xb9723a:0xd99149,-1.69+j*.38,.14+i*.21,0,.36,.2,3.03);
+    box(g,cut,-1.69+j*.38,.14+i*.21,1.518,.358,.199,.017)
+   }
+   for(let i=0;i<5;i++)box(g,i%2?0x84746c:0xab9990,1.66+.59*(i%2),.18+.34*Math.floor(i/2),1.12,.56,.33,.64);
+   for(const x of [-2.64,2.64])box(g,post,x,2.5,0,.21,.18,4.59);
+   box(g,0x20736b,.02,1.05,2.24,1.45,.75,.105);
+   box(g,cut,.02,.42,2.24,.145,.84,.102);
+   for(let i=0;i<2;i++)box(g,0xffe2a0,.02,1.04,2.311,i?.145:.51,i?.51:.145,.04);
+   bake(g,false)
+  }
+  syncSite()
+ }
+ function syncSite(){
+  const n=chapter();
+  document.body.classList.toggle('smallFarm',n<9);
+  if(frame)frame.visible=n<4;
+  for(const [node,was] of hidden)node.visible=was;
+  hidden=[];
+  if(n<4)for(const node of structures.barn.nodes)hidden.push([node,node.visible]);
+  for(const [j,f] of fields.entries()){
+   f.outline.visible=j*6>=plots.length&&n>=5;f.marker.visible=j*6<plots.length&&n>=2
+  }
+  scenery()
+ }
+ function scenery(){
+  // Night lights and camera cutaways can change root visibility every frame.
+  for(let j=0;j<hidden.length;j++)hidden[j][0].visible=false
+ }
+ function go(s){
+  closePanel();if(room)leaveRoom();travel(s,true)
+ }
+ function market(){
+  if(room?.id==='produce')return marketPanel();
+  go({...doors.produce,homeTask:{lesson:true}})
+ }
+ function restock(){
+  if(room?.id==='seeds')return supplyPanel();
+  go(doors.seeds)
+ }
+ const bedAt=i=>()=>go(plots[i]);
+ const material=k=>()=>{
+  if(!nextResource(k))return day('The woods need a rest. Try again tomorrow.');
+  findMaterial(k)
+ };
+ function harvestTask(n){
+  const i=farm.beds.findIndex(b=>b?.stress);
+  if(i!==-1)return ['heart','Tend plot '+(i+1),bedAt(i),'Help the plant recover for free.'];
+  const w=farm.beds.findIndex((b,k)=>b&&soilCare.weeds(k));
+  if(w!==-1)return ['weed','Weed plot '+(w+1),bedAt(w),'Pull out weeds by hand.'];
+  const r=farm.beds.findIndex(ready);
+  if(r!==-1)return ['basket','Pick plot '+(r+1),bedAt(r),'Your '+seeds[farm.beds[r].id].name.toLowerCase()+' is ready!'];
+  if(n>=2&&farm.harvest&&silos.basket()>0)return ['basket','Sell in town',market,'Walk to Harvest Market.'];
+  const d=farm.beds.findIndex(dry);
+  if(d!==-1)return farm.water?['can','Water plot '+(d+1),bedAt(d),'One pour today, then it grows overnight.']:
+   ['drop','Refill the can',()=>goTo('water'),'Walk to the river landing.'];
+  const empty=farm.beds.indexOf(null),different=i=>!farm.agriculture.picked[i];
+  if(n===5&&varieties()<2&&empty!==-1&&!farm.beds.some(b=>b&&different(b.id))){
+   const newSeed=farm.stock.findIndex((q,i)=>q&&different(i));
+   if(newSeed>=0)return ['sprout','Try '+seeds[newSeed].name.toLowerCase(),bedAt(empty),'Pick a second kind of crop to open more land.'];
+   if(seeds.some((s,i)=>different(i)&&seedForSale(i)&&farm.coins>=s.cost))return ['sprout','Find new seeds',restock,'Try a crop you haven’t picked yet.']
+  }
+  if(n===7&&farm.land){
+   const left=Math.min(...farm.orchard.filter(Boolean).map(a=>4-a.age));
+   return ['moon','Grow fruit',sleep,'First fruit in '+left+(left===1?' night.':' nights.')+' Sleep or tend your farm.']
+  }
+  if(n>=5&&empty!==-1&&farm.beds.filter(Boolean).length<3&&farm.stock.some(Boolean))
+   return ['sprout','Plant plot '+(empty+1),bedAt(empty),'Grow a few crops together to save up faster.'];
+  if(farm.beds.some(Boolean))return ['moon','Go to bed',sleep,'Sleep to grow your watered crops.'];
+  if(!farm.stock.some(Boolean)&&n>=2)return ['sprout','Buy seeds',restock,'Carrots cost just one coin.'];
+  return ['sprout','Plant a seed',bedAt(0),'Walk to the first empty bed.']
+ }
+ function buildTask(cost,home){
+  for(const k of ['wood','rock'])if(owned(k)<cost[k])
+   return [resources[k][2],'Find '+label(k),material(k),owned(k)+' of '+cost[k]+' · Walk to the closest one.'];
+  return home?['barn','Build the barn',()=>go(doors.barn),'Take your supplies to the frame.']:
+   ['workshop','Build workshop',()=>go(buildLot),'Bring your supplies to the building lot.']
+ }
+ function task(){
+  const n=chapter();
+  if(n===1)return ['build','Fix the fence',fence,(horizon.h.rails||0)+' of 3 rails fitted by the farmhouse.'];
+  if(n===3)return buildTask(timber,true);
+  if(n===4)return ['hen',farm.feed!==farm.day?'Feed Poppy':!ranch.watered()?'Bring water':'Gather eggs',henTrip,'Visit Poppy in Sunny Barn.'];
+  if(n===6)return buildTask(workshopCost,false);
+  if(n===5&&varieties()>=2&&farm.coins>=fields[1].price)return ['sprout','Add six beds',expand,'Open Cottage field for 45 coins.'];
+  if(n===7&&farm.land){
+   const i=farm.orchard.findIndex(fruitReady);
+   if(i!==-1)return ['apple','Pick fruit',()=>go(grove[i].s),'Walk to your first ripe tree.']
+  }
+  if(n===7&&!farm.land&&farm.coins>=85)return ['apple','Start orchard',()=>goTo('orchard'),'Walk to West Orchard.'];
+  if(n===8&&farm.coins>=180)return ['tractor','Buy a tractor',machinery.dealer,'Visit Copper Tools.'];
+  return harvestTask(n)
+ }
+ // Goal text is requested by markers and the HUD every frame. Recompute on
+ // a game save, never scan crop lots or look up sale prices while walking.
+ let currentGoal;
+ function invalidate(){currentGoal=null}
+ function goal(){
+  if(!currentGoal){
+   const t=task();
+   currentGoal=[t[0],t[1],link]
+  }
+  return currentGoal
+ }
+ function next(){if(chapter()<9)task()[2]()}
+ const hints={
+  plot:'Mend the fence to open this row.',barn:'Sell your first crop to start the barn.',
+  produce:'Pick your first crop to open the market.',seeds:'Fix the fence to open Clover Seeds.',
+  stove:'Build your workshop to start cooking.',chest:'Build the workshop to open your pantry.',
+  hall:'Build a workshop to open more rooms.',dining:'Build the workshop to start cooking.',
+  fish:'Gather Poppy’s eggs to go fishing.',mine:'Build a workshop to explore the mine.',
+  tools:'Pick your first fruit to open Copper Tools.',orchard:'Build a workshop to start your orchard.',
+  site:'Open Cottage field to build here.',acres:'Buy your tractor to open Broad Acres.',
+  mill:'Buy your tractor to start the windmill.',gather:'Sell your first crop to gather supplies.'
+ };
+ function later(kind){
+  if(chapter()===9)return;
+  const t=task();tell(hints[kind]||'Keep building! Next · '+t[1],t[0])
+ }
+
+ // The same illustrated page sits behind My day, the letter and the path.
+ // Only the current goal is a button. The next reward stays visible.
+ function el(parent,tag,cls,txt){
+  const node=document.createElement(tag);node.className=cls;
+  if(txt!=null)node.textContent=txt;parent.append(node);return node
+ }
+ function page(title,ic,back=menu){
+  dialog(title,ic,'picturePage rootsPage');
+  if(back)simpleUI.returnTo(back)
+ }
+ function card(){
+  const n=chapter(),[ic,title,detail,prize]=chapters[n];
+  const box=el(content,'section','rootsCard');
+  const sky=el(box,'div','rootsSky');
+  sky.setAttribute('aria-hidden','true');
+  sky.innerHTML='<svg viewBox="0 0 400 84" preserveAspectRatio="none"><circle fill="#ffdf78" cx="320" cy="25" r="18"/><path fill="#fff8da" d="M26 23q0-9 11-8c7-18 27-13 28 0q16-1 16 8zM220 20q1-6 10-6c5-10 18-8 20 0q10 0 10 6z"/><path fill="#97bf71" d="M0 31Q70 17 190 54Q345 17 400 31V84H0Z"/><path fill="#548759" d="M0 48Q102 31 251 56Q369 36 400 48V84H0Z"/><path fill="#ffe2a0" d="M170 84Q150 60 249 51Q185 66 218 84Z"/></svg>';
+  for(const name of ['home',n>=4?'barn':'sprout',ic]){
+   const item=el(sky,'i','');item.innerHTML=icon(name)
+  }
+  const body=el(box,'div','rootsBody');
+  el(body,'small','', 'Chapter '+(n+1)+' of '+chapters.length);
+  el(body,'strong','',title);
+  el(body,'span','',n===7&&farm.land?'Your sapling grows on its own. Pick the fruit when it ripens.':detail);
+  if(n===5)el(body,'span','',Math.min(2,varieties())+'/2 crops · '+farm.coins+'/45 coins');
+  if(n===8||n===7&&!farm.land)el(body,'span','',farm.coins+' of '+(n===8?180:85)+' coins saved');
+  el(body,'b','','Opens · '+prize)
+ }
+ function button(t=task()){
+  return option(t[0],t[1],t[3],t[2]).classList.add('rootsAction')
+ }
+ function welcome(){
+  if(room||panel.open||horizon.h.intro)return;
+  horizon.h.intro=true;saveFarm();
+  page('From Grandma','home',null);card();
+  note('The farm is yours! I left three carrot seeds and a full can. Try one bed first. Love, Grandma');
+  button();
+  option('menu','How to play','Walking, planting and controls',help)
+ }
+ function menu(msg=''){
+  if(chapter()===9)return simpleUI.menu();
+  const n=chapter();
+  page('Farm menu','bag',null);
+  if(msg)note(msg);
+  button();
+  const tile=simpleUI.grid();
+  tile('sprout','Garden',()=>garden());
+  tile('orders','Farm path',()=>path(),'Ch. '+(n+1));
+  tile('moon','Bedtime',sleep);
+  tile('bag','My bag',bag);
+  if(room)tile('atlas','Map',()=>openValleyMap());
+  else if(n>=2)tile('atlas','Places',map);
+  if(n>=3)tile(n>=6?'build':'axe',n>=6?'Build':'Gather',gather);
+  if(n>=4)tile('barn','Animals',n===4?henTrip:()=>carePanel(true));
+  tile('hat','Outfit',()=>{dressPanel();simpleUI.returnTo(menu)});
+  tile('menu','System',simpleUI.settings)
+ }
+ function path(msg=''){
+  if(chapter()===9)return scrapbook();
+  page('Farm path','orders');
+  if(msg)note(msg);
+  card();button();
+  const n=chapter();
+  if(n)option('star','Farm scrapbook',n+' of 9 stickers earned',scrapbook);
+  option('orders','My day','Garden and animal chores',()=>day())
+ }
+ const keepsakes=[
+  ['carrot','A sprout poked through the soil.'],
+  ['build','Three rails straightened and six beds ready!'],
+  ['basket','Your first sale at Harvest Market.'],
+  ['barn','You gave Poppy a home.'],
+  ['egg','Your first eggs! Buttercup and Cloud moved in.'],
+  ['sprout','Two kinds of crops earned you room to grow.'],
+  ['workshop','You turned timber and stone into a workshop.'],
+  ['apple','Your orchard gave its first fruit.'],
+  ['tractor','Your Rowan rolled into Broad Acres.']
+ ];
+ function scrapbook(){
+  const n=chapter();
+  page('Farm scrapbook','star',n===9?simpleUI.menu:()=>path());
+  const grid=el(content,'div','rootsStickers');
+  const story=el(content,'div','rootsWin');
+  story.setAttribute('aria-live','polite');
+  function select(i){
+   const date=stamp()?.dates?.[i];
+   story.textContent=(date?'Day '+date+' · ':'')+keepsakes[i][1];
+   [...grid.children].forEach((node,j)=>node.setAttribute('aria-pressed',i===j))
+  }
+  for(let i=0;i<n;i++){
+   const sticker=el(grid,'button','');
+   sticker.innerHTML=icon(keepsakes[i][0]);
+   el(sticker,'span','',chapters[i][1]);
+   sticker.onclick=()=>select(i)
+  }
+  if(n)select(n-1);
+  if(n<9)option(chapters[n][0],'Next sticker',chapters[n][1],()=>path());
+  else note('Nine stickers! You built this farm from three little beds.')
+ }
+ function morning(news,show){
+  if(show||stamp().seen!==chapter())day(news)
+ }
+ function day(msg=''){
+  const n=chapter();
+  page('My day','sun');
+  if(msg)note(msg);
+  if(stamp().seen!==n&&n>0){
+   el(content,'div','rootsWin','✓ '+chapters[n-1][1]+' · '+chapters[n-1][3]+' now open!');
+   stamp().seen=n;saveFarm()
+  }
+  note(dateOf(farm.day)+' · '+estate.climate(farm.day)+' · '+farm.coins+' coins');
+  card();button();
+  const p=farm.beds.filter(ready).length,d=farm.beds.filter(dry).length;
+  option('sprout','Garden',p+' ripe · '+d+' dry · '+openBeds()+' plots',()=>garden());
+  if(n>=5)option('hen','Animal care',ranch.choreText()+' done',()=>carePanel(true));
+  if(n===7&&farm.land)option('sprout','While the tree grows','Plant vegetables to save for your first tractor',()=>garden());
+  option('moon','Bedtime','Walk to the cottage',sleep);
+  option('orders','Farm path','See what opens next',()=>path());
+  option('sun',play.prefs.plan===false?'Show mornings':'Quiet mornings',play.prefs.plan===false?'Show this page after sleep':'Only show new chapters',()=>{
+   play.prefs.plan=play.prefs.plan===false;saveFarm();day()
+  })
+ }
+ function map(){
+  const n=chapter();
+  page('Walk to…','atlas');
+  option('home','Back to the garden','Walk to the front beds',()=>goTo('farm'));
+  if(n>=2)option('sprout','Clover Seeds','Buy seeds',restock);
+  if(allowed(doors.produce))option('basket','Harvest Market','Basket worth '+silos.basket()+' coins',market);
+  if(n>=8)option('tractor','Copper Tools','Watering cans and your first tractor',()=>goTo('tools'));
+  option('drop','River landing','Refill your watering can',()=>goTo('water'));
+  if(n>=3)option('barn',n===3?'Barn site':'Sunny Barn',n===3?'Bring wood and stone':'Visit your animals',n===4?henTrip:()=>goTo('barn'));
+  if(n>=5)option('fish','Willow Bend','Go fishing',()=>goTo('fish'));
+  if(n>=6)option('workshop',n===6?'Building lot':'Workshop','South of your garden',workshopTrip);
+  if(n>=7){
+   option('mine','Starfall Mine','Look for ore',()=>goTo('mine'));
+   option('apple','West Orchard','Grow fruit trees',()=>goTo('orchard'))
+  }
+  option('atlas','Valley map','Pick a place or a path',()=>openValleyMap())
+ }
+ function help(){
+  page('How to play','talk');
+  button();
+  note('Tap a spot to walk. Drag to look around. Use two fingers to zoom. Nearby shows things you can reach.');
+  note('Tap a bed to plant. Tap the sprout to water it each day. Rain helps! Tap the bed again to check it or pick the crop.');
+  note('Open Menu for your next job. The clock shows your day. The little map helps you get around.');
+  note('On a keyboard, move with WASD or arrows. E acts, Space jumps, B opens your bag and M shows places.');
+  option('menu','System','Difficulty, controls and saves',simpleUI.settings)
+ }
+ function bag(){
+  page('My bag','bag');
+  note(farm.coins+' coins · '+farm.water+' of '+capacity()+' pours');
+  const seedsInBag=farm.stock.map((q,i)=>q?q+' × '+seeds[i].name:'').filter(Boolean).join(' · ');
+  option('sprout','Seeds',seedsInBag||'No seeds left',()=>garden());
+  if(chapter()>=2)option('sprout','Buy seeds','Walk to Clover Seeds',restock);
+  if(allowed(doors.produce))option('basket','Harvest Market',items()||'Your basket is empty',market);
+  if(chapter()>=3)option('wood','Materials',owned('wood')+' wood · '+owned('rock')+' stone',gather);
+  if(chapter()>=5)option('fish','Fish journal',fishCount(),fishBook);
+  option('orders','My day','What needs care today?',()=>day())
+ }
+ function bedLabel(i){
+  const b=farm.beds[i];
+  if(!b)return 'Plant';
+  if(b.stress)return 'Tend';
+  if(soilCare.weeds(i))return 'Weed';
+  if(ready(b))return 'Pick';
+  return dry(b)?'Water':'Wet ✓'
+ }
+ function garden(rows){
+  page('Garden','sprout');
+  const n=chapter();
+  note(openBeds()+' beds · '+farm.water+'/'+capacity()+' pours · '+farm.stock.reduce((a,b)=>a+b,0)+' seeds');
+  for(let first=0;first<openBeds();first+=6){
+   if(openBeds()>6)el(content,'strong','rootsField',fields[first/6].name);
+   const grid=el(content,'div','rootsBeds');
+   for(let i=first;i<Math.min(openBeds(),first+6);i++){
+    const b=farm.beds[i],s=b?seeds[b.id]:null,action=bedLabel(i);
+    const tile=el(grid,'button','rootsBed');
+    tile.setAttribute('aria-label','Plot '+(i+1)+(s?' · '+s.name:'')+' · '+action);
+    tile.innerHTML=icon(!b?'sprout':action==='Water'?'can':action==='Tend'?'heart':action==='Weed'?'weed':s.icon);
+    el(tile,'small','',s?s.name:'Plot '+(i+1));
+    el(tile,'b','',action);tile.onclick=bedAt(i)
+   }
+  }
+  if(n<2)note('Fix the old fence to open the next row.');
+  if(n>=5&&farm.beds.length<24)option('sprout','More land',fields[farm.beds.length/6].name,()=>expand());
+  if(n>=7)option('apple','West Orchard',farm.land?'Visit your fruit trees':'Land and one apple sapling',()=>goTo('orchard'));
+  if(n>=5)option('earth','Soil care','Check nutrients and crops',()=>soilCare.book());
+  if(n>=2)option('sprout','Buy seeds','Clover Seeds',restock);
+  if(farm.water<capacity())option('drop','Refill the can','Walk to the river',()=>goTo('water'));
+  button();
+  if(typeof rows==='function')rows()
+ }
+ function bed(i){
+  const b=farm.beds[i],seed=seeds[b.id];
+  page(seed.name+' · Plot '+(i+1),seed.icon,()=>garden());
+  if(b.stress){
+   estate.pay('heart','Tend by hand',0,'Help your crop recover from '+b.stress.toLowerCase(),()=>{
+    delete b.stress;return 'All better!'
+   },msg=>{drawBed(i);day(msg)});return
+  }
+  const nights=husbandry.remaining(b);
+  el(content,'div','rootsWin','✓ Watered today · '+nights+' more '+(nights===1?'night':'nights'));
+  note('Crops grow while you sleep. Rain also waters the garden.');
+  button();option('sprout','Other beds','Plant or water another crop',()=>garden())
+ }
+ function seed(i){
+  page('Plant · Plot '+(i+1),'sprout',()=>garden());
+  const choices=farm.stock.map((q,k)=>q>0?k:-1).filter(k=>k!==-1);
+  for(const k of choices){
+   const s=seeds[k];
+   option(s.icon,'Plant '+s.name.toLowerCase(),farm.stock[k]+' left · '+husbandry.nights(k)+' watered nights',()=>plant(i,k))
+  }
+  if(!choices.length&&chapter()<2)estate.pay('carrot','A seed from Grandma',0,'One carrot to get growing',()=>{farm.stock[0]++},()=>seed(i));
+  if(chapter()>=2)option('sprout','Buy seeds',farm.coins+' coins · Clover Seeds',restock)
+ }
+
+ function fence(arrived=false,msg=''){
+  if(chapter()!==1)return path();
+  const stop=fenceSpot();
+  if(room||dist(pos,stop)>1.65){
+   if(arrived===true)return day('Walk a little closer to the fence beside the cottage.');
+   return go(stop)
+  }
+  autoYaw=0;pitch=.45;
+  page('Grandma’s fence','build');
+  if(msg)note(msg);
+  const h=horizon.h,r=h.rails||0;
+  const rails=el(content,'div','rootsFence');
+  for(let j=2;j>=0;j--)el(rails,'span',j<r?'fitted':'');
+  note('Last winter the wind knocked down three rails. I saved the boards beside the cottage.');
+  estate.pay('build','Fit rail '+(r+1)+' of 3',0,'Use a board from Grandma’s pile',()=>{
+   h.rails=r+1;
+   if(h.rails<3)return 'Click! A snug fit.';
+   h.fixed=true;farm.coins+=10;horizon.add(12);
+   farm.stock[0]+=2;farm.stock[1]+=2;farm.stock[2]++;
+   return 'Six beds! Grandma left 2 carrot, 2 tomato and 1 corn seed, plus 10 coins and 12 XP.'
+  },message=>{
+   county.repair();dirty=true;
+   if(chapter()===1)fence(true,message);else celebrateChapter(message)
+  })
+ }
+ function celebrateChapter(msg){
+  const n=chapter();
+  if(n===9)return finish();
+  page(chapters[n-1][1],'star');
+  el(content,'div','rootsWin','✓ '+msg);
+  option('compass','Look around','See what you built',()=>{
+   closePanel();if(!room){pitch=.43;zoom=8.8;autoYaw=0}
+  });
+  option(chapters[n][0],'Next · '+chapters[n][1],chapters[n][2],()=>path())
+ }
+ function materials(cost){
+  for(const k of ['wood','rock']){
+   const left=owned(k),enough=left>=cost[k];
+   option(resources[k][2],(enough?'✓ ':'Find ')+label(k),left+' of '+cost[k]+' in your bag',material(k),enough)
+  }
+ }
+ function gather(){
+  page(chapter()>=6?'Build':'Gather',chapter()>=6?'build':'axe');
+  if(chapter()>=7){
+   option('workshop','Workshop','Visit your workbench and furnace',workshopTrip);
+   option('home','House rooms','Kitchen, living room, loft and more',familyHome.menu);
+   option('build','Gather & craft','Materials, recipes and tools',()=>craftBook())
+  }
+  note('Tap a tree or a rock to gather. Tap Strike when the bar lines up for a stronger hit.');
+  if(chapter()===3||chapter()===6)materials(chapter()===3?timber:workshopCost);
+  else for(const k of ['wood','rock'])option(resources[k][2],'Find '+label(k),owned(k)+' in your bag',material(k));
+  if(chapter()===3)option('barn','Barn site','Visit the timber frame',()=>go(doors.barn));
+  if(chapter()===6)option('workshop','Workshop site','Visit the building lot',workshopTrip)
+ }
+ function project(isBarn,msg=''){
+  const cost=isBarn?timber:workshopCost,site=isBarn?doors.barn:buildLot;
+  const title=isBarn?'Raise Sunny Barn':'Build workshop';
+  const here=!room&&nearby(site);
+  page(title,isBarn?'barn':'workshop');
+  if(msg)note(msg);
+  if(canMake(cost)&&here){
+   estate.pay('build',title,0,'Use '+cost.wood+' wood and '+cost.rock+' stone',()=>{
+    if(!paySupplies(cost))return;
+    if(isBarn)stamp().barn=true;else craft.built=true;
+    return isBarn?'You built a home for Poppy! Meet her inside.':'The furnace and workbench are ready. Look for ore at Starfall Mine.'
+   },text=>{
+    if(!canSave)return project(isBarn,text);
+    celebrate(site,1.8,'star');celebrateChapter(text)
+   })
+  }else if(canMake(cost))option('boot','Walk to the site','Take your supplies along',()=>go(site));
+  else note('Find supplies around the farm. Bring them back to this spot to build.');
+  materials(cost)
+ }
+ const raise=()=>project(true),workshop=()=>chapter()===6?project(false):workshopTrip();
+ function henTrip(){
+  if(room?.id!=='barn')return go(doors.barn);
+  const henSpot=places.find(s=>s.kind==='hen');
+  if(!henSpot||nearby(henSpot))return hen();
+  closePanel();travel(henSpot,true)
+ }
+ function hen(msg=''){
+  if(chapter()!==4)return carePanel();
+  if(room?.id!=='barn')return henTrip();
+  const fed=farm.feed===farm.day,water=ranch.watered();
+  page('Poppy’s breakfast','hen');
+  if(msg)el(content,'div','rootsWin',msg);
+  note(!fed?'Cluck! Poppy pecks at her empty bowl.':!water?'Poppy fluffs her feathers. She needs a drink.':'Poppy is full and happy. Look in her nest!');
+  if(!fed||!water){
+   const pour=fed;
+   option(pour?'drop':'corn',pour?'Fill the trough':'Feed Poppy',pour?'Fresh water from the barn pump':'A free scoop from the barn',()=>{
+    ranch.fillSupply(pour);
+    sound.play('hen');celebrate(places.find(s=>s.kind==='hen').anchor,1.32,'heart');
+    hen(!canSave?'Saving paused. Check device storage.':pour?'✓ Fresh water!':'✓ Breakfast served!')
+   })
+  }else option('egg','Gather eggs','Play the nest game',()=>startChore('hen'))
+  if(fed&&!water)option('drop','Try the hand pump','Close this page and tap the blue pump three times',closePanel)
+ }
+ function friends(){
+  page('New friends','hen');
+  el(content,'div','rootsWin','✓ You helped Poppy!');
+  note('Buttercup the cow and Cloud the sheep have moved in. They share Poppy’s feeders and water. Willow Bend is open for fishing, too!');
+  option('cow','Meet the animals','Visit their stalls in Sunny Barn',()=>barn());
+  option('sprout','Next · Cottage field','Grow a second kind of crop to expand',()=>path())
+ }
+ function barn(){
+  page('Sunny Barn','barn');
+  const inside=room?.id==='barn',fed=farm.feed===farm.day,wet=ranch.watered();
+  note((fed?'✓ Fed':'Needs food')+' · '+(wet?'✓ Watered':'Needs water')+' · '+ranch.choreText()+' done');
+  if(!inside)option('barn','Walk to Sunny Barn','Check on your animals',()=>go(doors.barn));
+  else if(!fed||!wet)option(fed?'drop':'corn',fed?'Fill the troughs':'Fill the feeders',fed?'Free fresh water':'Free hay for all three',()=>{
+   ranch.fillSupply(fed);barn()
+  });
+  for(const id of ['hen','cow','sheep']){
+   const p=farm.pals[id],job=id==='hen'?'Gather eggs':id==='cow'?'Milk':'Shear';
+   option(id,p.name,p.collected===farm.day?'✓ Done today':!fed?'Breakfast first':job,()=>{
+    if(!inside)return go({...doors.barn,homeTask:{animal:id}});
+    closePanel();travel(places.find(s=>s.kind===id),true)
+   })
+  }
+  if(inside&&chapter()>=6)option('corn','Feed mixer','Try a breakfast recipe',()=>homelands.mixer());
+  if(chapter()>=7)option('heart','Herd care','Health and nursery',()=>ranch.book())
+ }
+ function expand(msg=''){
+  const j=farm.beds.length/6,f=fields[j];
+  if(chapter()<5||!f)return garden();
+  if(chapter()===5&&varieties()<2)return path('First, pick two different kinds of crops. Your earlier harvest counts!');
+  page(f.name,'sprout',()=>garden());
+  if(msg)note(msg);
+  note('Add 6 beds beside your garden. You have '+farm.coins+' coins.');
+  estate.pay('coin','Add 6 plots',f.price,'Grow up to '+(farm.beds.length+6)+' crops',()=>{
+   farm.beds.push(...Array(6).fill(null))
+  },text=>{
+   if(!canSave)return expand(text);
+   if(plots.length<farm.beds.length){addPlots();gardenShade();syncSite();dirty=true}
+   if(j===1)celebrateChapter('Your garden now has 12 beds. The workshop site is ready!');
+   else garden()
+  });
+  if(farm.coins<f.price)button()
+ }
+ function orchard(msg=''){
+  if(farm.land)return orchardPanel(msg);
+  page('West Orchard','apple');
+  if(msg)note(msg);
+  note('You have '+farm.coins+' coins. Fruit trees take four nights to grow and give fruit every two days.');
+  estate.pay('coin','Buy land',85,'Three spaces and an apple sapling',()=>{
+   farm.land=true;farm.orchard[0]={age:0,id:0,rest:0}
+  },text=>{
+   if(!canSave)return orchard(text);
+   refreshOrchard();gardenShade();dirty=true;
+   path('Your apple tree is planted! Come back in four mornings to pick your first fruit.')
+  });
+  if(farm.coins<85)button()
+ }
+ function finish(){
+  page('A farm of your own','star',null);
+  el(content,'div','rootsWin','✓ All nine chapters complete!');
+  note('From three carrot beds to your own tractor! The Rowan is waiting at Broad Acres. The full farm menu is yours to explore.');
+  option('tractor','Visit Broad Acres','Walk to your tractor',()=>greenroads.toGate());
+  option('bag','Open farm menu','Meet neighbours, host visitors and more',simpleUI.menu);
+  option('plow','Shop for attachments','A plow costs 25 coins',()=>machinery.showroom());
+  option('star','Farm scrapbook','See your nine stickers',scrapbook)
+ }
+ return {record,reveal,rollback,invalidate,allowed,build,scenery,goal,next,later,welcome,menu,path,scrapbook,day,morning,map,market,help,bag,garden,bed,seed,fence,raise,workshop,gather,henTrip,hen,barn,friends,orchard,finish}
+})();

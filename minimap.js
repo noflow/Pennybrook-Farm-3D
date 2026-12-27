@@ -10,10 +10,10 @@ function createMiniMap(drawing,bounds){
  let outside=false,lastX,lastZ,lastYaw,lastHeading,lastRoute;
  const beam=ctx.createRadialGradient(0,0,4,0,0,59);
  beam.addColorStop(0,'#1178cc6b');beam.addColorStop(1,'#1178cc00');
- let layout,season,count,built,trees,orchard,loading,ready=false,last=-1;
+ let layout,season,count,built,trees,orchard,stage,loading,ready=false,last=-1;
  const orchardStage=()=>farm.orchard.reduce((n,a)=>n*8+(!a?0:a.cut&&!a.age?1:2+a.age),0);
  function prepare(){
-  layout=farm.yard;season=seasonIndex();count=plots.length;built=craft.built;
+  layout=farm.yard;season=seasonIndex();count=plots.length;built=craft.built;stage=chapter();
   trees=treeRevision;orchard=orchardStage();
   const img=loading=new Image();
   img.onload=()=>{
@@ -46,7 +46,7 @@ function createMiniMap(drawing,bounds){
   const span=(radius+.5)*scale,edge=(radius+.5)*unit;
   ctx.drawImage(sheet,(pos.x-x0)*scale-span,(pos.z-z0)*scale-span,2*span,2*span,-edge,-edge,2*edge,2*edge);
   // Trail landmarks share the same anchors as the full map.
-  for(const p of landmarks){
+  if(stage===9)for(const p of landmarks){
    if(dist(p,pos)>radius)continue;
    ctx.save();ctx.translate((p.x-pos.x)*unit,(p.z-pos.z)*unit);ctx.rotate(-yaw);
    ctx.beginPath();
@@ -66,7 +66,7 @@ function createMiniMap(drawing,bounds){
    ctx.strokeStyle='#fffbe1';ctx.lineWidth=6;ctx.stroke();
    ctx.strokeStyle='#1267b3';ctx.lineWidth=3.6;ctx.setLineDash([4.2,4]);ctx.stroke();ctx.setLineDash([])
   }
-  for(const {s} of activePeople){
+  if(stage===9)for(const {s} of activePeople){
    const p=s.away?doors[neighbourRoom(s.index)]:s;
    if(!p||dist(pos,p)>radius)continue;
    const x=(p.x-pos.x)*unit,y=(p.z-pos.z)*unit;
@@ -96,7 +96,7 @@ function createMiniMap(drawing,bounds){
    return
   }
   if(t-last<.033)return;
-  if(layout!==farm.yard||season!==seasonIndex()||count!==plots.length||built!==craft.built||trees!==treeRevision||orchard!==orchardStage())prepare();
+  if(layout!==farm.yard||season!==seasonIndex()||count!==plots.length||built!==craft.built||stage!==chapter()||trees!==treeRevision||orchard!==orchardStage())prepare();
   if(!ready)return;
   const moved=pos.x!==lastX||pos.z!==lastZ||yaw!==lastYaw||heading!==lastHeading||destination!==lastRoute;
   if(!moved&&t-last<.20)return;

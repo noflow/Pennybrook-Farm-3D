@@ -166,6 +166,7 @@ const county=(()=>{
  }
  function villageTap(x,y){
   for(const g of [cafeteria,fence]){
+   if(chapter()<9&&g===cafeteria)continue;
    if(!g?.visible||dist(g.position,pos)>15)continue;
    const p=project(g.position.x,g===fence?.54:1,g.position.z);
    if(p.visible&&Math.hypot(x-p.x,y-p.y)<31){if(g===fence)h.fixed?careerOpen():horizon.repair();else town();return true}

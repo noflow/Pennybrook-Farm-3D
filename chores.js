@@ -36,7 +36,7 @@ function woollyFriend(parent,inside,meadow=false){
  if(meadow)return {root,face,legs};
  const shade=contact(parent,x,z,1.86,1.72);
  const s=spot('sheep',x,inside?-.45:1.56,1.54,1.68);s.anchor=root.position;s.livestock=true;
- return {s,tick(t,sleepy){
+ return {s,root,shade,tick(t,sleepy){
   root.scale.y=root.scale.x*(sleepy?.72+.023*Math.sin(t*2.1):1);
   root.rotation.y=-.3+(sleepy?.024:.22)*Math.cos(t*.584);root.position.x=x+(sleepy?0:inside?.09:.377)*Math.sin(.3*t);
   shade.position.x=root.position.x;face.rotation.x=sleepy?.51:.14+.87*Math.max(0,Math.sin(.976*t));

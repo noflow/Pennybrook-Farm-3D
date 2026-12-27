@@ -10,7 +10,7 @@ const guidebook=(()=>{
   if(room)leaveRoom();travel({...doors.produce,homeTask:{lesson:true}},true)
  };
  const steps=[['plant','Plant a seed','sprout'],['water','Water a crop','can'],['pick','Pick a ripe crop','basket'],['sell','Sell at the market','coin'],['tractor','Buy your tractor','tractor']];
- const enabled=()=>p.guide??(play.mode()===0);
+ const enabled=()=>chapter()===9&&(p.guide??(play.mode()===0&&farm.beginning?.step!==9));
  function progress(){
   if(farm.machinery.tractor)done.tractor=true;
   if(farm.beds.some(Boolean))done.plant=true;
@@ -42,6 +42,7 @@ const guidebook=(()=>{
  }
  function start(){p.guide=true;saveFarm();lesson()}
  function lesson(){
+  if(chapter()<9)return growing.path();
   const [id,title,msg,go]=next();
   dialog('Grandma’s lessons','talk','dayBook');
   note(msg);
@@ -70,13 +71,16 @@ const guidebook=(()=>{
   option('menu','System','Difficulty, controls and backups',play.open)
  }
  function morning(news,expired){
+  if(chapter()<9)return growing.morning(news,p.plan!==false);
   if(p.plan!==false)planner([news,expired?expired+' expired orders · packed goods returned':''].filter(Boolean).join(' · '))
  }
  function planner(msg=''){
+  if(chapter()<9)return growing.day(msg);
   dialog('My day','orders','dayBook');
   if(simpleUI.on)simpleUI.returnTo(simpleUI.menu);
   note(dateOf(farm.day)+' · '+estate.climate(farm.day)+' · '+farm.coins+' coins');
   if(msg)note(msg);
+  if(farm.beginning?.step===9)option('star','Farm scrapbook','Nine stickers from your first farm',growing.scrapbook);
   if(enabled()&&!p.graduated)option('talk','Grandma · '+next()[1],'See my next lesson',lesson).classList.add('lessonPick');
   fieldDesk.today();waters.checklist();angling.pinned(()=>planner());let chores=0;
   for(const [name,ic,test] of [['Tend','heart',(b,i)=>b&&(b.stress||soilCare.weeds(i))],['Harvest','basket',ready],['Water','can',dry]]){

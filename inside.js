@@ -260,7 +260,7 @@ function selectRoom(id,section='home'){
  scene.fog.density=room?.006:.022;
  if(id!=='barn')delete farm.fromAcres;
  farm.room=id||null;selectSurface(id?key:null,blockers);syncPeople();
- $('#furnish').hidden=id!=='home'||section!=='home';
+ $('#furnish').hidden=chapter()<7||id!=='home'||section!=='home';
  active=null;dirty=true;resize()
 }
 function enterRoom(id,level=0){

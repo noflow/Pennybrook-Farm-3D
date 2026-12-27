@@ -157,6 +157,7 @@ function friendshipPanel(id,title){
  }
 }
 function updateQuestBadge(){
+ if(chapter()<9){$('#bag').classList.remove('hasQuest');return}
  const ready=villagers.some((v,id)=>storyReady(id)||stitchClub.ready(id)),bag=$('#bag');
  const orders=deliveries.badge();
  bag.classList.toggle('hasQuest',ready||orders);

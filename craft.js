@@ -113,6 +113,7 @@ function showResource(k,back){
  if(back)option('build','Projects','See your recipes',()=>craftBook('plans'))
 }
 function craftBook(page='bag'){
+ if(chapter()<7)return chapter()<3?growing.path():growing.gather();
  dialog('Gather & craft','axe','kit');
  tabRow({bag:'Materials',plans:'Projects',furniture:'Furniture',tools:'Tools'},page,craftBook);
  if(page==='bag'){
@@ -148,6 +149,7 @@ function paySupplies(cost){
  return true
 }
 function sitePlan(){
+ if(chapter()<7)return chapter()<6?growing.path():growing.workshop();
  if(craft.built)return craftBook('plans');
  dialog('Build a workshop','workshop','kit');
  note('The old building lot is just south of your fields. Collect wood and stone in Cedar Woods to put up your first workshop.');

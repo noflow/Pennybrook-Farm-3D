@@ -189,6 +189,7 @@ const herdArt=(()=>{
    return [bake(ask,false),bake(done,false)]
   });
   return pens=>badges.forEach(([ask,done],i)=>{
+   if(chapter()===4){ask.visible=done.visible=false;return}
    done.visible=pens[bays[i]].every(farmlife.settled);ask.visible=!done.visible
   })
  }
@@ -206,7 +207,8 @@ const herdArt=(()=>{
    const cx=(i-1)*5.2,p=project(cx,.7,-1.1),q=project(cx+.94,.75,-1.09);
    const dx=Math.max(p.x-x,0,x-q.x),dy=y-p.y;
    if((p.visible||q.visible)&&dx<Math.max(24,(q.x-p.x)*.69)&&dy>=-Math.max(13,(q.x-p.x)*.47)&&dy<Math.max(35,(q.x-p.x)*.54)&&Math.hypot(dx,dy)<distance){
-    farmlife.rounds(pen);return true
+    if(chapter()<6)travel(places.find(s=>s.kind===pen),true);else farmlife.rounds(pen);
+    return true
    }
   }
   if(!best)return false;

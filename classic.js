@@ -659,7 +659,7 @@ const barnGame=(()=>{
  const titles={hen:'Egg hunt',cow:'Milking time',sheep:'Shearing time'};
  const brown='#542a1a',blue='#064a61',ivory='#fff7d9',gold='#ffe298';
  const {sin,cos,PI}=Math;
- let t,practice,reward,calm,peek,charge,owner,trail,trailChanged,fx,tipText;
+ let t,practice,reward,calm,peek,charge,owner,trail,trailChanged,fx,tipText,firstEggs;
  let W,H,l,r,u,b,c,wide,hit,back,primary,spots=[],buttons=[],pen,sill,deck;
  const penLine=(color,n)=>'stroke="'+color+'" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+n+'"';
  const line=(d,color,n)=>path(d,'none',penLine(color,n));
@@ -890,6 +890,7 @@ const barnGame=(()=>{
  }
  function open(id,trial,key){
   if(dialog.open||!Object.hasOwn(animals,id))return;
+  firstEggs=chapter()===4&&id==='hen'&&!trial;
   practice=trial;
   t=practice?newTask(id):startTask(id,key);if(!t)return;t.key=key;
   calm=S.calm||!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -916,7 +917,9 @@ const barnGame=(()=>{
  function stop(){
   if(!dialog.open)return;
   owner=null;trail=[];dialog.close();targets.innerHTML='';stage.innerHTML='';sprites.innerHTML='';
-  lastFrame=0;save();ranch.animal(t.key)
+  lastFrame=0;save();
+  if(firstEggs)return chapter()===5?growing.friends():growing.hen();
+  ranch.animal(t.key)
  }
  function tap(n,first){
   if(!dialog.open||peek>0||reward)return;

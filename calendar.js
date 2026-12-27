@@ -9,6 +9,7 @@ Object.assign(art,{
  cabbage:'<circle fill="#a3ca5e" cx="16" cy="15" r="12"/><path fill="#54b079" d="M16 28Q2 28 2 11q8 0 14 10Q21 11 30 11q0 17-14 17Z"/>'
 });
 function almanac(){
+ if(chapter()<9)return growing.day();
  dialog(dateOf(farm.day)+'  ·  Year '+(1+Math.floor((farm.day-1)/28)),weatherIcon(farm.day));
  note('Day '+farm.day+'  ·  '+formatTime()+'  ·  '+estate.climate(farm.day));
  guidebook.links();

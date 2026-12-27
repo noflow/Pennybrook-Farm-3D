@@ -119,6 +119,7 @@ function remember(before){
  studio.history.push(before);if(studio.history.length>48)studio.history.shift();$('#undoYard').disabled=false
 }
 function openStudio(){
+ if(chapter()<9)return growing.later();
  if(studio||doorMotion||requiredSleep||classic.active)return;
  closePanel();stopMoving();
  // Use an independent draft and orthographic camera. Indoors and the save stay intact.

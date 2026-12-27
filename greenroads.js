@@ -99,6 +99,7 @@ const greenroads=(()=>{
   return {x:x/m,z:z/m}
  }
  function enter(trip){
+  if(chapter()<9)return growing.later('acres');
   crossing={yaw:yaw+pi,angle:heading+pi,offset:X-pos.x,drive:driving,range:viewLength||zoom,tilt:viewTilt||pitch,fov:camera.fov};
   fade(scene,camera);parkHome(true);dismount();
   if(['haul','load','meadow'].includes(trip)){machinery.enter(trip);return}
@@ -111,10 +112,12 @@ const greenroads=(()=>{
  }
  function cross(old){
   if((route.length&&!destination?.gate)||Math.abs(pos.x-X)>1.6||old.z<=Z||pos.z>Z||lift>.1)return false;
+  if(chapter()<9){pos.z=Z+.25;stopMoving();growing.later('acres');return true}
   enter(destination?.trip);return true
  }
  function along(trip){travel({x:X,z:Z-.65,gate:true,trip},true)}
  function toGate(dest){
+  if(chapter()<9)return growing.later('acres');
   if(machinery.active)return returnLane();
   closePanel();if(voyage)endVoyage();if(room)leaveRoom();
   const trip=typeof dest==='string'?dest:null;
@@ -260,6 +263,7 @@ const greenroads=(()=>{
   option('atlas','Field map','Crops, jobs and farm office',fieldDesk.open)
  }
  function routes(){
+  if(chapter()<9)return growing.later('acres');
   dialog('Farm roads','atlas','roadBook');
   simpleUI.returnTo(()=>machinery.active?$('#driveMenu').click():simpleUI.menu());
   const a=machinery.zone;

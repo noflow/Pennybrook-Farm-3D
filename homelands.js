@@ -287,7 +287,7 @@ const homelands=(()=>{
  const pump={x:2.6,z:.1,day:0,strokes:0,start:-1};
  function pumpWater(){
   stopMoving();
-  if(ranch.watered())return farmlife.rounds();
+  if(ranch.watered())return chapter()<7?carePanel():farmlife.rounds();
   if(pump.day!==farm.day){pump.day=farm.day;pump.strokes=0}
   pump.start=clock;pump.strokes++;
   if(pump.strokes<3){
@@ -296,7 +296,7 @@ const homelands=(()=>{
   }
   pump.strokes=0;
   const result=ranch.fillSupply(true);
-  celebrate(pump,1.55,'drop');tell(canSave?result:'Water ready · Could not save','drop')
+  celebrate(pump,1.55,'drop');tell(canSave?chapter()===4?'Poppy has fresh water!':result:'Water ready · Could not save','drop')
  }
  function buildPump(g,root){
   const x=pump.x,iron=0x204a66,blue=0x1977af,brass=0xffc45e;
@@ -347,7 +347,9 @@ const homelands=(()=>{
   const top=project(pump.x,1.65,-.64),base=project(pump.x,.24,pump.z);
   const w=Math.abs(base.y-top.y);
   if((top.visible||base.visible)&&Math.abs(x-base.x)<Math.max(24,w*.52)&&Math.abs(y-(base.y+top.y)/2)<Math.max(24,w*.68))return pumpWater(),true;
+  if(chapter()<6)return false;
   for(const side of [-1,1]){
+   if(side>0&&chapter()<7)continue;
    const p=project(side*4.17,.93,2.85),q=project(side*4.17,0,2.85);
    if(p.visible&&Math.hypot(p.x-x,p.y-y)<Math.max(26,Math.abs(p.y-q.y)*1.14)){side>0?parlour():mixer();return true}
   }

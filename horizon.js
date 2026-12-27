@@ -18,9 +18,10 @@ const horizon=(()=>{
  }
  const settingsLink=()=>option('build','Display & saves','Easy taps, graphics and farm slots',()=>settings());
  const link=()=>option('compass','County guide',ranks[rank()-1]+' · '+h.xp+' XP · '+outlook(farm.day),()=>guide()).classList.add('hzLink');
- const back=()=>option('exit','County guide','',()=>guide());
+ const back=()=>option('exit',chapter()<9?'Farm menu':'County guide','',()=>guide());
  const iconBox=(id,name,sub,fn)=>[id,name,sub,fn];
  function guide(msg=''){
+  if(chapter()<9)return growing.menu(msg);
   record();head('County guide','compass',ranks[rank()-1]+' · '+h.xp+' XP · '+outlook(farm.day),msg);
   const entries=[
    iconBox('atlas','County roads','Drive, walk & use GPS',()=>county.map()),
@@ -47,6 +48,7 @@ const horizon=(()=>{
   ['Golden farmer',rank(),6,500],['Millionaire',Number(!!farmworks.d.million),1,2500]
  ];
  function career(msg=''){
+  if(chapter()<9)return growing.path(msg);
   record();const r=rank();
   head('Farm career','star','Level '+r+' · '+ranks[r-1]+' · '+h.xp+' XP',msg);
   option('star','Farm legacy','Valuation, regional titles and trophies',()=>steward.legacy());
@@ -65,6 +67,7 @@ const horizon=(()=>{
   ranks.forEach((n,i)=>note((r>i?'★ ':'')+n+' · '+thresholds[i]+' XP · '+unlocks[i]));back()
  }
  function repair(){
+  if(chapter()<9)return chapter()===1?growing.fence():growing.path();
   head('A letter from Grandma','home','Welcome to Pennybrook');
   note('The little farm is yours now. I left seeds in your bag, and Biscuit is waiting by the path. The fence blew down last winter. Could you help me put it right?');
   const n=h.rails||0;
@@ -77,6 +80,7 @@ const horizon=(()=>{
   settingsLink()
  }
  function welcome(){
+  if(chapter()<9)return growing.welcome();
   if(farm.journeyMode==='career'&&!h.intro&&farm.day===1&&!room&&!panel.open){
    h.intro=true;saveFarm();repair()
   }
@@ -97,7 +101,7 @@ const horizon=(()=>{
   },i===h.quality]));
   note('Battery lowers resolution and turns off dynamic shadows. Detail sharpens textures and reflections.');
   option('hat','Change outfit','Hats, overalls and hair',()=>{if(machinery.active)machinery.leave();dressPanel()});
-  option('build','Farm slots','Start another farm without losing this one',()=>slots());
+  option('build','Farm slots','Start small in an empty slot and keep this farm',()=>slots());
   if(sandbox())option('coin','Refill sandbox supplies','Add 50,000 coins and 200 of each seed',()=>{
    farm.coins+=50000;farm.stock=farm.stock.map(n=>n+200);saveFarm();settings('Restocked')
   });
@@ -113,10 +117,12 @@ const horizon=(()=>{
    }catch{note('Slot '+(i+1)+' unavailable');continue}
    const current=i===activeSlot;
    if(current)data=farm;
-   option('home','Farm '+(i+1)+(current?' · Playing':''),data?(data.journeyMode||'classic')+' · Day '+data.day+' · '+data.coins+' coins':'Empty · Choose career or sandbox',()=>{
+   const step=data?.beginning?.step;
+   const name=data?.beginning?.v===1&&Number.isInteger(step)&&step>=0&&step<9?'Chapter '+(step+1):data?.journeyMode||'classic';
+   option('home','Farm '+(i+1)+(current?' · Playing':''),data?name+' · Day '+data.day+' · '+data.coins+' coins':'Empty · Choose career or sandbox',()=>{
     if(data)return switchTo(i);
     head('Farm '+(i+1),'sprout','New farm');
-    option('sprout','Start career','Six garden plots and Grandma’s old farm',()=>switchTo(i,'career'));
+    option('sprout','Start small','Grow a new career from three carrot beds',()=>switchTo(i,'career'));
     option('tractor','Start sandbox','50,000 coins, machinery and unrestricted unlocks',()=>switchTo(i,'sandbox'));
     option('exit','Back to slots','',()=>slots())
    },current)
@@ -130,7 +136,7 @@ const horizon=(()=>{
    const key=slotName(i),existing=localStorage.getItem(key);
    if(mode){
     if(existing!==null)return slots('That slot has been used. Choose another.');
-    const s=freshStart();s.journeyMode=mode;
+    const s=mode==='career'?smallFarm():freshStart();s.journeyMode=mode;
     if(mode==='sandbox'){
      s.coins=50000;s.stock=seeds.map(()=>200);s.level=2;s.beds=Array(24).fill(null);
      s.machinery={tractor:true,tractorTier:3,header:true,headerTier:3,plow:true,drill:true,spreader:true,mower:true,baler:true,trailer:true,wagon:3,seed:0,field:0,tool:'plow',plowed:{},long:Array(24).fill(null),extensions:{plow:3,drill:3,header:3},widths:{plow:3,drill:3,header:3}}

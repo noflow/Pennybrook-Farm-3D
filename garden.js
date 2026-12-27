@@ -32,6 +32,11 @@ function freshStart(){
   stock:[5,2,1],friends:{},boots:false,room:null,
   beds:Array(6).fill(null),look:{skin:0,shirt:0,hair:0,style:0},layout:3,x:farmX,z:5.65,angle:pi,yaw:0}
 }
+// Only a brand-new career opts in. Older saves are merged with freshStart()
+// when read, so a missing chapter must never put an existing farm back at day one.
+function smallFarm(){
+ return {...freshStart(),stock:[3,0,0],beginning:{v:1,step:0,seen:0,dates:{}}}
+}
 // Keep the exact bytes we opened. A different slot value can be a newer
 // session in another tab, a restored backup or a cleared browser profile.
 let canSave=true,openedSave,saveIssue='';
@@ -51,7 +56,7 @@ function readableFarm(data){
 }
 function readFarm(){
  try{if(slotAccessible)openedSave=localStorage.getItem(saveKey)}catch{}
- if(openedSave===null)return freshStart();
+ if(openedSave===null)return smallFarm();
  canSave=false;
  if(openedSave===undefined){saveIssue='storage';return freshStart()}
  saveIssue='invalid';
@@ -72,6 +77,11 @@ function readFarm(){
  return freshStart()
 }
 const farm=readFarm(),plots=[];
+function chapter(){
+ const b=farm.beginning;
+ return farm.journeyMode==='career'&&b?.v===1&&Number.isInteger(b.step)&&b.step>=0&&b.step<9?b.step:9
+}
+function openBeds(){return chapter()<2?3:farm.beds.length}
 for(let i=3;i<seeds.length;i++){farm.stock[i]??=0;farm.goods[i]??=0}
 if(rains(farm.day))for(const b of farm.beds)if(b&&b.age<seeds[b.id].days)b.wet=true;
 farm.look.cap??=0;farm.look.denim??=0;
@@ -201,6 +211,7 @@ function crop(o,id,age){
 }
 function drawBed(i){
  const b=farm.beds[i],s=plots[i],p=s.art;
+ p.visible=i<openBeds();
  p.children[0]?.geometry.dispose();p.clear();
  const wet=b?.wet,tilled=!b&&machinery.tilled(i);
  const ripe=ready(b),thirst=dry(b);
@@ -249,6 +260,7 @@ function makeGarden(){
  buildFields()
 }
 function goal(){
+ if(chapter()<9)return growing.goal();
  if(room?.id==='aquarium')return aquarium.heading();
  const neighbour=cottageAt(room?.id)||localFarm();
  if(neighbour&&!work&&(room||dist(pos,neighbour)<11)){
@@ -315,12 +327,14 @@ function morning(){
  closePanel();if(room)selectRoom(null);warp(homeSite.x+.07,homeSite.z+3.9,0,pi);syncPeople();
  const bars=finishSmelt(true);saveFarm();
  guidebook.morning(news,expired);
+ if(chapter()<5)return tell(dateOf(farm.day)+' · '+estate.climate(farm.day)+(farm.beds.some(ready)?' · Harvest time!':''),weatherIcon(farm.day));
  if(expired)return tell((news?news+' · ':'')+expired+(expired===1?' order expired':' orders expired')+' · Packed goods returned','parcel');
  if(news)return tell(news+wages,'heart');
  tell(dateOf(farm.day)+'  ·  '+estate.climate(farm.day)+wages+trading.morning()+(bars?'  ·  +'+bars:'')+(farm.houseTier>1?'  ·  +'+(farm.houseTier===3?3:1)+(farm.houseTier===3?' seeds':' seed'):'')+(soilCare.binReady()?'  ·  Compost ready!':'')+(husbandry.millReady()?'  ·  Farm goods ready!':farm.beds.some(ready)?'  ·  Harvest time!':''),weatherIcon(farm.day))
 }
 function plant(i,id){
  const seed=seeds[id];
+ if(i>=openBeds())return growing.later('plot');
  if(farm.beds[i]||!(farm.stock[id]>0))return;
  machinery.sow(i,id);guidebook.event('plant');
  closePanel();perform(plots[i],'plant');drawBed(i);
@@ -328,8 +342,9 @@ function plant(i,id){
 }
 function workBed(s){
  const i=s.index,b=farm.beds[i];
+ if(i>=openBeds())return growing.later();
  if(!b){seedPanel(i);return}
- if(b.stress)return estate.crops(machinery.ownedFields().find(f=>f.ids.includes(i)));
+ if(b.stress)return chapter()<9?growing.bed(i):estate.crops(machinery.ownedFields().find(f=>f.ids.includes(i)));
  if(soilCare.weeds(i))return soilCare.pull(i);
  const seed=seeds[b.id];
  if(ready(b)){
@@ -341,10 +356,15 @@ function workBed(s){
   if(!farm.water){riverPanel();return}
   perform(s,'water');farm.water--;b.wet=true;guidebook.event('water');
   tell('Watered for today','drop')
- }else return soilCare.inspect(i);
+ }else return chapter()<5?growing.bed(i):soilCare.inspect(i);
  drawBed(i);saveFarm()
 }
 function chore(s){
+ if(!growing.allowed(s))return growing.later(s.kind);
+ if(chapter()===4&&room?.id==='barn'&&(s.kind==='feed'||s.livestock))return growing.hen();
+ if(chapter()<9&&s.kind==='fields')return growing.garden();
+ if(chapter()<9&&s.kind==='site')return growing.workshop();
+ if(chapter()<9&&s.kind==='orchard')return growing.orchard();
  if(s.fixture)return familyHome.action(s.kind);
  if(s.kind==='donate'||s.kind==='exhibit')return aquarium.interact(s);
  if(s.kind==='stable')return stablePanel();
@@ -376,6 +396,7 @@ function chore(s){
  if(s.kind==='chest')return pantryPanel();
  if(s.kind==='dining')return mealsPanel();
  if(s.kind==='wardrobe')return dressPanel();
+ if(s.kind==='keeper'&&chapter()<9)return openShop(s.index);
  if(s.kind==='keeper'&&s.ticket)return deliveries.arrival(s.ticket);
  if(s.kind==='friend'||s.kind==='keeper')return s.away&&s.kind==='keeper'?openShop(s.index):talk(s.index,s.visitId!=null);
  if(s.kind==='hive')return hivePanel(s);

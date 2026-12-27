@@ -1,0 +1,51 @@
+/* An illustrated farm path lives inside the existing touch menu. */
+.smallFarm #hud #design{display:none}
+.smallFarm .atlasTabs button{min-height:44px;color:#fffbe5;background:#16665c}
+.smallFarm .atlasRow,.smallFarm .atlasZoom button{min-height:44px}
+#panel.rootsPage #content{gap:10px}
+#panel .rootsStickers button,#panel .rootsBed{white-space:normal;line-height:1.18;text-align:center}
+#panel.rootsPage .choice{min-height:54px;overflow-wrap:anywhere}
+#panel.rootsPage .rootsAction{background:#daf5dc;border-color:#33866c;color:#164a39;box-shadow:0 3px #24674f}
+#panel.rootsPage .rootsAction small{color:#275643}
+#panel.rootsPage .rootsAction:active{background:#fff0ab;transform:translateY(2px)}
+.rootsCard{overflow:hidden;background:#fffaf0;border:2px solid #dbb273;border-radius:18px;flex:none;box-shadow:0 2px #9a613622}
+.rootsSky{height:76px;background:linear-gradient(#89d6e5,#fff2c0);position:relative}
+.rootsSky>svg{position:absolute;inset:0;width:100%;height:100%}
+.rootsSky i{position:absolute;bottom:17%;left:7%;height:62%;aspect-ratio:1}
+.rootsSky i:nth-child(3){left:24%;bottom:24%;height:46%}
+.rootsSky i:last-child{left:auto;right:6%;height:86%;bottom:-17%;padding:7px;border:3px solid #fff4d2;border-radius:50%;box-shadow:0 3px 0 #72421744;background:#ffd16d;transform:rotate(8deg)}
+#panel .rootsSky .ico{width:100%;height:100%;display:block}
+.rootsBody{display:grid;padding:12px 15px;gap:4px;color:#593e2b;font-size:15px;line-height:1.34}
+.rootsBody small{margin:0;letter-spacing:1px;text-transform:uppercase;font-weight:900;font-size:12px;color:#965025}
+.rootsBody strong{font-size:21px;color:#194d40}
+.rootsBody b{color:#28654d;font-size:14px;margin-top:3px}
+.rootsField{font-weight:800;color:#72472b;margin-top:5px}
+.rootsStickers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:3px 0}
+#panel .rootsStickers button{min-width:0;display:flex;flex-direction:column;gap:5px;height:auto;min-height:102px;border-radius:17px;color:#633915;background:#ffedbe;border:dashed 2px #b87637;box-shadow:none;padding:8px 2px;font-size:13px;justify-content:center;align-items:center}
+#panel .rootsStickers button span{font-weight:800;overflow-wrap:anywhere;max-width:100%}
+#panel .rootsStickers button[aria-pressed=true]{background:#d8f5dc;color:#19493e;border:2px solid #237361;box-shadow:0 3px #237361}
+#panel .rootsStickers .ico{height:46px;width:46px;transform:rotate(-9deg);padding:4px;background:#ffc664;border:3px solid #fff;border-radius:50%;box-shadow:0 3px #9d642f66}
+#panel .rootsStickers button:nth-child(even) .ico{transform:rotate(8deg);background:#92d8da}
+.rootsWin{background:#dff3d1;border:2px solid #a5cb8c;color:#244b39;padding:11px;border-radius:13px;font-weight:750;line-height:1.4}
+.rootsBeds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#panel .rootsBed{padding:6px 2px;min-width:0;min-height:91px;height:auto;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#fff4cd;border:2px solid #be834b;box-shadow:0 3px #93582f;font-size:15px;color:#225544;overflow-wrap:anywhere}
+#panel .rootsBed small{font-size:12px;font-weight:800;margin:0;color:#6e452e;max-width:100%}
+#panel .rootsBed .ico{width:32px;height:32px}
+#panel .rootsBed:active{background:#f7d57b}
+.rootsFence{margin:6px 7%;position:relative;display:grid;gap:8px;padding:9px 0;background:linear-gradient(90deg,transparent 6%,#8a4b28 6% 12%,transparent 12% 88%,#8a4b28 88% 94%,transparent 94%)}
+.rootsFence span{display:block;height:12px;border-radius:3px;border:2px dashed #b88650;background:#ffe8c6}
+.rootsFence .fitted{border:2px solid #8a4b28;background:#e5a357;box-shadow:inset 0 3px #ffd889}
+@media(max-height:540px),(max-width:350px){
+ .rootsSky{height:48px}
+ .rootsBody{padding:8px 11px;font-size:14px}
+ .rootsBody strong{font-size:18px}
+ #panel.rootsPage #content{gap:9px;padding:10px}
+}
+@media(max-height:430px) and (min-width:520px){
+ #panel.rootsPage{width:min(93vw,620px)}
+ .rootsCard{display:grid;grid-template-columns:28% 1fr}
+ .rootsSky{height:100%;min-height:88px}
+ .rootsSky i:last-child{height:51%;bottom:6%}
+ .rootsSky i{height:36%}
+ .rootsSky i:nth-child(3){display:none}
+}

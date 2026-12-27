@@ -73,6 +73,7 @@ const simpleUI=(()=>{
   return ()=>{const button=$(selector);if(button&&!button.disabled){closePanel();button.click()}}
  }
  function menu(){
+  if(chapter()<9)return growing.menu();
   dialog('Farm menu','bag','picturePage');
   const [symbol,label,spot]=goal();
   if(spot)option(symbol,label,'Next task',()=>{closePanel();travel(spot,true)}).classList.add('taskRow');
@@ -96,10 +97,12 @@ const simpleUI=(()=>{
  function settings(){
   dialog('System','menu','picturePage');if(on())returnTo(menu);
   option('menu','Difficulty & controls',play.names[play.mode()]+' · Speed, controls and backups',play.open);
-  option('talk','Grandma’s lessons','Five steps to your first tractor',guidebook.lesson);
+  if(chapter()<9)option('sprout','Farm path','See how your farm grows',()=>growing.path());
+  else option('talk','Grandma’s lessons','Five steps to your first tractor',guidebook.lesson);
   setting(settings);easyTap.setting(settings);
   option(sound.label()==='Off'?'mute':'speaker','Sounds',sound.label(),sound.show);
   option('hat','Display & saves','Graphics and farm slots',()=>horizon.settings());
+  if(chapter()===9)option('sprout','Start small','Choose an empty slot for a new three-bed career',()=>horizon.slots());
   option('compass','How to play','Tips, controls and help',helpPanel);
   option('home','Back to the path','Return to your farm if you get stuck',()=>{
    closePanel();if(room)selectRoom(null);warp(farmX,5.65,pi,0);saveFarm()
@@ -107,7 +110,7 @@ const simpleUI=(()=>{
   linkBack(settings)
  }
  function nearbyLinks(){
-  if(room?.interior)option('sofa','Furnish','Move furniture',use('#furnish'));
+  if(room?.interior&&chapter()>=7)option('sofa','Furnish','Move furniture',use('#furnish'));
   if(room?.id==='mine')option('mineLift','Mine lift','Change floors',use('#mineLift'));
   if(!room&&myHorse())option(farm.horse,riding?'Hop off':'Ride','',use('#ride'))
  }
@@ -201,5 +204,5 @@ const simpleUI=(()=>{
   add('#acBack','home','Return home')
  }
  apply();
- return {get on(){return on()},returnTo,menu,inventory:()=>section('bag'),setting,refresh,showPin,trimPins,nearbyLinks,tractor}
+ return {get on(){return on()},returnTo,menu,settings,grid,inventory:()=>section('bag'),setting,refresh,showPin,trimPins,nearbyLinks,tractor}
 })();

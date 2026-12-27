@@ -43,6 +43,7 @@ const easyTap=(()=>{
  function end(){
   if((enabled||simpleUI.on)&&room){
    for(const s of places){
+    if(!growing.allowed(s))continue;
     if(s.kind==='exit'||s.kind==='mineLift'||s.kind==='host'&&s.away||s.livestock&&s.away)continue;
     if(s.kind==='jobTable'&&farm.friends[s.index]?.helpDay===farm.day)continue;
     if(s.kind==='gather'&&(picked(s)||!s.root.visible||work?.type==='gather'))continue;
@@ -76,10 +77,11 @@ const easyTap=(()=>{
    }
   }
   if(simpleUI.on)simpleUI.nearbyLinks();
-  if(garden)option('sprout','All crop fields','Fields, machinery and soil care',()=>fieldPanel());
+  if(garden&&chapter()===9)option('sprout','All crop fields','Fields, machinery and soil care',()=>fieldPanel());
   option('atlas','Valley map','Find more places',openValleyMap)
  }
  shortcut.onclick=()=>{
+  if(chapter()<9&&garden)return growing.garden(rows);
   if(garden)fieldPanel('',null,rows);
   else{dialog('Nearby','boot');rows()}
  };

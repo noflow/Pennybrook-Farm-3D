@@ -60,10 +60,14 @@ function sleepPanel(forced=false){
  dialog(forced?'Bedtime!':'End the day?','moon','nightBook');
  requiredSleep=forced;$('#close').hidden=forced;
  twilight.journal(forced);
- estate.bedtime();horizon.warning();
- workers.bedtime(forced);
- deliveries.bedtime();
- if(!forced&&deliveries.due())option('orders','Review deliveries','Check orders due tonight',()=>deliveries.boardPage('active'));
+ if(chapter()===9){
+  estate.bedtime();horizon.warning();
+  workers.bedtime(forced);
+  deliveries.bedtime();
+  if(!forced&&deliveries.due())option('orders','Review deliveries','Check orders due tonight',()=>deliveries.boardPage('active'))
+ }else if(play.pressure&&farm.beds.some(b=>b&&!ready(b))&&horizon.hazard(farm.day)){
+  note(horizon.outlook(farm.day)+' tonight. If a crop needs care tomorrow, tap it to help it recover.')
+ }
  const nextDay=option('sun','Sleep until morning','Day '+(farm.day+1)+'  ·  7 AM',morning);
  nextDay.classList.add('nightSleep');guidebook.mark(nextDay,'sleep');
  if(forced)option(sound.label()==='Off'?'mute':'speaker','Valley sounds  ·  '+sound.label(),'Listen or change volume',sound.show)
@@ -71,10 +75,11 @@ function sleepPanel(forced=false){
 function riverPanel(){
  dialog('Watering can','can');note(farm.water+' of '+capacity()+' pours left. Water each plant once a day.');
  option('drop','Walk to the river','Refill at the wooden landing',()=>goTo('water'));
+ if(chapter()<5)return;
  option('fish','Go fishing','Walk to Willow Bend',()=>goTo('fish'));
- option('fish','Ocean fishing','Walk out to the end of Pearl Pier',()=>goTo('pier'));
+ if(chapter()===9)option('fish','Ocean fishing','Walk out to the end of Pearl Pier',()=>goTo('pier'));
  option('basket','Fish journal',fishCount(),fishBook);
- if(farm.level<2)option('coin','Walk to Copper Tools','Shop for watering upgrades',()=>goTo('tools'))
+ if(chapter()>=8&&farm.level<2)option('coin','Walk to Copper Tools','Shop for watering upgrades',()=>goTo('tools'))
 }
 function items(){
  const lines=farm.goods.map((v,i)=>v?v+' × '+seeds[i].name:'');
@@ -83,6 +88,7 @@ function items(){
  return lines.filter(Boolean).join('  ·  ')
 }
 function helpPanel(){
+ if(chapter()<9)return growing.help();
  dialog('Pennybrook Farm 3D','home');
  guidebook.links();
  simpleUI.setting(helpPanel);easyTap.setting(helpPanel);
@@ -130,7 +136,7 @@ function dressPanel(turn=0,message='',tab=0,close=false){
  dialog('My farmer','hat','wardrobe');
  const view={turn,close},mirror=fittingMirror(view);
  if(simpleUI.on)simpleUI.returnTo(simpleUI.menu);
- textiles.link(mirror,()=>dressPanel(view.turn,'',tab,view.close));
+ if(chapter()>=8)textiles.link(mirror,()=>dressPanel(view.turn,'',tab,view.close));
  const status=wardrobeElement(content,'fittingStatus',message);status.setAttribute('role','status');
  const tabs=wardrobeElement(content,'wearTabs'),rows=wardrobeElement(content,'outfitRows');
  const names={
@@ -280,7 +286,7 @@ panel.oncancel=e=>{e.preventDefault();if(!requiredSleep)closePanel()};
 panel.onclick=e=>{if(e.target!==panel||requiredSleep)return;let r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePanel()};
 $('#time').onclick=()=>almanac();
 $('#can').onclick=riverPanel;
-$('#wallet').onclick=()=>bagPanel();
+$('#wallet').onclick=()=>chapter()<9?growing.bag():bagPanel();
 $('#bag').onclick=()=>simpleUI.on?simpleUI.menu():bagPanel();
 $('#menu').onclick=helpPanel;
 $('#avatar').onclick=dressPanel;

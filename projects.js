@@ -143,8 +143,10 @@ function advanceOrchard(){
  refreshOrchard()
 }
 function orchardPanel(msg=''){
+ if(chapter()<7)return growing.path();
+ if(chapter()===7&&!farm.land)return growing.orchard(msg);
  dialog('West Orchard','apple');
- option('apple','South Orchard','Commercial fruit rows and vines',()=>steward.orchard());
+ if(chapter()===9)option('apple','South Orchard','Commercial fruit rows and vines',()=>steward.orchard());
  note(farm.coins+' coins  ·  '+(msg||'Trees take four nights to grow. Pick two fruits every two days after that.'));
  if(!farm.land){
   option('coin','Buy land  ·  85 coins','Three tree spaces and a free apple sapling',()=>{
@@ -178,6 +180,7 @@ function chooseTree(i){
  option('exit','Back to the orchard','',()=>orchardPanel())
 }
 function projectPanel(){
+ if(chapter()<9)return growing.path();
  dialog('Farm projects','home');note(farm.coins+' coins');
  option('build','Design farm','Move your buildings and decorate the yard',openStudio);
  option('sprout','Crop fields',farm.beds.length+' of 24 plots  ·  Expand the garden',fieldPanel);

@@ -92,6 +92,7 @@ const estate=(()=>{
  }
  const link=()=>option('barn','Farm office',status()?status()+' plots need care · Open daily report':'Machinery, fields, livestock and land',office).classList.add('acresLink');
  function office(){
+  if(chapter()<9)return growing.menu();
   head('Farm office','barn',machinery.plotCount()+' plots · '+ranch.space());
   const a=selected(),n=status();
   if(d.snow)note('Snow · '+d.snow+' layers. Fit a snowplow in the Garage for better traction.');

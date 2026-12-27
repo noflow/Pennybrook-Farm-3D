@@ -70,6 +70,8 @@ const inspections=(()=>{
   for(const item of list.slice(0,4))option(item.art,item.title,item.sub||'Tap to choose',()=>{closePanel();item.go()})
  }
  function visit(s,hold,x,y){
+  if(!growing.allowed(s))return growing.later(s.kind);
+  if(chapter()<5&&s.kind==='plot')return travel(s,true);
   if(!hold){focus(x,y);travel(s,true);return}
   const [art,title]=offer(s);
   if(s.livestock)return animal(s.kind,x,y,s);
@@ -81,7 +83,7 @@ const inspections=(()=>{
   }else{
    const label=roomType(s.kind)?.title||({home:'Farmhouse',barn:'Sunny Barn',fields:'Crop fields',mill:'Windmill',stable:'Stable',aquarium:'Aquarium',orchard:'Orchard'})[s.kind]||s.placeName||title;
    peek(x,y,label,art,286);
-   if(s.kind==='home'||s.kind==='barn'){
+   if(chapter()===9&&(s.kind==='home'||s.kind==='barn')){
     note('Level '+(s.kind==='home'?farm.houseTier:farm.barnTier));
     option('build','Farm projects','Check building upgrades',projectPanel)
    }
@@ -101,6 +103,7 @@ const inspections=(()=>{
   }
   const list=[],ground=rayToGround(x,y,.17);
   for(const s of places){
+   if(!growing.allowed(s))continue;
    const tree=s.kind==='tree',plot=s.kind==='plot',livestock=s.livestock&&!s.away;
    if(!livestock&&!plot&&!tree&&!(hold&&['fields','mill','stable','orchard'].includes(s.kind)))continue;
    if(tree&&!treeAvailable(s.index)||dist(pos,s)>14||pinObscured(s))continue;

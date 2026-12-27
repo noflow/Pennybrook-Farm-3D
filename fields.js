@@ -94,6 +94,7 @@ function overviewField(i){
  travel({x:f.x+.37,z:f.z+2.318,overview:true,view:0},true)
 }
 function fieldPanel(message='',selected=null,nearbyList=null){
+ if(chapter()<9)return growing.garden(nearbyList);
  dialog(nearbyList?'Nearby':'Crop fields','sprout','farmBook gardenBook');
  if(!nearbyList)greenroads.links();
  const n=plots.length/6;

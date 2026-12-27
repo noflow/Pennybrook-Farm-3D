@@ -387,7 +387,8 @@ const husbandry=(()=>{
   seeds.forEach((s,id)=>{
    if(!availableSeed(id)||simple&&!farm.stock[id])return;
    const extra=bonus(i,id);
-   const b=action(grid,'grainSeed'+(extra?' rotateCrop':''),icon(s.icon)+'<span>'+s.name+'<small>'+nights(id)+' nights'+(extra?' · +1':'')+'</small></span><b>×'+farm.stock[id]+'</b>',()=>plant(i,id),!farm.stock[id]);
+   const fresh=chapter()===5&&!data.picked[id]&&Object.keys(data.picked).length<2;
+   const b=action(grid,'grainSeed'+(extra||fresh?' rotateCrop':''),icon(s.icon)+'<span>'+s.name+'<small>'+nights(id)+' nights'+(fresh?' · New!':extra?' · +1':'')+'</small></span><b>×'+farm.stock[id]+'</b>',()=>plant(i,id),!farm.stock[id]);
    b.dataset.seed=id;
    if(!grid.querySelector('.lessonPick')&&farm.stock[id])guidebook.mark(b,'plant');
    b.setAttribute('aria-label',s.name+', '+farm.stock[id]+' seeds, '+nights(id)+' watered nights'+(extra?', one extra at harvest':''))

@@ -44,7 +44,7 @@ const ranch=(()=>{
    }
   }
  }
- const ids=()=>[...produce,...data.ids],pals=farm.pals;
+ const ids=()=>chapter()<4?[]:chapter()===4?['hen']:[...produce,...data.ids],pals=farm.pals;
  const breed=id=>pals[id].breed||id,kind=id=>kinds[breed(id)];
  const adult=id=>!pals[id].grown||pals[id].grown<=farm.day;
  const capacity=()=>Math.min(15,[0,6,10,15][farm.barnTier]+(farm.country?.sites?.barn?3:0));

@@ -690,8 +690,9 @@ function livestock(parent=scene,inside=false,meadow=false){
  bake(eggs,false);
  function tick(t){
   const sleepy=farm.minutes>=1140,dining=farm.feed===farm.day;
-  both.visible=inside||!sleepy;
-  c.away=b.away=flock.s.away=!both.visible;
+  both.visible=chapter()>=4&&(inside||!sleepy);
+  cow.visible=cowShadow.visible=flock.root.visible=flock.shade.visible=chapter()>=5;
+  c.away=flock.s.away=!both.visible||!cow.visible;b.away=!both.visible;
   flock.tick(t,sleepy);
   eggs.visible=both.visible&&dining&&farm.pals.hen.collected!==farm.day;
   if(!both.visible)return;

@@ -139,6 +139,8 @@ function swingDoor(id,k){
 }
 function openDoor(id,homeTask){
  if(doorMotion||room||panel.open)return;
+ if(!growing.allowed(doors[id]))return growing.later();
+ if(chapter()===3&&id==='barn')return growing.raise();
  dismount();
  if(closingDoor){swingDoor(closingDoor.id,0);closingDoor=null}
  stopMoving();work=null;lift=rise=0;active=null;
@@ -183,6 +185,10 @@ function stepThrough(dt){
  if(t>.804)canvas.style.opacity=String(1-easeInto(.804,1,t));
  if(t>=1){
   swingDoor(id,0);doorMotion=null;enterRoom(id,m.homeTask?.mineLevel);
+  if(chapter()===4&&id==='barn')growing.henTrip();
+  if(chapter()<9&&id==='seeds')supplyPanel();
+  if(chapter()<9&&id==='produce'&&!m.homeTask?.lesson)marketPanel();
+  if(chapter()===8&&id==='tools'&&!m.homeTask?.tractor)toolsPanel();
   $('#hud').inert=false;$('#markers').hidden=false;
   if(m.homeTask?.ticket)deliveries.toCounter(m.homeTask.ticket);
   if(id==='barn'&&m.homeTask?.animal){

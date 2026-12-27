@@ -13,6 +13,9 @@ const hearts=p=>Math.min(5,Math.floor(p.bond/2));
 const dailyYield=id=>ranch.yieldFor(id);
 function productText(id,n){if(id==='sheep')return n+' fleece'+(n===1?'':'s');return n+(id==='cow'?' jug'+(n===1?'':'s')+' of milk':' egg'+(n===1?'':'s'))}
 function carePanel(journal=false){
+ if(chapter()<4)return growing.path();
+ if(chapter()===4)return growing.henTrip();
+ if(chapter()<9)return growing.barn();
  const fed=farm.feed===farm.day;
  dialog(journal?'My animals':'Sunny Barn',journal?'dog':'barn','petPage');
  if(journal)note('Day '+farm.day+'  ·  '+ranch.choreText()+' done. '+(farm.minutes>=1140?'The animals are in the barn for the night.':'Visit Sunny Barn or the farmstead to care for the herd.'));
@@ -24,7 +27,7 @@ function carePanel(journal=false){
  farmlife.roundLink();
  option('cow','My herd',ranch.space()+' · Care & nursery',()=>ranch.book());
  option('drop','Feed & water','Troughs and homegrown feed',()=>ranch.book('care'));
- if(!machinery.active)option('barn','Explore the farmstead','Larger pastures and the farm garage',()=>machinery.visit('barn'));
+ if(chapter()===9&&!machinery.active)option('barn','Explore the farmstead','Larger pastures and the farm garage',()=>machinery.visit('barn'));
  for(const id of Object.keys(animalTypes)){
   if(machinery.active&&id==='dog')continue;
   const p=farm.pals[id];
@@ -58,14 +61,15 @@ function bondBar(p){
  content.append(line)
 }
 function petPanel(id,status=''){
+ if(id!=='dog'&&chapter()<5)return carePanel();
  const type=animalTypes[id],p=farm.pals[id],doggy=id==='dog',fed=farm.feed===farm.day;
  const done=p.collected===farm.day,loved=p.petted===farm.day;
  dialog(p.name,id,'petPage');
- bondBar(p);if(!doggy)steward.palLink(id);
+ bondBar(p);if(!doggy&&chapter()>=7)steward.palLink(id);
  const prize=id==='cow'?'At 5 hearts, earn an extra jug.':id==='hen'?'At 3 hearts, find an extra egg.':id==='sheep'?'At 3 hearts, earn an extra fleece.':'At 3 hearts, unlock a golden ball.';
  const mood=doggy?'Loves chasing the ball and ear scratches.':id==='cow'?'A gentle grazer who loves a good brushing.':id==='sheep'?'A woolly friend who loves ear scratches.':'A curious explorer who loves a feather rub.';
  note(status||mood);
- if(!doggy)ranch.checkup(id);
+ if(!doggy&&chapter()>=6)ranch.checkup(id);
  if(!doggy&&fed&&!done)note(ranch.mood(id)+' · '+ranch.quality(id)+' quality · '+(ranch.grade(id)===2?'Top price today!':'Water, grain and petting improve quality.'));
  if(!doggy)note((farm.barnBest[id]?'Best  ·  '+'★'.repeat(farm.barnBest[id])+'  ·  ':'')+'Earn a bonus item with three stars!');
  if(doggy){
@@ -73,8 +77,8 @@ function petPanel(id,status=''){
    p.stay=!p.stay;cancelFetch();petUntil=0;resetPuppy();saveFarm();dirty=true;
    petPanel('dog',p.name+(p.stay?' will wait by the farmhouse.':' is coming along!'))
   });
-  option('dog','Puppy games','Trick school, fetch and five more challenges',puppyGames);
-  fetchTrail.link(()=>petPanel('dog'));
+  if(chapter()>=5)option('dog','Puppy games','Trick school, fetch and five more challenges',puppyGames);
+  if(chapter()===9)fetchTrail.link(()=>petPanel('dog'));
   if(!p.stay||dog.root.visible&&dist(dogPos,pos)<2.26)option('ball','Play fetch',p.played===farm.day||p.bond>=10?'Play again for fun':'Bring the ball back  ·  +½ heart',playFetch)
  }else if(!fed)option('corn','Fill the feeders','Feed the herd before collecting',()=>feedAnimals(id));
  else if(done)note('All done today. Come back after a night’s sleep.');
@@ -97,7 +101,7 @@ function petPanel(id,status=''){
   if(doggy||s)celebrate(doggy?dogPos:s.anchor,doggy?dogPos.y+1.031:s.h,'heart');
   tell(p.name+(loved?' is happy!':'  ·  '+(p.bond/2)+' of 5 hearts'),'heart')
  });
- if(!doggy){ranch.careLink(id);option('cow','My herd',ranch.space()+' · Care & nursery',()=>ranch.book())}
+ if(!doggy&&chapter()>=7){ranch.careLink(id);option('cow','My herd',ranch.space()+' · Care & nursery',()=>ranch.book())}
  option('hat','Change name',type.kind+'  ·  '+p.name,()=>renamePanel(id));
  if(p.bond<(id==='cow'?10:6))note(prize);
  else note(id==='dog'?'Golden ball unlocked!':'Friendship bonus  ·  +1 '+type.product+' each day!');
