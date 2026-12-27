@@ -39,11 +39,16 @@ const waters=(()=>{
   if(!d.lot)return pay('build','Buy Brookside meadow',90,'A riverside plot with free loan machines',()=>{d.lot=true},works);
   const job=jobs[d.step];
   if(job){
-   option('tractor',job[0]+' · Start',job[1]+' · '+d.parts+' / '+job[2].length,()=>enter('land'));
-   note('Tap the glowing circle to drive. Work there or use Auto to finish this stage. Loan machines are included.');
-   jobs.forEach(([unit,name],i)=>note((i<d.step?'✓ ':i===d.step?'▶ ':'')+name))
+   option('tractor',job[0]+(d.parts?' · Resume':' · Start'),job[1]+' · '+d.parts+' / '+job[2].length,()=>enter('land'));
+   const bar=el(content,'wbMeter');
+   el(bar,'','Job '+(d.step+1)+' of '+jobs.length+' · '+(job[2].length-d.parts)+' stops left','strong');
+   const meter=el(bar,'','','progress');meter.max=jobs.length;meter.value=d.step+d.parts/job[2].length;meter.setAttribute('aria-label','Brookside progress');
+   const reward=d.step===1?'Unlock the fish pond':d.step===3?'Unlock the greenhouse':d.step===4?'Increase pond capacity':d.step===6?'Earn 75 coins and 4 rations':'Next · '+jobs[d.step+1][1];
+   el(bar,'',reward,'span');
+   note('Tap Go here to drive to the next stop. Auto finishes this job. Each stop saves and tools are free to borrow.');
   }else option('atlas','Visit Brookside','Walk to the bridge, pond or greenhouse pad',()=>enter('land'));
-  if(d.step>=2)option('fish','Spring pond','Manage fish, pumps and filters',()=>pond())
+  if(d.step>=2)option('fish','Spring pond','Manage fish, pumps and filters',()=>pond());
+  if(job)option('atlas','Work plan','See all seven jobs',()=>{page('Work plan','atlas',()=>works());jobs.forEach(([unit,name],i)=>note((i<d.step?'✓ ':i===d.step?'▶ ':'')+(i+1)+'. '+name+' · '+unit))})
  }
  function build(){
   if(++d.parts===jobs[d.step][2].length){
