@@ -26,10 +26,16 @@ const textiles=(()=>{
    riddle:'I grow taller than a farmer. I have golden petals and a face full of seeds.',answers:['A sunflower','A daisy','A pumpkin'],answer:0},
   {id:'shell',name:'Pearl tide',note:'Blush shells on lagoon green cotton.',col:['#126d78','#fba49a','#ffe8b6'],
    hide:[-22.4,39.5],place:'Shell Beach',clue:'Walk down to the sand. Search just west of the beach entrance.',
-   riddle:'I am a little house a snail can carry. Find me on the sand.',answers:['A feather','A leaf','A shell'],answer:2}
+   riddle:'I am a little house a snail can carry. Find me on the sand.',answers:['A feather','A leaf','A shell'],answer:2},
+  {id:'paw',pal:0,name:'Muddy paws',note:'Pip traced a tiny paw in the garden.',col:['#f6bc7e','#662e32','#fff8de']},
+  {id:'boat',pal:1,name:'Breezy sails',note:'Finn’s paper boats float down the brook.',col:['#2e638b','#ffdea1','#fa7446']},
+  {id:'sprig',pal:2,name:'New shoots',note:'Hazel’s first seedlings, stitched in silk.',col:['#244438','#b9de70','#ffd875']},
+  {id:'pie',pal:3,name:'Pie day',note:'Rosie’s berry pies with crimped edges.',col:['#933557','#f0a758','#ffdf9f']},
+  {id:'gear',pal:4,name:'Clockwork',note:'Gus polished these little copper gears.',col:['#32334a','#ef9762','#fee5a9']},
+  {id:'quilt',pal:5,name:'Valley quilt',note:'A piece of every friend’s design.',col:['#225965','#eb7d5a','#ffd392']}
  ];
  const design=id=>designs.find(d=>d.id===id);
- const owned=d=>!!d&&(!d.price&&!d.hide||Number.isInteger(farm.patternBook?.[d.id])&&farm.patternBook[d.id]>0);
+ const owned=d=>!!d&&(!d.price&&!d.hide&&d.pal==null||Number.isInteger(farm.patternBook?.[d.id])&&farm.patternBook[d.id]>0);
  function learn(d){
   if(!farm.patternBook||typeof farm.patternBook!=='object'||Array.isArray(farm.patternBook))farm.patternBook={};
   farm.patternBook[d.id]=farm.day
@@ -50,6 +56,27 @@ const textiles=(()=>{
     }
     dot('#c97923',0,1,petals===7?8:12);dot(light,0,-1,petals===7?7:11);
     if(petals>7)for(let k=0;k<6;k++)dot('#ec9b46',Math.cos(k)*6,Math.sin(k)*6,1.5)
+   }else if(d.id==='paw'){
+    dot(ink,0,9,15,11);dot(ink,0,4,10,10);
+    for(let i=0;i<4;i++)dot(ink,(i-1.5)*11,-16+Math.abs(i-1.5)*5,5,7,(i-1.5)*.28);
+    dot(light,18,17,3)
+   }else if(d.id==='boat'){
+    rect(ink,-1,-22,3,35);
+    g.fillStyle=ink;g.beginPath();g.moveTo(-4,-20);g.lineTo(-19,5);g.lineTo(-4,5);g.fill();
+    g.fillStyle=light;g.beginPath();g.moveTo(4,-14);g.lineTo(18,5);g.lineTo(4,5);g.fill();
+    g.beginPath();g.moveTo(-22,9);g.lineTo(22,9);g.lineTo(13,19);g.lineTo(-13,19);g.fill();
+    rect(ink,-18,21,36,2)
+   }else if(d.id==='sprig'){
+    rect(light,-2,-12,4,34);
+    for(const s of [-1,1])dot(ink,10*s,-9+s*6,13,7,-s*.59);
+    dot(light,0,16,8,5)
+   }else if(d.id==='pie'){
+    for(let i=0;i<12;i++)dot(ink,17*Math.cos(i*pi/6),17*Math.sin(i*pi/6),6);
+    dot(light,0,0,18);dot('#ad3248',0,0,15);
+    for(let i=-1;i<=1;i++){rect(light,-13,i*8-2,26,4);rect(light,i*8-2,-13,4,26)}
+   }else if(d.id==='gear'){
+    for(let i=0;i<8;i++){g.rotate(pi/4);rect(ink,-5,12,10,11)}
+    dot(ink,0,0,18);dot(light,0,0,12);dot(base,0,0,8)
    }else if(d.id==='trout'){
     if(g.getTransform().b>0)g.scale(-1,1);
     for(const s of [-1,1]){dot(light,-19,s*5,10,5,-s*.72);dot(light,1,s*9,8,6,s*.64)}
@@ -91,7 +118,15 @@ const textiles=(()=>{
    }
   }
   rect(base,0,0,256,256);
-  if(d.id==='picnic'||d.id==='sailor'){
+  if(d.id==='quilt'){
+   const panels=[base,ink,light,'#fff6d5','#902e4b','#8bbb83'];
+   for(let i=0;i<6;i++)for(let j=0;j<6;j++){
+    g.save();g.translate(i*48+24,j*48+24);g.rotate((i+2*j)*pi/2);
+    rect(panels[(i+j*3)%6],-24,-24,48,48);
+    g.fillStyle=panels[(i*3+j+1)%6];g.beginPath();g.moveTo(-24,-24);g.lineTo(-24,24);g.lineTo(24,24);g.fill();
+    g.strokeStyle='#fff7dbba';g.lineWidth=1.5;g.setLineDash([4,3]);g.strokeRect(-20,-20,40,40);g.restore()
+   }
+  }else if(d.id==='picnic'||d.id==='sailor'){
    for(let i=0;i<256;i+=64){
     if(d.id==='picnic'){
      g.globalAlpha=.62;rect(ink,i,0,32,256);rect(ink,0,i,256,32);
@@ -240,10 +275,11 @@ const textiles=(()=>{
   wardrobeElement(stats,'',count+' / '+(designs.length-1)+' prints','strong');
   wardrobeElement(stats,'',farm.coins+' coins','strong');
   const tabs=wardrobeElement(content,'wearTabs');
-  ['My prints','Shop','Find'].forEach((name,n)=>{
+  ['My prints','Shop','Find','Quests'].forEach((name,n)=>{
    const b=wardrobeElement(tabs,'',name,'button');b.setAttribute('aria-pressed',n===tab);b.onclick=()=>open(n)
   });
   if(tab===2)return trails();
+  if(tab===3)return stitchClub.list();
   note(tab?'Hazel’s cloth counter · Try a print for free. Buy it once and keep it.':'Pick a print to try it on. Choose Plain cloth to show your own colours again.');
   const list=wardrobeElement(content,'fabricShelf');
   for(const d of designs.filter(d=>tab?d.price:owned(d))){
@@ -286,5 +322,6 @@ const textiles=(()=>{
  function link(view){
   const b=wardrobeElement(view.controls,'lookTurn fabricLink','Patterns','button');b.onclick=()=>open()
  }
- return {link,open,piece,sew,build,riddle,tap}
+ return {link,open,piece,sew,build,riddle,tap,learn,owned,preview,swatch,design,
+  finds:()=>designs.filter(d=>d.hide&&owned(d)).length}
 })();

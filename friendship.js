@@ -157,7 +157,7 @@ function friendshipPanel(id,title){
  }
 }
 function updateQuestBadge(){
- const ready=villagers.some((v,id)=>storyReady(id)),bag=$('#bag');
+ const ready=villagers.some((v,id)=>storyReady(id)||stitchClub.ready(id)),bag=$('#bag');
  const orders=deliveries.badge();
  bag.classList.toggle('hasQuest',ready||orders);
  bag.setAttribute('aria-label',orders?'Backpack, check deliveries':ready?'Backpack, quest ready':'Backpack')
@@ -176,6 +176,7 @@ function friendBook(page='people'){
  if(page==='people')visitingCard();
  const ids=[0,1,2,3,4];
  if(page==='quests'){
+  stitchClub.link();
   const weight=id=>storyReady(id)?3:farm.friends[id]?.quest?2:storyOf(id)?1:0;
   ids.sort((a,b)=>weight(b)-weight(a))
  }
@@ -291,6 +292,7 @@ function conversation(id,line='',first=false){
  deliveries.customerLinks('pal'+id);
  visitorActions(id);
  option('talk','Small talk','Pick a question or share a story',()=>startChat(id));
+ stitchClub.conversationLink(id);
  if(id>=2&&roomType(room?.id)){
   const d=shops[id-2];option(d.icon,'Visit '+d.title,'Browse the counter',()=>openShop(id))
  }

@@ -14,6 +14,20 @@ Tap **Menu → Outfit → Patterns**. **Picnic check** and **Sailor stripe** are
 
 Look for six big wooden spools at Willow Bend, Pennybrook Square, Pine Hollow, Fern Falls, Honey Meadow and Shell Beach. Tap one in the world or use **Patterns → Find** to walk to a clue. **Explore the valley → Lost spools** opens the same trail. Solve each riddle for a new print. Retries are free, and you can leave and come back. Check **Find** for each discovery date and **My prints** to wear your rewards.
 
+### Sewing Circle
+
+Open **Patterns → Quests** or **Neighbours → Quests → Sewing Circle**. Start any of the five letters, or all at once. Tap the activity to go there. **Wear** changes just the piece your friend asks for, free of charge. Once both steps are ticked, tap **Find**, talk to that neighbour and open their letter to **Show** your outfit. You keep your items. There’s no deadline, no heart requirement and no change to the original 15 friendship quests.
+
+| Neighbour | Activity | Wear | Print |
+| --- | --- | --- | --- |
+| Pip | Pet your puppy, including earlier today | Beret | Muddy paws |
+| Finn | Catch a new fish | Raincoat | Breezy sails |
+| Hazel | Harvest two plots after accepting | Smock | New shoots |
+| Rosie | Cook one meal after accepting | Picnic check | Pie day |
+| Gus | Solve two lost spools, including past finds | Trail hat | Clockwork |
+
+Finish all five to earn **Valley quilt**. The pattern book remembers your prizes and the day you earned each one.
+
 ## Compare seeds before planting
 
 Tap an empty garden plot and choose **Compare seeds**. Tap a crop to see how much you could pick, the earliest harvest date and how soil nutrients change when you plant and pick. Try a different plant family to build up the soil. A rotation bonus and Gold quality each add one crop. Dates assume you water every day and include the shorter growing time of early varieties.

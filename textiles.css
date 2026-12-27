@@ -4,6 +4,10 @@
 .fabricStats,.fabricLabel{display:flex;align-items:center;gap:12px}
 .fabricStats{justify-content:space-between;font-size:15px;color:#105f54}
 .fabricSpot{padding:12px;background:#175e55;color:#fff6cb;border-radius:12px;text-align:center}
+#panel .sewReady{background:#fff1b1;border-color:#be7a24}
+#panel .sewDone:disabled{opacity:1;filter:none;color:#114e48;background:#ddf2df;border-color:#6e9a78;box-shadow:none}
+#panel .sewDone small{color:#255749}
+#panel.fabricBook .wearTabs button{padding-inline:2px;font-size:14px}
 .fabricBook .choice .fabricSample{width:44px;height:44px}
 .fabricShelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,188px),1fr));gap:10px}
 .fabricTile{display:flex;align-items:center;justify-content:flex-start;gap:12px;border:1px solid #c69b63;background:#fffdf2;box-shadow:0 2px #ca985a;text-align:left;padding:9px;min-height:76px;height:auto;white-space:normal}
