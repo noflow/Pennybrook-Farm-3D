@@ -49,6 +49,10 @@ Choose **Wave**, **Jump** or **Cheer** and tap **Keep picture**. All four earn t
 
 ## Compare seeds before planting
 
+Try **Yield**, **Speed** or **Soil** to sort your choices. Soil compares nutrients left after harvesting, using the lowest score on a field. Tap a seed to see a miniature plot. Turn the plant and step through its growth with the arrows. The last night shows what’s ready to pick, even for early varieties.
+
+Open **Crop guide** to preview all 21 crops, including seeds you don’t own. On a planted plot, choose **See growth** to start at the stage marked **Now**. Browsing uses no seeds, water or coins.
+
 Tap an empty garden plot and choose **Compare seeds**. Tap a crop to see how much you could pick, the earliest harvest date and how soil nutrients change when you plant and pick. Try a different plant family to build up the soil. A rotation bonus and Gold quality each add one crop. Dates assume you water every day and include the shorter growing time of early varieties.
 
 In **Broad Acres**, plow a strip and choose **Seed drill → Compare seeds**. See how many plots you can plant with the next load and whether you need to refill or get more seeds. A harvest range means your route matters when you only have enough for part of the field.

@@ -87,3 +87,25 @@
 .seedSoil{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}
 .seedSoil div{padding:10px 2px;border:1px solid #d9b878;border-radius:14px;background:#fff1cc;color:#684326;font-size:14px}
 .seedSoil strong{display:block;color:#154f46;font-size:17px;margin-top:4px}
+#panel .studySort{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#panel .studySort button,#panel .stageStep button{height:auto;min-width:0;min-height:48px;font-size:15px;padding:5px}
+#panel .studySort button[aria-pressed=true],#panel .stageStep button{background:#156b61;color:white;border-color:#13574c;box-shadow:0 2px #104238}
+.studyHint{font-size:14px;color:#155849;line-height:1.3}
+.cropStudy{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(105px,1fr);gap:11px;padding:9px 11px 11px 9px;border-radius:19px;background:#f8ffef;border:1px solid #9cccac;align-items:center}
+#panel button.studyTurn{min-width:0;aspect-ratio:1;width:100%;height:auto;max-width:210px;justify-self:center;border-radius:14px;position:relative;background:#d5eee4;border:0;display:block;padding:0;box-shadow:0 2px #86ba9a;overflow:hidden}
+.studyTurn canvas{display:block;width:100%;height:100%}
+.studyTurn span{position:absolute;left:0;top:0;border-radius:0 0 12px 0;background:#164f4c;color:white;padding:5px 8px;font-size:13px}
+.studyDates{text-align:center;min-width:0;display:grid;gap:9px;color:#124e40}
+.stageNote{display:grid;gap:5px}
+.stageNote strong{font-size:16px;line-height:1.12}
+#panel .stageNote small{color:#614521;font-weight:800;font-size:14px}
+.stageDots{display:flex;gap:3px;height:6px}
+.stageDots i{flex:1;border-radius:3px;background:#d6e6d4}
+.stageDots .lit{background:#178571}
+.stageStep{display:grid;grid-template-columns:repeat(2,minmax(44px,1fr));gap:8px}
+#panel .stageStep button{font-size:29px;line-height:1}
+#panel button.grainEntry{display:grid;min-width:0;height:auto;white-space:normal;text-align:left;justify-content:stretch;overflow-wrap:anywhere;font-size:16px;color:#4c331f}
+#panel button.grainEntry div{flex-wrap:wrap}
+#panel button.grainEntry p{font-size:14px}
+#panel button.grainEntry:focus-visible,#panel .cropStudy button:focus-visible,#panel .studySort button:focus-visible{outline:3px solid #175aa7;outline-offset:2px}
+@media(max-width:370px){.cropStudy{padding:6px 8px 9px;gap:6px}#panel .stageNote strong{font-size:14px}#panel button.grainEntry{padding:6px;gap:6px}#panel button.grainEntry div{gap:3px}}

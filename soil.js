@@ -230,6 +230,14 @@ const soilCare=(()=>{
    const left=husbandry.nights(b.id,!!b.early)-b.age;
    note(left+' watered '+(left===1?'night':'nights')+' to harvest'+(husbandry.bonus(i,b.id)?' · Rotation +1':''))
   }
+  if(b)option('sprout','See growth','Turn the plant and preview harvest',()=>{
+   const home=()=>inspect(i,seed);
+   dialog(name,seeds[b.id].icon,'farmBook seedStudy');simpleUI.returnTo(home);
+   cropView.attach(b.id,b);
+   const left=husbandry.nights(b.id,!!b.early)-b.age;
+   note(ready(b)?'Ripe · Ready to pick!':left+' watered '+(left===1?'night':'nights')+' left · '+(b.stress?'Treat '+b.stress+' first.':b.wet?'Watered today.':'Water today to keep growing.'));
+   btn(content,'grainBtn','Back to plot '+(i+1),home)
+  });
   const gradeText=b?silos.price(b.id,g)+' coins today':g?'+'+prices[g]+' coins each':'Base price';
   elm(content,'div','scCard g'+g,'<strong>Nutrients <b>'+s.n+' / 100</b></strong>'+meter(s.n)+'<strong>'+names[g]+' <b>'+gradeText+'</b></strong><small>'+(g===2?'Extra crop at harvest!':s.weed?'Clear the weeds for your best yield.':s.n<60?'Reach 60 for silver, 85 for gold.':'Reach 85 for an extra crop.')+'</small>');
   if(s.weed)btn(content,'grainBtn gold',icon('weed')+'Pull weeds',()=>commit(()=>clear(i),()=>again('All clear! This plot will stay weed-free until harvest.')));

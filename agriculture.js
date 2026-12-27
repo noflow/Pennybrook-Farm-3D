@@ -312,12 +312,27 @@ const husbandry=(()=>{
   const drill=!!load;
   const choices=seeds.map((_,id)=>forecastSeed(ids,id,drill)).filter(p=>p.count)
    .sort((a,b)=>b.low-a.low||a.days-b.days||a.id-b.id);
+  let sort=0;
   function list(){
    dialog('Compare seeds','sprout','farmBook seedStudy');simpleUI.returnTo(back);
    note(title+' · '+(drill?ids.length+' plowed plots':'One seed per plot')+' · Tap a crop to preview it.');
+   if(choices.length>1){
+    const sorts=el(content,'div','studySort','');
+    sorts.setAttribute('role','group');sorts.setAttribute('aria-label','Sort seeds');
+    ['Yield','Speed','Soil'].forEach((label,n)=>{
+     const b=action(sorts,'',label,()=>{
+      sort=n;list();content.querySelector('.studySort [aria-pressed=true]').focus({preventScroll:true})
+     });
+     b.setAttribute('aria-pressed',sort===n)
+    });
+    const hint=['Most crops first.','Soonest harvest first.','Most nutrients left after picking. '+(drill?'Compare the lowest soil score across plowed plots.':'Scores are out of 100.')];
+    el(content,'div','studyHint',hint[sort]).setAttribute('role','status')
+   }
+   const floor=p=>Math.min(...p.plots.map(v=>v.after));
+   choices.sort((a,b)=>(sort===1?a.days-b.days:sort===2?floor(b)-floor(a):0)||b.low-a.low||a.days-b.days||a.id-b.id);
    for(const p of choices){
     const s=seeds[p.id];
-    const supply=drill?p.count+'/'+ids.length+' plots':p.plots[0].quality;
+    const supply=sort===2?'Soil '+floor(p)+'/100':drill?p.count+'/'+ids.length+' plots':p.plots[0].quality;
     option(s.icon,s.name+' · '+yieldLabel(p),supply+' · '+p.days+' watered nights · '+dateOf(farm.day+p.days),()=>detail(p))
    }
    if(!choices.length)note('No seeds ready. Go back for supplies.');
@@ -331,6 +346,7 @@ const husbandry=(()=>{
    const amount=drill?count+' of '+ids.length+' plots':'1 seed · '+plots[0].quality;
    const card=el(content,'div','seedResult',icon(s.icon)+'<div><strong>'+yieldLabel(p)+' · '+dateOf(farm.day+days)+'</strong><small>'+amount+' · '+days+' watered nights</small></div>');
    card.setAttribute('role','status');
+   cropView.attach(id);
    if(drill){
     const short=ids.length-count,missing=ids.length-stock.total;
     const refill=short&&stock.total>count?' Refill the drill for another pass.':'';
@@ -396,13 +412,27 @@ const husbandry=(()=>{
   action(row,'grainBtn',icon('mill')+'Windmill',()=>goTo('mill'));
   note('Try carrot → peas → wheat. Repeating a family still gives the usual harvest. Each crop needs water and sleep. Saved seeds work all year.');
   option('sprout','Planting calendar','Sowing windows, harvest dates and weather',estate.calendar);
+  note('Tap a crop to turn it and see each stage of growth.');
   const uses=['Roast a carrot','Make salsa','Cook chowder','Make slaw','Blend a shake','Cook pumpkin soup','Make slaw','Mill into flour','Make pea soup','Press into oil','Roast crispy potatoes','Make leek chowder','Mix feed or press oil','Mill into malt','Mix feed or roll oats','Press canola oil','Lift with a beet harvester','Grow in wet plots','Bale cotton for export','Crush for syrup','Train on trellises'];
   for(const [j,list] of [[-1,[0,1,2,7]],[0,[3,8,14,15,17,20]],[1,[4,9,12,18,19]],[2,[5,10,13,16]],[3,[6,11]]]){
    el(content,'h2','grainHeading',(j===-1?'All year':seasons[j])+(seasonIndex()===j?'  ·  In season':''));
    const grid=el(content,'div','grainGuide','');
    for(const id of list){
     const s=seeds[id],picked=data.picked[id]||0;
-    el(grid,'div','grainEntry','<div>'+icon(s.icon)+'<strong>'+s.name+'</strong>'+(picked?'<b title="Harvested">✓</b>':'')+'</div><p>'+family[id]+'</p><small>'+nights(id)+' nights · '+silos.price(id)+' coins today</small><small>'+uses[id]+'</small>')
+    const entry=action(grid,'grainEntry','<div>'+icon(s.icon)+'<strong>'+s.name+'</strong>'+(picked?'<b title="Harvested">✓</b>':'')+'</div><p>'+family[id]+'</p><small>'+nights(id)+' nights · '+silos.price(id)+' coins today</small><small>'+uses[id]+'</small>',()=>{
+     const top=panel.scrollTop;
+     const resume=()=>{
+      guide(plot);panel.scrollTop=top;
+      const b=content.querySelector('[data-crop="'+id+'"]');
+      if(b){b.focus({preventScroll:true});b.scrollIntoView({block:'nearest'})}
+     };
+     dialog(s.name,s.icon,'farmBook seedStudy');simpleUI.returnTo(resume);
+     cropView.attach(id);
+     note(family[id]+' · '+nights(id)+' watered nights · '+uses[id]+'.');
+     note('Water your plants and let them grow overnight. Pick them when they look ripe.');
+     action(content,'grainBtn','Back to crop guide',resume)
+    });
+    entry.dataset.crop=id
    }
   }
   note('Prices change every morning and show regular crops. Silver earns 4 extra coins and gold earns 9 extra coins per item.');
