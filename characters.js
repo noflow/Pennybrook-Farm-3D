@@ -23,10 +23,10 @@ function sewCoat(p,cut,dye,trim,brass){
    [.245,.257,.202,.006,dye],[.437,.276,.203,.006,dye])
  }
  cloth.push([.534,.274,.181,0,dye],[.597,.167,.137,0,bright],[.61,.085,.087,0,shade]);
- tailoring(p,cloth,32,(v,c,a)=>{
+ textiles.piece(tailoring(p,cloth,32,(v,c,a)=>{
   const fold=Math.cos(9*a+v.y*2)+.47*Math.sin(15*a-v.y*3);
   v.z+=fold*.005;v.x+=fold*.004;c.multiplyScalar(.97+.067*fold)
- });
+ }),'top',dye);
  if(coat||quilt){
   // A storm flap on the raincoat and a brass centre zip on the vest.
   softBox(p,shade,0,(y+.5)/2,.213,coat?.064:.036,.5-y,quilt?.069:.035,.012);
@@ -53,8 +53,8 @@ function sewCoat(p,cut,dye,trim,brass){
    box(pocket,trim,0,.056,.022,.154,.022,.019)
   }
  }else{
-  tailoring(p,[[-.028,.27,.199,0,shade],[-.022,.285,.226,0,trim],[.048,.287,.224,0,trim],
-   [.06,.276,.214,0,shade]],48,(v,c,a)=>c.multiplyScalar(.84+.16*Math.cos(24*a)));
+  tailoring(p,[[-.028,.27,.199,0,shade],[-.022,.296,.237,0,trim],[.048,.298,.235,0,trim],
+   [.06,.28,.216,0,shade]],48,(v,c,a)=>c.multiplyScalar(.84+.16*Math.cos(24*a)));
   for(const s of [-1,1])threadLine(p,trim,[[s*.232,.451,.116],[s*.142,.4,.192],[0,.372,.222]],.012)
  }
 }
@@ -118,6 +118,7 @@ function farmer(look){
  const name=look.name,workshop=name==='Gus',shop=name==='Rosie'||name==='Hazel'||workshop;
  const jeans=npc?[0x655179,0x245a64,0x644238,0x425481,0x534457][look.shirt]:trouserColors[look.denim]??trouserColors[0];
  const cut=!npc&&Number.isInteger(look.cut)&&cuts[look.cut]?look.cut:0;
+ const print=npc?null:look.print;
  const longSleeve=cut===1||cut===4;
  const boot=!npc&&bootColors[look.shoes]||bootColors[0],leather=boot===bootColors[0]?0xa6582f:clothTone(boot,1.48),brass=0xf6b74c,stitch=0xffdda0;
  const tone=clothTone;
@@ -137,7 +138,7 @@ function farmer(look){
  const over=group(chest);
  if(cut)sewCoat(chest,cut,shirt,scarf,brass);
  else{
- softBox(over,bib,0,.261,.172,shop?.43:.364,.323,.074,.03);
+ textiles.piece(softBox(over,bib,0,.261,.172,shop?.43:.364,.323,.074,.03),'bib',bib);
  if(shop)softBox(over,bib,0,.074,.157,.47,.29,.104,.04);
  for(const s of [-1,1]){
   const strap=[[s*.141,.384,.196],[s*.177,.53,.128],[s*.177,.558,.016],[s*.168,.534,-.125],[s*.106,.154,-.17]];
@@ -163,7 +164,7 @@ function farmer(look){
   // Leather satchel with piped edges, rolled blanket and a brass latch.
   softBox(chest,0x54322a,0,.274,-.224,.461,.43,.195,.062);
   softBox(chest,0xc4753c,0,.258,-.272,.44,.387,.202,.055);
-  softBox(chest,0xa14d29,0,.352,-.364,.456,.175,.064,.031);
+  textiles.piece(softBox(chest,0xa14d29,0,.352,-.364,.456,.175,.064,.031),'pack',0xa14d29);
   softBox(chest,0x713725,0,.289,-.399,.132,.116,.028,.013);
   for(let s of [-1,1]){
    softBox(chest,0x773c26,.145*s,.225,-.376,.044,.231,.028,.01);
@@ -185,7 +186,7 @@ function farmer(look){
   for(const s of [-1,1])oval(patch,0xffefa8,.019*s,.01,.008,.029,.052,.013,7).rotation.z=-s*.82;
   rod(patch,0xffefa8,[0,-.024,.009],[0,.015,.009],.005,4)
  }
- bake(chest,false,figurePaint);
+ textiles.sew(chest,print);
  // Rounded cheeks narrow into a chin. Blush and the shadow below the
  // fringe are painted into the face so they stay soft from the side.
  const face=group(head),eyes=group(head,0,.034,0);
@@ -354,23 +355,23 @@ function farmer(look){
   oval(foot,0x40272b,0,-.318,.057,.263,.082,.414,14);
   softBox(foot,0x45272a,0,-.339,-.042,.197,.051,.158,.022);
   bake(foot,false,figurePaint);
-  oval(a,shirt,s*.023,-.091,0,.237,.319,.255,14);
+  textiles.piece(oval(a,shirt,s*.023,-.091,0,.237,.319,.255,14),'sleeve',shirt);
   rod(a,tone(shirt,.78),[s*.043,-.152,0],[s*.048,-.208,0],.112,12,.1);
   rod(a,longSleeve?shirt:cream,[s*.045,-.186,0],[s*.048,-.239,0],.111,12,.105);
-  bake(a,false,figurePaint);
+  textiles.sew(a,print);
   const elbow=group(a,s*.047,-.228,0);
   rod(elbow,skin,[0,.011,0],[s*.039,-.193,.024],.082,12,.063);
   oval(elbow,skin,s*.043,-.246,.042,.159,.204,.177,12);
   oval(elbow,skin,-s*.006,-.226,.107,.089,.112,.081);
   if(longSleeve){
-   rod(elbow,shirt,[0,.025,0],[s*.043,-.181,.022],.111,14,.084);
+   textiles.piece(rod(elbow,shirt,[0,.025,0],[s*.043,-.181,.022],.111,14,.084),'sleeve',shirt);
    rod(elbow,scarf,[s*.033,-.124,.018],[s*.043,-.187,.024],.094,14,.085);
    rod(elbow,stitch,[s*.037,-.147,.021],[s*.04,-.155,.022],.093,14,.092)
   }else if(s===-1){
    rod(elbow,boot,[s*.03,-.14,.016],[s*.039,-.184,.021],.077,9,.075);
    oval(elbow,brass,s*.108,-.157,.027,.027,.069,.068)
   }
-  bake(elbow,false,figurePaint);
+  textiles.sew(elbow,print);
   legs.push({l,foot,s});arms.push({a,elbow,s})
  }
  const grip=group(arms[1].elbow,.043,-.244,.049),can=group(grip,0,-.15,.035);

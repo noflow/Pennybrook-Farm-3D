@@ -22,7 +22,7 @@ function saveFarm(){
 function retireFarmer(model){
  model.removeFromParent();
  // Only the baked meshes belong to this outfit. Tools share cached primitives.
- model.traverse(o=>{if(o.isMesh&&o.material===figurePaint)o.geometry.dispose()})
+ model.traverse(o=>{if(o.isMesh&&(o.material===figurePaint||o.material.userData.printed))o.geometry.dispose()})
 }
 function changeLook(){
  retireFarmer(hero.root);

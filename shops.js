@@ -150,6 +150,7 @@ function supplyPanel(status='',bulk=1){
  dialog('Clover Seeds','sprout');
  note(counterName(2)+'  ·  '+farm.coins+' coins'+(status?'  ·  '+status:''));
  deliveries.customerLinks('seeds');
+ option('hat','Hazel’s cloth counter','Try on clothing patterns and buy favourites',()=>textiles.open(1));
  option('sprout','Planting calendar','Seasons, weather and expected harvest',estate.calendar);
  option('quotes','Crop prices & contracts',trading.headline(),()=>silos.board());
  soilCare.buyLink(bulk);
