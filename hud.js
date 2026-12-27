@@ -110,7 +110,7 @@ function helpPanel(){
  option('compass','Return to the path','Walk again from the starting spot',()=>{closePanel();if(room)selectRoom(null);warp(farmX,5.65,pi,0);saveFarm()});
  note(canSave?'Your 3D farm saves automatically in this browser.':'Saving is unavailable in this browser session.')
 }
-function dressPanel(turn=0){
+function dressPanel(turn=0,message=''){
  if(!Number.isInteger(turn))turn=0;
  dismount();
  dialog('My farmer','hat','wardrobe');
@@ -120,14 +120,24 @@ function dressPanel(turn=0){
  const spin=document.createElement('button');spin.className='lookTurn';spin.type='button';spin.textContent='↻ Turn';spin.onclick=rotate;
  thumb.onclick=rotate;thumb.setAttribute('aria-label','Preview of your farmer');
  photo.append(thumb,spin);
- const rows=document.createElement('div');content.append(rows);
+ if(Object.values(farm.waters?.hostRibbons||{}).some(Boolean)){
+  const badge=document.createElement('div');badge.className='hatAwards';content.append(badge);
+  const label=document.createElement('div');label.setAttribute('role','status');label.textContent=message||'Tap a prize ribbon to wear on your hat.';badge.append(label);
+  waters.ribbons(msg=>dressPanel(turn,msg),badge)
+ }
+ const rows=document.createElement('div');rows.className='outfitRows';content.append(rows);
  for(let [prop,title,colors] of [['skin','Skin',skins],['hair','Hair',hairColors],['shirt','Shirt',clothColors],['denim','Overalls',[0x235980,0x386351,0xa95335,0x473a64]],['cap','Hat',['Straw','Cap','Knit']],['style','Style',['Short','Braids','Curls']]]){
   let el=document.createElement('div');el.className='swatches';el.innerHTML='<b>'+title+'</b>';rows.append(el);
   colors.forEach((c,i)=>{
    let b=document.createElement('button');el.append(b);
    if(typeof c==='number')b.style.background='#'+c.toString(16).padStart(6,'0');else b.innerText=c;
    b.setAttribute('aria-label',typeof c==='string'?c:title+' '+(i+1));b.setAttribute('aria-pressed',farm.look[prop]===i);
-   b.onclick=()=>{farm.look[prop]=i;changeLook();saveFarm();dressPanel(turn)}
+   b.onclick=()=>{
+    const scroll=panel.scrollTop;
+    farm.look[prop]=i;changeLook();saveFarm();dressPanel(turn);
+    const target=content.querySelectorAll('.swatches button')[Array.from(rows.querySelectorAll('button')).indexOf(b)];
+    target?.focus({preventScroll:true});panel.scrollTop=scroll
+   }
   })
  }
  previewLook(thumb,false,-.22-turn*pi*.5);

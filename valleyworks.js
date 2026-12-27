@@ -279,6 +279,7 @@ const valleyWorks=(()=>{
  const stops=[[-10,-2],[0,-2],[10,-2]],maze=[[-2.25,-1.5],[-2.25,-6.65],[-.75,-6.65],[-.75,-3.26],[.75,-3.26],[.75,-7.97],[3.72,-7.97]];
  function guests(g){
   const n=seasonIndex(),r=brushSeed(218);
+  const flowers=n===0&&v.i.passenger!=null;
   for(let i=0;i<3;i++){
    const x=stops[i][0];
    oval(g,n===3?0xb6e2ec:0xe7c387,x,.03,-4.5,9,.05,9);
@@ -291,21 +292,32 @@ const valleyWorks=(()=>{
     animal(v.scene,'cow',-1,-4,.62);animal(v.scene,'sheep',1,-5,.76);
     for(let k=0;k<7;k++)box(g,0xffdfa7,x-3+k,.61,-2.81,.18,1.19,.18);
     box(g,0xffebcc,x,.81,-2.81,6,.19,.15)
-   }else if(i===0||n===0&&i===2){
+   }else if(i===0||n===0&&i===2&&!flowers){
     for(let k=0;k<48;k++){
      const X=x-3+k%8*.86,Z=-8+(k/8|0);
      oval(g,0x44914b,X,.34,Z,.87,.68,.85);
      oval(g,n===0?[0xff5571,0xffc42f,0xfff4ce][k%3]:n===1?0xe74332:0xf58523,X,.62,Z+r()*.18,n===2?.74:.38)
     }
-   }else if(i===1||i===2&&n===2){
+   }else if(i===1||i===2&&(n===2||flowers)){
     const ride=v.ride=group(v.scene,x,0,-5),sled=n===3;
-    const paint=sled?0xb23a33:n===2?0x9c4928:0x167561;
+    const paint=sled?0xb23a33:flowers?0xca4974:n===2?0x9c4928:0x167561;
+    if(flowers)for(let j=0;j<54;j++){
+     const a=tau*j/54,X=x+5.43*Math.sin(a),Z=-.3+6.99*Math.cos(a);
+     tube(g,0x387348,X,.27,Z,.053,.067,.55,6);
+     oval(g,[0xff6483,0xfff0b5,0xfcaa39][j%3],X,.59,Z,.44,.54,.44,8)
+    }
     v.rollers=[];
     box(ride,paint,0,.68,0,3.46,.71,2.12);
     for(const s of [-1,1]){
      box(ride,paint,0,1.24,s,3.58,.61,.15);
      box(ride,0xffde82,0,1.566,s,3.66,.088,.186);
-     for(let j=-2;j<=2;j++)gem(ride,j%2?0xffd049:0xfff3cb,j*.6,1.275,s*1.096,.244,.287,.065);
+     for(let j=-2;j<=2;j++){
+      if(flowers)for(let k=0;k<6;k++){
+       const a=tau*k/6;
+       oval(ride,cream,j*.6+.146*Math.sin(a),1.275+.146*Math.cos(a),s*1.09,.163,.163,.091,7)
+      }
+      gem(ride,flowers||j%2?0xffd049:0xfff3cb,j*.6,1.275,s*1.126,.244,.287,.065)
+     }
      if(sled){
       box(ride,0x3d4f5d,0,.10,s,4.23,.18,.11);
       box(ride,0x3d4f5d,2.28,.31,s,.68,.18,.11,.79);
@@ -571,7 +583,7 @@ const valleyWorks=(()=>{
    const u=tau*(1-a.rideTime/rideLength),ride=a.ride;
    const oldX=ride.position.x,oldZ=ride.position.z;
    // Follow the tangent of a closed loop. Both riders share the wagon's transform.
-   ride.position.x=stops[seasonIndex()===2?2:1][0]+3.3*Math.sin(u);
+   ride.position.x=stops[seasonIndex()%2?1:2][0]+3.3*Math.sin(u);
    ride.position.z=-5+4.7*(1-Math.cos(u));
    ride.rotation.y=-Math.atan2(4.7*Math.sin(u),3.3*Math.cos(u));
    const spin=Math.hypot(ride.position.x-oldX,ride.position.z-oldZ)/.47;
@@ -667,7 +679,7 @@ const valleyWorks=(()=>{
    if(nearFeed){const target=a.meal.point,angle=t+i*1.51;root.position.lerp(V(-8+(target.x+8)*.73+1.04*Math.cos(angle),.34,-5+(target.z+5)*.73+1.04*Math.sin(angle)),nearFeed);root.rotation.y=mix(root.rotation.y,-angle,nearFeed)}
   });
   a.bubbles.forEach((o,i)=>o.position.y=.18+((i*.23+a.t)%1)*.59);
-  const name=k==='pond'?(w.handFed()?'Fed tonight · +1 nutrient':w.canScatter()?'Tap the water to feed':d.fish.length?'Get feed in Supplies':'Buy eggs in Stock'):a.rideTime>0?(seasonIndex()===3?'Sleigh ride':seasonIndex()===2?'Hayride':'Farm tour'):a.picked>0?a.collect:a.maze?'Corn maze · '+(d.maze+1)+' / '+maze.length:job?(d.step===2?d.parts%2?'Unload soil':'Load soil':job[1]):k==='lot'?w.models[a.index+1][0]:k==='test'?w.models[i][0]+' · Flag '+(a.index+1)+'/4':
+  const name=k==='pond'?(w.handFed()?'Fed tonight · +1 nutrient':w.canScatter()?'Tap the water to feed':d.fish.length?'Get feed in Supplies':'Buy eggs in Stock'):a.rideTime>0?w.rideName():a.picked>0?a.collect:a.maze?'Corn maze · '+(d.maze+1)+' / '+maze.length:job?(d.step===2?d.parts%2?'Unload soil':'Load soil':job[1]):k==='lot'?w.models[a.index+1][0]:k==='test'?w.models[i][0]+' · Flag '+(a.index+1)+'/4':
    k==='feed'?a.run?(a.index%2?'Feed barn ':'Enter barn ')+(1+(a.index>>1))+' / '+(points.length/2):'Livestock centre':k==='fest'?(a.gift||w.fest[seasonIndex()][a.index+1]||'Tour complete')+' · +'+d.gate:['Pond','Water supply','Greenhouse'][a.index];
   const label=k==='pond'?(w.canScatter()?'Feed fish':'Fish farm'):a.rideTime>0?'Riding…':a.busy?'Working…':a.done?'Finish':k==='lot'?'Inspect':!a.near?'Go here':k==='fest'?a.maze?'Turn':!a.index?['Pick','Pick','Pick','Decorate'][seasonIndex()]:'Visit':job?'Work':k==='feed'?a.index%2?'Feed':'Enter':k==='test'?'Pass':'Open';
   const buttonLabel=a.escort&&a.near&&!a.busy?'Show stop':job&&a.near&&!a.busy?['Lift','Dig',d.parts%2?'Unload':'Load','Level','Dig','Lay road','Build'][d.step]:label;

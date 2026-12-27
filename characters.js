@@ -242,6 +242,19 @@ function farmer(look){
   for(let i=0;i<14;i++)oval(hat,shirt,.493*Math.sin(i*.449),.011,-.052+.535*Math.cos(i*.449),.048,.161,.046);
   oval(hat,cream,0,.498,-.079,.239,.242,.243)
  }else strawHat(hat,shirt);
+ // A tiny rosette is baked into the player's hat. Guests have their own headwear.
+ const sash=look.hostRibbon;
+ if(!npc&&Number.isInteger(sash)&&sash>=0&&sash<4&&farm.waters?.hostRibbons?.[sash]){
+  const color=[0xd73f74,0x18866c,0xd05c1a,0x346cd4][sash],badge=group(hat,.266,look.cap===1?.115:.191,look.cap===2?.431:.395);
+  badge.rotation.y=.57;badge.rotation.x=-.22;
+  for(const s of [-1,1])box(badge,color,s*.068,-.106,.012,.072,.169,.03,s*.4);
+  for(let j=0;j<10;j++){
+   const a=tau*j/10;
+   oval(badge,color,.09*Math.sin(a),.09*Math.cos(a),.034,.091,.119,.056,8).rotation.z=-a
+  }
+  oval(badge,0xffcc4c,0,0,.077,.177,.177,.074,12);
+  oval(badge,cream,0,0,.111,.106,.106,.035,10)
+ }
  bake(face,false,figurePaint);bake(eyes,false,figurePaint);
  const legs=[],arms=[];
  for(let s of [-1,1]){

@@ -249,8 +249,9 @@ const waters=(()=>{
   });
   option('exit','Back to the gates','Continue later today',()=>visits())
  }
+ const rideName=()=>['Flower cart','Farm tour','Hayride','Sleigh ride'][season()];
  function passengers(){
-  const day=farm.day,n=season(),ride=fest[n][n===2?3:2];
+  const day=farm.day,n=season(),ride=rideName();
   page(ride,n===3?'snow':'wagon',()=>visits());
   note('Invite a guest to ride with you. Extra rides are just for fun.');
   guests.slice(0,d.visitors).forEach((name,i)=>{
@@ -260,13 +261,29 @@ const waters=(()=>{
   });
   option('exit','Back to the gates','',()=>visits())
  }
- function ribbons(){
-  const board=el(content,'hostBoard');
+ function ribbons(refresh=visits,parent=content){
+  const board=el(parent,'hostBoard');
   ribbonNames.forEach((name,n)=>{
-   const day=d.hostRibbons?.[n],tile=el(board,'hostAward'+(day?' earned':''));
+   const day=d.hostRibbons?.[n],worn=farm.look.hostRibbon===n;
+   const tile=el(board,'hostAward'+(day?' earned':''),'',day?'button':'div');
    tile.style.setProperty('--sash',['#bf4269','#227b61','#b55617','#3a69ae'][n]);
    const badge=el(tile,'hostBadge');badge.innerHTML=icon(['flower','berry','pumpkin','snow'][n]);
-   el(tile,'',name,'strong');el(tile,'',day?'Won day '+day:seasons[n],'small')
+   el(tile,'',name,'strong');el(tile,'',day?'Won day '+day:seasons[n],'small');
+   if(!day)return;
+   el(tile,'',worn?'Take off':'Wear','b');
+   tile.setAttribute('aria-pressed',String(worn));
+   tile.setAttribute('aria-label',(worn?'Take off ':'Wear ')+name+' ribbon, won on day '+day);
+   tile.onclick=()=>{
+    if(!tile.isConnected||!d.hostRibbons?.[n])return;
+    const old=farm.look.hostRibbon;
+    if(worn)delete farm.look.hostRibbon;else farm.look.hostRibbon=n;
+    saveFarm();
+    if(!canSave){
+     if(old==null)delete farm.look.hostRibbon;else farm.look.hostRibbon=old;
+     return refresh('No change made. Free device storage to save.')
+    }
+    changeLook();dirty=true;refresh(worn?'Ribbon put away.':'Wearing the '+name+' ribbon!')
+   }
   })
  }
  function visits(msg=''){
@@ -279,7 +296,7 @@ const waters=(()=>{
    if(!day){d.festival=farm.day;d.visitors=0;d.seen=0;d.maze=0;d.gate=0;d.guided=0;saveFarm()}
    enter('fest')
   });
-  if(done&&n!==0)option(n===3?'snow':'wagon','Ride again',f[n===2?3:2]+' · Pick a guest',passengers,!d.visitors);
+  if(done)option(n===3?'snow':n===0?'flower':'wagon',n===0?'Flower cart':'Ride again',n===0?'Invite a friend for a ride':rideName()+' · Pick a guest',passengers,!d.visitors);
   note(day?d.visitors+' / '+visitorLimit()+' visitors · +'+d.gate+' coins · '+d.seen+' / 3 activities':'Choose admission before opening. Expect '+visitorLimit()+' visitors · Up to '+fee*visitorLimit()+' coins.');
   if(!day){
    const r=row();[2,4,7].forEach(i=>btn(r,i+' coins',()=>{d.fee=i;saveFarm();visits()},fee===i))
@@ -554,5 +571,5 @@ const waters=(()=>{
   }
   angling.settle()
  }
- return {d,hub,home,outlook,waterPlan,checklist,growing,greenhouse,handFed,canScatter,scatter,works,stock,feed,irrigation,drip,bonus,visits,visitorLimit,canGuide,request,helpGuest,directions,dealer,inspect,pond,dawn,supply,jobs,build,barns,serve,fest,present,models,breeds}
+ return {d,hub,home,outlook,waterPlan,checklist,growing,greenhouse,handFed,canScatter,scatter,works,stock,feed,irrigation,drip,bonus,visits,rideName,ribbons,visitorLimit,canGuide,request,helpGuest,directions,dealer,inspect,pond,dawn,supply,jobs,build,barns,serve,fest,present,models,breeds}
 })();

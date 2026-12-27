@@ -40,7 +40,9 @@ Follow the gold markers, tap **Go here** or use **Auto**. Finish all three stops
 
 You can also choose **Walk with Gus**, **Walk with Bea** or **Walk with Finn** when that guest asks for help. The guest with the yellow ring follows you. Walk to the gold marker and tap **Show stop**, tap **Go here** or use **Auto**. You can mix walks and clue answers. Each guest counts once. If you leave a walk early, return to the guide book to try again that day.
 
-After the tour, choose **Ride again** and invite a guest for a summer farm tour, autumn hayride or winter sleigh ride. Look for people you helped near their stops. Extra rides do not repeat the tour reward.
+After the tour, choose **Flower cart** in spring or **Ride again** in the other seasons. Invite a visitor for a loop around the tulips, a summer farm tour, an autumn hayride or a winter sleigh ride. Look for people you helped near their stops. Extra rides do not repeat the tour reward.
+
+Tap **Wear** on a ribbon in the gate book or **Menu → Outfit**. See it on your straw hat, cap or knit hat, or tap **Take off** to put it away. You keep every award and its original date, including ribbons from older saves.
 
 ## Sunny Barn breakfast
 
