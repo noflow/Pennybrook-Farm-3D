@@ -36,6 +36,7 @@ function tileSurface(){
  return map
 }
 const paintMap=tileSurface(),surface={
+ castLine:{value:castLine},
  windClock:{value:0},walker:{value:new T.Vector4()},season:{value:0},wetSky:{value:0},grain:{value:paintMap},contactMap:{value:null},area:{value:new T.Vector4()},dusk:{value:0},inside:{value:0},time:{value:0}
 };
 const areas=new Map();
@@ -109,7 +110,7 @@ function paintMaterial(m,kind){
   if(kind==='grass'||kind==='fieldLeaves')shader.vertexShader='uniform float windClock;\n'+shader.vertexShader;
   shader.fragmentShader=[
    'varying vec3 worldP;varying vec3 localP;',
-   'uniform sampler2D grain,contactMap; uniform vec4 area,walker;uniform float dusk,inside,time,season,wetSky;',
+   'uniform sampler2D grain,contactMap; uniform vec4 area,walker;uniform vec3 castLine;uniform float dusk,inside,time,season,wetSky;',
    kind==='backdrop'?'uniform vec3 focusPoint;':'',
    shader.fragmentShader
   ].join('\n').replace('#include <opaque_fragment>',[
@@ -176,9 +177,9 @@ function paintMaterial(m,kind){
    // the walking surface and fades while airborne or in overcast weather.
    kind==='lawn'||kind==='finish'||kind==='grass'?`
     vec2 rel=base-walker.xz;
-    if(walker.w>.0 && dot(rel,rel)<6.76 && abs(worldP.y-walker.y)<.15 && inside<.5){
-     float along=dot(rel,vec2(.94,-.342));
-     float across=dot(rel,vec2(.342,.94));
+    if(walker.w>.0 && dot(rel,rel)<14.44 && abs(worldP.y-walker.y)<.15 && inside<.5){
+     float along=dot(rel,castLine.xy)/castLine.z;
+     float across=dot(rel,vec2(-castLine.y,castLine.x));
      float body=1.-smoothstep(.17,.43,length(vec2(across,along-clamp(along,.15,1.61))));
      float hat=1.-smoothstep(.33,.61,length(vec2(across,(along-2.05)*1.13)));
      col*=vec3(1.)-vec3(.48,.404,.25)*max(body,hat)*walker.w*level*(1.-dusk);

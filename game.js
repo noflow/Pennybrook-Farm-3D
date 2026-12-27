@@ -567,6 +567,7 @@ for(const side of [-1,1]){
 function light(){
  surface.time.value=clock;surface.dusk.value=0;
  const shade=walkerShadow;
+ if(room)shadeAround(0,0);
  shade.set(pos.x,footShade.position.y,pos.z,0);
  if(!room&&!voyage&&footShade.visible&&!riding)shade.w=clamp(1-lift*.46,0,1)*(forecast(farm.day)?.19:1);
  if(room?.id==='mine'){
@@ -584,32 +585,33 @@ function light(){
   if(room.id==='home'&&!familyHome.on()){ambient.intensity=.78;sun.intensity=.61}
   return
  }
- shadeAround(pos.x,pos.z);
+ shadeAround(pos.x,pos.z,farm.minutes);
  pollen.material.uniforms.scale.value=canvas.height;
  const k=clamp((farm.minutes-1000)/205,0,1),late=clamp((farm.minutes-1100)/129,0,1);
  const dawn=clamp((616-farm.minutes)/220,0,1);
  const gold=Math.sin(k*pi*.78)+.367*dawn;
  surface.dusk.value=k;
- sun.color.setHex(0xfff0d4).lerp(sunset,gold).lerp(nightBlue,late);sun.intensity=3.21-k*1.93;
- ambient.color.setHex(0xdcecff).lerp(dusk,gold*.23).lerp(nightBlue,late*.86);ambient.groundColor.setHex(0xf4d5c7).lerp(nightBlue,late*.9);
- ambient.intensity=1.52+.21*k;
+ sun.color.setHex(0xfff2db).lerp(sunset,gold).lerp(moonlight,late);sun.intensity=3.36-k*2.03-.25*dawn;
+ ambient.color.setHex(0xcce1ff).lerp(dusk,gold*.144).lerp(nightBlue,late*.86);ambient.groundColor.setHex(0xf6d3ae).lerp(nightBlue,late*.9);
+ ambient.intensity=1.46+.27*k;
  if(rains(farm.day)){sun.intensity*=.7;ambient.intensity+=.16;ambient.color.lerp(moonlight,.19)}
  else{sun.color.lerp(sunset,dawn*.142);ambient.groundColor.lerp(sunset,.18*gold)}
  if(late)ambient.color.lerp(moonlight,late*.58);
  const uniforms=sky.material.uniforms;
  const orbit=clamp((farm.minutes-390)/786,0,1)*pi;
- uniforms.haze.value=paintMap;uniforms.clockSky.value=quietMotion.matches?0:clock;
+ uniforms.clockSky.value=quietMotion.matches?0:clock;
+ uniforms.skyDetail.value=horizon.h.quality;
  surface.windClock.value=uniforms.clockSky.value*horizon.wind(farm.day);
- uniforms.top.value.setHex(0x298cdb).lerp(dusk,.37*k+.068*dawn).lerp(night,late);
- uniforms.low.value.setHex(0xbcecf5).lerp(sunset,k+.26*dawn).lerp(nightBlue,late);
- uniforms.orb.value.set(Math.cos(orbit),.112+.9*Math.sin(orbit),-.515).normalize();
+ uniforms.top.value.setHex(0x237ece).lerp(dusk,.34*k+.098*dawn).lerp(night,late);
+ uniforms.low.value.setHex(0xc9ebfa).lerp(sunset,k+.31*dawn).lerp(nightBlue,late);
+ uniforms.orb.value.set(Math.cos(orbit),.082+.943*Math.sin(orbit),.44+.17*Math.sin(orbit)).normalize();
  if(farm.minutes>1176)uniforms.orb.value.set(.82,.068+.00128*(farm.minutes-1176),-.59).normalize();
  uniforms.clearSky.value=forecast(farm.day)?0:clamp(Math.abs(farm.minutes-1176)/29,0,1);
  uniforms.twilight.value=gold*(1-late);uniforms.moon.value=late;
  env.stars.position.copy(camera.position);
  env.stars.material.opacity=late;env.stars.visible=late>0;
  weatherFX(clock,late);scene.fog.color.copy(uniforms.low.value);
- scene.fog.density=forecast(farm.day)?.023:.019;
+ scene.fog.density=forecast(farm.day)?.025:.016+.0037*dawn+.0026*gold;
  for(let o of windows){o.visible=k>0;o.material.opacity=.76*k}
 }
 // Skip pins on the far side of a building or tree. Leave room for the door itself.
@@ -708,7 +710,6 @@ function update(dt){
  walk(dt);
  if(machinery.active)return;
  windThings[0].rotation.z=-clock*.32;acresPlus.river();env.flow.position.z=.23*Math.sin(clock*1.1);
- for(let c of clouds)c.position.x+=dt*.12*Math.cos(clock*.042);
  if(room)room.tick?.(clock);
  else{
   greenroads.stream();county.village();roamWildlife(dt);westernMotion(clock);breeze(clock);trailMotion(clock);apiaryMotion(clock);shoreMotion(clock);farmLife(clock);

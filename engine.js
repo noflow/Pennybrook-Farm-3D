@@ -19,54 +19,117 @@ const mobile=matchMedia('(pointer:coarse)').matches;
 sun.shadow.mapSize.setScalar(mobile?1536:2048);
 Object.assign(sun.shadow.camera,{left:-36,right:36,bottom:-34,top:34,near:1,far:88});
 sun.shadow.normalBias=.025;sun.shadow.bias=-.00028;sun.shadow.camera.updateProjectionMatrix();
-// Move the cached sun map in large steps with a buffer around each region.
-// The light keeps its angle, so a long walk never crosses a hard shadow edge.
-function shadeAround(x,z){
+// Keep the sun high enough that the near valley stays inside the shadow camera.
+// Direct light and the foot shadow move continuously. Reuse the large static
+// shadow map until the player changes regions or the sky has visibly turned.
+let sunStep=-1;
+const sunOffset=V(-28,27,10),castLine=V(.94,-.342,1);
+function shadeAround(x,z,minutes=null){
  const center=sun.target.position;
- if(Math.abs(x-center.x)<12&&Math.abs(z-center.z)<12)return;
- const u=Math.round(x/8)*8,v=Math.round(z/8)*8;
- center.set(u,0,v);sun.position.set(u-28,27,v+10);
- renderer.shadowMap.needsUpdate=true
+ const step=minutes==null?-1:Math.floor(Math.min(1176,minutes)/16);
+ const moved=Math.abs(x-center.x)>=12||Math.abs(z-center.z)>=12;
+ if(moved)center.set(Math.round(x/8)*8,0,Math.round(z/8)*8);
+ if(minutes==null)sunOffset.set(-28,27,10);
+ else{
+  const a=clamp((minutes-390)/786,0,1)*pi;
+  sunOffset.set(Math.cos(a),.66+.94*Math.sin(a),.44+.17*Math.sin(a)).setLength(41)
+ }
+ sun.position.copy(center).add(sunOffset);
+ const across=Math.hypot(sunOffset.x,sunOffset.z);
+ castLine.set(-sunOffset.x/across,-sunOffset.z/across,clamp(across/sunOffset.y,.44,1.39));
+ if(moved||step!==sunStep){sunStep=step;renderer.shadowMap.needsUpdate=true}
 }
 scene.fog=new T.FogExp2(0xb4e7fa,.022);
+// A small seamless noise atlas is made once from its own seed. The sky uses
+// two samples of the same cloud bank for sunlit edges and shaded bellies.
+function cloudTile(){
+ const side=256,data=new Uint8Array(side*side*4);
+ let seed=1763;
+ const samples=new Float32Array(side*side);
+ for(let n=4,weight=.47;n<=128;n*=2,weight*=.56){
+  const grid=Float32Array.from({length:n*n},()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296));
+  for(let y=0;y<side;y++){
+   const v=y*n/side,j=v|0,k=(j+1)%n;
+   let fy=v-j;fy=fy*fy*(3-2*fy);
+   for(let x=0;x<side;x++){
+    const u=x*n/side,i=u|0,l=(i+1)%n;
+    let fx=u-i;fx=fx*fx*(3-2*fx);
+    const sample=mix(mix(grid[j*n+i],grid[j*n+l],fx),mix(grid[k*n+i],grid[k*n+l],fx),fy);
+    samples[y*side+x]+=weight*(sample-.5)
+   }
+  }
+ }
+ for(let i=0;i<samples.length;i++){
+  const j=4*i;data[j]=clamp(128+samples[i]*318,0,255);
+  data[j+1]=clamp(128+samples[(i+17443)%samples.length]*285,0,255);
+  data[j+2]=clamp(128+samples[(i+4797)%samples.length]*225,0,255);data[j+3]=255
+ }
+ const tex=new T.DataTexture(data,side,side);
+ tex.generateMipmaps=true;tex.minFilter=T.LinearMipmapLinearFilter;tex.magFilter=T.LinearFilter;
+ tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.needsUpdate=true;return tex
+}
 const sky=new T.Mesh(new T.SphereGeometry(104,32,16),new T.ShaderMaterial({
  side:T.BackSide,depthWrite:false,uniforms:{
-  haze:{value:null},clockSky:{value:0},top:{value:new T.Color(0x279ff0)},low:{value:new T.Color(0xb3edff)},
+  haze:{value:cloudTile()},clockSky:{value:0},top:{value:new T.Color(0x279ff0)},low:{value:new T.Color(0xb3edff)},
+  cloudCover:{value:.5},stormLight:{value:0},skyDetail:{value:1},
   orb:{value:V()},twilight:{value:0},moon:{value:0},clearSky:{value:1}
  },
  vertexShader:`varying vec3 ray;
  void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
  fragmentShader:`uniform vec3 low,top,orb;
  uniform sampler2D haze;uniform float clockSky;
- uniform float twilight,moon,clearSky;
+ uniform float twilight,moon,clearSky,cloudCover,stormLight,skyDetail;
  varying vec3 ray;
  void main(){
   vec3 dir=normalize(ray);
   float h=max(dir.y,0.);
   float r=distance(dir,orb);
-  vec3 tint=mix(vec3(1.,.54,.25),vec3(.37,.63,1.),moon);
-  vec3 sky=mix(low,top,smoothstep(-.065,.355,h));
-  if(h>.013){
-   vec2 plane=dir.xz/(h+.32)*vec2(.354,.418);
-   vec2 drift=vec2(clockSky*.00138,clockSky*.00027);
-   float clouds=texture2D(haze,plane*.62+drift).r*.72+texture2D(haze,plane*1.54+drift*2.1).r*.28;
-   float bank=smoothstep(.545,.685,clouds)*smoothstep(.015,.14,h);
-   vec3 mist=mix(vec3(1.,.976,.873),vec3(.92,.49,.29),twilight*.71);
-   sky=mix(sky,mix(low,mist,.74),bank*(1.-moon)*(.177+.198*clearSky));
+  vec3 tint=mix(vec3(1.,.56,.24),vec3(.37,.63,1.),moon);
+  vec3 sky=mix(low,top,smoothstep(-.085,.43,h));
+  sky*=1.-smoothstep(.34,1.,h)*.24;
+  float front=max(0.,dot(dir,orb));
+  float duskBand=twilight*(1.-smoothstep(.0,.33,h))*clearSky;
+  sky=mix(sky,vec3(1.,.418,.153),duskBand*(.13+.51*front));
+  float veil=0.;
+  if(h>.007){
+   vec2 plane=dir.xz*vec2(.228,.199)/(h+.147);
+   vec2 drift=vec2(clockSky*.00154,clockSky*.00039);
+   vec2 uv=plane+drift+vec2(.02,.27);
+   vec3 layer=texture2D(haze,uv).rgb;
+   vec3 detail=texture2D(haze,uv*3.31-drift*.65).rgb;
+   float high=layer.g*.69+detail.b*.31;
+   float cloud=layer.r*.71+layer.b*.145+detail.g*.145;
+   float threshold=.688-cloudCover*.364;
+   float bank=smoothstep(threshold-.054,threshold+.105,cloud)*smoothstep(.01,.105,h);
+   float wisp=smoothstep(.5,.72,high)*smoothstep(.05,.216,h);
+   float edge=1.-smoothstep(threshold,threshold+.21,cloud);
+   float light=.27+edge*.5;
+   if(skyDetail>.5){
+    float flank=texture2D(haze,uv+.023*orb.xz-.01*dir.xz).r;
+    light+=clamp((layer.r-flank)*2.1,-.26,.41);
+   }
+   vec3 bright=mix(vec3(1.06,1.02,.981),vec3(1.19,.505,.224),twilight*.9);
+   vec3 shade=mix(vec3(.48,.638,.802),vec3(.318,.227,.352),twilight);
+   vec3 puff=mix(shade,bright,clamp(light+.21*front,0.,1.));
+   puff=mix(puff,mix(vec3(.052,.098,.148),vec3(.414,.504,.596),clamp(.42*light+high*.53,0.,1.)),stormLight);
+   puff=mix(puff,vec3(.014,.026,.078)+vec3(.058,.078,.146)*light*front,moon);
+   sky=mix(sky,puff,.32*wisp*(1.-moon));
+   veil=bank*(.8+.18*stormLight);
+   sky=mix(sky,puff,veil);
   }
   float glow=clearSky*(1.-smoothstep(.0,.84,r));
   sky+=tint*(.1+twilight*.35)*glow*glow;
   sky=mix(sky,vec3(1.,.72,.43),twilight*(1.-smoothstep(.0,.18,h))*.23*clearSky);
-  sky+=tint*clearSky*.48*exp(-11.*r);
+  sky+=tint*clearSky*(1.-.65*veil)*(.64*exp(-11.*r)+.14*pow(front,6.));
   vec2 disc=(dir.xy-orb.xy)/.034;
   float marks=1.-smoothstep(.19,.26,length(disc-vec2(-.31,.28)))+1.-smoothstep(.11,.18,length(disc-vec2(.35,-.22)))+1.-smoothstep(.08,.12,length(disc-vec2(.16,-.51)));
   vec3 lunar=vec3(.89,.97,1.)-vec3(.12,.08,.04)*marks;
-  sky=mix(sky,mix(vec3(1.,.95,.7),lunar,moon),clearSky*(1.-smoothstep(.032,.036,r)));
+  sky=mix(sky,mix(vec3(1.,.95,.7),lunar,moon),clearSky*(1.-veil*.82)*(1.-smoothstep(.028,.032,r)));
   gl_FragColor=vec4(sky,1.);
   #include <colorspace_fragment>
  }`
 }));
-scene.add(sky);
+sky.renderOrder=5;scene.add(sky);
 const matCache=new Map(),geoCache=new Map();
 function mat(c){
  if(c.isMaterial)return c;

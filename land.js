@@ -2,7 +2,7 @@
 // The bridge and town keep their world coordinates. Set the homestead west of the river.
 const farmX=-5.4,homeSite={x:farmX-4.9,z:-8.72},barnSite={x:farmX+4.04,z:-9.89};
 const timber=0x895036,honey=0xd18a45,cream=0xffedbe,white=0xfff8db,ink=0x412e32,stone=0x8a8b80;
-const windThings=[],motes=[],clouds=[];
+const windThings=[],motes=[];
 const waterMat=new T.MeshPhongMaterial({color:0x86d9ef,shininess:55,specular:0x84efff,side:T.DoubleSide});
 function terrain(){
  const pos=[],rgb=[],indices=[],steps=130,cols=267;
@@ -28,11 +28,9 @@ function terrain(){
   m.rotation.y=rnd()*tau
  }
  bake(backHills,false,backdrop);
- for(let i=0;i<17;i++){
-  let a=i*tau/17,c=group(scene,Math.cos(a)*43,between(8,16),Math.sin(a)*43);
-  for(let j=-2;j<3;j++)oval(c,0xfffdf1,j*2.04,.52*(2-Math.abs(j)),between(-1,1),between(4.7,7.5),between(1.32,3.04),4,12);
-  c.rotation.y=-a;c.scale.setScalar(between(.6,1.35));clouds.push(bake(c,false))
- }
+ // Consume the old cloud puffs' samples without building 17 separate meshes.
+ // Woods, gather spots and stars retain their original positions.
+ for(let i=0;i<17*17;i++)rnd();
  const st=[];
  for(let i=0;i<320;i++){const a=rnd()*tau,h=rnd()*1.55;st.push(Math.cos(h)*Math.cos(a)*72,Math.sin(h)*72,Math.cos(h)*Math.sin(a)*72)}
  const stars=new T.Points(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(st,3)),new T.PointsMaterial({size:.17,color:0xfff3c8,transparent:true,opacity:0,fog:false}));

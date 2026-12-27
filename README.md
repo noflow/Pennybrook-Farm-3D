@@ -202,6 +202,8 @@ Open **Menu → Farm → County guide**. The guide also lives in the farm office
 
 ## Character and landscape art
 
+Watch shadows shorten towards noon, then stretch the other way as the sun moves west. The sky has layered clouds, a warm horizon at sunset and moonlight through drifting gaps. Storms bring a low grey sky. Reduced motion stops cloud drift, and Battery mode skips the extra light calculation on cloud edges. The sky uses one small shared texture, with no extra cloud meshes or change to saved woodland locations.
+
 ![The farmer with Pip, Hazel, Finn, Rosie, Gus and Biscuit in a posed render on the farm](pennybrook-neighbours.webp)
 
 Tap **Menu → Outfit** or your portrait. Start with overalls, a hooded raincoat, a quilt vest, a garden smock or a ribbed sweater. All five are free. Pair them with a straw hat, cap, knit hat, trail hat or beret. Prize ribbons still fit. Tap **Colours** for separate top, trouser, scarf and boot colours, or **Hair & skin** for your hairstyle and complexion. **Turn** shows the back and sides, and **Closer** zooms in on the stitching. Choices save with your farm. Changing your boots here only changes their colour.

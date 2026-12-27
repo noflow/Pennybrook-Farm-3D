@@ -15,7 +15,7 @@ const greenroads=(()=>{
  const zone=(x,z)=>districts.at(x,z).name;
  const bakeDistricts=layer=>districts.bakeRoads(layer);
  function divide(root){
-  districts.divide(root,new Set([...Object.values(structures).flatMap(o=>o.nodes),...clouds,homeGate]));
+  districts.divide(root,new Set([...Object.values(structures).flatMap(o=>o.nodes),homeGate]));
   stream(true)
  }
  function stream(init=false){

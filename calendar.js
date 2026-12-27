@@ -62,6 +62,9 @@ const weatherFX=(()=>{
  scene.add(rain,flakes);
  return (t,late)=>{
   const w=forecast(farm.day),s=seasonIndex(),storm=w===2,wet=w===1||storm,snow=w===3;
+  const skyLight=sky.material.uniforms;
+  skyLight.cloudCover.value=storm?1:wet?.84:snow?.72:.27+.045*(farm.day%4);
+  skyLight.stormLight.value=storm?1:wet?.64:snow?.37:0;
   surface.season.value=s;surface.wetSky.value=wet?1:0;
   rain.visible=wet;flakes.visible=!wet&&(snow||s===2);
   pollen.visible=!w&&s!==3;butterfly.visible=butterfly.visible&&s<2&&!w;
