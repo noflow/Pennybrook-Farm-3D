@@ -10,7 +10,7 @@ function porchPoint(){
  return doors.home
 }
 function resetPuppy(){
- const stay=farm.pals.dog.stay;
+ const stay=petCentre.stay();
  dog.root.visible=pawShade.visible=!(room&&stay);
  puppySpeed=0;crumbs.length=0;
  puppyPorch=null;
@@ -26,7 +26,7 @@ function resetPuppy(){
  pawShade.position.copy(dogPos);pawShade.position.y+=.026
 }
 function followTrail(dt){
- const stay=farm.pals.dog.stay,goal=stay?puppyPorch:pos;
+ const stay=petCentre.stay(),goal=stay?puppyPorch:pos;
  if(!stay&&lift>0&&!canWalk(pos.x,pos.z))return 0;
  const last=crumbs.at(-1)||dogPos;
  if(dist(goal,last)>.001){
@@ -60,6 +60,7 @@ function followTrail(dt){
 }
 function walkPuppy(dt){
  if(!dog.root.visible)return;
+ if(petCentre.stay()&&!puppyPorch){resetPuppy();return}
  if(puppyPorch&&(puppyPorch.hx!==homeSite.x||puppyPorch.hz!==homeSite.z||!canWalk(puppyPorch.x,puppyPorch.z)))resetPuppy();
  const speed=fetchGame?moveFetch(dt):followTrail(dt);
  const floor=ground(dogPos.x,dogPos.z);

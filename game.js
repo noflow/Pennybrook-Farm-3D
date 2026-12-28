@@ -2,7 +2,8 @@
 const env=landscape();buildings();
 makeGarden();town();flowerBeds();fishingPier();farmProjects();fairGround();buildFarmsteads();districts.details();makerLand();buildShore();deliveries.build();raceBooth();aquarium.outside();fairgrounds.build();greenroads.build();
 let hero=farmer(farm.look);
-const dog=puppy(),dogPos=dog.root.position,pos=V(),crumbs=[];
+const quietMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const dog=petCentre.walker(),dogPos=dog.root.position,pos=V(),crumbs=[];
 const footShade=contact(scene,0,0,1.62,1.3),pawShade=contact(scene,0,0,1.15,1);
 const drops=group(scene);
 for(let i=0;i<12;i++)oval(drops,i%2?0xa6f8fa:0x49c6eb,0,0,0,.056,.117,.057,6);
@@ -223,7 +224,7 @@ function centerView(){
  pitch=.36;zoom=7.6;autoYaw=Math.atan2(pos.x-farmX+2.4,pos.z-2)
 }
 let reward=null;
-const gesture=$('#gesture'),quietMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const gesture=$('#gesture');
 function celebrate(at,h,symbol){
  if(quietMotion.matches)return;
  gesture.innerHTML=icon(symbol);reward={at,h,start:clock}
@@ -256,7 +257,7 @@ function tapWorld(x,y){
  if(!room&&inspections.valley(x,y))return;
  const dogHit=project(dogPos.x,dogPos.y+.55,dogPos.z);
  if(dog.root.visible&&dogHit.visible&&Math.hypot(x-dogHit.x,y-dogHit.y)<clamp(innerHeight/zoom*.47,26,76)){
-  dismount();petPanel('dog');return
+  dismount();if(petCentre.active())petCentre.card(petCentre.active());else petPanel('dog');return
  }
  if(!room&&county.villageTap(x,y))return;
  if((adventures.aquariumOpen()&&aquarium.tap(x,y))||(chapter()>=8&&growing.hasMill()&&husbandry.tapMill(x,y)))return;

@@ -167,7 +167,7 @@ function stepThrough(dt){
  if(!m.heard&&t>0){m.heard=true;sound.play('door')}
  swingDoor(id,k);
  const before=pos.clone();
- if(!farm.pals.dog.stay&&dist(m.dogStart,target)<2.1){
+ if(!petCentre.stay()&&dist(m.dogStart,target)<2.1){
   dogPos.copy(m.dogStart).lerp(m.waiting,easeInto(0,.64,m.elapsed));
   dogPos.y=ground(dogPos.x,dogPos.z);pawShade.position.copy(dogPos);pawShade.position.y+=.026;
   dog.root.rotation.y=nearAngle(dog.root.rotation.y,shop?pi/2:dir>0?pi:0,1-Math.exp(-dt*9))

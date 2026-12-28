@@ -109,7 +109,7 @@ const postcards=(()=>{
    if(pup){
     // Use the existing meshes and cloth with independent transforms.
     dog.dress();
-    companion=dog.root.clone();shadow=pawShade.clone();
+    companion=dog.biscuit.root.clone();shadow=pawShade.clone();
     const dx=1.09*Math.cos(angle),dz=-1.09*Math.sin(angle);
     companion.position.set(pos.x+dx,alt+(index===1?.31:0),pos.z+dz);
     // A cloned turn past 90° can encode the same heading with flipped X/Z.

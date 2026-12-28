@@ -55,7 +55,8 @@ const fetchTrail=(()=>{
    option('hat','Try on '+d.name,'See your farmer in this print',()=>textiles.preview(d,3,'',undefined,dressPanel,()=>again()));
    if(count()===3)note('All three won! Look for Match my outfit on the Fetch trail.')
   }else note(q.tip+' Throw the ball and stand still until '+p.name+' brings it back.');
-  if(p.stay){
+  if(petCentre.active())petCentre.call(again);
+  else if(p.stay){
    estate.pay('dog','Follow me',0,'Bring '+p.name+' along for fetch',()=>{p.stay=false;return p.name+' is coming along!'},m=>{
     if(!p.stay){cancelFetch();resetPuppy();dirty=true}again(m)
    })

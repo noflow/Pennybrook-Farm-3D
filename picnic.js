@@ -176,7 +176,7 @@ const picnic=(()=>{
    }
    if(puppy){
     dog.dress();
-    const pet=dog.root.clone();pet.visible=true;staging.add(pet);
+    const pet=dog.biscuit.root.clone();pet.visible=true;staging.add(pet);
     pet.position.set(.29,pose===2?.32:.04,1.23);pet.rotation.set(0,-.4,0);pet.scale.setScalar(1.07);
     contact(staging,.29,1.23,1.17,1)
    }

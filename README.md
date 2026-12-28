@@ -72,6 +72,14 @@ The farm pond holds two fish. Brookside expands the same shoal to four, then eig
 
 In **Follow the ducklings**, row to each little duck, call it and lead the whole family back to the hut. The first trip each day earns 5 XP and a bond point for each adult farm duck. Play on three different days to welcome a white peacock to the little island. Tap **Dance** for a fan of feathers. You can visit again from **My pond** or repeat the rescue for free.
 
+## Adoption day
+
+After the first crop sale, open **Journal → Friends & pets → My pets → Adoption centre**. Walk to the square to meet Marmalade the tabby, Pepper the sheepdog, Clover the patch bunny and Pebble the pond turtle. In the garden, say hello, look for the pet’s favourite toy or snack, then bring it back. A wrong pick costs nothing. Play again or come back later to decide.
+
+The first adoption is free. Other pets cost 25 coins each. Rename a friend, **Walk together**, then tap the pet in the world for care and play. Each is worth half a heart once a day. Your first game counts. Three hearts earn a golden tag and bring Inky, a rare black rabbit, to the centre for free.
+
+Choose one walking buddy at a time. **Call Biscuit** on the pet card brings your original puppy back for fetch, photos, bandanas and puppy games. Your pets, names and hearts stay with the farm when you switch.
+
 ## Start small
 
 New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your current farm and choose **Menu → System → Start small → an empty farm → Start small**. You can also find the four farm slots in **Display & saves**. Existing farms keep their progress and access. Sandbox still starts with its full equipment and 50,000 coins.

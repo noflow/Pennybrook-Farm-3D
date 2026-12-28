@@ -69,13 +69,21 @@ function petPanel(id,status=''){
  const prize=id==='cow'?'At 5 hearts, earn an extra jug.':id==='hen'?'At 3 hearts, find an extra egg.':id==='sheep'?'At 3 hearts, earn an extra fleece.':'At 3 hearts, unlock a golden ball.';
  const mood=doggy?'Loves chasing the ball and ear scratches.':id==='cow'?'A gentle grazer who loves a good brushing.':id==='sheep'?'A woolly friend who loves ear scratches.':'A curious explorer who loves a feather rub.';
  note(status||mood);
+ if(doggy&&petCentre.visit()){
+  option('pawPrint','My pets','Adopt or choose a walking buddy',()=>petCentre.kennel());
+  if(petCentre.active()){
+   note(petCentre.name(petCentre.active())+' is walking with you. Call '+p.name+' for games and puppy care.');
+   return petCentre.call(m=>petPanel('dog',m))
+  }
+ }
  if(!doggy)barnBuddies.link(id,()=>petPanel(id));
  if(!doggy&&chapter()>=6)ranch.checkup(id);
  if(!doggy&&fed&&!done)note(ranch.mood(id)+' · '+ranch.quality(id)+' quality · '+(ranch.grade(id)===2?'Top price today!':'Water, grain and petting improve quality.'));
  if(!doggy)note((farm.barnBest[id]?'Best  ·  '+'★'.repeat(farm.barnBest[id])+'  ·  ':'')+'Earn a bonus item with three stars!');
  if(doggy){
   option(p.stay?'dog':'home',p.stay?'Follow me':'Stay home',p.stay?'Waiting by the farmhouse · Call over':'Following you · Wait by the farmhouse',()=>{
-   p.stay=!p.stay;cancelFetch();petUntil=0;resetPuppy();saveFarm();dirty=true;
+   if(!estate.saveChange(()=>{p.stay=!p.stay;return true}))return petPanel('dog',estate.retry());
+   cancelFetch();petUntil=0;resetPuppy();dirty=true;
    petPanel('dog',p.name+(p.stay?' will wait by the farmhouse.':' is coming along!'))
   });
   if(chapter()>=5)option('dog','Puppy games','Trick school, fetch and five more challenges',puppyGames);
