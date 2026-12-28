@@ -26,10 +26,10 @@ function almanac(){
  villageNews();
  option('home','Go home to sleep','Walk to the farmhouse',()=>goTo('home'))
 }
-function seasonalCrop(p,id,age,mature,leafy){
+function seasonalCrop(p,id,age,mature,leafy,hue){
  const extent=mature?1:.68;
  if(id===3){
-  oval(p,0xe33c61,0,.085,0,.36*extent,.28*extent,.36*extent);leafy(p,.37*extent,.16*extent,5,.636)
+  oval(p,hue||0xe33c61,0,.085,0,.36*extent,.28*extent,.36*extent);leafy(p,.37*extent,.16*extent,5,.636)
  }else if(id===4){
   leafy(p,.329,.066,5,1.21);
   for(let i=0;i<3;i++){
@@ -40,14 +40,14 @@ function seasonalCrop(p,id,age,mature,leafy){
  }else if(id===5){
   leafy(p,.4,.033,5,1.42);
   for(let i=0;i<7;i++){
-   const a=i*tau/7;oval(p,mature?0xff8122:0xcaba30,.124*extent*Math.sin(a),.202*extent,.124*extent*Math.cos(a),.286*extent,.376*extent,.286*extent,8)
+   const a=i*tau/7;oval(p,mature?(hue&&i%2===0?0xabebe7:hue||0xff8122):0xcaba30,.124*extent*Math.sin(a),.202*extent,.124*extent*Math.cos(a),.286*extent,.376*extent,.286*extent,8)
   }
   rod(p,0x56752d,[0,.25*extent,0],[.071,.44*extent,0],.051)
  }else{
-  oval(p,0xb6df6b,0,.214*extent,0,.439*extent,.44*extent,.431*extent);
+  oval(p,hue||0xb6df6b,0,.214*extent,0,.439*extent,.44*extent,.431*extent);
   for(let i=0;i<6;i++){
    const a=i*tau/6,leaf=group(p);leaf.rotation.y=a;
-   oval(leaf,i%2?0x71b35c:0x67bd79,.192*extent,.178*extent,0,.143*extent,.355*extent,.295*extent,8).rotation.z=-.388
+   oval(leaf,i%2?hue||0x71b35c:0x67bd79,.192*extent,.178*extent,0,.143*extent,.355*extent,.295*extent,8).rotation.z=-.388
   }
  }
 }

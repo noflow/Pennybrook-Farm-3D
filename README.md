@@ -42,6 +42,12 @@ Visit a neighbour and choose **Friend time**. Try a favourite gift or something 
 
 Practise any game on any day. On day seven of each season you can win a badge for the featured game. Win the featured game or the original lantern game for the season’s ribbon and 25 coins. You can play both, with one purse per fair day.
 
+## Seed keepers and the giant club
+
+Once the fence is fixed, open **Journal → My farm → Seed keepers**. Grandma saves one packet of each unlocked heirloom per season. Try a Moon carrot first, pick it by hand to unlock Honeydrop tomatoes, grow a giant for Star pumpkins and restore the island garden for Pearl radishes. Plant rare seeds at an empty home plot. Undo returns the right packet until you change the plot. Coloured markers show which beds are special.
+
+Water and tend a vegetable on two different days for a giant. Use the Giant club or the watered plot itself. Pick a ripe heirloom by hand for one rare sample on top of the regular harvest. Sell it at Harvest Market or enter it at the county fair for a 12 kg bonus. The separate ordinary giant still gets its usual 16 kg bonus. The club remembers your heaviest entry. Field machines still gather ordinary produce and the existing crop numbers, seasons and growth rates are unchanged.
+
 ## Start small
 
 New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your current farm and choose **Menu → System → Start small → an empty farm → Start small**. You can also find the four farm slots in **Display & saves**. Existing farms keep their progress and access. Sandbox still starts with its full equipment and 50,000 coins.

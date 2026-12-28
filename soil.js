@@ -221,7 +221,7 @@ const soilCare=(()=>{
  }
  function inspect(i,seed=false,msg=''){
   const s=state(i),b=bed(i),g=grade(i),f=fieldFor(i);
-  const name=b?seeds[b.id].name:machinery.tilled(i)?'Plowed soil':'Empty soil';
+  const name=b?seedKeepers.name(b):machinery.tilled(i)?'Plowed soil':'Empty soil';
   dialog('Plot '+(i+1),'earth','farmBook soilBook');
   const back=()=>book(f,'',machinery.laneOf(i)),again=m=>{if(plotsAtHome(i))drawBed(i);machinery.soilChanged(i);inspect(i,seed,m)};
   elm(content,'div','scHead',icon(b?artwork(b.id,g):'earth')+'<div><strong>'+name+'</strong><small>'+f.name+' · '+moisture(b)+(b&&!ready(b)?' · '+b.age+'/'+husbandry.nights(b.id,!!b.early)+' nights':'')+'</small></div>');
@@ -230,6 +230,7 @@ const soilCare=(()=>{
    const left=husbandry.nights(b.id,!!b.early)-b.age;
    note(left+' watered '+(left===1?'night':'nights')+' to harvest'+(husbandry.bonus(i,b.id)?' · Rotation +1':''))
   }
+  if(plotsAtHome(i))seedKeepers.care(i,again);
   if(b)option('sprout','See growth','Turn the plant and preview harvest',()=>{
    const home=()=>inspect(i,seed);
    dialog(name,seeds[b.id].icon,'farmBook seedStudy');simpleUI.returnTo(home);

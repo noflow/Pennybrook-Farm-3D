@@ -50,7 +50,7 @@ const husbandry=(()=>{
   const result=soilCare.harvest(i,id,amount,fleet);
   if(b.sizeCare>=2&&result.loaded<amount)fairgrounds.record(b,soilCare.grade(i));
   croft.record(i,id,amount,result.quality);farm.harvest++;guidebook.event('pick');beds[slot]=null;farmworks.residue(i,id,fleet);
-  return {amount,meal,extra,grain,...result}
+  return {amount,meal,extra,grain,...result,sample:seedKeepers.collect(b,manual&&!fleet)}
  }
  function rotationFlag(root){
   rod(root,0x734429,[-.608,.19,.578],[-.608,.625,.578],.02,5);
@@ -382,6 +382,7 @@ const husbandry=(()=>{
    soilCare.seedLink(i);
    giftLink(()=>seedChoices(i))
   }else el(content,'div','grainHint','<strong>Plot '+(i+1)+'  ·  '+(streak||'Fresh soil')+'</strong><p>'+(recent.length?detail:'Pick a seed. Water it each day to help it grow.')+'</p>');
+  seedKeepers.choose(i);
   if(farm.stock.some(n=>n>0))action(content,'grainBtn compareSeed',icon('earth')+'Compare seeds',()=>compare([i],'Plot '+(i+1),()=>seedChoices(i)));
   const grid=el(content,'div','grainSeeds','');
   seeds.forEach((s,id)=>{

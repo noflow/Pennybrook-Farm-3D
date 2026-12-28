@@ -447,9 +447,9 @@ const growing=(()=>{
    for(let i=first;i<Math.min(openBeds(),first+6);i++){
     const b=farm.beds[i],s=b?seeds[b.id]:null,action=bedLabel(i);
     const tile=el(grid,'button','rootsBed');
-    tile.setAttribute('aria-label','Plot '+(i+1)+(s?' · '+s.name:'')+' · '+action);
+    tile.setAttribute('aria-label','Plot '+(i+1)+(s?' · '+seedKeepers.name(b):'')+' · '+action);
     tile.innerHTML=icon(!b?'sprout':action==='Water'?'can':action==='Tend'?'heart':action==='Weed'?'weed':s.icon);
-    el(tile,'small','',s?s.name:'Plot '+(i+1));
+    el(tile,'small','',s?(b.heirloom?'★ ':'')+s.name:'Plot '+(i+1));
     el(tile,'b','',action);tile.onclick=bedAt(i)
    }
   }
@@ -466,7 +466,7 @@ const growing=(()=>{
  }
  function bed(i){
   const b=farm.beds[i],seed=seeds[b.id];
-  page(seed.name+' · Plot '+(i+1),seed.icon,()=>garden());
+  page(seedKeepers.name(b)+' · Plot '+(i+1),seed.icon,()=>garden());
   if(b.stress){
    estate.pay('heart','Tend by hand',0,'Help your crop recover from '+b.stress.toLowerCase(),()=>{
     delete b.stress;return 'All better!'
@@ -475,6 +475,7 @@ const growing=(()=>{
   const nights=husbandry.remaining(b);
   el(content,'div','rootsWin','✓ Watered today · '+nights+' more '+(nights===1?'night':'nights'));
   option(seed.icon,'See growth','Your crop today and when to water',()=>seedCalendar(i,b.id));
+  seedKeepers.care(i,m=>{bed(i);note(m)});
   note('Crops grow while you sleep. Rain also waters the garden.');
   button();option('sprout','Other beds','Plant or water another crop',()=>garden())
  }
@@ -486,7 +487,7 @@ const growing=(()=>{
   const choose=k=>seedCalendar(i,k,shop);
   const now=b?b.age:0,left=b?husbandry.remaining(b):husbandry.nights(id);
   const pick=farm.day+left;
-  page(shop?'Seed preview':b?s.name+' · Plot '+(i+1):'See it grow',s.icon,back);
+  page(shop?'Seed preview':b?seedKeepers.name(b)+' · Plot '+(i+1):'See it grow',s.icon,back);
   panel.classList.add('seedPeek');
   if(message)el(content,'div','rootsWin',message);
   if(!b){
@@ -534,6 +535,7 @@ const growing=(()=>{
    const s=seeds[k];
    option(s.icon,'Plant '+s.name.toLowerCase(),farm.stock[k]+' left · '+husbandry.nights(k)+' watered nights',()=>plant(i,k))
   }
+  seedKeepers.choose(i);
   if(choices.length)option('sprout','See it grow','Preview your seeds and watering days',()=>seedCalendar(i,choices[0]));
   if(!choices.length&&chapter()<2)estate.pay('carrot','A seed from Grandma',0,'One carrot to get growing',()=>{farm.stock[0]++},()=>seed(i));
   if(chapter()>=2)option('sprout','Buy seeds',farm.coins+' coins · Clover Seeds',restock)

@@ -145,7 +145,7 @@ function leafBlade(type,pigment){
   return geometry(pts,idx,rgb)
  })
 }
-function crop(o,id,age){
+function crop(o,id,age,hue){
  const mature=age>=seeds[id].days;
  if(!age){
   for(let i=-1;i<=1;i++)for(let s of [-1,1])
@@ -176,9 +176,9 @@ function crop(o,id,age){
    rod(p,0x619b31,[0,.007,0],[.012,.077,0],.018,5,.012);
    leafy(p,.228,.057,2);continue
   }
-  if(id>2){seasonalCrop(p,id,age,mature,leafy);continue}
+  if(id>2){seasonalCrop(p,id,age,mature,leafy,hue);continue}
   if(id===0){
-   if(mature){tube(p,0xfe701d,0,.069,0,.146,.063,.251,9);oval(p,0xff8726,0,.193,0,.294,.122,.291)}
+   if(mature){tube(p,hue||0xfe701d,0,.069,0,.146,.063,.251,9);oval(p,hue||0xff8726,0,.193,0,.294,.122,.291)}
    leafy(p,mature?.51:.375,mature?.19:.012,6,.54);
   }else if(id===1){
    const h=age===2?.41:.76;
@@ -189,7 +189,7 @@ function crop(o,id,age){
     const q=group(p,Math.cos(a)*.226,h,Math.sin(a)*.226);
     q.rotation.y=-a;
     if(mature){
-     oval(q,0xf13621,0,0,0,.295,.275,.29);
+     oval(q,hue||0xf13621,0,0,0,.295,.275,.29);
      oval(q,0xffb276,.117,.081,.01,.039,.046,.033,6);
      leafy(q,.101,.126,5,1.67)
     }else{
@@ -219,7 +219,7 @@ function drawBed(i){
  p.visible=i<openBeds();
  p.children[0]?.geometry.dispose();p.clear();
  const wet=b?.wet,tilled=!b&&machinery.tilled(i);
- const ripe=ready(b),thirst=dry(b);
+ const ripe=ready(b),thirst=dry(b),heir=b?.heirloom&&seedKeepers.item(b);
  const rim=ripe?0xffc34c:thirst?0x66c7eb:tilled?0xa36741:0xd0955f;
  box(p,0x643d2a,0,.06,0,1.433,.134,1.437);
  box(p,wet?0x583827:tilled?0x77462e:0xa85934,0,.112,0,1.356,.077,1.364);
@@ -248,9 +248,14 @@ function drawBed(i){
   tube(p,0x1c8068,0,.238,0,.298,.319,.047,16);
   for(let dir of [0,1])softBox(p,0xfff1bd,0,.27,0,dir?.425:.111,.048,dir?.111:.425,.016)
  }else if(b.sizeCare&&b.age){
-  const giant=group(p);giant.scale.setScalar(1+.119*b.sizeCare);crop(giant,b.id,b.age);
+  const giant=group(p);giant.scale.setScalar(1+.119*b.sizeCare);crop(giant,b.id,b.age,heir?.hue);
   gem(p,0xffc239,.53,.42,.52,.21,.29,.12)
- }else crop(p,b.id,b.age);
+ }else crop(p,b.id,b.age,heir?.hue);
+ if(heir){
+  rod(p,0x78423b,[-.52,.16,-.53],[-.52,.88,-.53],.024);
+  gem(p,heir.hue,-.52,.84,-.53,.273,.334,.251);
+  gem(p,white,-.52,.912,-.404,.088)
+ }
  if(b?.stress)estate.warning(p,b.stress);
  soilCare.decorate(p,i);
  if(b&&husbandry.bonus(i,b.id))husbandry.rotationFlag(p);
@@ -337,20 +342,20 @@ function morning(){
  if(news)return tell(news+wages,'heart');
  tell(dateOf(farm.day)+'  ·  '+estate.climate(farm.day)+wages+trading.morning()+(bars?'  ·  +'+bars:'')+(farm.houseTier>1?'  ·  +'+(farm.houseTier===3?3:1)+(farm.houseTier===3?' seeds':' seed'):'')+(soilCare.binReady()?'  ·  Compost ready!':'')+(husbandry.millReady()?'  ·  Farm goods ready!':farm.beds.some(ready)?'  ·  Harvest time!':''),weatherIcon(farm.day))
 }
-function plant(i,id){
+function plant(i,id,heirloom=false){
  const seed=seeds[id];
  if(i>=openBeds())return growing.later('plot');
- if(farm.beds[i]||!(farm.stock[id]>0))return;
+ if(farm.beds[i]||!heirloom&&!(farm.stock[id]>0))return;
  const before=valleyBook.snapshot(i);
  const planted=estate.saveChange(()=>{
-  if(!machinery.sow(i,id))return false;
+  if(!(heirloom?seedKeepers.sow(i,id):machinery.sow(i,id)))return false;
   guidebook.event('plant');return true
  });
  if(!canSave){closePanel();return tell(estate.retry(),'bag')}
  if(!planted)return;
  valleyBook.planted(i,id,before);
  closePanel();perform(plots[i],'plant');drawBed(i);
- tell(seed.name+' planted  ·  '+husbandry.nights(id)+' nights'+(husbandry.bonus(i,id)?'  ·  +1 at harvest':''),seed.icon)
+ tell(seedKeepers.name(farm.beds[i])+' planted  ·  '+husbandry.nights(id)+' nights'+(husbandry.bonus(i,id)?'  ·  +1 at harvest':''),seed.icon)
 }
 function workBed(s){
  const i=s.index,b=farm.beds[i];
@@ -363,10 +368,10 @@ function workBed(s){
   const result=estate.saveChange(()=>husbandry.collect(i,true));
   if(!canSave)return tell(estate.retry(),'bag');
   perform(s,'harvest');
-  const {amount,meal,extra,quality,art}=result;
+  const {amount,meal,extra,quality,art,sample}=result;
   if(quality!=='Regular'||b.sizeCare>=2)celebrate(s,.82,art);
   else celebrate(s,.69,seed.icon);
-  tell((b.sizeCare>=2?'Giant for the fair! · ':'')+'+'+amount+' '+(quality==='Regular'?'':quality+' ')+seed.name+(extra?' · Rotation +1':'')+(meal?' · Meal +1':''),art)
+  tell((sample?'+'+sample+' · ':'')+(b.sizeCare>=2?'Giant for the fair! · ':'')+'+'+amount+' '+(quality==='Regular'?'':quality+' ')+seed.name+(extra?' · Rotation +1':'')+(meal?' · Meal +1':''),art)
  }else if(!b.wet){
   if(!farm.water){if(helpingHands.active())helpingHands.refill(i);else riverPanel(i);return}
   perform(s,'water');

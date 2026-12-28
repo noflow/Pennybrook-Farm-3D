@@ -11,7 +11,7 @@ const fairgrounds=(()=>{
    const done=b.nursed===farm.day,full=b.sizeCare>=2;
    option(seeds[b.id].icon,'Plot '+(i+1)+' · '+seeds[b.id].name,full?'Ready to grow into a giant':done?'Cared for today':!b.wet?'Water this plot first':'Tend today · '+(b.sizeCare||0)+' / 2 days',()=>{
     if(b.nursed===farm.day||!b.wet||ready(b)||farm.beds[i]!==b)return;
-    b.nursed=farm.day;b.sizeCare=(b.sizeCare||0)+1;drawBed(i);saveFarm();garden()
+    estate.saveChange(()=>{b.nursed=farm.day;b.sizeCare=(b.sizeCare||0)+1});drawBed(i);garden();if(!canSave)note(estate.retry())
    },full||done||!b.wet)
   }
  }
@@ -153,11 +153,17 @@ const fairgrounds=(()=>{
   const s=Math.floor((farm.day-1)/7);
   if(data.season!==s){data.season=s;data.scores=[null,null,null,null];data.claimed=false}
  }
- function score(index,points,caption){
-  season();points=Math.min(100,Math.round(points));const first=data.scores[index]==null;
-  data.scores[index]=Math.max(points,data.scores[index]||0);
-  if(first)farm.coins+=12;
-  saveFarm();panelPage(caption+' · '+points+'/100'+(first?' · +12 coins':''))
+ function score(index,points,caption,enter){
+  let first;
+  const ok=estate.saveChange(()=>{
+   if(enter&&!enter())return false;
+   season();points=Math.min(100,Math.round(points));first=data.scores[index]==null;
+   data.scores[index]=Math.max(points,data.scores[index]||0);
+   if(first)farm.coins+=12;
+   return true
+  });
+  if(!ok)return panelPage(canSave?'Choose another entry':estate.retry());
+  panelPage(caption+' · '+points+'/100'+(first?' · +12 coins':''))
  }
  function panelPage(msg=''){
   round=null;season();dialog('County fair','star','dayBook');
@@ -174,13 +180,18 @@ const fairgrounds=(()=>{
  function weigh(){
   dialog(kind[2],'basket','dayBook');
   note('Enter one vegetable from your bag. Quality and growing time add weight. Giants from My day get a 16 kg bonus. Each entry uses one vegetable.');
-  const choices=stock().filter(x=>veg.includes(x.id));
+  const choices=stock().filter(x=>veg.includes(x.id)||seedKeepers.rareStock(x.name));
+  if(choices.some(x=>seedKeepers.rareStock(x.name)))note('Rare samples get an extra 12 kg. You keep the ordinary crop.');
   if(!choices.length)note('Harvest something to enter!');back();
   for(const x of choices){
-   const giant=remaining(x)>0;
-   const s=seeds[x.id],kg=Math.min(50,12+(giant?16:0)+4*s.days+7*x.g+(s.season===seasonIndex()?4:0)+(farm.day+x.id*3)%5);
+   const rare=seedKeepers.rareStock(x.name),id=rare?.id??x.id,giant=remaining(x)>0;
+   const s=seeds[id],kg=Math.min(50,12+(rare?12:giant?16:0)+4*s.days+7*(x.g||0)+(s.season===seasonIndex()?4:0)+(farm.day+id*3)%5);
    option(x.art,(giant?'Giant ':'')+x.name+' · '+kg+' kg','Enter one · '+kg*2+' points'+(farm.deliveries.active.some(t=>t.forward&&t.crop===x.id)?' · Also on order':''),()=>{
-    if(x.bin[x.key]<1)return weigh();if(giant)data.giants[x.name]--;x.bin[x.key]--;score(2,kg*2,x.name+' weighed '+kg+' kg')
+    score(2,kg*2,x.name+' weighed '+kg+' kg',()=>{
+     if(!(x.bin[x.key]>=1)||giant&&!remaining(x))return false;
+     if(giant)data.giants[x.name]--;
+     x.bin[x.key]--;seedKeepers.remember(x.name,kg);return true
+    })
    })
   }
  }
@@ -228,5 +239,5 @@ const fairgrounds=(()=>{
   if(!round.track.isConnected||!panel.open){round=null;return}
   round.step(dt)
  }
- return {build,market,panelPage,tick,links,garden,record,reconcile}
+ return {build,market,panelPage,tick,links,garden,record,reconcile,vegetable:id=>veg.includes(id)}
 })();

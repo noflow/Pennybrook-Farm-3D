@@ -117,8 +117,8 @@ const valleyBook=(()=>{
  }
  // One current planting and one current market receipt. Never replay across loads.
  let sale,seed;
- function sold(moves,coins){
-  sale={day:farm.day,moves,coins}
+ function sold(moves,coins,markers=[]){
+  sale={day:farm.day,moves,coins,markers}
  }
  function snapshot(i){
   return [farm.soil.plots,farm.machinery.plowed,farm.country.straw,farm.country.stubble].map(bin=>bin&&bin[i]!=null?JSON.parse(JSON.stringify(bin[i])):null)
@@ -146,7 +146,7 @@ const valleyBook=(()=>{
    option('exit','Keep it','Make no changes',back)
   }
   if(only!=='sale'&&intact(t)){
-   const msg='Return 1 '+seeds[t.id].name+' seed from plot '+(t.i+1)+' to your bag.';
+   const msg='Return 1 '+seedKeepers.name(t.bed)+' seed from plot '+(t.i+1)+' to your bag.';
    option('sprout','Undo planting',msg,()=>confirm('Undo planting?','sprout',msg,()=>{
     if(!intact(t))return false;
     const i=t.i;
@@ -154,7 +154,7 @@ const valleyBook=(()=>{
      if(!bin)return;
      if(t.before[n]===null)delete bin[i];else bin[i]=t.before[n]
     });
-    farm.beds[i]=null;farm.stock[t.id]++;return true
+    farm.beds[i]=null;if(t.bed.heirloom)seedKeepers.seedsBack(t.id);else farm.stock[t.id]++;return true
    }))
   }
   if(only!=='seed'&&s&&s.day===farm.day){
@@ -163,6 +163,7 @@ const valleyBook=(()=>{
     if(s!==sale||farm.day!==s.day||farm.coins<s.coins)return false;
     farm.coins-=s.coins;
     for(const [obj,k,n] of s.moves)obj[k]=(obj[k]||0)-n;
+    for(const [name,n] of s.markers)farm.townFair.giants[name]=(farm.townFair.giants[name]||0)+n;
     return true
    }),farm.coins<s.coins)
   }

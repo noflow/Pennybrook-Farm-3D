@@ -24,12 +24,12 @@ const cropView=(()=>{
   for(let j=0;j<20;j++)gem(bed,j%3?0xd99466:0x663e22,.59*Math.sin(j*3.71),.17,.57*Math.cos(j*7.16),.06,.045,.042);
   bake(bed,false,figurePaint)
  }
- function picture(id,age,turn){
-  const key=[id,age,turn].join('/');
+ function picture(id,age,turn,hue){
+  const key=[id,age,turn,hue].join('/');
   if(cache.has(key))return cache.get(key);
   if(!stage)studio();
   const plants=group(stage);
-  crop(plants,id,age);
+  crop(plants,id,age,hue);
   bake(plants,false,figurePaint);
   const mesh=plants.children[0],old=renderer.getViewport(new T.Vector4());
   try{
@@ -55,13 +55,13 @@ const cropView=(()=>{
   const now=plant?Math.min(plant.age,end):null;
   let day=now??(select?0:end),turn=0;
   const area=el(content,'cropStudy'),photo=el(area,'studyTurn','','button'),thumb=el(photo,'','','canvas');
-  photo.setAttribute('aria-label','Turn the '+seeds[id].name+' plant');
+  photo.setAttribute('aria-label','Turn the '+(plant?seedKeepers.name(plant):seeds[id].name)+' plant');
   thumb.width=thumb.height=304;thumb.setAttribute('aria-hidden','true');
   const controls=el(area,'studyDates'),line=el(controls,'stageNote'),arrows=el(controls,'stageStep');
   line.setAttribute('role','status');
   function draw(){
    // Early plants skip the last unripe model, just as they do overnight.
-   const age=day===end?seeds[id].days:day,pic=picture(id,age,turn);
+   const age=day===end?seeds[id].days:day,pic=picture(id,age,turn,seedKeepers.item(plant)?.hue);
    thumb.getContext('2d').drawImage(pic,0,0);
    const name=day===0?'Seed':day===end?'Ripe':day===1?'Sprout':'Growing';
    line.replaceChildren();

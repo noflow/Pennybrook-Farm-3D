@@ -90,9 +90,14 @@ const silos=(()=>{
   // Save the first sale and the barn invitation in the same transaction.
   const first=chapter()===2&&farm.harvest>0&&moves.some(([store,k])=>store===farm.goods||store===farm.crate&&graded.has(k));
   if(first)farm.beginning.sold=true;
+  // Reconciliation drops giant markers along with their sold vegetables.
+  // Record only the markers removed so later harvests survive an undo.
+  const original={...farm.townFair.giants};
   const paid=commit(moves,amount);
+  const markers=Object.entries(original).map(([name,n])=>[name,n-(farm.townFair.giants?.[name]||0)]).filter(([,n])=>n>0);
+  if(!paid&&markers.length)Object.assign(farm.townFair.giants,original);
   if(first&&!paid)delete farm.beginning.sold;
-  if(paid){valleyBook.sold(moves,amount);guidebook.event('sell');saveFarm()}
+  if(paid){valleyBook.sold(moves,amount,markers);guidebook.event('sell');saveFarm()}
   marketPanel(paid?'Earned '+amount+' coins':failed)
  }
  function receive(stacks){
