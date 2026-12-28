@@ -439,5 +439,5 @@ const husbandry=(()=>{
   note('Prices change every morning and show regular crops. Silver earns 4 extra coins and gold earns 9 extra coins per item.');
   option('town','Clover Seeds','Buy seeds in town',()=>goTo('seeds'))
  }
- return {family,compare,nights,remaining,millArt,approach,blockedMill,tapMill,products,bakedIcon,drawCrop,rotationFlag,bonus,collect,dressMill,attachMill,positionMill,refreshMill,millReady,millPanel,millStatus,gift,marketLink,fieldLinks,seedChoices,guide}
+ return {family,compare,nights,remaining,forecastSeed,millArt,approach,blockedMill,tapMill,products,bakedIcon,drawCrop,rotationFlag,bonus,collect,dressMill,attachMill,positionMill,refreshMill,millReady,millPanel,millStatus,gift,marketLink,fieldLinks,seedChoices,guide}
 })();

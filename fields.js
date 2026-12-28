@@ -141,6 +141,7 @@ function fieldPanel(message='',selected=null,nearbyList=null){
  content.append(map);show(current);
  if(nearbyList){nearbyList();return}
  if(message)note(message);
+ gardenRounds.link(()=>fieldPanel());
  machinery.fieldLink();
  note(farm.coins+' coins  ·  '+plots.length+' of '+fields.length*6+' garden plots  ·  '+(machinery.plotCount()-plots.length)+' more at Broad Acres');
  if(n<fields.length){

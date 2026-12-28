@@ -77,6 +77,7 @@ function riverPanel(){
  dialog('Watering can','can');note(farm.water+' of '+capacity()+' pours left. Water each plant once a day.');
  option('drop','Walk to the river','Refill at the wooden landing',()=>goTo('water'));
  if(!openBeds())return;
+ gardenRounds.link(riverPanel);
  option('fish','Go fishing','Walk to Willow Bend',()=>goTo('fish'));
  if(chapter()===9)option('fish','Ocean fishing','Walk out to the end of Pearl Pier',()=>goTo('pier'));
  option('basket','Fish journal',fishCount(),fishBook);
@@ -283,11 +284,11 @@ function refresh(active,t){
  updateText('#can',icon('can')+(farm.level===2?'Auto':'<span style="--fill:'+Math.round(100*farm.water/capacity())+'%">'+farm.water+'/'+capacity()+'</span>'));
  updateText('#wallet',icon('coin')+(farm.coins>=10000&&innerWidth<551?Math.floor(farm.coins/1000)+'k':farm.coins));
  updateText('#goal',icon(type)+'<span>'+task+'</span>'+icon('next'));
- const guiding=adventures.guiding();
+ const guiding=!!work?.roundRun||!!destination?.roundStop||adventures.guiding();
  if(simpleUI.on)simpleUI.refresh(active,striking,id,name,type,task,next,guiding);
  if(guiding){
   updateText('#action',stopTripButton);
-  const circle=$('#action .walkProgress'),left=100-adventures.progress;
+  const circle=$('#action .walkProgress'),left=work?.roundRun?0:100-adventures.progress;
   if(circle.left!==left){circle.left=left;circle.setAttribute('stroke-dashoffset',left)}
  }else if(!simpleUI.on)updateText('#action',icon(active||striking?id:type)+(active||striking?name:'Guide'));
  updateText('#hint',t<helpUntil?(mobile?'Tap to walk  ·  Drag to look':'WASD to walk  ·  Drag to look'):'');

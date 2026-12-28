@@ -171,6 +171,16 @@ Open **Outfit → Patterns → Quests → Postcard trail**. Choose any picture, 
 
 Choose **Wave**, **Jump** or **Cheer** and tap **Keep picture**. All four earn the **Northern lights** print. Come back to the same list to see your pictures. **Take another picture** keeps the original until you tap **Replace picture**. The game draws each picture from your 3D farm, with no device camera or uploads. The four compressed pictures together use at most 96,000 characters in your farm save and are included in backups.
 
+## Garden rounds
+
+After mending the fence, open **Garden → Garden rounds**. On a full farm use **Farm → Crop fields → Garden rounds**. You can also use the watering can menu.
+
+- **Plant beds** shows your seeds and suggests beds with good soil or a rotation bonus. Check the expected grade, soil after harvest and earliest picking day with daily watering. Choose your beds before using any seeds.
+- **Water beds** shows the number of trips to the river. Your farmer refills the can when it runs out.
+- **Pick beds** previews the basket, including any meal bonuses you’ll use. Rounds skip crops with weeds or stress. Use **Help a crop** to take care of those yourself.
+
+Tap a bed to include or skip it. **One stop** does one job, which can be a refill. **Auto** walks the route, one bed at a time. Steer, tap **Stop** or open the menu to pause. Choose **Continue round** the same farm day to check what’s left, even after reloading. Completed work stays done. Starting another round replaces your route. The next morning clears it.
+
 ## Compare seeds before planting
 
 **Your first garden.** Before finishing Poppy’s breakfast, tap an empty bed and choose **See it grow**, or tap a watered plant and choose **See growth**. Turn the 3D crop and tap a date to preview it. The watering can means water by hand, rain gives a free drink and the ripe crop marks your earliest picking day. Wet days help a plant grow when you sleep. After mending the fence, **Clover Seeds → Seed preview** lets you compare carrots, tomatoes and corn before buying. Browsing is free. After breakfast, **Compare seeds** adds soil, rotation and yield.

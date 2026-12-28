@@ -450,6 +450,7 @@ const growing=(()=>{
     el(tile,'b','',action);tile.onclick=bedAt(i)
    }
   }
+  gardenRounds.link(()=>garden());
   if(n<2)note('Fix the old fence to open the next row.');
   if(n>=5&&farm.beds.length<24)option('sprout','More land',fields[farm.beds.length/6].name,()=>expand());
   if(n>=7)option('apple','West Orchard',farm.land?'Visit your fruit trees':'Land and one apple sapling',()=>goTo('orchard'));

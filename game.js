@@ -112,6 +112,7 @@ function releaseControls(){
 function stopMoving(){
  acresPlus.road.gearbox.velocity=0;
  if(voyage)cancelCourse();
+ if(work?.roundRun)delete work.roundRun;
  releaseControls();destination=null;route=[];autoYaw=null;moveSpeed=0;followRoute=false
 }
 let viewTilt,viewLength,toolFocus=0;
@@ -171,11 +172,12 @@ function arrive(){
   tell('Move closer to try again','boot');return
  }
  if(!room&&['fish','pier','woods','beach'].includes(s.kind))adventures.discover(s.kind);
- aim(s);active=s.resident||s.sewing?places.find(o=>o.kind===s.kind):s;
+ aim(s);active=s.roundStop?.target||(s.resident||s.sewing?places.find(o=>o.kind===s.kind):s);
  if(s.kind==='plot'){
   pitch=Math.max(pitch,.55);
   if(Math.cos(yaw-heading)<-.58||Math.cos(yaw-heading)>.82)autoYaw=heading-pi-1.08
  }
+ if(s.roundStop)return gardenRounds.arrive(s.roundStop);
  chore(s)
 }
 function travel(s,guide=false){
@@ -203,7 +205,7 @@ function travel(s,guide=false){
  }
 }
 function useNearby(){
- if(adventures.stopTrip())return;
+ if(gardenRounds.cancel()||adventures.stopTrip())return;
  if(greenroads.driving)return greenroads.onFoot();
  if(work?.type==='gather')return bonusStrike();
  if(active)travel(active);else travel(goal()[2],true)
@@ -423,8 +425,10 @@ function animateFarmer(dt,fast){
    pos.x=mix(work.origin.x,work.s.x,easeInto(0,.19,u));pos.z=mix(work.origin.z,work.s.z,easeInto(0,.19,u));
    hero.root.position.copy(pos);
    if(u>=.554&&!work.filled){
-    work.filled=true;farm.water=capacity();saveFarm();
-    tell('Can refilled!','can');celebrate(work.s,1.27,'drop')
+    work.filled=true;
+    estate.saveChange(()=>{farm.water=capacity()});
+    if(canSave){tell('Can refilled!','can');celebrate(work.s,1.27,'drop')}
+    else tell(estate.retry(),'bag')
    }
   }
   if(u>=(scoop?.339:.243)&&!work.heard){work.heard=true;sound.play('water')}
@@ -467,7 +471,12 @@ function animateFarmer(dt,fast){
    }
   })
  }
- if(u>=1){if(work?.help!=null)finishFarmHelp(work.help);work=null}
+ if(u>=1){
+  const run=work?.roundRun;
+  if(work?.help!=null)finishFarmHelp(work.help);
+  work=null;
+  if(run)gardenRounds.finish(run)
+ }
 }
 function walk(dt){
  const held=(a,b)=>Number(keys.has(a)||keys.has(b));
