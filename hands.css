@@ -33,3 +33,26 @@
 .youngHands #panel .choice small{font-size:14px}
 .youngHands #panel #content .pictureTile{min-height:76px}
 @media(max-width:360px){#panel .readTitle{gap:4px}#panel #title.readTitle{font-size:14px}}
+/* Use the saved layout's free space, including the space reserved for Run. */
+#hud.grips:not(.voyaging){
+ --guide-x:var(--walk-x);--guide-bottom:var(--walk-bottom);--guide-width:var(--walk-width)
+}
+.simple #hud.grips.horseHere:not(.voyaging):has(#ride:not([hidden])),
+html:not(.simple) #hud.grips:not(.voyaging):has(#ride:not([hidden])){
+ --guide-x:var(--mounted-x);--guide-bottom:var(--mounted-bottom);--guide-width:var(--mounted-width)
+}
+#hud.grips:not(.voyaging) #ride{
+ left:var(--saddle-x)!important;right:auto!important;top:var(--saddle-y);bottom:auto;
+ transform:translateX(-50%);height:50px;width:100px;padding:0 5px;font-size:14px
+}
+#hud.grips:not(.voyaging) #ride .ico{width:28px;flex:none}
+#hud.grips.compactRide:not(.voyaging) #ride{width:50px}
+#hud.grips.compactRide #ride span{display:none}
+#hud.grips:not(.voyaging) :is(#hint,#strikeMeter){
+ left:var(--guide-x);bottom:var(--guide-bottom);max-width:var(--guide-width)
+}
+#hud.grips:not(.voyaging) #hint:has(.toGo){padding-inline:9px;max-width:var(--guide-width);font-size:14px}
+#hud.grips:not(.voyaging) #strikeMeter{width:min(248px,var(--guide-width));padding:5px 7px 10px}
+#hud.grips:not(.voyaging) #strikeMeter span{font-size:13px}
+#hud.grips:not(.voyaging) #strikeMeter:not([hidden])~#hint{display:none}
+#hud.grips:not(.voyaging) #action span{line-height:1.1}

@@ -69,7 +69,7 @@
  .bigTap #hud{--btn:46px;--tool:44px;--gap:8px;--pad:101px;--dial:92px}
  .bigTap #hud #messages{top:var(--row);left:46%;max-width:calc(100% - 428px);font-size:12px;padding:6px}
  .bigTap #hint{max-width:calc(100% - 300px);bottom:8px}
- .bigTap #hud:has(#ride:not([hidden])) #hint{display:none}
+ .bigTap #hud:not(.grips):has(#ride:not([hidden])) #hint{display:none}
 }
 @media(max-height:350px){
  .bigTap #hud{--btn:44px;--gap:6px;--base:10px;--pad:96px;--inset:12px}

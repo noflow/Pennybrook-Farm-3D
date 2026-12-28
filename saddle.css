@@ -1,5 +1,5 @@
 #ride{position:absolute;z-index:2;bottom:calc(var(--base) + var(--pad) + 14px);left:var(--inset);padding:0 12px 0 7px;gap:4px;border:2px solid #fff7d9;box-shadow:var(--edge);border-radius:24px;height:max(44px,var(--btn));font-size:.93rem;touch-action:none}
-@media(max-width:550px) and (orientation:portrait){#hud:has(#ride:not([hidden])) #hint{bottom:calc(var(--base) + var(--pad) + 64px)}}
+@media(max-width:550px) and (orientation:portrait){#hud:not(.grips):has(#ride:not([hidden])) #hint{bottom:calc(var(--base) + var(--pad) + 64px)}}
 #ride .ico{width:2.1rem;height:2.1rem}
 #ride[aria-pressed=true]{background:linear-gradient(#379781,#17635d);color:#fffbd0}
 @media(max-height:480px){#ride{left:calc(var(--inset) + var(--pad) + 12px);bottom:calc(var(--base) + 6px)}}

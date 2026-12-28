@@ -554,6 +554,8 @@ If a save won’t open, the game leaves it and its bedtime copy alone. Keep the 
 
 ## Kids & controls
 
+With Kids mode or a custom touch layout, walking hints, the timing bar for tools and the riding shortcut make room for the controls you placed. The horse button can show just the horse picture on a narrow screen. In herding games, look at the top for the gate status and tap **Open gate** or **Whistle** at the bottom to help the animals through.
+
 Open the gear on any menu or tap **Menu → System → Kids & controls**. Each farm remembers its own choices. Kids mode gives you bigger controls, picture menus, easier taps and a gentler walk. It leaves difficulty, the clock, horse speed and Manual or Auto driving alone. Pick **Gentle**, **Normal** or **Brisk** to set your own walking speed.
 
 - **Move buttons & resize stick** lets you drag the four circles or focus one and use the arrow keys. Resize the stick and tap **Save**. Leave a little space between buttons. Tall and wide screens remember different layouts. Left-handed controls mirror both. Use **Restore button positions** to start over.

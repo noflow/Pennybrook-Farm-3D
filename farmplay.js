@@ -316,7 +316,7 @@ const farmPlay=(()=>{
    }
    if(focus?.saved){focus=null;target.copy(p)}
    const n=animals.filter(a=>a.saved).length;
-   r.info.textContent=(mode===4?'Find sheep':mode===5?'Cup · '+Math.ceil(r.time)+'s':open?'Herd to gate':'Open gate')+' · '+n+'/'+animals.length;
+   r.info.textContent=(mode===4?'Find sheep':mode===5?'Cup · '+Math.ceil(r.time)+'s':open?'Herd to gate':'Gate closed')+' · '+n+'/'+animals.length;
    if(n===animals.length){
     const daily=d.stamps[mode]!==farm.day,coins=daily?(mode===5?25:6):0;
     const ok=estate.saveChange(()=>{

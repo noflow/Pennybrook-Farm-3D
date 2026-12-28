@@ -93,7 +93,7 @@ const helpingHands=(()=>{
   const tool=tiny?50:phone?55:64,act=tiny?88:phone?100:121;
   const pad=Math.min([tiny?94:104,tiny?106:phone?122:146,tiny?124:phone?143:174][size]||106,w-tool-act-46,h-168);
   const dims=[Math.max(80,pad),act,tool,tool];
-  return {w,h,rect,dims,top:Math.min(Math.max(144,h*.37),h-Math.max(pad,act,2*tool+12)-15)}
+  return {w,h,rect,dims,top:Math.min(Math.max(157,h*.37),h-Math.max(pad,act,2*tool+12)-15)}
  }
  function defaults(g){
   const {w,h,dims:[m,a,j]}=g;
@@ -117,6 +117,52 @@ const helpingHands=(()=>{
   b.style.setProperty('--grip-y',y-d/2+'px');
   b.style.setProperty('--grip-d',d+'px')
  }
+ // Fit short messages and the horse button around the four grips once per
+ // layout. The same gap works while Run is briefly hidden and after mirroring.
+ function gaps(g,spots){
+  const {w,h}=g,rects=spots.map(([x,y],i)=>{
+   const d=g.dims[i]/2;
+   return {l:x-d,r:x+d,t:y-d,b:y+d}
+  });
+  function find(width,height,x,y){
+   const l=8,r=w-width-8,t=Math.min(h-height-7,Math.max(157,.32*h)),b=h-height-7;
+   const xs=[x,l,r],ys=[y,t,b];
+   for(const box of rects){
+    xs.push(box.l-width-9,box.r+9);
+    ys.push(box.t-height-9,box.b+9)
+   }
+   let best=null,score=Infinity;
+   for(const i of xs)for(const j of ys){
+    const left=clamp(i,l,r),top=clamp(j,t,b);
+    if(rects.some(q=>left<q.r+8&&left+width>q.l-8&&top<q.b+8&&top+height>q.t-8))continue;
+    const d=Math.hypot(left-x,top-y);
+    if(d<score){best={l:left,r:left+width,t:top,b:top+height};score=d}
+   }
+   return best
+  }
+  const centre=b=>p.left?w-(b.l+b.r)*.5:(b.l+b.r)*.5;
+  const set=(k,n)=>hud.style.setProperty('--'+k,Math.round(n)+'px');
+  const ride=find(100,50,rects[0].l,rects[0].t-62)||find(50,50,rects[0].l,rects[0].t-62);
+  hud.classList.toggle('compactRide',!ride||ride.r-ride.l<90);
+  if(ride){
+   set('saddle-x',centre(ride));set('saddle-y',ride.t)
+  }else{
+   set('saddle-x',w*.5);set('saddle-y',66)
+  }
+  for(const withHorse of [false,true]){
+   if(withHorse&&ride)rects.push(ride);
+   let gap;
+   for(const width of [Math.min(272,w-16),218,185,158]){
+    if(width>w-16)continue;
+    gap=find(width,66,(w-width)/2,h-76);
+    if(gap)break
+   }
+   const prefix=withHorse?'mounted-':'walk-';
+   set(prefix+'x',gap?centre(gap):w/2);
+   set(prefix+'bottom',gap?h-gap.b:Math.max(6,h-138));
+   set(prefix+'width',gap?gap.r-gap.l:Math.min(182,w-20))
+  }
+ }
  function apply(){
   readerTitle();
   document.documentElement.classList.toggle('youngHands',active());
@@ -124,7 +170,8 @@ const helpingHands=(()=>{
   hud.classList.toggle('grips',show);
   if(show){
    const config=p.grips?.[orient()],g=geometry(config?.size??1),spots=positions(g,config?.points);
-   keys.forEach((key,i)=>style($('#'+key),g,spots,i))
+   keys.forEach((key,i)=>style($('#'+key),g,spots,i));
+   gaps(g,spots)
   }
   requestAnimationFrame(()=>easyTap.remeasure())
  }
