@@ -88,6 +88,7 @@ function petPanel(id,status=''){
   });
   if(chapter()>=5)option('dog','Puppy games','Trick school, fetch and five more challenges',puppyGames);
   if(chapter()===9)fetchTrail.link(()=>petPanel('dog'));
+  peekaboo.link(()=>petPanel('dog'));
   if(!p.stay||dog.root.visible&&dist(dogPos,pos)<2.26)option('ball','Play fetch',p.played===farm.day||p.bond>=10?'Play again for fun':'Bring the ball back  ·  +½ heart',playFetch)
  }else if(!fed)option('corn','Fill the feeders','Feed the herd before collecting',()=>feedAnimals(id));
  else if(done)note('All done today. Come back after a night’s sleep.');

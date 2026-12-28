@@ -127,8 +127,8 @@ const fieldTrip=(()=>{
    if(d.moved)return;
    if(a.tap){a.tap();return}
    const pixel=a.pixel;
-   let pick=null,miss=45;
-   for(const it of a.items)if(!it.noStar&&it.ready?.()!==false){
+   let pick=a.pick?.(e.clientX,e.clientY),miss=pick?0:45;
+   for(const it of a.items)if((!it.noStar||it.clickable)&&it.ready?.()!==false){
     pixel.set(it.x,it.height||.75,it.z).project(cam);
     const delta=Math.hypot(e.clientX-(1+pixel.x)*innerWidth/2,e.clientY-(1-pixel.y)*innerHeight/2);
     if(pixel.z<1&&delta<miss){pick=it;miss=delta}

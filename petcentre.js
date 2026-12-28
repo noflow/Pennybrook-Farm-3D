@@ -162,6 +162,7 @@ const petCentre=(()=>{
    option('pawPrint',p.name+' · '+p.bond/2+' ♥',pets[id][1]+(id===k?' · Walking with you':''),()=>card(id))
   }
   option('town','Adoption centre',total()?total()+' of 5 adopted · Visit the square':'Visit the square · First adoption is free',go);
+  peekaboo.link(()=>kennel());
   if(!inky())note('A black rabbit visits the centre once an adopted pet has three hearts.')
  }
  function desks(msg=''){
@@ -347,5 +348,5 @@ const petCentre=(()=>{
   }})
  }
  valleyBook.add('friends','pawPrint','My pets',()=>total()?total()+' adopted · Choose a walking buddy':'Visit the adoption centre',()=>kennel(),visit,()=>!total());
- return {kennel,go,model,walker,active,stay,card,pet,call,name,visit}
+ return {kennel,go,model,walker,active,stay,card,pet,call,name,visit,paddock}
 })();

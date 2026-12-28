@@ -244,6 +244,12 @@ If saving pauses after the winning dig, tap **Retry save**. You keep your score 
 
 If a fishing line or barn game is still out, **Paused games** at bedtime can take you back before 10 PM. Sleep resets unfinished games. **Collect before bed** appears if you finished but a save failed. Free storage, then collect the same catch or animal prize, even at the 10 PM bedtime screen. It won’t play an extra round or change your score.
 
+### Hide and seek
+
+After digging the first three beds, open **Journal → Friends & pets → Hide and seek**. Play with Biscuit, then try your adopted friends and Thimble when they come home. Look for a pair of ears, a shell or a wagging tail. Read the clue and choose **Hay**, **Flowers** or **Wagon**. Tap the scenery or the picture buttons, or press **1**, **2** or **3**. Walk close and tap **Look here**.
+
+Each find saves separately. There’s no timer and no penalty for trying the wrong place. Find the same pet three times to bring it into your **Paw picture**. Return any time to see everyone you found or play again. Your walking buddy, care hearts and working dog stay the same.
+
 ## Start small
 
 New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your current farm and choose **Menu → System → Start small → an empty farm → Start small**. You can also find the four farm slots in **Display & saves**. Existing farms keep their progress and access. Sandbox still starts with its full equipment and 50,000 coins.
