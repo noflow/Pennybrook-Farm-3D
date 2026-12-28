@@ -143,6 +143,7 @@ function arrive(){
   if(s?.digGarden)return growing.dig();
   if(s?.fieldSite)return growing.expand('',true);
   if(s?.fixFence)return growing.fence(true);
+  if(s?.watch)return ranger.arrive(s.watch);
   if(s?.postcard)return postcards.arrive(s);
   if(s?.fetchStop)return fetchTrail.arrive(s.fetchStop);
   if(s?.gateApproach&&dist(pos,s)<.9){greenroads.along(s.trip);return}

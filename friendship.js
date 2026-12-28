@@ -292,6 +292,7 @@ function conversation(id,line='',first=false){
  note('“'+(line||(f.hearts>=4&&farm.day%2?lines[3]:lines[(farm.day+id+f.chapter)%3]))+'”');
  if(chapter()<9)return adventures.hello(id);
  adventures.pinOffer(id);
+ if(id===0)ranger.link();
  deliveries.customerLinks('pal'+id);
  visitorActions(id);
  option('talk','Small talk','Pick a question or share a story',()=>startChat(id));

@@ -52,6 +52,8 @@ const textiles=(()=>{
   {id:'hearts',trail:true,name:'Best buds',note:'A heart from each of your five new friends.',col:['#5c336b','#ff9394','#ffe5a0']},
   {id:'float',trail:true,name:'Bobber dots',note:'Red floats dancing on a blue stream.',col:['#217890','#fbf5e0','#ed4738']},
   {id:'marlin',trail:true,name:'Marlin club',note:'Golden fish on deep ocean blue. All twelve fishing quests!',col:['#103767','#ffbf44','#fcf5bd']},
+  {id:'bearhug',trail:true,name:'Bear hugs',note:'Round ears and honey noses on forest green.',col:['#16504b','#cf7443','#ffdf90']},
+  {id:'owlet',trail:true,name:'Night owl',note:'Moonlit owls and tiny golden stars.',col:['#2c225c','#bea3fc','#ffe17e']},
   {id:'volley',fetch:true,name:'Beach balls',note:'Bright beach balls and sea spray.',col:['#39bdca','#f23e4c','#ffcf39']}
  ];
  const design=id=>designs.find(d=>d.id===id);
@@ -84,6 +86,18 @@ const textiles=(()=>{
     rect(light,-1.5,-21,3,12);dot(ink,0,-1,11,14);
     g.fillStyle=light;g.beginPath();g.arc(0,-3,11,pi,tau);g.fill();
     rect(ink,-18,14,20,3);rect(ink,1,19,18,2);dot(ink,16,-11,2)
+   }else if(d.id==='bearhug'){
+    for(const s of [-1,1]){dot(ink,s*13,-11,7);dot(light,s*13,-11,4)}
+    dot(ink,0,1,16,16);dot(light,0,7,10,8);
+    for(const s of [-1,1])dot('#321e2b',s*7,-3,2,2.7);
+    dot('#321e2b',0,5,4.5,3.5);rect('#321e2b',-1,7,2,5)
+   }else if(d.id==='owlet'){
+    g.fillStyle=ink;g.beginPath();g.moveTo(-17,-19);g.lineTo(0,-8);g.lineTo(17,-19);g.lineTo(15,3);g.lineTo(0,16);g.lineTo(-15,3);g.fill();
+    dot(ink,0,5,16,15);
+    for(const s of [-1,1]){
+     dot(light,s*8,0,8);dot('#321e2b',s*7,-1,4);dot('#fff',s*7-1,-2,1.5)
+    }
+    dot(light,0,6,3,4);dot(light,0,-18,3)
    }else if(d.id==='marlin'){
     g.fillStyle=light;g.beginPath();g.moveTo(-22,-11);g.lineTo(-10,0);g.lineTo(-22,11);g.fill();
     dot(ink,1,0,16,9);dot(light,1,4,12,4);dot(ink,17,-2,10,1.6,-.12);dot(base,10,-3,2.2);

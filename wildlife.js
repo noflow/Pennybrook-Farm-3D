@@ -351,12 +351,17 @@ function spotAnimal(x,y){
  if(!best)return false;
  observeAnimal(best);return true
 }
+function recordSighting(id){
+ if(farm.sightings[id])return true;
+ const coins=farm.coins,xp=farm.skillXP;
+ farm.sightings[id]=farm.day;earnSkill(5);saveFarm();
+ if(canSave)return true;
+ delete farm.sightings[id];farm.coins=coins;farm.skillXP=xp;return false
+}
 function observeAnimal(a){
  if(!visibleAnimal(a))return;
  const i=a.id,first=!farm.sightings[i],k='critter'+i;
- if(first){
-  farm.sightings[i]=farm.day;earnSkill(5);saveFarm()
- }
+ if(first&&!recordSighting(i))return tell('Not saved. Check your storage, then try again.','bag');
  dialog(wildName(i),k,'kit outing');
  fieldBanner(k,first?'New sighting!':'Spotted on day '+farm.sightings[i],sightCount()+' of '+wildNotes.length+' species');
  note(wildNotes[i][2]);
@@ -368,13 +373,16 @@ function observeAnimal(a){
  option('pawPrint','Wildlife journal','Find more animals around the valley',wildJournal);
  option('compass','Keep exploring','',closePanel)
 }
-function wildJournal(){
- dialog('Wildlife journal','pawPrint','kit outing');
- note(sightCount()+' of '+wildNotes.length+' species spotted. Tap an animal outdoors to record it. Pick a row to walk to its habitat.');
+function wildJournal(msg=''){
+ dialog('Wildlife journal','pawPrint','picturePage rootsPage');
+ simpleUI.returnTo(()=>adventures.show('friends'));
+ note(sightCount()+' of '+wildNotes.length+' species spotted. Tap an animal outdoors or choose a walk. Tap a tick to see a field card.');
+ ranger.badges(msg);
  for(const [id,[name,area,,home]] of wildNotes.entries()){
   const day=farm.sightings[id],print=id<6&&farm.tracks.seen.includes(id);
-  const row=option('critter'+id,name+(day?'  ✓':''),area+([4,8].includes(id)?'  ·  Look in the trees':'')+(day?'  ·  Seen day '+day:'')+(print?'  ·  Tracks matched':''),()=>goTo('trail'+home));
+  const row=option('critter'+id,name+(day?'  ✓':''),area+([4,8].includes(id)?'  ·  Look in the trees':'')+(day?'  ·  Seen day '+day:'')+(print?'  ·  Tracks matched':''),()=>day?ranger.card(id):ranger.seek(id));
+  row.dataset.species=id;
   if(day)row.classList.add('recorded')
  }
- option('compass','Explore the valley','Walk to a landmark',trailPanel)
+ option('compass','Explore the valley','Walk to a landmark',chapter()===9?trailPanel:()=>adventures.show())
 }

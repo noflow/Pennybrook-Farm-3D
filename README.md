@@ -54,6 +54,8 @@ Dig your three beds, then open **Menu → Explore**. You can travel while your c
 
 **New prints.** Meet all five neighbours for **Best buds** and discover all 11 stops for **Trail blazer**. Claim six fishing quests for **Bobber dots** and all twelve for **Marlin club**. Tap **Collect** on the matching tab. Try earned prints right away under **Outfit → Patterns**. On a full farm, find the travel book in **Menu → Explore → Trail book** or through **Fishing quests** at the water.
 
+**Pip’s wildlife walks.** Say hello to Pip, then open **Explore → Friends → Pip’s wildlife walks**. Follow a clue to the landmark to unlock a free ride. Tap **Look closer** to walk to the lookout. Tap the picture to turn the animal and choose its name. You can try again or record a sighting by tapping an animal outdoors. Tap any ticked species in **Wildlife journal** to see its field card. The first sighting of each species earns 5 XP. Previous sightings count. Collect **Bear hugs** for three species and **Night owl** for all ten.
+
 **Pennybrook picnic.** Earn all five pins and look in **Explore → Friends** for Pip’s invitation. Find the baskets at the Woodland shelter and West Cove in either order. Solve three picture clues at each stop. They use their own supplies and remember every correct choice. Then head to the Garden pavilion and take a photo with all five neighbours. Wave, cheer or jump. Include your puppy if it’s following you. Choose **Keep picture** to save the postcard in **Farm scrapbook**, where you can download a copy. A retake won’t replace anything until you tap **Replace picture**.
 
 **Village calendar.** After digging, open **Explore → Friends → Village calendar** for the next birthdays. Check **My day** for an invitation on the day. Visit a friend on their birthday for seeds and a heart, up to five hearts. After Poppy’s breakfast, neighbours also have seasonal requests. On the seventh day of a season, follow the invitation to the fountain. Match four lantern pictures from left to right. **Show me again** restarts the sequence for free. Win 25 coins and a ribbon once per festival day.
@@ -72,7 +74,7 @@ Try **Prev** and **Next** to compare prints on your farmer. The mirror keeps you
 
 Tap the hanging cloth in the right window of Clover Seeds to try this season's special. Clover bunnies in spring, Melon slices in summer, Maple fox in autumn and Snow crystals in winter each cost **8 coins** in their season and **16 coins** otherwise. No print disappears when the season ends.
 
-There are 38 wearable prints. Two are free, eight are for sale, six come from lost spools, six from the Sewing Circle, five from the Postcard trail, four from Ribbon rides, three from the Fetch trail and four from exploring, meeting neighbours and fishing. No purchases are needed to finish the clothing quests.
+There are 40 wearable prints. Two are free, eight are for sale, six come from lost spools, six from the Sewing Circle, five from the Postcard trail, four from Ribbon rides, three from the Fetch trail, four from exploring, meeting neighbours and fishing, and two from wildlife walks. No purchases are needed to finish the clothing quests.
 
 ### Fetch trail
 

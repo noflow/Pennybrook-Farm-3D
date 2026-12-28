@@ -456,6 +456,7 @@ const adventures=(()=>{
    if(chapter()<9&&pinCount())note('Tap a pin you’ve earned to help at that farm.')
   }
   for(const i of [1,4,0,2,3].sort((a,b)=>order(a)-order(b)))meetLink(i);
+  ranger.link();
   option('star','Village calendar',fairDay()?fairName()+' today!':fairName()+' in '+(7-farm.day%7)+' days · Birthdays',villagePanel);
   if(chapter()<3)note('After your first crop sale, visit again to help with their stories.');
   option('atlas','Find them on the map','See where they are now',()=>openValleyMap('all','people'))
@@ -476,6 +477,7 @@ const adventures=(()=>{
    if(chapter()<7&&['iron','copper','cooking','Tomato omelette'].includes(item))note('Build your workshop for '+q[0]+'.');
    else option(storyReady(id)?'storyStar':'star',q[0],storySummary(id)+' · Quest '+(f.chapter+1)+' of 3',()=>questPage(id,true))
   }
+  if(id===0)ranger.link();
   if(id===1){fishLink();seaLink()}
   option('heart','My neighbours',met()+' of 5 met · Visit someone else',()=>show('friends'));
   option('exit','See you later','',closePanel)
@@ -653,5 +655,5 @@ const adventures=(()=>{
   if(!open()||!byKey.has(key))return null;
   return key==='fish'||key==='square'||seen(key)
  }
- return {open,show,link,today,boatsOpen,seaLink,islandQuests,aquariumOpen,choresOpen,routeMarks,guiding,stopTrip,get progress(){return percent},arrowsOn,arrowSetting,wardrobe,visitSign,pinOffer,shellFound,reportLink,fishLink,caught,discover,nearbyStops,atSquare,woods,has,pending,toolTask,counter,needTool,meetLink,hello,onMap,trip,travelPins,rodReady}
+ return {open,show,link,today,boatsOpen,seaLink,islandQuests,aquariumOpen,choresOpen,routeMarks,guiding,stopTrip,get progress(){return percent},arrowsOn,arrowSetting,wardrobe,visitSign,pinOffer,shellFound,reportLink,fishLink,caught,discover,nearbyStops,atSquare,woods,has,pending,toolTask,counter,needTool,meetLink,hello,onMap,trip,travelPins,rodReady,printGoal}
 })();
