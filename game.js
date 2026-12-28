@@ -819,7 +819,7 @@ const noWalkerShadow=new T.Vector4(0,0,0,0);
 scene.onAfterRender=()=>{surface.walker.value=noWalkerShadow};
 const persistent=new Set([world,sun,sun.target,ambient,hero.root,dog.root,footShade,pawShade,drops,targetRing]);
 for(const o of [...scene.children])if(!persistent.has(o)&&!o.userData.debris)world.add(o);
-installYard();buildWildlife();county.buildVillage();horizon.quality();greenroads.divide(world);planToday();
+exteriorPaint.restore();installYard();buildWildlife();county.buildVillage();horizon.quality();greenroads.divide(world);planToday();
 textiles.build();growing.build();picnic.build();farmSign.update();villagePost.sync();
 if(doors[farm.room])selectRoom(farm.room,farm.homeSection);else selectSurface(null,blockers);
 districts.migrate(farm);

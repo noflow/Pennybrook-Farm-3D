@@ -64,7 +64,8 @@ function hangDoors(parent,id,z,paint,light){
   box(g,ink,grip,y,.111,.13,.27,.049);
   oval(g,0xffbf41,grip,y,.195,.162,.162,.148);
   if(barn)ring(g,0x604334,grip,y-.091,.229,.095,.019);
-  bake(pivot,false);
+  if(home||barn||id==='workshop')exteriorPaint.bakePart(id,pivot,false,1,'pivot');
+  else bake(pivot,false);
   if(home)housePaint(pivot);
   leaves.push({pivot,side})
  }

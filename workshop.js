@@ -34,7 +34,7 @@ function workshopOutside(){
  }
  box(shop,0x754d44,1.47,3.082,-.766,.528,2.383,.612);
  box(shop,0x455769,1.47,4.314,-.766,.697,.296,.721);
- bake(shop);board(workshopShell,'WORKSHOP',0,3.087,1.924,2.34,.591,paint);
+ exteriorPaint.bakePart('workshop',shop);board(workshopShell,'WORKSHOP',0,3.087,1.924,2.34,.591,paint);
  hangDoors(workshopShell,'workshop',2.136,paint,0x32988c);
  hideable(g,x,z,4.86,4.04,4.41);
  buildLot=spot('site',x,z+2.86,1.78,1.36);buildLot.model=g;

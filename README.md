@@ -54,6 +54,10 @@ Water and tend a vegetable on two different days for a giant. Use the Giant club
 - Once Poppy’s breakfast is complete, try **Journal → My farm → Under glass**. Raise both frames and fit the glass for 30 coins, two wood and one stone. Leave before the last step to keep your supplies. Walk to either bench, plant any ordinary saved seed, check its growth and pick the crop when ripe. The mist waters it through winter too.
 - South Plains expands those same saved beds to six, or ten with power. Water plus power keeps the existing alternating-night growth boost. Walk through your expanded greenhouse or use the original planting list. The aquaponic garden has its own nutrient supply as before.
 
+## Paint shed
+
+Open **Journal → My farm → Paint shed** after fixing the garden fence. Each building joins the list as you finish it. Choose a roof, siding, trim and window tint for the farmhouse, Sunny Barn, the workshop or the windmill. Turn the 3D model while you try colours. **Save colours** applies your choices for free. **Original** resets the preview, and closing without saving leaves the farm as it was. Doors and shutters still share the original farmhouse palette. Your colours follow the buildings when you move them or upgrade.
+
 ## Start small
 
 New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your current farm and choose **Menu → System → Start small → an empty farm → Start small**. You can also find the four farm slots in **Display & saves**. Existing farms keep their progress and access. Sandbox still starts with its full equipment and 50,000 coins.

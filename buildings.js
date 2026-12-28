@@ -51,7 +51,7 @@ function windowGlass(parent,x,y,w,h,upper){
   }
   const n=2*i;if(i)idx.push(n-2,n-1,n,n,n-1,n+1)
  }
- shape(parent,geometry(pos,idx,rgb),white,x,y,0)
+ shape(parent,geometry(pos,idx,rgb),white,x,y,0).userData.pane=true
 }
 function windowBox(p,x,y,z,w=1,h=1.12,flower=true){
  const a=group(p,x,y,z);
@@ -159,7 +159,7 @@ function house(){
   }
  }
  cottageFinish(p,f);
- hideable(bake(p),x,z,w+.56,d+.57,4.8);
+ hideable(exteriorPaint.bakePart('home',p),x,z,w+.56,d+.57,4.8);
  housePaint(p);wreaths.hang(p);hangDoors(p,'home',f+.29,doorBlue,0x24928a);spot('home',x,z+f+1.02,2.15,1.42);
  return {x:x-1.95,z:z-.8}
 }
@@ -255,7 +255,7 @@ function barn(){
  }
  oval(p,0xffcf5e,0,7.245,-.41,.16);
  loftTrim(p,f,w);barnFinish(p,f);
- hideable(bake(p),x,z,w+.51,f*2+.5,6.36);
+ hideable(exteriorPaint.bakePart('barn',p),x,z,w+.51,f*2+.5,6.36);
  hangDoors(p,'barn',f+.265,barnRed,0xb5231d);
  spot('barn',x,z+f+.69,2.25,1.55);
  const silo=group(scene,x+3.03,0,z-1.81);
@@ -269,7 +269,7 @@ function mill(){
  const m=group(scene,millSite.x,0,millSite.z);block(millSite.x,millSite.z,3.55,3.55);hideable(m,millSite.x,millSite.z,3.74,3.74,8);tube(m,0xfce0a5,0,3,0,1.26,1.92,6,12);
  tube(m,rust,0,6.95,0,.092,1.97,2.26,12);windowBox(m,0,3.21,1.58,.68,.99,false);
  husbandry.dressMill(m);
- bake(m,false);
+ exteriorPaint.bakePart('mill',m,false);
  husbandry.attachMill(m);
  const blades=group(m,0,5.8,1.87);
  for(let i=0;i<4;i++){
@@ -278,7 +278,7 @@ function mill(){
   box(wing,cream,.343,2.52,0,.59,2.44,.084);
   for(let j=0;j<5;j++)box(wing,honey,.343,1.37+j*.58,.076,.61,.048,.06)
  }
- oval(blades,roofRed,0,0,.18,.67);windThings.push(bake(blades,false))
+ oval(blades,roofRed,0,0,.18,.67);windThings.push(exteriorPaint.bakePart('mill',blades,false,1,'blades'))
 }
 function bale(p,x,z){
  for(let n=0;n<3;n++){

@@ -24,6 +24,7 @@ function repaint(){
   }
   rgb.needsUpdate=true
  }
+ if(farm.houseColours?.home)exteriorPaint.restore()
 }
 function farmProjects(){
  prepareUpgrades();
@@ -197,13 +198,16 @@ function projectPanel(){
  option('apple','Visit West Orchard',farm.land?'Check your trees':'Buy land for 85 coins',()=>goTo('orchard'));
  option('workshop',craft.built?'Visit the workshop':'Build a workshop',craft.built?'Use your workbench':'Gather 6 wood and 4 stone',craft.built?workshopTrip:sitePlan);
  upgradeOptions();
+ option('build','Paint shed','Siding, roof, trim and windows',()=>exteriorPaint.book('',projectPanel));
  option('home','Paint your farmhouse','Doors, shutters and interior  ·  '+palettes[farm.paint][0],paintPanel)
 }
 function paintPanel(){
  dialog('Farmhouse colours','home');
  palettes.forEach(([name,hex],i)=>{
   const btn=option('home',name,i===farm.paint?'Current colour':'Paint for free',()=>{
-   farm.paint=i;repaint();saveFarm();closePanel();tell('Fresh paint!','home')
+   const ok=estate.saveChange(()=>{farm.paint=i;return true});
+   if(!ok)return note(estate.retry());
+   repaint();closePanel();tell('Fresh paint!','home')
   });
   btn.style.borderLeft='14px solid #'+hex.toString(16).padStart(6,'0')
  })

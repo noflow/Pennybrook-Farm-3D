@@ -42,7 +42,7 @@ function positionBuildings(layout,commit){
 function prepareUpgrades(){
  function tier(key,n,make){
   const site=sites[key],g=group(scene,site.x,0,site.z);
-  make(g);bake(g);
+  make(g);exteriorPaint.bakePart(key,g,true,n);
   structures[key].nodes.push(g);structures[key].tiers.push({n,g});
   const main=structures[key].nodes.find(node=>occluders.some(o=>o.o===node));
   g.userData.host=main
