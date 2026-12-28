@@ -369,7 +369,7 @@ const waters=(()=>{
  const growing=()=>crops.find(([id])=>id===d.crop)||crops[0];
  const cropNames={0:'carrots',3:'radishes',1:'tomatoes',4:'strawberries',6:'cabbages'};
  const handFed=()=>d.handDay===farm.day;
- const canScatter=()=>d.step>=2&&d.fish.length>0&&d.food>0&&!handFed();
+ const canScatter=()=>(d.step>=2||!!h.pond)&&d.fish.length>0&&d.food>0&&!handFed();
  function scatter(){
   if(!canScatter())return false;
   d.food--;d.handDay=farm.day;saveFarm();
@@ -383,6 +383,7 @@ const waters=(()=>{
   option('fish','Visit the pond',n+' / '+cap+' fish · '+(!n?'Start with eggs':handFed()?'Fed for tonight':!d.food?'Out of feed':d.food+' rations · Tap the water'),()=>enter('pond'));
   const r=row();r.classList.add('wbRow');
   btn(r,'Stock',()=>eggs());btn(r,'Supplies',()=>supplies());btn(r,'Sell'+(adults?' ('+adults+')':''),()=>sell());
+  if(!valleyWorks.active&&!classic.active&&!voyage)option('duck','Duckling patrol','Row out to guide the ducklings home',pondClub.ducks);
   const lunch=order();
   option('bistro','Willow Bistro',lunch.served?'Delivered · See tomorrow’s menu':(lunch.ready?'Ready · ':'')+lunch.name,()=>special());
   if(n&&!d.food&&!handFed())option('wheat','Get fish feed','Growth pauses when feed runs out',()=>supplies());
@@ -562,8 +563,8 @@ const waters=(()=>{
    if(manual||d.food>0&&!d.handOnly){
     if(!manual)d.food--;
     d.fish.forEach(f=>f.age=Math.min(3,f.age+1));
-    const gained=(d.filter?4:2)+Number(manual);
-    d.credit+=gained;d.last=(manual?'Hand fed':'Auto fed')+' · +'+gained+' nutrients'
+    const gained=d.step>=2?(d.filter?4:2)+Number(manual):0;
+    d.credit+=gained;d.last=(manual?'Hand fed':'Auto fed')+(gained?' · +'+gained+' nutrients':' · Fish growing')
    }else d.last='Growth paused · '+(d.food?'Feed by hand':'Add feed')
   }
   const [id,qty,cost]=growing();
@@ -573,5 +574,5 @@ const waters=(()=>{
   }
   angling.settle()
  }
- return {d,hub,home,outlook,waterPlan,checklist,growing,greenhouse,handFed,canScatter,scatter,works,stock,feed,irrigation,drip,bonus,visits,rideName,ribbons,visitorLimit,canGuide,request,helpGuest,directions,dealer,inspect,pond,dawn,supply,jobs,build,barns,serve,fest,present,models,breeds}
+ return {d,hub,home,outlook,waterPlan,checklist,growing,greenhouse,handFed,canScatter,scatter,works,stock,feed,irrigation,drip,bonus,visits,rideName,ribbons,visitorLimit,canGuide,request,helpGuest,directions,dealer,inspect,pond,dawn,supply,jobs,build,barns,serve,fest,present,models,breeds,marketPrice}
 })();

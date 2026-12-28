@@ -64,6 +64,14 @@ After building the workshop, open **Journal → My farm → House additions** or
 
 The Garden porch upgrade opens a walkable patio. Use the feeder to identify a different bird each day. Each first sighting earns a wildflower and 3 XP. Discover all four for a flower garland. The Loft cottage adds a balcony with a telescope and three-day outlook. Drag the telescope or use its arrows. Switching between morning and night leaves the clock alone. Sky watch challenges still open with the ranger. Existing upgraded homes get their new spaces automatically.
 
+## A pond to call your own
+
+Open **Journal → My farm → My pond** after caring for Poppy. Start with the water network’s 145-coin farm pond or use your existing Brookside spring pond. Stock a Rainbow trout, Copper carp or Snow char from your bag. Catch records stay in your album. A stocked fish needs two fed nights before Finn can sell it. One ration feeds everyone. Buy five for 15 coins or mill four from one wheat. Feed from the jetty or let Auto feed at sunrise.
+
+The farm pond holds two fish. Brookside expands the same shoal to four, then eight with an aerator. Existing fish, rations, Auto settings, gold breeding and buyers stay together. The hatchery and nutrient cycle still need the Brookside dig.
+
+In **Follow the ducklings**, row to each little duck, call it and lead the whole family back to the hut. The first trip each day earns 5 XP and a bond point for each adult farm duck. Play on three different days to welcome a white peacock to the little island. Tap **Dance** for a fan of feathers. You can visit again from **My pond** or repeat the rescue for free.
+
 ## Start small
 
 New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your current farm and choose **Menu → System → Start small → an empty farm → Start small**. You can also find the four farm slots in **Display & saves**. Existing farms keep their progress and access. Sandbox still starts with its full equipment and 50,000 coins.
