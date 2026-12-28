@@ -28,6 +28,22 @@
 #panel .rootsStickers .ico{height:46px;width:46px;transform:rotate(-9deg);padding:4px;background:#ffc664;border:3px solid #fff;border-radius:50%;box-shadow:0 3px #9d642f66}
 #panel .rootsStickers button:nth-child(even) .ico{transform:rotate(8deg);background:#92d8da}
 .rootsWin{background:#dff3d1;border:2px solid #a5cb8c;color:#244b39;padding:11px;border-radius:13px;font-weight:750;line-height:1.4}
+.seedDays,.seedTry{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:none}
+.seedTry:has(button:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+#panel .seedTry button,#panel .seedDays button{min-height:52px;height:auto;padding:5px 2px;min-width:0;display:grid;grid-auto-flow:row;justify-items:center;align-content:center;position:relative;gap:2px;white-space:normal;border-radius:13px;border:2px solid #b57d48;box-shadow:0 2px #84582e;background:#fff8e6;color:#57361c;font:800 14px/1.22 system-ui;overflow-wrap:anywhere}
+#panel .seedTry button[aria-pressed=true],#panel .seedDays button[aria-pressed=true]{background:#185d55;border-color:#104d43;box-shadow:0 2px #15443f;color:#fffce5}
+.seedDays [aria-pressed=true]::after,.seedTry [aria-pressed=true]::after{content:"✓";position:absolute;right:3px;bottom:2px;color:#ffe377;font-size:13px}
+#panel .seedDays small{color:inherit;font:800 12px/1.25 system-ui;margin:0}
+#panel .seedDays i{display:block}
+#panel .seedDays .ico,#panel .seedTry .ico{display:block;width:25px;height:25px}
+#panel .seedDays button:focus-visible,#panel .seedTry button:focus-visible{outline:3px solid #16598e;outline-offset:1px}
+@media(max-height:440px) and (min-width:540px){
+ #panel.seedPeek #content{display:grid;grid-template-columns:1fr 1fr;align-content:start}
+ #panel.seedPeek .cropStudy{align-self:start;grid-column:1;grid-row:2/4;padding:6px;gap:6px}
+ #panel.seedPeek .seedDays{grid-column:2;grid-row:2/4}
+ #panel.seedPeek .choice,#panel.seedPeek p,#panel.seedPeek .rootsWin{grid-column:1/-1}
+ #panel.seedPeek #content>.choice:first-of-type{grid-column:2;grid-row:1;align-self:start}
+}
 .rootsBeds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 #panel .rootsBed{padding:6px 2px;min-width:0;min-height:91px;height:auto;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#fff4cd;border:2px solid #be834b;box-shadow:0 3px #93582f;font-size:15px;color:#225544;overflow-wrap:anywhere}
 #panel .rootsBed small{font-size:12px;font-weight:800;margin:0;color:#6e452e;max-width:100%}

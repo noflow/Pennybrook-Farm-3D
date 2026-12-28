@@ -153,6 +153,17 @@ function openShop(id){
  if(id===3)return marketPanel();
  if(id===4)return toolsPanel()
 }
+function seedOffer(i,bulk,back,preview=false){
+ const s=seeds[i],gift=i===0&&farm.coins===0&&!farm.stock.some(Boolean),qty=gift?1:bulk,cost=gift?0:s.cost*qty;
+ const title=(preview?(gift?'Take ':'Buy '):'')+s.name+(qty>1?' × '+qty:'')+'  ·  '+(gift?'Gift':cost+' coin'+(cost===1?'':'s'));
+ const row=option(s.icon,title,farm.stock[i]+' in bag  ·  '+husbandry.nights(i)+' nights  ·  '+silos.price(i)+' coins today'+(trading.active(i)?' · Signed':''),()=>{
+  if(!row.isConnected||farm.coins<cost||gift&&(farm.coins||farm.stock.some(Boolean)))return;
+  estate.saveChange(()=>{farm.coins-=cost;farm.stock[i]+=qty});
+  if(!canSave)return back(estate.retry());
+  back('+'+qty+' '+s.name.toLowerCase()+(qty===1?' seed':' seeds'))
+ },farm.coins<cost);
+ return row
+}
 function supplyPanel(status='',bulk=1){
  if(chapter()<2)return growing.later();
  dialog('Clover Seeds','sprout');
@@ -165,6 +176,7 @@ function supplyPanel(status='',bulk=1){
   option('quotes','Crop prices & contracts',trading.headline(),()=>silos.board())
  }
  if(chapter()>=5)soilCare.buyLink(bulk);
+ else option('sprout','Seed preview','See each plant grow before you buy',()=>growing.seedCalendar(null,0,true));
  if(chapter()<9)option('home','Walk home','Return to your garden',()=>goTo('farm'));
  if(plots.length>6||farm.machinery.tractor){
   const sizes=[...new Set([1,6,12,...machinery.ownedFields().map(f=>f.count)])].sort((a,b)=>a-b);
@@ -174,11 +186,7 @@ function supplyPanel(status='',bulk=1){
  seeds.forEach((s,i)=>{
   if(!seedForSale(i)||chapter()<5&&i>=3)return;
   if(i>=16&&horizon.lock(2)){option(s.icon,s.name,horizon.lock(2),()=>horizon.career());return}
-  const free=i===0&&farm.coins===0&&!farm.stock.some(Boolean),qty=free?1:bulk,cost=free?0:s.cost*qty;
-  option(s.icon,s.name+(qty>1?' × '+qty:'')+'  ·  '+(free?'Gift':cost+' coin'+(cost===1?'':'s')),farm.stock[i]+' in bag  ·  '+husbandry.nights(i)+' nights  ·  '+silos.price(i)+' coins today'+(trading.active(i)?' · Signed':''),()=>{
-   if(farm.coins<cost)return;
-   farm.coins-=cost;farm.stock[i]+=qty;saveFarm();supplyPanel('+'+qty+' '+s.name.toLowerCase()+(qty===1?' seed':' seeds'),bulk)
-  },farm.coins<cost)
+  seedOffer(i,bulk,msg=>supplyPanel(msg,bulk))
  });
  if(chapter()<9)return;
  option('wheat','Crop guide','All 21 crops and when to buy them',()=>husbandry.guide());
@@ -223,6 +231,12 @@ function marketPanel(status=''){
  seeds.forEach((s,i)=>{if(farm.goods[i])option(s.icon,'Sell 1 '+s.name.toLowerCase(),silos.price(i)+' coins  ·  '+farm.goods[i]+' in bag',()=>silos.sellBag(farm.goods,i,silos.price(i)))});
  option('exit','Back to the square','',()=>{closePanel();leaveRoom()})
 }
+function bootsOffer(){
+ if(farm.boots)return note('Trail boots equipped. Tap the boot as you walk to run faster.');
+ estate.pay('boot','Trail boots',35,'Run faster and jump higher. Tap the boot while you walk.',()=>{
+  farm.boots=true;return 'Boots equipped! Tap the boot as you walk to run faster.'
+ },toolsPanel)
+}
 function toolsPanel(status=''){
  if(chapter()<8)return adventures.counter(status);
  dialog('Copper Tools','can');
@@ -240,21 +254,16 @@ function toolsPanel(status=''){
   option('horse',myHorse()?'Your horse':'Horses  ·  '+horsePrice+' coins',myHorse()?horseName()+'  ·  Your stable':'Meet Maple, Pepper and Sunny',horseShop)
  }
  const cost=farm.level?150:60;
- if(farm.level<2)option('can',(farm.level?'Irrigation':'Large watering can')+'  ·  '+cost+' coins',farm.level?'Water all plots automatically, every day.':'Holds '+(craft.made.flask?10:8)+' pours per refill.',()=>{
-  if(farm.coins<cost||farm.level===2)return;
-  farm.coins-=cost;farm.level++;farm.water=capacity();
-  if(farm.level===2){
-   for(const b of machinery.allCrops())if(dry(b))b.wet=true;
-   plots.forEach((s,i)=>drawBed(i))
-  }
-  saveFarm();toolsPanel('Upgrade installed!')
- },farm.coins<cost);
+ if(farm.level<2)estate.pay('can',farm.level?'Irrigation':'Large watering can',cost,farm.level?'Automatic watering. Check dry plots in droughts.':'Holds '+(craft.made.flask?10:8)+' pours per refill.',()=>{
+  farm.level++;farm.water=capacity();
+  if(farm.level===2)for(const b of machinery.allCrops())if(dry(b))b.wet=true;
+  return 'Upgrade installed!'
+ },msg=>{
+  if(canSave&&farm.level===2)plots.forEach((s,i)=>drawBed(i));
+  toolsPanel(msg)
+ });
  else note('Irrigation installed. All plots water themselves.');
- if(!farm.boots)option('boot','Trail boots  ·  35 coins','Run faster and jump higher.',()=>{
-  if(farm.boots||farm.coins<35)return;
-  farm.boots=true;farm.coins-=35;saveFarm();toolsPanel('Boots equipped!')
- },farm.coins<35);
- else note('Trail boots equipped.');
+ bootsOffer();
  if(chapter()===9)counterLink(4);
  gearOption();option('axe','Axe and pickaxe','Upgrade at the workshop',()=>craftBook('tools'));
  farmSign.link();

@@ -158,6 +158,6 @@ function orchardChoices(i){
 function cutOrchard(i){
  const a=farm.orchard[i],ripe=fruitReady(a);
  if(ripe)pack(orchardKinds[a.id][0],2);
- a.age=0;a.rest=0;a.cut=true;refreshOrchard();
+ a.age=0;a.rest=0;a.cut=true;
  return ripe?'  ·  +2 fruit':''
 }

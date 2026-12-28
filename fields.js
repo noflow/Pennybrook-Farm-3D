@@ -184,7 +184,9 @@ function tapTree(x,y){
 function pickFruit(i,byHand=false){
  const a=farm.orchard[i];if(!fruitReady(a))return;
  const name=orchardKinds[a.id][0];
- a.rest=2;pack(name,2);refreshOrchard();saveFarm();
+ estate.saveChange(()=>{a.rest=2;pack(name,2)});
+ if(!canSave)return orchardPanel(estate.retry());
+ refreshOrchard();
  const msg='+2 '+(name==='Cherry'?'cherries':name.toLowerCase()+(name==='Peach'?'es':'s'))+' in your bag';
  if(byHand){const tree=grove[i];perform(tree.s.anchor,'harvestFruit');celebrate(tree.s.anchor,1.94,'apple');tell(msg,'apple')}
  else orchardPanel(msg)

@@ -157,18 +157,22 @@ function gatherMotion(w,u,pose){
  if(u<1||picked(s))return;
  const k=s.mat,n=minerals[k]?.price?1+w.bonus+Number(tier>=4&&(!minerals[k].gem||tier>=5)):tool?(k==='wood'?3:2)+tier+w.bonus:2;
  settleResource(null);
- craft.bag[k]=owned(k)+n;
- let extra='';
- if(s.orchardIndex!=null)extra=cutOrchard(s.orchardIndex);
- else{
-  craft.taken[s.key]=farm.day+(s.timber?timberNights:k==='rock'?2:1);
-  if(s.timber)refreshTimber(s);else s.model.visible=false
- }
  active=null;strikeMeter.hidden=true;
+ let extra='',next='';
+ estate.saveChange(()=>{
+  craft.bag[k]=owned(k)+n;
+  if(s.orchardIndex!=null)extra=cutOrchard(s.orchardIndex);
+  else craft.taken[s.key]=farm.day+(s.timber?timberNights:k==='rock'?2:1);
+  if(s.level!=null)next=mineProgress(s)
+ });
+ if(!canSave)return tell(estate.retry(),'bag');
+ if(s.orchardIndex!=null)refreshOrchard();
+ else if(s.timber)refreshTimber(s);
+ else s.model.visible=false;
  renderer.shadowMap.needsUpdate=true;
- const next=s.level!=null?mineProgress(s):chapter()>=6&&!craft.built&&canMake(workshopCost)?'  ·  Workshop ready to build!':'  ·  '+owned(k)+' in bag';
+ if(!next)next=chapter()>=6&&!craft.built&&canMake(workshopCost)?'  ·  Workshop ready to build!':'  ·  '+owned(k)+' in bag';
  tell('+'+n+' '+resources[k][0].toLowerCase()+extra+next,k);
- celebrate(s.anchor,1.1,k);saveFarm()
+ celebrate(s.anchor,1.1,k)
 }
 function gatherTarget(list=places){
  return list.filter(s=>s.kind==='gather'&&!picked(s)&&!needsPick(s.mat)).sort((a,b)=>dist(pos,a)-dist(pos,b))[0]

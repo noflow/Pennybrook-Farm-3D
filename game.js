@@ -232,7 +232,6 @@ function showGesture(){
 }
 function perform(s,type){
  dismount();
- if(type==='harvest')celebrate(s,.69,seeds[farm.beds[s.index].id].icon);
  if(type==='feed')celebrate(s,1.14,'heart');
  work={s,type,elapsed:0,origin:pos.clone(),startFill:farm.water/capacity()};aim(s);
  if(type==='refill'){

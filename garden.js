@@ -341,9 +341,14 @@ function plant(i,id){
  const seed=seeds[id];
  if(i>=openBeds())return growing.later('plot');
  if(farm.beds[i]||!(farm.stock[id]>0))return;
- machinery.sow(i,id);guidebook.event('plant');
+ const planted=estate.saveChange(()=>{
+  if(!machinery.sow(i,id))return false;
+  guidebook.event('plant');return true
+ });
+ if(!canSave){closePanel();return tell(estate.retry(),'bag')}
+ if(!planted)return;
  closePanel();perform(plots[i],'plant');drawBed(i);
- tell(seed.name+' planted  ·  '+husbandry.nights(id)+' nights'+(husbandry.bonus(i,id)?'  ·  +1 at harvest':''),seed.icon);saveFarm()
+ tell(seed.name+' planted  ·  '+husbandry.nights(id)+' nights'+(husbandry.bonus(i,id)?'  ·  +1 at harvest':''),seed.icon)
 }
 function workBed(s){
  const i=s.index,b=farm.beds[i];
@@ -353,16 +358,21 @@ function workBed(s){
  if(soilCare.weeds(i))return soilCare.pull(i);
  const seed=seeds[b.id];
  if(ready(b)){
+  const result=estate.saveChange(()=>husbandry.collect(i,true));
+  if(!canSave)return tell(estate.retry(),'bag');
   perform(s,'harvest');
-  const {amount,meal,extra,quality,art}=husbandry.collect(i,true);
+  const {amount,meal,extra,quality,art}=result;
   if(quality!=='Regular'||b.sizeCare>=2)celebrate(s,.82,art);
+  else celebrate(s,.69,seed.icon);
   tell((b.sizeCare>=2?'Giant for the fair! · ':'')+'+'+amount+' '+(quality==='Regular'?'':quality+' ')+seed.name+(extra?' · Rotation +1':'')+(meal?' · Meal +1':''),art)
  }else if(!b.wet){
   if(!farm.water){riverPanel();return}
-  perform(s,'water');farm.water--;b.wet=true;guidebook.event('water');
+  perform(s,'water');
+  estate.saveChange(()=>{farm.water--;b.wet=true;guidebook.event('water')});
+  if(!canSave){work=null;return tell(estate.retry(),'bag')}
   tell(chapter()===0&&!farm.beds.some(dry)?'Watered! Menu → Explore to fish or find friends.':'Watered for today','drop')
  }else return chapter()<5?growing.bed(i):soilCare.inspect(i);
- drawBed(i);saveFarm()
+ drawBed(i)
 }
 function chore(s){
  if(!growing.allowed(s))return growing.later(s.kind);

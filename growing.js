@@ -26,7 +26,7 @@ const growing=(()=>{
   const complete=n===0?farm.beds.some(v=>v?.age>0)||farm.harvest>0:
    n===1?horizon.h.fixed:n===2?b.sold:n===3?b.barn:
    n===4?farm.pals.hen.collected>0:n===5?farm.beds.length>=12:
-   n===6?craft.built:n===7?farm.land&&farm.orchard.some(a=>a?.rest>0):farm.machinery.tractor;
+   n===6?craft.built:n===7?farm.land&&farm.orchard.some(a=>a?.rest>0||a?.cut):farm.machinery.tractor;
   if(complete){
    (b.dates??={})[n]=farm.day;
    b.step=n+1
@@ -172,7 +172,7 @@ const growing=(()=>{
    if(newSeed>=0)return ['sprout','Try '+seeds[newSeed].name.toLowerCase(),bedAt(empty),'Pick a second kind of crop to open more land.'];
    if(seeds.some((s,i)=>different(i)&&seedForSale(i)&&farm.coins>=s.cost))return ['sprout','Find new seeds',restock,'Try a crop you haven’t picked yet.']
   }
-  if(n===7&&farm.land){
+  if(n===7&&farm.land&&farm.orchard.some(Boolean)){
    const left=Math.min(...farm.orchard.filter(Boolean).map(a=>4-a.age));
    return ['moon','Grow fruit',sleep,'First fruit in '+left+(left===1?' night.':' nights.')+' Sleep or tend your farm.']
   }
@@ -198,6 +198,7 @@ const growing=(()=>{
   if(n===6)return buildTask(workshopCost,false);
   if(n===5&&varieties()>=2&&farm.coins>=fields[1].price)return ['sprout','Add six beds',expand,'Open Cottage field for 45 coins.'];
   if(n===7&&farm.land){
+   if(!farm.orchard.some(Boolean)&&farm.coins>=18)return ['apple','Plant a fruit tree',()=>goTo('orchard'),'Choose a sapling for 18 coins.'];
    const i=farm.orchard.findIndex(fruitReady);
    if(i!==-1)return ['apple','Pick fruit',()=>go(grove[i].s),'Walk to your first ripe tree.']
   }
@@ -464,8 +465,57 @@ const growing=(()=>{
   }
   const nights=husbandry.remaining(b);
   el(content,'div','rootsWin','✓ Watered today · '+nights+' more '+(nights===1?'night':'nights'));
+  option(seed.icon,'See growth','Your crop today and when to water',()=>seedCalendar(i,b.id));
   note('Crops grow while you sleep. Rain also waters the garden.');
   button();option('sprout','Other beds','Plant or water another crop',()=>garden())
+ }
+ // A short calendar for the first garden. Use the same models, weather,
+ // age and water checks as a real plot. Only the labelled actions spend.
+ function seedCalendar(i=null,id=0,shop=false,message=''){
+  const b=i==null?null:farm.beds[i],s=seeds[id];
+  const back=shop?()=>supplyPanel():b?()=>bed(i):()=>seed(i);
+  const choose=k=>seedCalendar(i,k,shop);
+  const now=b?b.age:0,left=b?husbandry.remaining(b):husbandry.nights(id);
+  const pick=farm.day+left;
+  page(shop?'Seed preview':b?s.name+' · Plot '+(i+1):'See it grow',s.icon,back);
+  panel.classList.add('seedPeek');
+  if(message)el(content,'div','rootsWin',message);
+  if(!b){
+   const list=shop?[0,1,2]:farm.stock.flatMap((q,k)=>q>0?[k]:[]);
+   if(list.length>1){
+    const tabs=el(content,'div','seedTry');
+    for(const k of list){
+     const t=el(tabs,'button','');
+     t.innerHTML=icon(seeds[k].icon);el(t,'span','',seeds[k].name);
+     t.setAttribute('aria-pressed',String(k===id));t.onclick=()=>choose(k)
+    }
+   }else el(content,'strong','',s.name+' · '+left+' watered nights')
+  }
+  const cells=[];
+  const setAge=cropView.attach(id,b,day=>{
+   for(const [age,t] of cells)t.setAttribute('aria-pressed',String(day===age))
+  });
+  const strip=el(content,'div','seedDays');
+  for(let j=0;j<=left;j++){
+   const d=farm.day+j;
+   const ready=d===pick;
+   const wet=j===0&&b?b.wet:i==null?wetDay(d):horizon.wet(i,d);
+   const action=ready?'Pick':wet?rains(d)?'Rain':'Wet':'Water';
+   const t=el(strip,'button','');
+   el(t,'small','',j===0?'Today':dateOf(d));
+   const art=el(t,'i','');art.innerHTML=icon(ready?s.icon:action==='Rain'?weatherIcon(d):wet?'drop':'can');
+   el(t,'strong','',action);
+   t.setAttribute('aria-label',(j===0?'Today':dateOf(d))+' · '+action+' · Show growth');
+   t.onclick=()=>setAge(now+j);cells.push([now+j,t])
+  }
+  setAge(now);
+  if(shop){
+   seedOffer(id,1,msg=>seedCalendar(null,id,true,msg),true);
+   option('town','All seeds',farm.coins+' coins left · Back to Clover Seeds',back)
+  }else if(!b&&farm.stock[id]){
+   option(s.icon,'Plant '+s.name.toLowerCase(),'Plot '+(i+1)+' · '+farm.stock[id]+' left',()=>plant(i,id)).classList.add('rootsAction')
+  }else option('sprout','See my garden','Back to the plots',()=>garden());
+  note('Tap a day to see the plant. Water each day to pick on '+dateOf(pick)+'. Rain counts too! Dry days or pests can slow it down.')
  }
  function seed(i){
   if(!openBeds())return garden();
@@ -475,6 +525,7 @@ const growing=(()=>{
    const s=seeds[k];
    option(s.icon,'Plant '+s.name.toLowerCase(),farm.stock[k]+' left · '+husbandry.nights(k)+' watered nights',()=>plant(i,k))
   }
+  if(choices.length)option('sprout','See it grow','Preview your seeds and watering days',()=>seedCalendar(i,choices[0]));
   if(!choices.length&&chapter()<2)estate.pay('carrot','A seed from Grandma',0,'One carrot to get growing',()=>{farm.stock[0]++},()=>seed(i));
   if(chapter()>=2)option('sprout','Buy seeds',farm.coins+' coins · Clover Seeds',restock)
  }
@@ -680,5 +731,5 @@ const growing=(()=>{
   memoryQuilt.link();
   option('star','Farm scrapbook','See your nine stickers',scrapbook)
  }
- return {hasMill,hasOrchard,mill,dig,expand,syncSite,record,reveal,rollback,invalidate,allowed,build,scenery,goal,next,later,welcome,menu,path,scrapbook,day,morning,map,market,help,bag,garden,bed,seed,fence,raise,workshop,gather,henTrip,hen,barn,friends,orchard,finish}
+ return {hasMill,hasOrchard,mill,dig,expand,syncSite,record,reveal,rollback,invalidate,allowed,build,scenery,goal,next,later,welcome,menu,path,scrapbook,day,morning,map,market,help,bag,garden,bed,seed,seedCalendar,fence,raise,workshop,gather,henTrip,hen,barn,friends,orchard,finish}
 })();

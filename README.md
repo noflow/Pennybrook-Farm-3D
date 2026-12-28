@@ -21,7 +21,7 @@ Tap the green action at the top of **Menu** for help with your next job. Your fa
 | Poppy’s breakfast | Feed Poppy, fill her trough and find the eggs under the straw. | Buttercup and Cloud |
 | Cottage field | Harvest two kinds of crops. Tap **Add six beds** to walk to the meadow, then prepare the field for 45 coins. Earlier harvests count. | More land, the feed mixer and the workshop project |
 | Your workshop | Take 6 wood and 4 stone to the building lot. | The workbench, mine, house rooms, cooking and orchard land |
-| Put down roots | Buy West Orchard for 85 coins. Your apple sapling grows on its own. Pick fruit after four nights. | The full pattern book, tractor showroom and windmill plans |
+| Put down roots | Buy West Orchard for 85 coins. Your apple sapling grows on its own. Pick fruit after four nights. Cutting a ripe tree also packs the fruit and earns this sticker. | The full pattern book, tractor showroom and windmill plans |
 | Big wheels | Take 4 wood and 2 stone to the windmill site. Build the mill, then buy the Rowan tractor at Copper Tools for 180 coins. | Broad Acres and the full farm menu |
 
 Tap **Farm path → Farm scrapbook** to see the stickers you’ve earned and the day you earned them. After Big wheels, find your scrapbook in **My day**. You can grow extra crops, take breaks or explore between chapters. There’s no deadline. Tap **Quiet mornings** to skip the daily checklist while keeping new chapter messages.
@@ -45,6 +45,8 @@ Dig your three beds, then open **Menu → Explore**. You can travel while your c
 | Gus | Fern Falls | Guide the frog to all three fireflies and back to the spring. |
 
 **The first tool kit.** Go to **Explore → Copper Tools**. A new farmer starts with 15 coins. Buy an axe for 5 and a pickaxe for 7. Both stay in your bag and equip themselves when you gather. Check **My bag → Materials** for wood and stone. The counter works even if Gus is out. Try **Gus’s tool challenge** for 4 coins once, or sell fish and shells at Harvest Market. Only selling a crop counts for **First basket**. Farms saved before this update keep both basic tools and any upgrades they already earned.
+
+**Trail boots.** Earn five trail stamps and buy your axe and pickaxe to see Trail boots at Copper Tools early. They cost 35 coins. Tap the boot while walking or hold Shift to run faster. Jump higher with the yellow arrow. The usual shop unlock after your first orchard fruit still works.
 
 **Make a farm sign.** Meet Gus, mend Grandma’s fence and buy both tools. Open **Farm path → Make a farm sign** or talk to Gus. Bring 1 wood and 1 stone to the fence for this optional project. Choose two words, a picture and a colour. Preview everything for free. Only **Put up my sign** uses supplies. Tap the finished sign to rename or repaint it at no cost. The name appears on the map and in **Farm slots** and **Backups & transfer**. Older and sandbox farms can also start at Copper Tools.
 
@@ -128,6 +130,8 @@ Open **Outfit → Patterns → Quests → Postcard trail**. Choose any picture, 
 Choose **Wave**, **Jump** or **Cheer** and tap **Keep picture**. All four earn the **Northern lights** print. Come back to the same list to see your pictures. **Take another picture** keeps the original until you tap **Replace picture**. The game draws each picture from your 3D farm, with no device camera or uploads. The four compressed pictures together use at most 96,000 characters in your farm save and are included in backups.
 
 ## Compare seeds before planting
+
+**Your first garden.** Before finishing Poppy’s breakfast, tap an empty bed and choose **See it grow**, or tap a watered plant and choose **See growth**. Turn the 3D crop and tap a date to preview it. The watering can means water by hand, rain gives a free drink and the ripe crop marks your earliest picking day. Wet days help a plant grow when you sleep. After mending the fence, **Clover Seeds → Seed preview** lets you compare carrots, tomatoes and corn before buying. Browsing is free. After breakfast, **Compare seeds** adds soil, rotation and yield.
 
 Try **Yield**, **Speed** or **Soil** to sort your choices. Soil compares nutrients left after harvesting, using the lowest score on a field. Tap a seed to see a miniature plot. Turn the plant and step through its growth with the arrows. The last night shows what’s ready to pick, even for early varieties.
 

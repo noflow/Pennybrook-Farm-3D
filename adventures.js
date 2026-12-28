@@ -73,6 +73,7 @@ const adventures=(()=>{
    },msg=>{growing.invalidate();counter(msg)})
   }
   if(farm.coins<cost())earningLink();
+  if(!cost()&&(total()>=5||farm.boots))bootsOffer();
   if(rodReady())gearOption();
   if(boatsOpen())boatLink();
   for(const [id,[,mat,use]] of Object.entries(gear))if(has(id)){
@@ -528,7 +529,10 @@ const adventures=(()=>{
    for(const [key,name,art] of stops)if(seen(key))stamp(key,name,art)
   }
   printGoal('peak',n,stops.length,msg=>show('trails',msg));
-  if(!cost())option('axe','Copper Tools',chapter()<8?'Find wood and stone':'Visit the counter',tools);
+  if(!cost()){
+   const boots=farm.boots?'Trail boots equipped':n>=5||chapter()>=8?'Trail boots · 35 coins':'Trail boots at 5 stamps · '+n+'/5';
+   option('axe','Copper Tools',boots,tools)
+  }
   for(const row of stops)if(row!==next&&ready(row)&&row[0]!=='square'&&row[0]!=='fish')clue(row);
   for(const [key,name,,,before,id] of stops)if(id!=null&&!seen(key)&&seen(before)&&!farm.friends[id]){
    option(portraitKey(id),'Ask '+villagers[id].name,'Get a clue for '+name,()=>visitNeighbour(id))

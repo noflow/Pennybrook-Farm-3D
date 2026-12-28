@@ -50,10 +50,10 @@ const cropView=(()=>{
    renderer.setViewport(old);renderer.render(scene,camera);dirty=true
   }
  }
- function attach(id,plant=null){
+ function attach(id,plant=null,select=null){
   const {el}=croft,end=husbandry.nights(id,plant?!!plant.early:!!croft.d.cross[id]);
   const now=plant?Math.min(plant.age,end):null;
-  let day=now??end,turn=0;
+  let day=now??(select?0:end),turn=0;
   const area=el(content,'cropStudy'),photo=el(area,'studyTurn','','button'),thumb=el(photo,'','','canvas');
   photo.setAttribute('aria-label','Turn the '+seeds[id].name+' plant');
   thumb.width=thumb.height=304;thumb.setAttribute('aria-hidden','true');
@@ -69,7 +69,8 @@ const cropView=(()=>{
    el(line,'','Night '+day+' of '+end,'small');
    const track=el(line,'stageDots');
    track.setAttribute('aria-hidden','true');
-   for(let j=0;j<=end;j++)el(track,j<=day?'lit':'','','i')
+   for(let j=0;j<=end;j++)el(track,j<=day?'lit':'','','i');
+   select?.(day)
   }
   for(const step of [-1,1]){
    const b=el(arrows,'',step<0?'‹':'›','button');
@@ -78,7 +79,8 @@ const cropView=(()=>{
   }
   el(photo,'','↻ Turn','span');
   photo.onclick=()=>{turn=(turn+1)%4;draw()};
-  draw()
+  draw();
+  return age=>{day=clamp(age,0,end);draw()}
  }
  return {attach}
 })();

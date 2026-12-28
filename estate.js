@@ -69,23 +69,30 @@ const estate=(()=>{
   if(msg)note(msg)
  }
  const back=()=>option('exit','Farm office','',office);
+ // Use the same rollback for shopping and work done by hand. Callers
+ // change inventory here, then update the 3D scene after a successful save.
+ function saveChange(act){
+  const before=JSON.stringify(farm),result=act();saveFarm();
+  if(canSave)return result;
+  // Restore in place so modules holding inventory or field references stay connected.
+  const restore=(a,b)=>{
+   for(const k of Object.keys(a))if(!(k in b))delete a[k];
+   for(const k of Object.keys(b)){
+    if(b[k]&&typeof b[k]==='object'&&a[k]&&typeof a[k]==='object')restore(a[k],b[k]);
+    else a[k]=b[k]
+   }
+   if(Array.isArray(a))a.length=b.length
+  };
+  restore(farm,JSON.parse(before))
+ }
+ function retry(){
+  return saveIssue==='changed'?'No change made. Reopen your newer farm in Backups & transfer.':'No change made. Free device storage to save.'
+ }
  function pay(id,title,price,detail,act,refresh,need=''){
   const row=option(id,title+(price?' · '+price+' coins':''),need||(farm.coins<price?'Save '+(price-farm.coins)+' more coins':detail),()=>{
    if(!row.isConnected||farm.coins<price||need)return;
-   const before=JSON.stringify(farm);
-   farm.coins-=price;const msg=act();saveFarm();
-   if(!canSave){
-    // Restore in place so modules holding inventory or field references stay connected.
-    const restore=(a,b)=>{
-     for(const k of Object.keys(a))if(!(k in b))delete a[k];
-     for(const k of Object.keys(b)){
-      if(b[k]&&typeof b[k]==='object'&&a[k]&&typeof a[k]==='object')restore(a[k],b[k]);
-      else a[k]=b[k]
-     }
-     if(Array.isArray(a))a.length=b.length
-    };
-    restore(farm,JSON.parse(before));refresh('No change made. Free device storage to save.');return
-   }
+   const msg=saveChange(()=>{farm.coins-=price;return act()});
+   if(!canSave)return refresh(retry());
    machinery.refreshEstate();refresh(msg||title+' ready')
   },!!need||farm.coins<price);
   return row
@@ -404,5 +411,5 @@ const estate=(()=>{
   for(const r of d.badges.slice(-5).reverse())note('★ '+seasons[r.season%4]+' · '+r.name+' · '+r.score);
   back()
  }
- return {show,d,link,office,harvesting,livestock,auction,garage,business,condition,crops,wet,drought,climate,bedtime,calendar,sowPlan,warning,overnight,dawn,inherit,yieldBonus,milk,deliver,head,pay,refresh}
+ return {show,d,link,office,harvesting,livestock,auction,garage,business,condition,crops,wet,drought,climate,bedtime,calendar,sowPlan,warning,overnight,dawn,inherit,yieldBonus,milk,deliver,head,pay,saveChange,retry,refresh}
 })();

@@ -161,10 +161,9 @@ function orchardPanel(msg=''){
  }
  if(farm.orchard.length<9){
   const slots=farm.orchard.length,price=slots===3?70:125;
-  option('coin','Add 3 tree spaces  ·  '+price+' coins','Unlock row '+(slots/3+1)+' of 3',()=>{
-   if(farm.coins<price||farm.orchard.length!==slots)return;
-   farm.coins-=price;farm.orchard.push(null,null,null);refreshOrchard();saveFarm();orchardPanel('New row ready to plant!')
-  },farm.coins<price)
+  estate.pay('coin','Add 3 tree spaces',price,'Unlock row '+(slots/3+1)+' of 3',()=>{
+   farm.orchard.push(null,null,null);return 'New row ready to plant!'
+  },msg=>{if(canSave)refreshOrchard();orchardPanel(msg)})
  }
  option('compass','Walk into the orchard',farm.orchard.filter(fruitReady).length+' ready to pick  ·  Tap a tree or an empty mound',()=>{
   closePanel();travel({x:-20.144,z:1.069,overview:true,view:pi/2},true)
@@ -178,10 +177,16 @@ function orchardPanel(msg=''){
 }
 function chooseTree(i){
  dialog('Choose a sapling','sprout');
- orchardKinds.forEach(([name,,price],id)=>option('apple',name+'  ·  18 coins','Fruit sells for '+(price+3)+' coins at Harvest Market',()=>{
-  if(!treeAvailable(i)||farm.orchard[i]||farm.coins<18)return;
-  farm.coins-=18;farm.orchard[i]={id,age:0,rest:0};refreshOrchard();gardenShade();if(!canWalk(pos.x,pos.z))warp(grove[i].s.x,grove[i].z,-pi/2,pi/2);saveFarm();orchardPanel('New tree planted!')
- },farm.coins<18));
+ if(!treeAvailable(i)||farm.orchard[i])return orchardPanel();
+ orchardKinds.forEach(([name,,price],id)=>estate.pay('apple',name,18,'Fruit sells for '+(price+3)+' coins at Harvest Market',()=>{
+  farm.orchard[i]={id,age:0,rest:0};return 'New tree planted!'
+ },msg=>{
+  if(canSave){
+   refreshOrchard();gardenShade();
+   if(!room&&!canWalk(pos.x,pos.z))warp(grove[i].s.x,grove[i].z,-pi/2,pi/2)
+  }
+  orchardPanel(msg)
+ }));
  option('exit','Back to the orchard','',()=>orchardPanel())
 }
 function projectPanel(){
