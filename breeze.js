@@ -52,6 +52,12 @@ function movingWater(){
    }
    float bank=mix(p.y,dot(p,vec2(.75,.35)),lake)+mirrored.x*2.6;
    float canopy=.167+.068*sin(bank*3.61)+.049*sin(bank*7.87);
+   if(detailLevel>.5){
+    // Slightly broken reflections of pines at the banks, softened by weather.
+    float peak=1.-abs(fract(bank*1.63+.081*chop)*2.-1.);
+    canopy+=peak*.095*shore+.036*surge;
+    refl=mix(refl,skyLow,.22*wetSky);
+   }
    refl=mix(refl,vec3(.023,.123,.078)*(1.-.8*dusk),(1.-coast)*(1.-smoothstep(canopy-.024,canopy+.047,h)));
    vec3 deep=mix(vec3(.012,.234,.371),vec3(.009,.147,.253),lake);
    deep=mix(deep,mix(vec3(.008,.261,.411),vec3(.007,.074,.219),smoothstep(4.,49.,depth)),coast);
@@ -86,7 +92,7 @@ function movingWater(){
    float facing=clamp(dot(mirrored,orb),0.,1.);
    float gleam=.33*pow(facing,32.)+1.46*pow(facing,256.);
    float flecks=(a.b*.54+b.b*.58)*smoothstep(-.2,.82,wave+chop*.43);
-   outgoingLight=mix(lit,refl,.107+.51*fresnel);
+   outgoingLight=mix(lit,refl,.126+.54*fresnel+.076*shore*(1.-wetSky));
    outgoingLight+=mix(vec3(1.,.806,.481),vec3(.427,.685,.978),moon)*sunlight*(gleam+.72*flecks)*(1.-.68*moon);
    #include <opaque_fragment>
   `)

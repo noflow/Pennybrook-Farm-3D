@@ -35,7 +35,9 @@ function fadeScenery(dt){
   const x=b.x-pos.x,z=b.z-pos.z;
   let amount=0;
   if(work?.s?.cover!==b&&Math.abs(x)<Math.abs(dx)+b.w+1&&Math.abs(z)<Math.abs(dz)+b.d+1){
-   const w=b.w+.44,d=b.d+.44;
+   // Keep a wider sightline on upright screens, including during a turn.
+   const padding=camera.aspect<.85?.69:.44;
+   const w=b.w+padding,d=b.d+padding;
    const t=clamp((x*dx/(w*w)+z*dz/(d*d))/(dx*dx/(w*w)+dz*dz/(d*d)+.00001),.02,1);
    const across=Math.max(Math.abs(t*dx-x)/w,Math.abs(t*dz-z)/d);
    const tip=b.height-y-t*dy;
@@ -45,7 +47,10 @@ function fadeScenery(dt){
      Math.max(easeInto(-.27,.61,forward),1-easeInto(.42,.78,Math.hypot(x/w,z/d))):
     (1-easeInto(.65,1.09,across))*easeInto(-.7,.45,tip)*easeInto(.04,.84,forward)
   }
-  setSceneryFade(b,mix(b.fade||0,amount,1-Math.exp(-dt*(b.tree&&amount>(b.fade||0)?36:14))))
+  if(!amount&&!b.fade)continue;
+  const entering=amount>(b.fade||0);
+  const speed=entering?(b.tree?36:25):10;
+  setSceneryFade(b,quietMotion.matches?amount:mix(b.fade||0,amount,1-Math.exp(-dt*speed)))
  }
 }
 const forest=[],timberNights=4;

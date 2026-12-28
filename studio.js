@@ -15,6 +15,9 @@ Object.assign(art,{
  pool:'<ellipse fill="#92aba8" cx="16" cy="22" rx="14" ry="7"/><ellipse fill="#50dcec" cx="16" cy="20" rx="12" ry="4"/><path fill="#ece2be" d="m9 9 5 5v6h4v-6l5-5Z"/><path d="M16 9q0-9-8-5m8 5q1-9 8-5" stroke="#2bbaca"/>'
 });
 for(const id of ['fence','rail'])art[id]='<g fill="'+(id==='fence'?'#fffdeb':'#d88740')+'"><path d="M2 10h28v5H2Zm0 10h28v5H2Z"/><path d="M4 28V6l3-3 3 3v22Zm18 0V6l3-3 3 3v22Z"/></g>';
+art.gardenGate='<path fill="#fff7cb" d="M2 29V8l3-4 3 4v20Zm22-1V8l3-4 3 4v21Z"/><path fill="#f89151" d="m8 10 5 4v12l-5-2Zm16 0-5 4v12l5-2Z"/>';
+art.posies='<path fill="#cd8150" d="M2 19h28l-2 10H4Z"/><path stroke="#39703a" d="M8 18V8m8 10V7m8 11v-8"/><circle fill="#ffc331" cx="8" cy="10" r="5"/><circle fill="#fc7681" cx="16" cy="7" r="5"/><circle fill="#ad85ed" cx="24" cy="10" r="5"/>';
+art.parasol='<path fill="#53b799" d="M1 14Q15-8 31 14Z"/><path stroke-width="3" d="M16 14v15"/><ellipse fill="#efb65b" cx="16" cy="22" rx="11" ry="3"/>';
 $('#design').innerHTML=icon('build')+'Design';$('#design').onclick=openStudio;
 const designer=document.createElement('section');
 designer.id='designer';designer.hidden=true;designer.setAttribute('aria-label','Farm designer');

@@ -86,6 +86,7 @@ const farmSign=(()=>{
   c.font='900 36px Trebuchet MS, sans-serif';c.fillStyle=gold;c.fillText('F A R M',504,215)
  }
  function move(){
+  homeDays.move();
   if(board)board.position.set(homeSite.x-2.53,0,homeSite.z+3.48)
  }
  function update(){

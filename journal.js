@@ -85,6 +85,7 @@ const valleyBook=(()=>{
   }
   const tile=simpleUI.grid();
   if(inland())tile('star','Choose cards',()=>choices());
+  if(inland())tile('sun','Living Valley',()=>living.book());
   for(const [id,[ic,title]] of Object.entries(groups))if(free.some(e=>e.group===id))tile(ic,title,()=>shelf(id));
   tile('bag','Picture bag',()=>bag('All',open));
   if(openBeds())tile('atlas','My pins',()=>pins());

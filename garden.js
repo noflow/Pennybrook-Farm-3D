@@ -180,11 +180,13 @@ function crop(o,id,age,hue){
   if(id>2){seasonalCrop(p,id,age,mature,leafy,hue);continue}
   if(id===0){
    if(mature){tube(p,hue||0xfe701d,0,.069,0,.146,.063,.251,9);oval(p,hue||0xff8726,0,.193,0,.294,.122,.291)}
-   leafy(p,mature?.51:.375,mature?.19:.012,6,.54);
+   if(!mature)oval(p,0xf8a33c,0,.042,0,.148,.117,.142);
+   leafy(p,mature?.51:.375,mature?.19:.068,6,.54);
   }else if(id===1){
    const h=age===2?.41:.76;
    rod(p,0x317139,[0,0,0],[0,h,0],.034);
    for(let y=.14;y<h+.04;y+=.224)leafy(p,.325,y,5,1.23);
+   if(age===2)for(let i=0;i<5;i++)gem(p,0xffdd39,.065*Math.cos(i*tau/5),h+.045,.065*Math.sin(i*tau/5),.082,.089,.083);
    if(age>2)for(let i=0;i<3;i++){
     let a=tau*i/3,h=.33+.133*i;
     const q=group(p,Math.cos(a)*.226,h,Math.sin(a)*.226);
@@ -193,7 +195,7 @@ function crop(o,id,age,hue){
      oval(q,hue||0xf13621,0,0,0,.295,.275,.29);
      oval(q,0xffb276,.117,.081,.01,.039,.046,.033,6);
      leafy(q,.101,.126,5,1.67)
-    }else{
+    }else if(!i){oval(q,0x9fc938,0,0,0,.192,.169,.173);leafy(q,.093,.085,4,1.73)}else{
      for(let j=0;j<5;j++)gem(q,0xffe95e,0,.065*Math.sin(j*tau/5),.065*Math.cos(j*tau/5),.07,.083,.079);
      oval(q,0xff9d23,.03,0,0,.061,.062,.061,6)
     }

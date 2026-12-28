@@ -603,7 +603,7 @@ const growing=(()=>{
   if(chapter()===3)option('barn','Barn site','Visit the grassy clearing',()=>go(doors.barn));
   if(chapter()===6)option('workshop','Workshop site','Visit the building lot',workshopTrip)
  }
- function project(kind,msg=''){
+ function project(kind,msg='',done=false){
   const barn=kind==='barn',mill=kind==='mill';
   const cost=barn?timber:mill?millCost:workshopCost;
   const site=barn?doors.barn:mill?exterior.places.find(s=>s.kind==='mill'):buildLot;
@@ -613,7 +613,8 @@ const growing=(()=>{
   if(msg)note(msg);
   if(barn&&['wood','rock'].some(adventures.pending)){materials(cost);return}
   if(canMake(cost)&&here){
-   estate.pay('build',title,0,'Use '+cost.wood+' wood and '+cost.rock+' stone',()=>{
+   homeDays.site(kind,title,()=>project(kind),()=>project(kind,'',true));
+   const finish=estate.pay('build',title,0,'Use '+cost.wood+' wood and '+cost.rock+' stone',()=>{
     if(!paySupplies(cost))return;
     // Keep the player outside the new walls even when arriving from behind.
     warp(site.x,site.z,pi,0);
@@ -632,7 +633,8 @@ const growing=(()=>{
      option('tractor','Next · Big wheels','Save 180 coins for your tractor',()=>path())
     }else celebrateChapter(text);
     celebrate(site,1.8,'star')
-   })
+   });
+   if(done)return finish.click()
   }else if(canMake(cost))option('boot','Walk to the site','Take your supplies along',()=>go(site));
   else note('Find supplies around the farm. Bring them back to this spot to build.');
   materials(cost)
@@ -692,7 +694,7 @@ const growing=(()=>{
   if(inside&&chapter()>=6)option('corn','Feed mixer','Try a breakfast recipe',()=>homelands.mixer());
   if(chapter()>=7)option('heart','Herd care','Health and nursery',()=>ranch.book())
  }
- function expand(msg='',arrived=false){
+ function expand(msg='',arrived=false,done=false){
   const j=farm.beds.length/6,f=fields[j];
   if(chapter()<5||!f)return garden();
   if(chapter()===5&&varieties()<2)return path('First, pick two different kinds of crops. Your earlier harvest counts!');
@@ -705,7 +707,8 @@ const growing=(()=>{
   page(f.name,'sprout',()=>garden());
   if(msg)note(msg);
   note('Turn this grass into six garden beds. You have '+farm.coins+' coins.');
-  estate.pay('coin','Add 6 plots',f.price,'Grow up to '+(farm.beds.length+6)+' crops',()=>{
+  if(farm.coins>=f.price)homeDays.site('field'+j,f.name,()=>expand(),()=>expand('',true,true));
+  const finish=estate.pay('coin','Add 6 plots',f.price,'Grow up to '+(farm.beds.length+6)+' crops',()=>{
    farm.beds.push(...Array(6).fill(null))
   },text=>{
    if(!canSave)return expand(text);
@@ -719,6 +722,7 @@ const growing=(()=>{
     option('sprout','Plant a seed','Choose a bed',()=>garden())
    }
   });
+  if(done)return finish.click();
   if(farm.coins<f.price)button()
  }
  function orchard(msg=''){

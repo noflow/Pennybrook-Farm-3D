@@ -512,20 +512,24 @@ function farmer(look){
  const heroTool=look.npc?null:group(root);
  if(heroTool)heroTool.visible=false;
  grip.visible=false;
- let phase=0,pace=0,run=0;
+ let phase=0,pace=0,run=0,turn=0,previousYaw;
  return {root,body,head,can,arms,leftHand:arms[0].elbow,animate(dt,t,speed,running,pose={}){
   const {kneel=0,dip=0,pour=0,hold=0,air=0,land=0,reach=0,pat=0,wave=0,throwing=0,pick=0,fill=0}=pose;
   const ease=1-Math.exp(-dt*17);
   pace=mix(pace,clamp(speed/2.28,0,1),ease);
   run=mix(run,running?1:0,ease);
+  const yawStep=root.rotation.y-(previousYaw??root.rotation.y);
+  previousYaw=root.rotation.y;
+  const bend=quietMotion.matches||!speed||pose.riding||pose.seated?0:clamp(Math.atan2(Math.sin(yawStep),Math.cos(yawStep))/Math.max(.05,dt*6),-1,1);
+  turn=mix(turn,bend,1-Math.exp(-dt*9));
   phase+=dt*Math.min(14.4,3*speed);
   const stride=pace*(1-air),swing=Math.sin(phase)*stride,squat=kneel+land*.63;
   const lean=.08*stride+.12*run*stride+.58*kneel+.33*dip+.19*pour+.28*land+.14*air+.12*reach;
-  const bounce=(1-Math.abs(Math.cos(phase)))*(.054+.045*run)*stride;
+  const bounce=Math.sin(phase)**2*(.054+.045*run)*stride;
   body.position.set(.027*swing,.675+bounce+.008*Math.sin(3.15*t+salt)-.237*squat-.148*dip,.084*dip);
-  body.rotation.set(lean,.114*swing-.13*pour-.13*pat+.22*throwing,.06*swing-.076*dip-.08*pat);
+  body.rotation.set(lean,.114*swing-.13*pour-.13*pat+.22*throwing,.06*swing-.076*dip-.08*pat-.119*turn*stride);
   head.rotation.x=.02*Math.sin(t*2.1+salt)-lean*.56+.29*kneel+.17*pour+.104*wave*Math.sin(8*t);
-  head.rotation.y=-.117*swing+.1*Math.sin(1.42*t)*(1-pace)-.1*hold;
+  head.rotation.y=.207*turn*stride-.117*swing+.1*Math.sin(1.42*t)*(1-pace)-.1*hold;
   const blink=pose.portrait?0:clamp(1-Math.abs((t+1.26+salt)%4.17-2.1)*10,0,1);
   eyes.scale.y=1-.96*blink;
   head.rotation.z=.026*Math.sin(1.53*t+salt)*(1-pace)+.041*wave;
@@ -537,7 +541,7 @@ function farmer(look){
    const trail=Math.max(0,s*Math.cos(phase))*stride;
    l.rotation.z=foot.rotation.z=0;
    l.rotation.x=s*swing*(.56+.26*run)-.18*trail-.83*squat-.16*dip-lean-air*(.67+.38*s);
-   foot.rotation.x=trail*(.74+.43*run)+1.63*squat+.36*dip+air*(1-.26*s);
+   foot.rotation.x=trail*(.74+.43*run)-.135*Math.max(0,-s*Math.cos(phase))*stride+1.63*squat+.36*dip+air*(1-.26*s);
    a.rotation.set(-s*swing*(.5+.18*run)-.079+air*.24-lean*.48,0,s*(.094+.055*stride+.89*air+.017*Math.sin(3.15*t+salt)));
    elbow.rotation.set(-.12-.45*run*stride-.19*stride-.33*air,0,0);
    if(i===0){

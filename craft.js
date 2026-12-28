@@ -34,7 +34,7 @@ const workshopCost={wood:6,rock:4};
 const owned=k=>craft.bag[k]||0,canMake=cost=>Object.entries(cost).every(([k,v])=>owned(k)>=v);
 const picked=s=>(craft.taken[s.key]||0)>farm.day;
 const needsPick=k=>craft.pickaxe<(resources[k][3]||0);
-const kitName=k=>ranks[craft[k]]+(k==='axe'?' axe':' pickaxe');
+const kitName=k=>(craft[k]===5?'Enchanted Starlight':ranks[craft[k]])+(k==='axe'?' axe':' pickaxe')+(craft[k]?'':' · Wooden');
 const craftRecipes={
  chair:['Cedar chair',{wood:3},'A painted garden seat. Find it in Decor.'],
  rope:['Marina fence',{wood:4,rock:1},'Teal posts and two loops of rope. Find it in Fences.'],

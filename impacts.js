@@ -81,10 +81,11 @@ function gatherPose(p,heroTool,arms,body){
  heroTool.visible=!!p.tool;
  if(!p.tool)return;
  const {swing,tool,tier,grip,phase,distance}=p;
- if(heroTool.userData.style!==tool+tier){
+ const style=tool+tier+(heirlooms.has(tool)?'legend':'');
+ if(heroTool.userData.style!==style){
   for(const part of heroTool.children)part.children[0].geometry.dispose();
   heroTool.clear();heroTool.add(fieldTool(null,tool,tier));
-  heroTool.userData.style=tool+tier
+  heroTool.userData.style=style
  }
  const axe=tool==='axe',wind=span(phase,0,.26,.34,.56),hit=span(phase,.42,.56,.61,.91);
  const snap=phase>.565?Math.sin((phase-.565)*23)*Math.exp(-10*(phase-.565)):0;

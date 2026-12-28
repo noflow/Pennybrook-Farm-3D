@@ -2,10 +2,10 @@
 const sections={
  Buildings:['home','barn','stable','mill'],
  Paths:['dirt','stone','brick','plank','mosaic'],
- Fences:['fence','rail','rope'],
- Decor:['pot','bench','lamp','sunflower','pool','tent','bee','chair','picnic','trellis']
+ Fences:['fence','rail','rope','gardenGate'],
+ Decor:['pot','bench','lamp','sunflower','pool','tent','bee','chair','picnic','trellis','posies','parasol']
 };
-const itemNames={stable:'Stable',...buildNames,chair:'Chair',picnic:'Picnic',trellis:'Rose arch',rope:'Marina',mosaic:'Star tile',dirt:'Dirt',stone:'Stone',brick:'Brick',plank:'Boards',fence:'Picket',rail:'Timber',bench:'Bench',lamp:'Lantern',pot:'Planter',sunflower:'Sunflower',pool:'Stone pool',tent:'Camp tent',bee:'Beehive',erase:'Eraser',pan:'Pan'};
+const itemNames={gardenGate:'Open gate',posies:'Flower bed',parasol:'Sun table',stable:'Stable',...buildNames,chair:'Chair',picnic:'Picnic',trellis:'Rose arch',rope:'Marina',mosaic:'Star tile',dirt:'Dirt',stone:'Stone',brick:'Brick',plank:'Boards',fence:'Picket',rail:'Timber',bench:'Bench',lamp:'Lantern',pot:'Planter',sunflower:'Sunflower',pool:'Stone pool',tent:'Camp tent',bee:'Beehive',erase:'Eraser',pan:'Pan'};
 const awards=['pool','tent','bee'];
 const pathTile=k=>sections.Paths.includes(k);
 const fenceTile=k=>sections.Fences.includes(k);
@@ -35,7 +35,9 @@ function doorway(at){return rectAt(at.x,at.z+3.82,1.18,.72)}
 function itemBox({x,z,type,rot=0}){
  if(type==='stable')return rectAt(x,z,2.53,1.9);
  let w=.43,d=.43;
- if(fenceTile(type)){w=.5;d=.073}
+ if(type==='gardenGate'){w=1;d=.56}
+ else if(type==='parasol')w=d=.7;
+ else if(fenceTile(type)){w=.5;d=.073}
  else if(type==='bench'){w=.714;d=.31}
  else if(type==='picnic'){w=.962;d=.87}
  else if(type==='trellis'){w=1.077;d=.186}
@@ -92,7 +94,7 @@ function yardPiece(item){
  mesh.receiveShadow=true;mesh.castShadow=!pathTile(type);return mesh
 }
 function propObstacles(it){
- if(it.type!=='trellis')return [itemBox(it)];
+ if(!['trellis','gardenGate'].includes(it.type))return [itemBox(it)];
  return [-1,1].map(a=>rectAt(it.x+(it.rot%2?0:a*.95),it.z+(it.rot%2?a*.95:0),.091,.108))
 }
 const placedYard=group(scene);

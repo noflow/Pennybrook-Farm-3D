@@ -99,7 +99,7 @@ const valleyWorks=(()=>{
  const cast=new Map();
  let outfitKey;
  function person(i=-1){
-  const look=i<0?farm.look:{...farm.look,npc:true,shirt:i%5,skin:i%4,hair:(i+2)%4,hat:[0xe96747,0x319d9b,0xffcb49][i%3],style:i%3,name:['Gus','Bea','Finn','Rosie','Hazel'][i%5]};
+  const look=i<0?farm.look:i>=10&&i<15?{...farm.look,...villagers[i-10],npc:true}:{...farm.look,npc:true,shirt:i%5,skin:i%4,hair:(i+2)%4,hat:[0xe96747,0x319d9b,0xffcb49][i%3],style:i%3,name:['Gus','Bea','Finn','Rosie','Hazel'][i%5]};
   const key=i<0?JSON.stringify(look):i;
   if(i<0&&key!==outfitKey){
    // Keep one 3D farmer across visits instead of caching every outfit.

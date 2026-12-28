@@ -34,14 +34,16 @@ function seasonalCrop(p,id,age,mature,leafy,hue){
   leafy(p,.329,.066,5,1.21);
   for(let i=0;i<3;i++){
    const a=i*tau/3,x=.232*Math.cos(a),z=.232*Math.sin(a);
-   if(!mature)for(let j=0;j<5;j++)gem(p,white,x+.05*Math.cos(j*tau/5),.224,z+.05*Math.sin(j*tau/5),.085,.067,.085);
-   else{tube(p,0xec2342,x,.249,z,.108,.027,.182,8);oval(p,0x57ac43,x,.343,z,.121,.044,.12)}
+   if(!mature&&i===0)tube(p,0xbad164,x,.234,z,.074,.024,.132,7);
+   else if(!mature)for(let j=0;j<5;j++)gem(p,white,x+.05*Math.cos(j*tau/5),.224,z+.05*Math.sin(j*tau/5),.085,.067,.085);
+   else{for(let k=0;k<5;k++)gem(p,0xffdd7e,x+.082*Math.sin(k*2.4),.246+.024*(k%3),z+.082*Math.cos(k*2.4),.023,.036,.022);tube(p,0xec2342,x,.249,z,.108,.027,.182,8);oval(p,0x57ac43,x,.343,z,.121,.044,.12)}
   }
  }else if(id===5){
   leafy(p,.4,.033,5,1.42);
   for(let i=0;i<7;i++){
    const a=i*tau/7;oval(p,mature?(hue&&i%2===0?0xabebe7:hue||0xff8122):0xcaba30,.124*extent*Math.sin(a),.202*extent,.124*extent*Math.cos(a),.286*extent,.376*extent,.286*extent,8)
   }
+  if(!mature)for(let j=0;j<5;j++)gem(p,0xffb324,.23+.084*Math.sin(j*tau/5),.198,.084*Math.cos(j*tau/5),.117,.095,.117);
   rod(p,0x56752d,[0,.25*extent,0],[.071,.44*extent,0],.051)
  }else{
   oval(p,hue||0xb6df6b,0,.214*extent,0,.439*extent,.44*extent,.431*extent);

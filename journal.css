@@ -1,3 +1,8 @@
+.lvBook .choice>.ico:first-child{width:clamp(52px,16vw,80px);height:auto;flex:none}
+.lvBook .choice{min-height:76px;padding:7px 10px;background:linear-gradient(112deg,#fdf6dc,#fffdfa);border-color:#b68a53}
+.lvBook .choice:focus-visible{outline:4px solid #216fc4;outline-offset:-5px}
+.lvBook .choice>span{font-size:clamp(16px,3.3vw,20px);line-height:1.18}
+.lvBook .choice small{line-height:1.22;color:#70432a}
 .vbPage .vbCard{background:linear-gradient(116deg,#fff6d6,#fffdf0);border-left:6px solid #d99536}
 .vbPage .vbCard:first-of-type{background:linear-gradient(116deg,#d9f3dc,#fffceb);border-left-color:#287458}
 .vbPage .vbFavourite{border-left-color:#cc731d;background:linear-gradient(116deg,#ffe7a3,#fffdf0)}

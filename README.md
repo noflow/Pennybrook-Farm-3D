@@ -4,6 +4,37 @@
 
 A third-person farm for touch screens and desktop browsers. Grandma left you a cottage, three carrot seeds, a full watering can and Biscuit the puppy. The rest is grass. Dig a garden and turn it into a working farm.
 
+## Living Valley
+
+After digging your first garden, open **My journal → Living Valley**. Pick a picture. Walk with the stick or arrows, tap the ground, or tap the star for a guided walk. The big button changes to the action when you get close. Use Back to leave. These trips use small 3D scenes and leave your farmer at the departure point. There is no extra always-on control.
+
+### Around home
+
+- Bring the usual supplies to the barn, workshop or windmill site. Choose **Build by hand** to carry boards, fit them, hammer the nails and finish the roof. For more beds, choose **Clear by hand** to pull weeds, break a rock and cut a sapling. Each step at a real site saves. Pay the normal materials or coins once at the finish. The original one-tap options still work. Practice from the journal never builds or charges.
+- Use **Front gate** for a mailbox and driveway. The sign still follows Gus’s project. After the farm path, use **Farm designer** for a walk-through gate, flower beds and parasol tables alongside paths, fences and furniture.
+- Meet your animals in **Play pasture**. Watch them follow you and a favourite neighbour. A bouncy friend chases a ball, a shy one plays peekaboo, a curious one rolls it and a sleepy one rests. Food and care affect their energy. Use the existing Breakfast cart for chores.
+- Look for carrot shoulders, tomato flowers and green fruit, strawberry seeds and pumpkin blooms as crops grow. Tool handles and heads change from wooden starter gear through copper, iron, gold, platinum and enchanted Starlight.
+
+### Valley square
+
+- Run **My market stall** near the fountain. Bring a harvested crop, read the customer’s budget, set a price, pack one and serve it. A high offer costs nothing. Three shoppers come each day. The first crop sale counts toward the farm path.
+- Restore the bridge, butterfly garden, playground and old tea room. Visit Mina and Ollie at the schoolhouse for four short farm puzzles. Share lunch with neighbours and look for a bigger picnic on fair days.
+- Pick a plan in **Friend stories** and return on a later day for a visit, a pennant and up to half a heart. Birthdays follow the village calendar. Throw a surprise with a favourite gift or a free song. Invite a friend to **Star sleepover** after 6 pm to roast a treat and find a shooting star. The trip home opens the usual bedtime choice.
+
+### Wild paths
+
+- Guide a snow hare home in Snowbell. The seed cabin sells carrots for planting and the lantern shop has a light for the treehouse. Pitch a tent at Pine camp, cook soup and follow the owl to the old oak. Repair its ladder, balcony and lookout, then choose deck decorations.
+- Ring both crystals by the underground lake in Echo grotto. Find the chamber and take the detector dial. Watch the distance as you search three habitats for antiques.
+- Use **Wildlife camera** for a hare, an owl and a bat. Revisit portraits in the album or try a new angle. Only the day and framing are stored. Pictures are drawn again in the game, with no device camera access.
+
+### Grandma’s legacy
+
+Earn five reputation stars for farming, friendship, sales, repairs and family history. Play one letter adventure each season in any year. Missed seasons return. Combine the four letters with all three antiques to discover Grandma’s secret. Earn four golden cups and choose one to show above the cottage fire.
+
+Complete the four repairs and treehouse for the Heartwood axe trial. Finish the wildlife and antiques albums for the Moonstone pickaxe trial. Each needs the matching Starlight tool. The legendary versions collect one extra item per gathering job.
+
+The same farm slots, difficulty, Manual and Auto choices remain in use. Existing farms can try construction in practice mode without resetting buildings. A blocked save or newer copy in another tab stops a transaction. Check **System → Backups & transfer** before continuing. Motion follows the device’s reduced-motion setting. Portrait camera fades leave more room to see the farmer, and water uses the existing single render pass.
+
 ## A journal for small hands
 
 Tap **Menu → Journal** for a few suggestions you can follow, or **My bag → Picture bag** for seeds, produce and materials. Tap a picture for details and sorting buttons, or drag its grip over another picture. The bag reads your real stock. Its order and your six **My pins** are saved separately on each farm. After digging your beds, tap **My pins** to mark where you're standing or pick a spot on the map. Find the pictures again under **Places** and walk back. A pin doesn't unlock a building or earn a free ride.

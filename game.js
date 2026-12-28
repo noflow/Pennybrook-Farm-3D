@@ -629,7 +629,7 @@ function light(){
  const shade=walkerShadow;
  if(room)shadeAround(0,0);
  shade.set(pos.x,footShade.position.y,pos.z,0);
- if(!room&&!voyage&&footShade.visible&&!riding)shade.w=clamp(1-lift*.46,0,1)*(forecast(farm.day)?.19:1);
+ if(!room&&!voyage&&footShade.visible&&!riding)shade.w=clamp(1-lift*.46,0,1)*(forecast(farm.day)===2?.12:forecast(farm.day)?.31:1);
  if(room?.id==='mine'){
   const f=mineFloors[mining.level];
   ambient.color.setHex(0xfff5ff).lerp(mineLight.setHex(f.tint),.23);
@@ -655,7 +655,13 @@ function light(){
  sun.color.setHex(0xfff2db).lerp(sunset,gold).lerp(moonlight,late);sun.intensity=3.36-k*2.03-.25*dawn;
  ambient.color.setHex(0xcce1ff).lerp(dusk,gold*.144).lerp(nightBlue,late*.86);ambient.groundColor.setHex(0xf6d3ae).lerp(nightBlue,late*.9);
  ambient.intensity=1.46+.27*k;
- if(rains(farm.day)){sun.intensity*=.7;ambient.intensity+=.16;ambient.color.lerp(moonlight,.19)}
+ if(rains(farm.day)){
+  const storm=forecast(farm.day)===2;
+  sun.intensity*=storm?.47:.68;ambient.intensity+=storm?.23:.16;
+  ambient.color.lerp(moonlight,storm?.31:.19)
+ }else if(forecast(farm.day)===3){
+  sun.intensity*=.78;ambient.groundColor.lerp(moonlight,.45);ambient.intensity+=.19
+ }
  else{sun.color.lerp(sunset,dawn*.142);ambient.groundColor.lerp(sunset,.18*gold)}
  if(late)ambient.color.lerp(moonlight,late*.58);
  const uniforms=sky.material.uniforms;
@@ -835,7 +841,7 @@ scene.onAfterRender=()=>{surface.walker.value=noWalkerShadow};
 const persistent=new Set([world,sun,sun.target,ambient,hero.root,dog.root,footShade,pawShade,drops,targetRing]);
 for(const o of [...scene.children])if(!persistent.has(o)&&!o.userData.debris)world.add(o);
 exteriorPaint.restore();installYard();buildWildlife();county.buildVillage();horizon.quality();greenroads.divide(world);planToday();
-textiles.build();growing.build();picnic.build();farmSign.update();villagePost.sync();
+textiles.build();growing.build();picnic.build();farmSign.update();homeDays.update();villagePost.sync();
 if(doors[farm.room])selectRoom(farm.room,farm.homeSection);else selectSurface(null,blockers);
 districts.migrate(farm);
 const valid=canWalk(farm.x,farm.z);

@@ -75,11 +75,13 @@ function refreshGather(){
  renderer.shadowMap.needsUpdate=true
 }
 function fieldTool(parent,k,tier){
- const t=group(parent),c=metals[tier];
+ const t=group(parent),c=!tier&&k!=='hammer'?0xb5793f:metals[tier];
  tube(t,timber,0,.22,0,.052,.065,.903,9);
  tube(t,0xfbbd46,0,-.213,0,.07,.072,.081,9);
  tube(t,0x227975,0,.123,0,.058,.062,.1,9);
- if(k==='axe'){
+ if(k==='hammer'){
+  box(t,0x495467,0,.62,.016,.261,.248,.54);box(t,c,0,.62,.308,.283,.254,.1)
+ }else if(k==='axe'){
   box(t,c,0,.632,.062,.159,.221,.382);
   box(t,c,0,.633,.266,.14,.312,.209);
   box(t,white,0,.637,.381,.104,.362,.054);
@@ -94,6 +96,11 @@ function fieldTool(parent,k,tier){
   tube(t,honey,0,.546,0,.084,.064,.079,8)
  }
  for(let j=0;j<4;j++)tube(t,j%2?0x20695d:0x43a28e,0,-.135+j*.056,0,.071,.072,.044,9);
+ if(heirlooms.has(k)){
+  for(const s of [-1,1])gem(t,0xffdc42,s*.21,.67,0,.115,.384,.132);
+  ring(t,0xffd523,0,-.34,0,.142,.031)
+ }
+ if(tier===5)for(let j=0;j<3;j++)gem(t,0x5efbff,.12,.59+.082*j,.21-j*.14,.068,.125,.089);
  if(tier>=4){
   const accent=tier===4?0x1581be:0x9c47bf;
   for(let j=0;j<3;j++)tube(t,j===1?accent:0xffdc67,0,.385+j*.053,0,.082,.085,.047,8);
@@ -155,7 +162,7 @@ function gatherMotion(w,u,pose){
   pose.kneel=span(u,0,.277,.58,.948);pose.pick=span(u,.468,.66,.84,1)
  }
  if(u<1||picked(s))return;
- const k=s.mat,n=minerals[k]?.price?1+w.bonus+Number(tier>=4&&(!minerals[k].gem||tier>=5)):tool?(k==='wood'?3:2)+tier+w.bonus:2;
+ const k=s.mat,n=Number(!!tool&&heirlooms.has(tool))+(minerals[k]?.price?1+w.bonus+Number(tier>=4&&(!minerals[k].gem||tier>=5)):tool?(k==='wood'?3:2)+tier+w.bonus:2);
  settleResource(null);
  active=null;strikeMeter.hidden=true;
  let extra='',next='';

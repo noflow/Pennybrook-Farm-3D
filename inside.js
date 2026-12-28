@@ -223,10 +223,11 @@ function buildRoom(id,section='home'){
  if(id==='home'){
   const home=section==='home';
   if(home)insideHouse(g);
+  const trophies=home&&heirlooms.mantel(root);
   const animate=familyHome.add(root,g,section);
   if(home)interior=fitCottage(root);
   const clockTick=home&&hearthDetails(root),steam=home&&stoveSteam(root);
-  tick=t=>{if(home){clockTick(t);steam(t)}animate(t)}
+  tick=t=>{if(home){clockTick(t);steam(t);trophies()}animate(t)}
  }
  else if(id==='barn')tick=insideBarn(g,root);
  else if(id==='workshop')tick=workroom(g,root);

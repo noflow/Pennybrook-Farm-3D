@@ -172,7 +172,7 @@ const fieldTrip=(()=>{
    const g=ground(a,p.x+dx*step/n,p.z+dz*step/n);
    if(!a.blocked?.(g)){p.x=g.x;p.z=g.z}
    else{a.to=null;a.message='Try another path.'}
-   a.farmer.root.rotation.y=Math.atan2(dx,dz)
+   a.farmer.root.rotation.y=nearAngle(a.farmer.root.rotation.y,Math.atan2(dx,dz),quietMotion.matches?1:1-Math.exp(-dt*21))
   }
   if(to&&n<=step+.001){
    if(to.item)a.farmer.root.rotation.y=Math.atan2(to.item.x-p.x,to.item.z-p.z);
