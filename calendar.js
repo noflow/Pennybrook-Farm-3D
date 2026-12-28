@@ -13,6 +13,7 @@ function almanac(){
  dialog(dateOf(farm.day)+'  ·  Year '+(1+Math.floor((farm.day-1)/28)),weatherIcon(farm.day));
  note('Day '+farm.day+'  ·  '+formatTime()+'  ·  '+estate.climate(farm.day));
  guidebook.links();
+ skyWatch.entry(almanac);
  note('Next two days  ·  '+[1,2].map(n=>dateOf(farm.day+n)+' '+estate.climate(farm.day+n)).join('  /  '));
  note('Rain and storms water all plots. In snow or drought, water by hand or use irrigation. Crops keep growing through the seasons.');
  const seed=seeds[seasonCrop()];
@@ -64,6 +65,9 @@ const weatherFX=(()=>{
  return (t,late)=>{
   const w=forecast(farm.day),s=seasonIndex(),storm=w===2,wet=w===1||storm,snow=w===3;
   const skyLight=sky.material.uniforms;
+  skyLight.lunarPhase.value=((farm.day-1)%28)*tau/28;
+  skyLight.rainbow.value=(!w&&farm.day>1&&rains(farm.day-1))?clamp((549-farm.minutes)/44,0,1):0;
+  skyLight.northern.value=!w&&s===3?late:0;
   skyLight.cloudCover.value=storm?1:wet?.84:snow?.72:.27+.045*(farm.day%4);
   skyLight.stormLight.value=storm?1:wet?.64:snow?.37:0;
   surface.season.value=s;surface.wetSky.value=wet?1:0;

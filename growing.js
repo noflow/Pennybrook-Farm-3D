@@ -364,6 +364,7 @@ const growing=(()=>{
   option('sprout','Garden',p+' ripe · '+d+' dry · '+openBeds()+' plots',()=>garden());
   adventures.link();
   adventures.today();
+  skyWatch.entry(()=>day());
   if(waters.d.targetFish)angling.pinned(()=>day());
   if(n>=5)option('hen','Animal care',ranch.choreText()+' done',()=>carePanel(true));
   if(n===7&&farm.land)option('sprout','While the tree grows','Plant vegetables to save for your first tractor',()=>garden());

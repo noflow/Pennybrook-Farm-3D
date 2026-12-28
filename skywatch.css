@@ -1,0 +1,37 @@
+.skyShelf{display:grid;flex:none;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#panel .skyShelf button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:2px solid #f8c66e;min-height:82px;color:#fff7e2;background:linear-gradient(140deg,#223f66,#345f76);border-radius:18px;padding:5px;text-align:center;line-height:1.16;font-size:16px}
+#panel .skyShelf .ico{width:29px;height:29px}
+#panel .skyShelf small{font-weight:750;color:#ffe693;font-size:14px}
+#panel .skyShelf button[disabled]{background:#46516b;opacity:.83;color:white;border-color:#a5a8b4}
+#panel.skyLens .titlebar{color:#fff9d6;background:#162e56}
+#panel.skyLens #content{touch-action:none}
+#panel .skyPad{display:flex;justify-content:center;align-items:center;touch-action:none;min-width:0;outline-offset:-6px}
+#panel .skyBar{width:min(100%,494px);padding:8px;align-self:center;flex:none;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;border-radius:20px;border:2px solid #ffdc8d;background:rgba(19,36,75,.94);color:#fffceb}
+.skyBtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center}
+#panel .skyBtns button{background:#fff3cf;color:#442652;border:2px solid #ffbf70;border-radius:16px;font-weight:850;font-size:16px;padding:5px 9px;min-height:48px;min-width:52px;line-height:1.09}
+#panel.skyView .skyBtns button[aria-label]{font-size:25px}
+.skyText{text-align:center;line-height:1.23;font-size:15px}
+.skyText strong{display:block;font-size:17px;color:#ffdd86}
+.skyText span{display:block}
+.starGlass{width:min(100%,417px);height:min(100%,361px);position:relative;background:radial-gradient(ellipse,#152c57a8,#101f4100 72%)}
+.starPattern{position:absolute;inset:28px}
+.starPattern svg{position:absolute;width:100%;height:100%;inset:0;overflow:visible;pointer-events:none;stroke:#ffe498;stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 0 3px #ffffad)}
+#panel .starPoint{position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:45px;height:45px;min-height:45px;padding:0;display:grid;place-items:center;border:2px solid #8ce9ff;background:#112752ed;color:#fffdf5;box-shadow:0 0 11px #b9daff8c;font:900 19px/1 system-ui}
+#panel .starPoint.guide{background:#fff5bf;border:3px solid #ffb33c;color:#1d2652;box-shadow:0 0 14px #ffe085}
+#panel .starPoint.lit{background:transparent;opacity:1;color:#fff8c4;border:none;box-shadow:none;filter:drop-shadow(0 0 6px #ffc140);font-size:32px}
+#panel .starPoint:focus-visible{outline:2px solid #fff7cc;box-shadow:0 0 0 5px #7242a1}
+#panel .starPoint:active,#panel .skyBtns button:active{background:#ffbd57;color:#182a48}
+@media(max-width:370px){
+ #panel .skyBtns button{font-size:14px;padding:5px 7px}
+ .skyText{font-size:14px}
+ .skyText strong{font-size:16px}
+}
+@media(max-height:475px) and (min-width:514px){
+ #panel.starTrace #content{flex-direction:row}
+ #panel.starTrace .skyBar{width:34%;padding:6px 6px}
+ #panel.starTrace .skyBtns{flex-direction:column;width:100%;gap:5px}
+ #panel.starTrace .skyBtns button{width:100%;min-height:44px;font-size:15px;padding:2px 3px}
+ #panel.skyView .skyBar{width:min(100%,620px);padding:4px}
+ .skyText{font-size:14px}
+ .skyText strong{font-size:15px}
+}

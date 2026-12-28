@@ -32,6 +32,7 @@ const cloudbell=(()=>{
   note(d.home?'Hear those little footsteps? Pipkin, Mallow and Fig are safe at the lookout. Thanks for bringing them home!':d.repair<3?
    '“A gust tore three planks off my bridge! Look near the tree stumps. My three baby goats are waiting on the other side.”':
    '“Walk across the bridge. Call each little goat and lead all three to the red roof. Ring the gold bell together!”');
+  if(d.home)skyWatch.entry(()=>intro());
   if(d.home&&textiles.owned(print)){
    option('hat','Cloud kids','Try your goat print',()=>textiles.preview(print,0,'',undefined,intro,intro))
   }
@@ -117,6 +118,7 @@ const cloudbell=(()=>{
   w.piles.forEach((b,i)=>b.visible=!(d.planks&(1<<i)));
   w.missing.forEach((b,i)=>b.visible=d.repair>0);
   w.rails.visible=d.repair>=3;w.pegs.visible=d.repair>=2;
+  w.scope.visible=d.home;w.crown.visible=d.home&&skyWatch.earned();
   a.draw=1
  }
  function use(a){

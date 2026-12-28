@@ -48,6 +48,7 @@ const textiles=(()=>{
   {id:'bell',ride:3,name:'Sleigh bells',note:'Gold bells tied with a scarlet bow.',col:['#185c56','#ffda64','#ec3549']},
   {id:'bone',fetch:true,name:'Lucky bones',note:'Cream biscuit bones with a little heart.',col:['#bc2951','#fff4cd','#ffbd4c']},
   {id:'skimmer',fetch:true,name:'Dragonflies',note:'Jewel blue wings above the river reeds.',col:['#163f63','#51e5de','#ffd37a']},
+  {id:'stargazer',trail:true,name:'Stargazer',note:'Silver telescopes under golden stars.',col:['#242754','#cdefff','#ffc841']},
   {id:'cloudkid',trail:true,name:'Cloud kids',note:'Little goats in the clouds above Fern Falls.',col:['#28536b','#fff1d2','#ffc842']},
   {id:'peak',trail:true,name:'Trail blazer',note:'Snowy peaks and a sunrise over Pennybrook.',col:['#215762','#83c2a0','#ffb14d']},
   {id:'hearts',trail:true,name:'Best buds',note:'A heart from each of your five new friends.',col:['#5c336b','#ff9394','#ffe5a0']},
@@ -74,7 +75,15 @@ const textiles=(()=>{
   const rect=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
   const dot=(col,x,y,w,h=w,a=0)=>{g.fillStyle=col;g.beginPath();g.ellipse(x,y,w,h,a,0,tau);g.fill()};
   function motif(){
-   if(d.id==='cloudkid'){
+   if(d.id==='stargazer'){
+    g.save();g.rotate(-.51);rect(ink,-15,-7,29,8);rect('#83bacd',-17,-6,10,6);
+    rect(light,10,-9,4,12);rect(light,2,-7,2,8);g.restore();
+    for(const s of [-1,1]){
+     g.save();g.rotate(s*.45);rect(ink,-1,-2,3,19);g.restore();
+     dot(light,-10+s*6,-14,1.5,5);dot(light,-10+s*6,-14,4,1.4)
+    }
+    dot(light,0,0,3.6);dot(light,16,12,2.3)
+   }else if(d.id==='cloudkid'){
     for(const s of [-1,1]){
      dot(light,s*8,-14,3,8,s*.41);
      dot(ink,s*14,-5,8,4,-s*.45)

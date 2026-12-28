@@ -7,7 +7,7 @@ function movingWater(){
   Object.assign(shader.uniforms,surface,{
    lake:{value:+(this===lakeMat||this===poolMat)},fallsPool:{value:+(this===poolMat)},coast:{value:+(this===seaMat)},riverWidth,
    orb:skyU.orb,waterTime:skyU.clockSky,skyLow:skyU.low,skyHigh:skyU.top,
-   cloudTile:skyU.haze,cover:skyU.cloudCover,sunlight:skyU.clearSky,moon:skyU.moon
+   northern:skyU.northern,cloudTile:skyU.haze,cover:skyU.cloudCover,sunlight:skyU.clearSky,moon:skyU.moon
   });
   shader.vertexShader='varying vec2 place;\n'+shader.vertexShader.replace('#include <project_vertex>',
    'place=(modelMatrix*vec4(transformed,1.)).xz;\n#include <project_vertex>');
@@ -16,6 +16,8 @@ function movingWater(){
    uniform sampler2D grain,cloudTile;
    uniform float waterTime,dusk,lake,coast,wetSky,detailLevel,cover,moon,sunlight,riverWidth,fallsPool;
    uniform vec3 orb,skyLow,skyHigh;
+   uniform float northern;
+   ${polarLight}
    `+shader.fragmentShader.replace('#include <opaque_fragment>',`
    vec2 p=place;
    float t=waterTime;
@@ -44,7 +46,9 @@ function movingWater(){
    if(detailLevel>.5){
     vec2 plane=mirrored.xz*vec2(.228,.199)/(h+.147)+vec2(.00154,.00039)*t+vec2(.02,.27);
     float clouds=texture2D(cloudTile,plane).r+.364*cover;
-    refl=mix(refl,mix(skyLow,vec3(.91),.34*(1.-dusk)),smoothstep(.64,.82,clouds)*.87);
+    float veil=smoothstep(.64,.82,clouds)*.87;
+    refl=mix(refl,mix(skyLow,vec3(.91),.34*(1.-dusk)),veil);
+    refl+=curtains(mirrored,t,northern,cloudTile)*(1.-veil);
    }
    float bank=mix(p.y,dot(p,vec2(.75,.35)),lake)+mirrored.x*2.6;
    float canopy=.167+.068*sin(bank*3.61)+.049*sin(bank*7.87);

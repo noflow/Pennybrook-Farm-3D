@@ -68,10 +68,34 @@ function cloudTile(){
  tex.generateMipmaps=true;tex.minFilter=T.LinearMipmapLinearFilter;tex.magFilter=T.LinearFilter;
  tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.needsUpdate=true;return tex
 }
+// Use the same wisps for the sky and its reflection. Daylight and
+// Battery mode skip the curtain samples.
+const polarLight=`
+ vec3 curtains(vec3 d,float t,float strength,sampler2D noiseMap){
+  if(strength<.001||d.y<=.018||d.y>.78)return vec3(0.);
+  vec2 at=d.xz/(.52+d.y*.54);
+  float bend=texture2D(noiseMap,at*.19+vec2(.003,-.007)*t).r;
+  float flow=texture2D(noiseMap,at*.39+vec2(.004*t,.1)).b;
+  float along=at.x*2.4+at.y*1.87+.17*sin(t*.18+at.y*3.)+bend*.53;
+  float fold=sin(along*2.94+.28*sin(t*.169));
+  float bottom=.097+.127*bend+.069*fold+.054*flow;
+  float v=d.y-bottom;
+  float wide=d.y-bottom-.137-.052*cos(5.1*along);
+  float glow=smoothstep(-.057,.016,v)*exp(-8.32*abs(v));
+  float flare=texture2D(noiseMap,vec2(along*.913+t*.006,d.y*.426)).r;
+  float wisps=.49+flare*.41+.094*sin(147.*along);
+  vec3 mint=mix(vec3(.019,.155,.238),vec3(.035,.645,.38),.57+.41*fold);
+  vec3 indigo=vec3(.25,.052,.377);
+  vec3 c=mix(mint,indigo,smoothstep(.012,.236,v))*glow;
+  c+=vec3(.066,.148,.348)*smoothstep(-.02,.015,wide)*exp(-11.*abs(wide));
+  return c*strength*wisps*smoothstep(.01,.12,d.y)*(1.-smoothstep(.56,.78,d.y));
+ }
+`;
 const sky=new T.Mesh(new T.SphereGeometry(104,32,16),new T.ShaderMaterial({
  side:T.BackSide,depthWrite:false,uniforms:{
   haze:{value:cloudTile()},clockSky:{value:0},top:{value:new T.Color(0x279ff0)},low:{value:new T.Color(0xb3edff)},
   cloudCover:{value:.5},stormLight:{value:0},skyDetail:{value:1},
+  lunarPhase:{value:0},rainbow:{value:0},northern:{value:0},
   orb:{value:V()},twilight:{value:0},moon:{value:0},clearSky:{value:1}
  },
  vertexShader:`varying vec3 ray;
@@ -79,6 +103,8 @@ const sky=new T.Mesh(new T.SphereGeometry(104,32,16),new T.ShaderMaterial({
  fragmentShader:`uniform vec3 low,top,orb;
  uniform sampler2D haze;uniform float clockSky;
  uniform float twilight,moon,clearSky,cloudCover,stormLight,skyDetail;
+ uniform float northern,rainbow,lunarPhase;
+ ${polarLight}
  varying vec3 ray;
  void main(){
   vec3 dir=normalize(ray);
@@ -117,13 +143,24 @@ const sky=new T.Mesh(new T.SphereGeometry(104,32,16),new T.ShaderMaterial({
    veil=bank*(.8+.18*stormLight);
    sky=mix(sky,puff,veil);
   }
+  if(skyDetail>.5){
+   sky+=curtains(dir,clockSky,northern,haze)*(1.-.9*veil);
+   if(rainbow>.001&&h>0.){
+    // The band is a ring opposite the sun. At low angles the upper arc clears the hills.
+    float radius=dot(dir,-orb);
+    vec3 arc=vec3(1.)-smoothstep(vec3(.0),vec3(.032,.029,.03),abs(vec3(radius)-vec3(.729,.748,.766)));
+    sky+=arc*rainbow*.354*smoothstep(.017,.195,h);
+   }
+  }
   float glow=clearSky*(1.-smoothstep(.0,.84,r));
   sky+=tint*(.1+twilight*.35)*glow*glow;
   sky=mix(sky,vec3(1.,.72,.43),twilight*(1.-smoothstep(.0,.18,h))*.23*clearSky);
   sky+=tint*clearSky*(1.-.65*veil)*(.64*exp(-11.*r)+.14*pow(front,6.));
-  vec2 disc=(dir.xy-orb.xy)/.034;
-  float marks=1.-smoothstep(.19,.26,length(disc-vec2(-.31,.28)))+1.-smoothstep(.11,.18,length(disc-vec2(.35,-.22)))+1.-smoothstep(.08,.12,length(disc-vec2(.16,-.51)));
-  vec3 lunar=vec3(.89,.97,1.)-vec3(.12,.08,.04)*marks;
+  vec3 moonSide=normalize(vec3(-orb.z,.00001,orb.x));
+  vec2 disc=vec2(dot(dir,moonSide),dot(dir,cross(moonSide,orb)))/.031;
+  float marks=1.-smoothstep(.18,.31,length(disc-vec2(-.31,.28)))+1.-smoothstep(.11,.18,length(disc-vec2(.35,-.22)))+1.-smoothstep(.08,.17,length(disc-vec2(.16,.51)));
+  float lightEdge=smoothstep(-.064,.023,disc.x*sin(lunarPhase)+sqrt(max(0.,1.-dot(disc,disc)))*cos(lunarPhase));
+  vec3 lunar=mix(vec3(.056,.084,.146),vec3(.916,.973,1.),lightEdge)*(1.-.145*marks);
   sky=mix(sky,mix(vec3(1.,.95,.7),lunar,moon),clearSky*(1.-veil*.82)*(1.-smoothstep(.028,.032,r)));
   gl_FragColor=vec4(sky,1.);
   #include <colorspace_fragment>

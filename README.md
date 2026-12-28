@@ -84,6 +84,14 @@ Walk to **Fern Falls** and choose **Cloudbell Ridge → Start hike**. You can go
 - Cross the bridge and call Pipkin, Mallow and Fig. Bring all three baby goats to the red roof and ring the bell. Tap **My prize → Cloud kids** to try on your new shirt print.
 - Each find, repair and goat saves separately. Closing the hike returns you to Fern Falls. Your farm clock waits, and the hike doesn’t change your crops, chores or the 11 stamps for Grandma’s quilt.
 
+## Sky watch
+
+Look up after dark to see the moon change shape through the 28-day farm year. On a sunny morning after rain, look away from the sun for a rainbow. On clear winter nights, watch the northern lights over the hills and in the water. Battery mode skips the extra colour effects. Reduced motion keeps the lights still.
+
+After the goat rescue, choose **Sky watch** at the lookout or tap the farm clock. **Look around** turns the telescope. Drag the view or tap the arrows. The morning and night previews use the ranger’s clear sky, even when it’s rainy on the farm.
+
+Each season adds two imaginary star pictures. Connect the stars in number order and name the picture for a story. **Hint** points to the next star. Every step saves. Started pictures stay open after the season changes and missed ones return next year. All eight earn the **Stargazer** clothing print and a gold star above the lookout bell.
+
 ## Grandma’s memory quilt
 
 After your first crop sale, look in **Farm path → Farm scrapbook → Grandma’s quilt**. Your farm earns five patches as you sell the first crop, finish Poppy’s breakfast, build the workshop, pick orchard fruit and finish Big wheels. For the other four, make your farm sign, earn all five neighbour pins, claim three fishing quests and collect the 11 trail stamps. Tap a lock to find its task or a finished patch for a memory. Older farms without chapters and sandbox farms can join in from **Farm career**, with the five farm patches ready.

@@ -253,7 +253,23 @@ const ridgeWorld=(()=>{
    for(let j=0;j<3;j++)gem(ray,[0xffca34,0xff6c61,0x60dcda][(i+j)%3],0,j*.139,0,.081,.19,.06).rotation.z=j;
    return bake(ray,false)
   });
-  return {scene,cam,flowers,...falls,...crossing,herd,ringMark,sparkle,tower,sunbeams}
+  const scope=group(scene,3.18,top,-15.58);
+  for(let j=0;j<3;j++){
+   rod(scope,oak,[.54*Math.sin(j*tau/3),.02,.54*Math.cos(j*tau/3)],[0,1.34,0],.062)
+  }
+  const barrel=group(scope,0,1.48,0);barrel.rotation.set(-.89,.1,-.29);
+  tube(barrel,0x1b496a,0,0,0,.182,.116,1.32,12);
+  for(const y of [-.6,-.23,.35,.61])tube(barrel,gold,0,y,0,.195+.04*y,.195+.04*y,.077);
+  tube(barrel,0x90e9fb,0,.68,0,.161,.152,.05);
+  tube(barrel,iron,0,-.74,0,.089,.089,.19);bake(scope,false);
+  const crown=group(scene,0,top+4.73,-17.91);
+  rod(crown,oak,[0,-.74,0],[0,0,0],.068);
+  for(let j=0;j<5;j++){
+   const petal=group(crown);petal.rotation.z=j*tau/5;
+   tube(petal,0xffc935,0,.258,0,.02,.216,.58,5)
+  }
+  oval(crown,0xffed95,0,0,.09,.378);bake(crown,false);
+  return {scene,cam,flowers,...falls,...crossing,herd,ringMark,sparkle,tower,sunbeams,scope,crown}
  }
  let cache;
  function valley(){return cache??=build()}
