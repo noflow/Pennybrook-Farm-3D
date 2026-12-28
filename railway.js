@@ -289,6 +289,7 @@ const valleyRail=(()=>{
   if(!available())return;
   const open=()=>depot(back),n=built(),plan=phases[n],week=seasonIndex();
   dialog('Valley Railway','railway','farmBook eoPage');
+  option('railway','The missing railway','Look for a forgotten branch line',()=>oldBranch.book());
   simpleUI.returnTo(back);
   if(msg)note(msg);
   if(n<3){

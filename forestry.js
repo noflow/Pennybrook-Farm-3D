@@ -149,6 +149,7 @@ function orchardChoices(i){
  dialog(name+' tree','apple');
  note('Plot '+(i+1)+'  ·  '+(a.cut?timberStages[a.age]:a.age>=4?'Mature tree':'Growing')+(days?'  ·  Fruit in '+days+' '+(days===1?'night':'nights'):''));
  if(fruitReady(a))option('apple','Pick two fruits','Keep the tree growing',()=>{closePanel();pickFruit(i,true)});
+ if(a.age>=4)option('apple','Graft fruit',orchardKinds[a.graft]?.[0]||'Grow two kinds on one tree',()=>patchwork.graft(i));
  if(a.age>=4)option('axe','Chop for wood','Same variety grows back in four nights',()=>{
   dialog('Chop this tree?','axe');
   note('The stump will grow back in four nights.'+(fruitReady(a)?' The ripe fruit will go in your bag.':''));
@@ -162,7 +163,7 @@ function orchardChoices(i){
 }
 function cutOrchard(i){
  const a=farm.orchard[i],ripe=fruitReady(a);
- if(ripe)pack(orchardKinds[a.id][0],2);
+ if(ripe){pack(orchardKinds[a.id][0],2);patchwork.bonus(a)}
  a.age=0;a.rest=0;a.cut=true;
  return ripe?'  ·  +2 fruit':''
 }

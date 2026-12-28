@@ -86,6 +86,8 @@ const valleyBook=(()=>{
   const tile=simpleUI.grid();
   if(inland())tile('star','Choose cards',()=>choices());
   if(inland())tile('sun','Living Valley',()=>living.book());
+  if(inland())tile('compass','My valley',()=>ownWorld.menu());
+  if(inland())tile('boot','What should I do?',ownWorld.ideas);
   for(const [id,[ic,title]] of Object.entries(groups))if(free.some(e=>e.group===id))tile(ic,title,()=>shelf(id));
   tile('bag','Picture bag',()=>bag('All',open));
   if(openBeds())tile('atlas','My pins',()=>pins());
@@ -112,15 +114,17 @@ const valleyBook=(()=>{
   return rows.sort((a,b)=>rank(a.id)-rank(b.id))
  }
  function bag(kind='All',back=menu,msg=''){
-  const rows=list(),shown=rows.filter(it=>kind==='All'||it.kind===kind);
+  const favourites=ownWorld.get().favourites||[];
+  const inPocket=it=>kind==='All'||(kind==='Stars'?favourites.includes(it.id):it.kind===kind);
+  const rows=list(),shown=rows.filter(inPocket);
   page('Picture bag','bag',back,msg);
   note(farm.coins+' coins · '+farm.water+'/'+capacity()+' pours · Harvest value '+silos.basket());
   const parent=document.createElement('div');
   parent.className='vbTabs';content.append(parent);
-  for(const choice of ['All','Seeds','Harvest','Materials']){
-   if(choice!=='All'&&!rows.some(it=>it.kind===choice)&&choice!==kind)continue;
+  for(const choice of ['All','Seeds','Harvest','Materials','Stars']){
+   if(choice==='Stars'?!favourites.length:choice!=='All'&&!rows.some(it=>it.kind===choice)&&choice!==kind)continue;
    const b=document.createElement('button');b.textContent=choice;b.setAttribute('aria-pressed',choice===kind);
-   b.onclick=()=>bag(choice,back);parent.append(b)
+   b.onclick=()=>bag(choice===kind?'All':choice,back);parent.append(b)
   }
   const again=msg=>bag(kind,back,msg);
   if(shown.length)note(shown.length===1?'Tap the picture to learn more.':'Tap a picture to learn more. Tap or drag ≡ to move it.');
@@ -132,7 +136,7 @@ const valleyBook=(()=>{
    sorted.splice(shown.indexOf(it),1);
    sorted.splice(to,0,it.id);
    let next=0;
-   const order=rows.map(r=>kind==='All'||kind===r.kind?sorted[next++]:r.id);
+   const order=rows.map(r=>inPocket(r)?sorted[next++]:r.id);
    const ok=estate.saveChange(()=>{farm.bagOrder=order;return true});
    again(ok?it.name+' moved.':estate.retry())
   }
@@ -182,6 +186,10 @@ const valleyBook=(()=>{
    }
    if(it.price&&growing.allowed(doors.produce))option('basket','Visit Harvest Market','Choose what to sell',()=>chapter()<9?growing.market():goTo('produce'));
    if(it.kind==='Materials')option('compass','Find more',it.hint,()=>openValleyMap());
+   const starred=favourites.includes(it.id);
+   option('star',starred?'Remove favourite':'Star this item','Keep in the Stars pocket',()=>ownWorld.change(d=>{
+    d.favourites=starred?favourites.filter(id=>id!==it.id):[...favourites,it.id]
+   },()=>bag(starred&&kind==='Stars'?'All':kind,back),again));
    if(idx>0)option('bag','Move to front','Keep this picture first',()=>move(it,0));
    if(idx+1<shown.length)option('bag','Move right','After '+shown[idx+1].name,()=>move(it,idx+1));
    if(idx>0)option('bag','Move left','Before '+shown[idx-1].name,()=>move(it,idx-1))

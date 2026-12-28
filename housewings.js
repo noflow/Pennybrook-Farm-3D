@@ -8,7 +8,7 @@ const homeWings=(()=>{
  Object.assign(familyHome.tasks,fixtures);Object.assign(offers,fixtures);
  for(const [k,[,name]] of Object.entries(projects))familyHome.names[k]=name;
  const deck=k=>k==='patio'||k==='balcony';
- const enabled=k=>!Object.hasOwn(projects,k)||chapter()>=7&&(k==='artRoom'?!!h.studio:farm.houseTier>=(k==='patio'?2:3));
+ const enabled=k=>k==='library'?!!farm.ownWorld?.loft:!Object.hasOwn(projects,k)||chapter()>=7&&(k==='artRoom'?!!h.studio:farm.houseTier>=(k==='patio'?2:3));
  const inWing=k=>room?.id==='home'&&room.section===k;
  const colours=['#ffefc0','#173d54','#32959d','#689634','#efbf39','#ea6044','#ac679f','#7fc6ee'];
  const inks=['Cream','Ink','Teal','Leaf','Honey','Poppy','Plum','Sky'];

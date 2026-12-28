@@ -72,7 +72,7 @@ const inspections=(()=>{
  function visit(s,hold,x,y){
   if(!growing.allowed(s))return growing.later(s.kind);
   if(chapter()<5&&s.kind==='plot')return travel(s,true);
-  if(!hold){focus(x,y);travel(s,true);return}
+  if(!hold){focus(x,y);travel(s.kind==='tree'?tappedTree(s):s,true);return}
   const [art,title]=offer(s);
   if(s.livestock)return animal(s.kind,x,y,s);
   if(s.kind==='plot')return crop(s.index,machinery.sections[Math.floor(s.index/6)],x,y,s);
@@ -218,7 +218,7 @@ const inspections=(()=>{
   pin.onpointermove=e=>{if(p?.id===e.pointerId&&Math.hypot(e.clientX-p.x,e.clientY-p.y)>15)ignore=true};
   pin.onpointercancel=pin.onpointerleave=()=>{if(p)ignore=true;p=null};
   pin.onpointerup=()=>{p=null};
-  pin.onclick=()=>{if(ignore){ignore=false;return}travel(s,true)}
+  pin.onclick=()=>{if(ignore){ignore=false;return}travel(s.kind==='tree'?tappedTree(s):s,true)}
  }
  return {valley,acres,bind,wait}
 })();

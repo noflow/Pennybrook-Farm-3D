@@ -581,10 +581,11 @@ const adventures=(()=>{
   if(!guiding())return false;
   stopMoving();routeMarks();tell('Stopped here','boot');return true
  }
- const arrowsOn=()=>book.arrows??simpleUI.on;
+ const arrowsOn=()=>farm.ownWorld?.steps||(book.arrows??simpleUI.on);
  function arrowSetting(refresh){
   const on=arrowsOn();
   estate.pay('boot',on?'Trail arrows · On':'Trail arrows · Off',0,'Show the next turns on guided outdoor walks',()=>{
+   if(on&&farm.ownWorld)farm.ownWorld.steps=false;
    book.arrows=!on;return on?'Trail arrows hidden':'Trail arrows on'
   },refresh).setAttribute('aria-pressed',String(on))
  }
@@ -601,6 +602,7 @@ const adventures=(()=>{
   ribbon=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));
   ribbon.frustumCulled=false;ribbon.name='Trail arrows';world.add(ribbon)
  }
+ const sole=[[0,.48],[.199,.35],[.169,-.04],[0,-.41],[-.16,-.265],[-.209,.32]];
  const arrowShape=[[0,.465],[.454,-.098],[.366,-.39],[0,-.033],[-.366,-.39],[-.454,-.098]];
  function routeMarks(){
   if(!destination||room||voyage||greenroads.driving||!route.length||!followRoute&&walked!==route){
@@ -638,8 +640,9 @@ const adventures=(()=>{
   for(let i=first;i<Math.min(marks.length,first+8);i++){
    const {x,y,z,dx,dz}=marks[i];
    for(const k of [1,.72]){
-    for(const [u,v] of arrowShape){
-     p.setXYZ(n++,x+k*(u*dz+v*dx),y+(k<1?.009:0),z+k*(v*dz-u*dx))
+    for(const [u,v] of farm.ownWorld?.steps?sole:arrowShape){
+     const side=farm.ownWorld?.steps?(i%2?.21:-.21):0;
+     p.setXYZ(n++,x+side*dz+k*(u*dz+v*dx),y+(k<1?.009:0),z-side*dx+k*(v*dz-u*dx))
     }
    }
   }

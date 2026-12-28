@@ -204,7 +204,7 @@ openValleyMap=(region='all',firstTab,drop)=>{
  const here=room?doors[room.id]:pos;
  const location=room?roomTitle(room.id):districts.at(pos.x,pos.z).name;
  const stops=directory(),friends=learning&&!openBeds()?[]:neighbours(),trips=adventures.travelPins();
- const items=[...friends,...stops,...trips,...valleyBook.marks()];
+ const items=[...friends,...stops,...trips,...ownWorld.pins(),...valleyBook.marks()];
  dialog('Valley map','atlas','atlas');
  make($('#title'),'small','atlasTime',formatTime());
  const left=make(content,'div','atlasLeft');
@@ -364,7 +364,7 @@ openValleyMap=(region='all',firstTab,drop)=>{
    // At phone scale leave room for regional landmarks and all five portraits.
    if(!it.person&&compact&&zoom<1.25&&it.rank>0&&listing==='people'&&it.key!=='mine')continue;
    if(!it.person&&it.rank===2&&zoom<1.45&&listing==='people')continue;
-   const d=easyTap.on||learning||it.action?(compact?44:50):compact?(it.person?33:30):(it.person?40:35);
+   const d=easyTap.on||learning||it.action||it.valleyStop?(compact?44:50):compact?(it.person?33:30):(it.person?40:35);
    // Leaders keep crowded friends and shops separate while marking exact positions.
    let nearest=null,best=Infinity;
    const max=it.person?d*3.4:it.rank===0||priority(it)===0?d*1.64:it.rank===1?d*1.1:d*.72;

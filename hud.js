@@ -262,6 +262,7 @@ function formatTime(){
  return (h%12||12)+':'+String(m%60).padStart(2,'0')+(h>=12?' PM':' AM')
 }
 function offer(s){
+ if(s?.kind==='valleyStop')return [s.art,s.title];
  if(!s)return ['compass','Guide'];
  if(s.kind!=='plot')return townOffer(s);
  const b=farm.beds[s.index];

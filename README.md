@@ -4,6 +4,36 @@
 
 A third-person farm for touch screens and desktop browsers. Grandma left you a cottage, three carrot seeds, a full watering can and Biscuit the puppy. The rest is grass. Dig a garden and turn it into a working farm.
 
+## A World of Your Own
+
+After digging the first garden, open **Menu → My journal → My valley**. For a short play session, choose **What should I do?** for a farm goal, a place to explore and a friend to visit. New activities use the current farm save. The farm path, difficulty, Manual and Auto modes still work.
+
+### Walk, ride and explore
+
+- In **Paths & shortcuts**, turn on glowing footprints to follow a route. Smart tools are optional. Tap a ripe tree to pick fruit, or tap a dry bed with an empty can to refill at the river and walk back. Hold a tree to inspect it. In the **Picture bag**, tap an item, choose **Star this item**, then use the Stars pocket. Tap a selected pocket again to see everything.
+- Walk through the arches near the mine, Pine Hollow and Fern Falls for Snowbell, Pine camp and Echo grotto. Tap a sign or choose a stop on the map to walk there. The activities open in their own 3D scenes. Follow the star or steer yourself. Use Back to leave. Repair the creek crossing, clear the woodland path or open the old tunnel to travel both ways. Bring your axe or pickaxe where needed.
+- Watch a field clear or a frame go up outdoors as you finish real jobs by hand. Neighbours add flowers, benches and buildings as friendship grows. Look for spring flowers, summer shade, pumpkins and winter lights in the square.
+- Choose **Ride & play → Bicycle shop** to buy a bike for 35 coins. Pick a paint colour and basket. Use the usual controls to ride. Park from Ride & play or start a chore. Practise sports year-round and earn medals in season. Fly a kite in spring, race the red canoe in summer, and skate or sled in winter. Beat the canoe in 20 seconds. Best times stay in your save.
+
+### Grow something different
+
+- With six beds open, try **Patchwork garden**. Tap squares to shape a garden of up to 16 beds. Mix two ordinary seeds for two packets of Sunset carrot, Honey corn, Berry star or Moon daisy. Tap **Tend the patch**, plant with **+**, water and pick after three watered nights. A planted square stays in place until you pick it.
+- Use two wood to build a scarecrow and choose its outfit. It brings a spare carrot seed every third morning. Build the roadside stand for four wood. Put out one crop or flower and collect the coins automatically next morning. You can take it back until bedtime.
+- Visit a mature orchard tree and use **Graft fruit** with a different fruit from the crate. The tree keeps its original crop and gives an extra fruit of the new variety at harvest.
+
+### Animals, home and friends
+
+- In **Animal club**, put one collected egg in the incubator. Warm it on two different days and wait two nights. Hatch a chick into your herd when you have room. Teach a pet to spin and jump, then try the obstacle course for a third medal.
+- Pick a lawn, rails, shelter and trough for a pen. Pair two animals and play ball together on three days to make them best friends. Follow tracks during a rescue and bring a wanderer home. You can also practise without losing an animal.
+- In **Cottage projects**, build the porch and balcony by hand at the usual prices. Add an upstairs library with a fireplace. Choose wallpaper and flooring room by room. Spin wool or cotton, dye the fabric and sew one of five outfits. Wear it again for free.
+- Build a swimming pond in **Treehouse club**. Choose a float, dive off the dock and find the ball. Follow the owl at Pine camp to unlock the old oak, then name and decorate a club, invite Mina and Ollie and find the hidden badge.
+
+### Grandma’s railway mystery
+
+With a workshop, choose **The missing railway**. Follow the tracks, solve the signal puzzle and repair the platform at Mothlight Junction. Brush away soil and assemble Sailfin and Sky glider in the fossil field. The stationmaster’s letter points to a brass key.
+
+Use the key to open **Lantern Farm**. Repair the well, cottage and henhouse. Grow carrots, tomatoes or corn in four more beds. Feed the hen a corn or wheat seed for one egg a day. Both farms share the same days, seeds, harvest and save slot. You can return from My valley.
+
 ## Living Valley
 
 After digging your first garden, open **My journal → Living Valley**. Pick a picture. Walk with the stick or arrows, tap the ground, or tap the star for a guided walk. The big button changes to the action when you get close. Use Back to leave. These trips use small 3D scenes and leave your farmer at the departure point. There is no extra always-on control.

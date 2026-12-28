@@ -337,7 +337,7 @@ function morning(){
  }
  machinery.morning();
  farm.line=null;farm.fishTime=0;farm.rounds={};delete farm.bedWalk;
- farm.day++;const expired=deliveries.refresh(),news=ranch.morning();farmworks.dawn();croft.dawn();waters.supply();horizon.dawn();underGlass.dawn();estate.dawn();acresPlus.dawn();steward.dawn();waters.dawn();husbandry.refreshMill();refreshShore();farm.minutes=420;planToday();morningPerks();refreshGather();advanceOrchard();decorateSquare();
+ farm.day++;patchwork.dawn();oldBranch.dawn();const expired=deliveries.refresh(),news=ranch.morning();farmworks.dawn();croft.dawn();waters.supply();horizon.dawn();underGlass.dawn();estate.dawn();acresPlus.dawn();steward.dawn();waters.dawn();husbandry.refreshMill();refreshShore();farm.minutes=420;planToday();morningPerks();refreshGather();advanceOrchard();decorateSquare();
  closePanel();if(room)selectRoom(null);warp(homeSite.x+.07,homeSite.z+3.9,0,pi);syncPeople();
  const bars=finishSmelt(true);saveFarm();villagePost.sync();
  guidebook.morning(news,expired);
@@ -377,7 +377,7 @@ function workBed(s){
   else celebrate(s,.69,seed.icon);
   tell((sample?'+'+sample+' · ':'')+(b.sizeCare>=2?'Giant for the fair! · ':'')+'+'+amount+' '+(quality==='Regular'?'':quality+' ')+seed.name+(extra?' · Rotation +1':'')+(meal?' · Meal +1':'')+(result.star?' · Star +1':'')+(result.seedBack?' · Seed +1':''),art)
  }else if(!b.wet){
-  if(!farm.water){if(helpingHands.active())helpingHands.refill(i);else riverPanel(i);return}
+  if(!farm.water){if(helpingHands.active()||ownWorld.get().tools)helpingHands.refill(i);else riverPanel(i);return}
   perform(s,'water');
   estate.saveChange(()=>{farm.water--;b.wet=true;guidebook.event('water')});
   if(!canSave){work=null;return tell(estate.retry(),'bag')}
@@ -386,6 +386,7 @@ function workBed(s){
  drawBed(i)
 }
 function chore(s){
+ if(s.kind==='valleyStop')return ownWorld.visit(s);
  if(!growing.allowed(s))return growing.later(s.kind);
  if(chapter()===4&&room?.id==='barn'&&(s.kind==='feed'||s.livestock))return growing.hen();
  if(chapter()<9&&s.kind==='fields')return growing.garden();
@@ -439,7 +440,7 @@ function chore(s){
  if(s.delivery)return s.ticket?deliveries.arrival(s.ticket):deliveries.visit(s.kind);
  if(s.kind==='fish')return fishPanel();
  if(s.kind==='orchard'){autoYaw=pi/2;pitch=.45;return orchardPanel()}
- if(s.kind==='tree')return visitTree(s.index);
+ if(s.kind==='tree')return s.quickPick&&fruitReady(farm.orchard[s.index])?pickFruit(s.index,true):visitTree(s.index);
  if(s.kind==='pasture')return machinery.visit('barn');
  if(s.kind==='fields')return s.tractorTrip?machinery.enter(s.tractorTrip):fieldPanel();
  if(s.kind==='mill')return growing.mill();

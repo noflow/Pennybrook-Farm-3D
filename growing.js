@@ -52,6 +52,7 @@ const growing=(()=>{
  function allowed(s){
   if(s?.kind==='picnic')return picnic.available(s.index);
   const n=chapter();
+  if(s?.kind==='valleyStop')return ownWorld.enabled(s);
   if(n===9||!s?.kind)return true;
   if(s.fixture)return n>=7;
   if(s.homeTask?.friend!=null&&openBeds()){

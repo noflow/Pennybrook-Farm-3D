@@ -48,11 +48,20 @@ function itemBox({x,z,type,rot=0}){
  return rot%2?rectAt(x,z,d,w):rectAt(x,z,w,d)
 }
 const stableDoor=at=>rectAt(at.x,at.z+2.67,1.05,.68);
+// Keep decorated saves intact. Use a free site when a new project would cover older work.
+const extraSites=[];
+function freeSite(b){
+ for(const [key,at] of Object.entries(farm.yard.sites)){
+  if(overlap(b,buildingBox(key,at),.1)||key!=='mill'&&overlap(b,doorway(at),.1))return false
+ }
+ return !farm.yard.items.some(o=>!pathTile(o.type)&&(overlap(b,itemBox(o),.05)||o.type==='stable'&&overlap(b,stableDoor(o),.1)))
+}
 function yardError(yard,thing){
  if(craftPieces.includes(thing.type)&&!craft.made[thing.type])return 'Make this design at your workshop first.';
  const {type,x,z}=thing,move=!!sites[type],path=pathTile(type);
  const b=move?buildingBox(type,thing):itemBox(thing),limit=plotLimits;
  if(b.x-b.w<limit.left||b.x+b.w>limit.right||b.z-b.d<limit.top||b.z+b.d>limit.bottom)return 'Stay inside the gold border.';
+ if(!path&&extraSites.some(site=>site.active()&&(overlap(b,site.box,.05)||move&&type!=='mill'&&overlap(doorway(thing),site.box,.15)||type==='stable'&&overlap(stableDoor(thing),site.box,.15))))return 'Give your garden, stand and animal pen some room.';
  if(protectedGround.some(p=>overlap(p,b,.066)))return 'Leave room for the crops, trees and paths.';
  const original=move&&initialSites[type].x===x&&initialSites[type].z===z;
  if(!original&&!path&&lanes.some(l=>overlap(l,b,.04)))return 'Keep the main trails open.';

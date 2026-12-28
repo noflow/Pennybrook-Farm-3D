@@ -48,6 +48,7 @@ const valleyMuseum=(()=>{
   page(name,ic,()=>open(),msg||status(id));
   option('town','See in 3D','Walk to this display',()=>tour(id));
   if(id==='fossils'){
+   if(chapter()>=7)option('pickaxe','Fossil field','Sailfin and Sky glider',()=>oldBranch.museum());
    note(full(id)?'The long-necked Leafasaur is standing tall!':'Bring bones from the six mine carts. Fit each one to build the Leafasaur.');
    option('mineLift','Search for fossils',chapter()>=7?'Choose a mine cart':'Build the workshop to enter the mine',()=>crystalCart.list(),chapter()<7)
   }

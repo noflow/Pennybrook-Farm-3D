@@ -1,3 +1,8 @@
+.ownGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:min(100%,360px);margin:6px auto}
+.ownGrid button{min-height:50px;padding:3px;min-width:0;background:#c1e892;border:2px solid #618455;border-radius:12px;color:#204237;font-size:24px}
+.ownGrid button[aria-pressed=true]{background:#ffda9f;border-color:#965423}
+.ownGrid button:disabled{opacity:.57}
+.ownGrid .ico{width:32px;height:32px}
 .lvBook .choice>.ico:first-child{width:clamp(52px,16vw,80px);height:auto;flex:none}
 .lvBook .choice{min-height:76px;padding:7px 10px;background:linear-gradient(112deg,#fdf6dc,#fffdfa);border-color:#b68a53}
 .lvBook .choice:focus-visible{outline:4px solid #216fc4;outline-offset:-5px}

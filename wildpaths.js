@@ -64,8 +64,13 @@ const wildPaths=(()=>{
  }
  function village(msg=''){
   page('Snowbell village','home',map,msg);
-  option('pawPrint','Return the hare','Follow its tracks to the red cabin',()=>trail({
-   title:'Snowbell',art:'home',ice:true,back:()=>village(),
+  option('pawPrint','Return the hare','Follow its tracks to the red cabin',snowWalk);
+  option('basket','Seed cabin','Buy three carrot seeds for 6 coins',()=>shop(0));
+  option('lamp','Lantern shop',get().lamp?'✓ Owned · See it in the treehouse':'Treehouse lantern · 8 coins',()=>shop(1),!!get().lamp);
+  option('pawPrint','Hare portrait','Frame a snowy picture',()=>focus(0))
+ }
+ function snowWalk(){
+  trail({title:'Snowbell',art:'home',ice:true,back:()=>village(),
    steps:[[-2,2,'Ask for tracks','By the spruce!'],[3,1,'Find hare','A little blue scarf!'],[3,-2.66,'Guide home','Scarf and all!']],
    build(a){
     mountain(a);person(a,6,-2,2);a.hare=hare(a,3,1);
@@ -76,10 +81,7 @@ const wildPaths=(()=>{
     v.x=mix(v.x,a.p.x+1,dt*3);v.z=mix(v.z,a.p.z-.33,dt*3);v.y=t&&a.n===2?.211*Math.abs(Math.sin(8*t)):0
    }},
    record:(d,n)=>{if(n===3)d.hare=true},finish:()=>village('The hare is safe. Try taking its photo!')
-  }));
-  option('basket','Seed cabin','Buy three carrot seeds for 6 coins',()=>shop(0));
-  option('lamp','Lantern shop',get().lamp?'✓ Owned · See it in the treehouse':'Treehouse lantern · 8 coins',()=>shop(1),!!get().lamp);
-  option('pawPrint','Hare portrait','Frame a snowy picture',()=>focus(0))
+  })
  }
  function shop(j){
   const cost=j?8:6;
@@ -223,6 +225,7 @@ const wildPaths=(()=>{
  function oak(msg=''){
   const n=level();
   page('Old oak','wood',map,msg);
+  if(n)option('tent','Treehouse club','Invite Mina and Ollie',()=>loftWorks.club());
   if(n<3)option('build',['Mend ladder','Build balcony','Add a lookout'][n],'Step '+(n+1)+' of 3',()=>climb(n,true));
   if(n){
    option('home','Visit treehouse','Climb into your hideout',()=>climb(n,false));
@@ -257,5 +260,5 @@ const wildPaths=(()=>{
   })
  }
  register('compass','Wild paths','Mountains, caves and wildlife',()=>map());
- return {finds,snaps,level,map,album}
+ return {finds,snaps,level,map,album,snowWalk,camp,cave,oak}
 })();

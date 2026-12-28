@@ -166,6 +166,9 @@ function visitTree(i){
  if(!farm.orchard[i])return chooseTree(i);
  orchardChoices(i)
 }
+function tappedTree(s){
+ return ownWorld.get().tools&&fruitReady(farm.orchard[s.index])?{...s,quickPick:true}:s
+}
 function tapTree(x,y){
  const ray=new T.Raycaster();ray.setFromCamera({x:x/innerWidth*2-1,y:1-y/innerHeight*2},camera);
  let target=null,closest=Infinity;
@@ -180,16 +183,16 @@ function tapTree(x,y){
    if(v.visible&&Math.hypot(v.x-x,v.y-y)<23&&d<closest){target=s;closest=d}
   }
  }
- if(target)travel(target,true);
+ if(target)travel(tappedTree(target),true);
  return !!target
 }
 function pickFruit(i,byHand=false){
  const a=farm.orchard[i];if(!fruitReady(a))return;
  const name=orchardKinds[a.id][0];
- estate.saveChange(()=>{a.rest=2;pack(name,2)});
+ const extra=estate.saveChange(()=>{a.rest=2;pack(name,2);return patchwork.bonus(a)});
  if(!canSave)return orchardPanel(estate.retry());
  refreshOrchard();
- const msg='+2 '+(name==='Cherry'?'cherries':name.toLowerCase()+(name==='Peach'?'es':'s'))+' in your bag';
+ const msg='+2 '+(name==='Cherry'?'cherries':name.toLowerCase()+(name==='Peach'?'es':'s'))+' in your bag'+extra;
  if(byHand){const tree=grove[i];perform(tree.s.anchor,'harvestFruit');celebrate(tree.s.anchor,1.94,'apple');tell(msg,'apple')}
  else orchardPanel(msg)
 }

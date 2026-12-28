@@ -81,11 +81,13 @@ function growFruit(fruit,a){
  fruit.visible=a.age>=3&&a.rest<2;
  if(!fruit.visible)return;
  const id=fruitReady(a)?a.id:-1;
- if(fruit.userData.kind===id)return;
- fruit.userData.kind=id;
- const cluster=geo('fruitCluster'+id,()=>{
-  const bunch=group(null),shade=id===-1?0xffeff1:orchardKinds[id][1];
+ const key=id+'-'+(a.graft??'plain');
+ if(fruit.userData.kind===key)return;
+ fruit.userData.kind=key;
+ const cluster=geo('fruitCluster'+key,()=>{
+  const bunch=group(null);
   for(let j=0;j<12;j++){
+   const shade=id===-1?0xffeff1:orchardKinds[j%3===0&&orchardKinds[a.graft]?a.graft:id][1];
    const angle=j*tau/12,r=j%2?1.343:1.473;
    const sprig=group(bunch,r*Math.sin(angle),1.883+.355*Math.sin(j*4.82),r*Math.cos(angle));
    sprig.rotation.y=angle;

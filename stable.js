@@ -224,6 +224,7 @@ function rideButton(){
  rideKey.setAttribute('aria-label',label+' '+rideSchool.rideName());rideKey.title=label+' '+rideSchool.rideName()+' (H)'
 }
 function dismount(){
+ cycleClub.park();
  if(!riding)return;
  riding=false;restHorse();footShade.visible=true;rideButton()
 }
@@ -234,7 +235,7 @@ function toggleRide(){
  if(work||fetchGame)return tell('Finish your activity before riding.',farm.horse);
  if(riding){dismount();tell(rideSchool.rideName()+' is resting at the stable.','stable')}
  else{
-  riding=true;helpUntil=0;rideButton();
+  cycleClub.park();riding=true;helpUntil=0;rideButton();
   tell('Riding '+rideSchool.rideName()+'  ·  Tap the boot to gallop',farm.horse)
  }
 }

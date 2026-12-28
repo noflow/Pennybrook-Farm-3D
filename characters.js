@@ -585,6 +585,33 @@ function farmer(look){
     a.rotation.set(-.84,0,s*.06);elbow.rotation.set(-.49,0,-s*.28)
    }
   }
+  if(pose.swim!=null){
+   const stroke=pose.swim*5;
+   body.rotation.set(.54,.16*Math.sin(stroke),0);
+   head.rotation.x=-.46;
+   for(let i=0;i<2;i++){
+    const {l,foot,s}=legs[i],{a,elbow}=arms[i];
+    const sweep=s*Math.sin(stroke);
+    a.rotation.set(-1.28+.65*sweep,0,s*(1.04+.6*Math.cos(stroke)));
+    elbow.rotation.set(-.54-.33*sweep,0,0);
+    l.rotation.set(.67+.34*sweep,0,s*.15);foot.rotation.set(.36-.21*sweep,0,0)
+   }
+  }
+  if(pose.paddle!=null){
+   const beat=pose.paddle;
+   body.rotation.y=.25*beat;
+   for(const {a,elbow,s} of arms){
+    a.rotation.set(-1+s*.4*beat,0,s*.27);elbow.rotation.set(-.46,0,-.32*s)
+   }
+  }
+  if(pose.pedal!=null){
+   body.position.set(0,1.055,-.164);body.rotation.set(.269,0,-.083*turn);head.rotation.x=-.218;
+   for(let i=0;i<2;i++){
+    const {l,foot,s}=legs[i],{a,elbow}=arms[i],angle=pose.pedal+i*pi;
+    l.rotation.set(-.56+.515*Math.cos(angle),0,s*.196);foot.rotation.set(.46-.284*Math.cos(angle),0,-s*.15);
+    a.rotation.set(-.924,0,s*.134);elbow.rotation.set(-.426,0,0)
+   }
+  }
   if(heroTool)gatherPose(pose,heroTool,arms,body);
   grip.visible=hold>.01;
   if(grip.visible){

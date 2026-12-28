@@ -1,7 +1,7 @@
 'use strict';
 const familyHome=(()=>{
  const h=farm.rooms??={fire:true,channel:0,lights:{}};
- const names={home:'Farmhouse',den:'Family room',loft:'Upstairs bedroom',guest:'Guest bedroom',bath:'Bathroom'};
+ const names={home:'Farmhouse',den:'Family room',loft:'Upstairs bedroom',guest:'Guest bedroom',bath:'Bathroom',library:'Upstairs library'};
  const here=()=>room?.section||'home';
  const on=()=>h.lights[here()]!==false;
  const tasks={
@@ -21,6 +21,8 @@ const familyHome=(()=>{
    option(ic,names[k],txt,()=>move(k),room?.id==='home'&&here()===k)
   }
   homeWings.options();
+  if(farm.ownWorld?.loft)option('shelf','Upstairs library','Read by the fire',()=>move('library'));
+  if(chapter()>=7)option('flower','Wallpaper and floors','Choose a room',()=>loftWorks.roomsPage());
   if(room?.id==='home'){
    option('hearthLamp',on()?'Turn off lights':'Turn on lights',names[here()],()=>action('switchLight'));
    if(here()==='home')option('sun',h.fire?'Put out fireplace':'Light fireplace','Kitchen hearth',()=>action('hearth'))
@@ -202,6 +204,8 @@ const familyHome=(()=>{
      if(i%2===0)tube(g,cream,2.49,y+.49,z,.065,.065,.96)
     }
     rod(g,teal,[2.49,1.25,1.24],[2.49,3.95,-3.18],.092);block(3.52,-1.02,2.24,4.81);use('upstairs',3.46,2.01,1,3.42,1)
+   }else if(k==='library'){
+    loftWorks.library(g,model,use)
    }else if(k==='bath'){
     for(let x=-5;x<=5;x++)for(let z=-4;z<=4;z++)box(g,(x+z)%2?0xbce9df:0xfdf7da,x*.91,.045,z*.93,.897,.06,.91);
     oval(g,cream,-2.44,.6,-1.37,4.04,1.41,2.46,22);
