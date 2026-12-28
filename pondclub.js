@@ -299,5 +299,5 @@ const pondClub=(()=>{
   }})
  }
  valleyBook.add('farm','fish','My pond',()=>open()?d.fish.length+' fish · '+broods()+' duckling trips':'Stock a catch and row with ducks',()=>visit(),allowed,()=>open()&&!!d.fish.length&&!waters.handFed()&&d.handOnly);
- return {visit,ducks,jetty,open}
+ return {peacock,visit,ducks,jetty,open}
 })();

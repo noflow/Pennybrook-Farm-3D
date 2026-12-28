@@ -149,5 +149,9 @@ const familyAlbum=(()=>{
   }})
  }
  valleyBook.add('friends','heart','Family album',()=>count()+' / 3 rare families · Visit the nursery',()=>album(),canVisit,()=>!!farm.ranch.pairs.length);
- return {album,plan,welcome,remember,display,rare,markings,eligible,link}
+ function discovery(k){
+  const old=record(k),id=picture(k);
+  return old?.day||id&&farm.pals[id].born||!!(id||old)
+ }
+ return {discovery,album,plan,welcome,remember,display,rare,markings,eligible,link}
 })();

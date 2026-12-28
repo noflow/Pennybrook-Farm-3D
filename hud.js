@@ -151,6 +151,7 @@ function dressPanel(turn=0,message='',tab=0,close=false){
   skin:['Peach','Honey','Chestnut','Umber'],hair:['Chestnut','Gold','Black','Auburn']
  };
  const hats=['Straw','Cap','Knit','Trail','Beret','Daisies'];
+ if(rareFriends.complete()||farm.look.cap===6)hats.push('Wild crown');
  const styles=['Short','Braids','Curls','Ponytail','Twin buns'];
  const frames=['No glasses','Cocoa','Rose','Sea glass'];
  const groups=[

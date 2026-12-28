@@ -158,6 +158,12 @@ Find the **Trail passport** and **Fishing quests** under Adventures, **Meet neig
 
 The farmer now reappears when leaving a close-up animal view for a walking activity, even if you keep the same outfit.
 
+## Eight rare friends
+
+After digging your first beds, try **Journal → Collections → Rare friends**. Tap a missing portrait for a clue and a way to reach its activity. Come back after meeting the silver fox, three rare barn families, a spotted pony, a miniature donkey, a black rabbit or a white peacock. The book reads your existing discoveries, including nursery portraits of animals that have moved away. Regular pets, horses and animals keep their homes.
+
+Choose **Meadow picture** to pose in 3D with the friends you’ve found so far. Tap **Pose** for a wave, a jump or a little bow. All eight unlock the **Wild crown** in Outfit under Hat. Wearing it is optional. Your three saved outfits, host ribbons and prints still work.
+
 ## Start small
 
 New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your current farm and choose **Menu → System → Start small → an empty farm → Start small**. You can also find the four farm slots in **Display & saves**. Existing farms keep their progress and access. Sandbox still starts with its full equipment and 50,000 coins.

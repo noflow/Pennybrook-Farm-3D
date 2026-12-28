@@ -423,6 +423,20 @@ function farmer(look){
    oval(bloom,0xffaf20,0,0,.043,.073,.073,.054,7);
    gem(bloom,0x609341,.079,-.048,0,.053,.136,.038).rotation.z=-.81
   }
+ }else if(look.cap===6){
+  // Eight enamel animal tracks around a fluted, gold-edged leaf crown.
+  const gold=0xffc445,jade=0x106b58,band=group(hat,0,.035,-.052);
+  tube(band,jade,0,0,0,.492,.469,.162,32);
+  for(const y of [-.071,.067])ring(band,gold,0,y,0,y>0?.492:.471,.021).rotation.x=pi/2;
+  for(let j=0;j<8;j++){
+   const t=tau*j/8,leaf=group(band,.476*Math.sin(t),.048,.476*Math.cos(t));
+   leaf.rotation.y=t;
+   gem(leaf,gold,0,.092,0,.323,.384,.13);
+   gem(leaf,j%2?0x088267:0x164f61,0,.091,.025,.26,.317,.119);
+   oval(leaf,j%2?cream:gold,0,.075,.089,.113,.082,.025,8);
+   for(const x of [-1,0,1])oval(leaf,cream,.051*x,x?.129:.148,.079,.033,.042,.028,7);
+   oval(leaf,[0xe7493d,0x80cce9,0xef9fec,0x6fce88][j%4],0,.271,0,.079)
+  }
  }else strawHat(hat,shirt);
  // A tiny rosette is baked into the player's hat. Guests have their own headwear.
  const sash=look.hostRibbon;

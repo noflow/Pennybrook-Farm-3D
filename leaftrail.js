@@ -195,7 +195,7 @@ const leafTrail=(()=>{
    for(const [w,s] of wings)w.rotation.z=s*(.74+.622*Math.sin(n*5))
   }}
  }
- function fox(a,x,z){
+ function fox(a,x,z,shade=true){
   const coat=0xb1c4d4,cream=0xfff5e6,tip=0x383c59;
   const f=a.object(x,z,g=>{
    oval(g,coat,0,.58,0,.72,.74,1.26);
@@ -216,7 +216,7 @@ const leafTrail=(()=>{
    oval(g,coat,-.539,.282,-.046,1.323,.509,.549).rotation.z=-.2;
    oval(g,cream,-1.066,.418,-.046,.595,.404,.41).rotation.z=-.28
   });
-  contact(a.scene,x,z,1.71,1.46,.043);return f
+  if(shade)contact(a.scene,x,z,1.71,1.46,.043);return f
  }
  function hunt(k){
   const i=k>=3?1:k;

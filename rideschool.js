@@ -177,5 +177,5 @@ const rideSchool=(()=>{
   }})
  }
  valleyBook.add('friends','horse','Riding school',()=>wins()+' / 3 rosettes · '+(mastered()?'Dapple the spotted pony':'Practise jumps and turns'),go,open,()=>!wins());
- return {mount,rideName,mastered,using,link,go}
+ return {spotted,mount,rideName,mastered,using,link,go}
 })();

@@ -1,0 +1,15 @@
+.rfGrid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(116px,100%),1fr));
+ gap:8px;width:100%;margin:6px 0
+}
+#panel .rfStamp{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ position:relative;gap:6px;min-width:0;min-height:96px;height:auto;
+ border:2px dashed #ba8c58;border-radius:17px;background:#f8efda;color:#5f4025;
+ padding:8px 3px 9px;line-height:1.2;font-size:14px;overflow-wrap:anywhere;white-space:normal
+}
+#panel .rfGrid .rfFound{background:linear-gradient(155deg,#def8e1,#fff7ce);border:2px solid #418763;color:#164936}
+.rfStamp>.ico{width:46px;height:46px}
+.rfStamp:not(.rfFound)>.ico{filter:sepia(.75) brightness(.55);opacity:.77}
+.rfStamp>b{position:absolute;right:6px;top:5px;background:#955f2c;color:#fff;border-radius:50%;width:21px;line-height:21px}
+.rfStamp.rfFound>b{background:#236348}
