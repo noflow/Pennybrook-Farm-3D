@@ -195,7 +195,7 @@ function button(parent,cls,label,html,go){
 const locateIcon='<svg viewBox="0 0 24 24" class="ico" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/></svg>';
 let dispose;
 leaveValleyMap=()=>{dispose?.();dispose=null};
-openValleyMap=(region='all',firstTab)=>{
+openValleyMap=(region='all',firstTab,drop)=>{
  if(doorMotion||requiredSleep||classic.active||studio||interiorEdit)return;
  const learning=chapter()<9;
  if(learning&&region==='all'&&!openBeds())region='farm';
@@ -204,7 +204,7 @@ openValleyMap=(region='all',firstTab)=>{
  const here=room?doors[room.id]:pos;
  const location=room?roomTitle(room.id):districts.at(pos.x,pos.z).name;
  const stops=directory(),friends=learning&&!openBeds()?[]:neighbours(),trips=adventures.travelPins();
- const items=[...friends,...stops,...trips];
+ const items=[...friends,...stops,...trips,...valleyBook.marks()];
  dialog('Valley map','atlas','atlas');
  make($('#title'),'small','atlasTime',formatTime());
  const left=make(content,'div','atlasLeft');
@@ -242,6 +242,11 @@ openValleyMap=(region='all',firstTab)=>{
   hint.textContent=group==='trips'?'? Walk to find it. ✓ Ride for free.':defaultHint;
   const groups=group==='trips'?['Free rides','Follow a clue']:group==='people'?['Neighbours']:['Farm','Town','Trails','Farms'];
   if(group==='places'&&localGroup[selected])groups.unshift(...groups.splice(groups.indexOf(localGroup[selected]),1));
+  if(group==='places'&&openBeds()){
+   button(rows,'atlasRow vbPins','My pins',icon('atlas')+'<span>My pins<small>'+(drop==null?'Mark a special spot':'Cancel placing pin')+'</small></span>'+icon('next'),()=>{closePanel();valleyBook.pins()});
+   groups.unshift('My pins')
+  }
+  if(drop!=null)hint.textContent='Tap grass or a path to place your pin.';
   for(const g of groups){
    if(!items.some(it=>it.group===g))continue;
    if(group!=='people')make(rows,'div','atlasGroup',g);
@@ -271,6 +276,7 @@ openValleyMap=(region='all',firstTab)=>{
  for(const item of items){
   const pin=item.pin=button(pins,'atlasPin'+(item.person?' atlasPortrait':''),(item.action||way)+item.name+(item.detail?' · '+item.detail:''),icon(item.art)+'<span>'+item.name+'</span>',e=>{if(e.detail===0)walk(item)});
   if(item.action)pin.dataset.trip=item.group==='Free rides'?'ride':'find';
+  if(item.mine)pin.classList.add('vbPin');
   pin.dataset.point=item.key;pin.tabIndex=-1
  }
  const simple=simpleUI.on;
@@ -351,10 +357,10 @@ openValleyMap=(region='all',firstTab)=>{
    if(p.x<0||p.x>W||p.y<0||p.y>H)continue;
    // Match the visible pins to the chosen tab. The list still offers every stop.
    if(!!it.action!==(listing==='trips'))continue;
-   if(simple&&!it.action&&!it.person&&selected==='town'&&it.group!=='Town')continue;
+   if(simple&&!it.mine&&!it.action&&!it.person&&selected==='town'&&it.group!=='Town')continue;
    if(simple&&selected==='town'&&compact&&H<260&&['square','orderBoard','showTent','stall','garden'].includes(it.key))continue;
    if(simple&&!!it.person!==(listing==='people'))continue;
-   if(simple&&!it.action&&!it.person&&zoom<1.25&&!['square','farm','beach','mine','fish','trail0','trail1'].includes(it.key))continue;
+   if(simple&&!it.mine&&!it.action&&!it.person&&zoom<1.25&&!['square','farm','beach','mine','fish','trail0','trail1'].includes(it.key))continue;
    // At phone scale leave room for regional landmarks and all five portraits.
    if(!it.person&&compact&&zoom<1.25&&it.rank>0&&listing==='people'&&it.key!=='mine')continue;
    if(!it.person&&it.rank===2&&zoom<1.45&&listing==='people')continue;
@@ -467,6 +473,11 @@ openValleyMap=(region='all',firstTab)=>{
   }
   if(e.type!=='pointerup'||drag)return;
   const p=local(e);if(Math.hypot(start.x-p.x,start.y-p.y)>easyTap.slop(e,9))return;
+  if(drop!=null){
+   const mark=groundPoint(p.x,p.y);
+   if(!valleyWalkable(mark.x,mark.z)){hint.textContent='Try a path or grass for your pin.';return}
+   closePanel();valleyBook.place(drop,mark);return
+  }
   const it=items.find(i=>i.key===start.key);
   if(it)walk(it);else if(easyTap.assisted(e))pickGround(start.x,start.y);else pickGround(p.x,p.y)
  };

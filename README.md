@@ -4,6 +4,12 @@
 
 A third-person farm for touch screens and desktop browsers. Grandma left you a cottage, three carrot seeds, a full watering can and Biscuit the puppy. The rest is grass. Dig a garden and turn it into a working farm.
 
+## A journal for small hands
+
+Tap **Menu → Journal** for a few suggestions you can follow, or **My bag → Picture bag** for seeds, produce and materials. Tap a picture for details and sorting buttons, or drag its grip over another picture. The bag reads your real stock. Its order and your six **My pins** are saved separately on each farm. After digging your beds, tap **My pins** to mark where you're standing or pick a spot on the map. Find the pictures again under **Places** and walk back. A pin doesn't unlock a building or earn a free ride.
+
+Made a mistake? In this play session, before bedtime, undo your last hand planting while the bed is untouched, or buy back your latest Harvest Market bag sale for the coins you received. Look in the journal or picture bag. Earned chapters stay open. The designer opens again on established farms. If storage is full the draft stays open. In the farm designer, **Redo** brings back an edit until you make another change.
+
 ## Start small
 
 New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your current farm and choose **Menu → System → Start small → an empty farm → Start small**. You can also find the four farm slots in **Display & saves**. Existing farms keep their progress and access. Sandbox still starts with its full equipment and 50,000 coins.

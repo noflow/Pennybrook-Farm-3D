@@ -288,6 +288,7 @@ const growing=(()=>{
   const tile=simpleUI.grid();
   tile('sprout','Garden',()=>garden());
   tile('orders','Farm path',()=>path(),'Ch. '+(n+1));
+  tile('orders','Journal',()=>valleyBook.open());
   tile('moon','Bedtime',sleep);
   tile('bag','My bag',bag);
   if(openBeds())tile('compass','Explore',()=>adventures.show(),'Fish & friends');
@@ -410,6 +411,7 @@ const growing=(()=>{
  }
  function bag(){
   page('My bag','bag');
+  option('bag','Picture bag','Sort your things and undo mistakes',()=>valleyBook.bag('All',bag));
   note(farm.coins+' coins · '+farm.water+' of '+capacity()+' pours');
   const seedsInBag=farm.stock.map((q,i)=>q?q+' × '+seeds[i].name:'').filter(Boolean).join(' · ');
   option('sprout','Seeds',seedsInBag||'No seeds left',()=>garden());
@@ -452,6 +454,7 @@ const growing=(()=>{
    }
   }
   gardenRounds.link(()=>garden());
+  valleyBook.undoLinks(()=>garden(),'seed');
   if(n<2)note('Fix the old fence to open the next row.');
   if(n>=5&&farm.beds.length<24)option('sprout','More land',fields[farm.beds.length/6].name,()=>expand());
   if(n>=7)option('apple','West Orchard',farm.land?'Visit your fruit trees':'Land and one apple sapling',()=>goTo('orchard'));

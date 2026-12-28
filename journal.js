@@ -1,0 +1,214 @@
+// The journal reads the actual farm. No second inventory or quest save.
+const valleyBook=(()=>{
+ const groups={trails:['compass','Adventures'],town:['town','Town life'],farm:['sprout','My farm'],friends:['heart','Friends & pets'],keepsakes:['diamond','Collections']};
+ const entries=[];
+ const add=(group,art,title,description,open,ready=()=>true,suggest=()=>false)=>entries.push({group,art,title,description,open,ready,suggest});
+ function page(title,art,back,msg){
+  dialog(title,art,'picturePage vbPage');
+  if(back)simpleUI.returnTo(back);
+  if(msg)note(msg)
+ }
+ const menu=()=>chapter()<9?growing.menu():simpleUI.on?simpleUI.menu():bagPanel();
+ const get=t=>typeof t==='function'?t():t;
+ function shelf(id){
+  const [art,name]=groups[id];
+  page(name,art,open);
+  for(const e of entries)if(e.group===id&&e.ready())option(e.art,e.title,get(e.description),e.open)
+ }
+ function open(){
+  page('My journal','orders',menu);
+  const [art,name,spot]=goal(),free=entries.filter(e=>e.ready());
+  const todo=free.filter(e=>e.suggest());
+  const prompts=todo.length?[...todo.slice(farm.day%todo.length),...todo.slice(0,farm.day%todo.length)]:[];
+  note(openBeds()?'What sounds fun today? Pick any card.':'Your first job is to make a garden.');
+  const cards=[[art,name,chapter()<9?'Farm path · Chapter '+(1+chapter()):'My day',()=>{closePanel();if(chapter()<9)growing.next();else if(spot)travel(spot,true);else guidebook.planner()}]];
+  for(const e of prompts.slice(0,2))cards.push([e.art,e.title,get(e.description),e.open]);
+  if(openBeds()&&cards.length<3)cards.push(['compass','Find a new trail','Explore, fish or meet friends',()=>adventures.show('trails','',open)]);
+  if(openBeds()&&cards.length<3)cards.push(['fish','Try a cast',catchLimit()+' catches left today',()=>goTo('fish')]);
+  for(const [ic,title,detail,go] of cards)option(ic,title,detail,go).classList.add('vbCard');
+  const tile=simpleUI.grid();
+  for(const [id,[ic,title]] of Object.entries(groups))if(free.some(e=>e.group===id))tile(ic,title,()=>shelf(id));
+  tile('bag','Picture bag',()=>bag('All',open));
+  if(openBeds())tile('atlas','My pins',()=>pins());
+  tile('orders',chapter()<9?'Farm path':'My day',()=>chapter()<9?growing.path():guidebook.planner());
+  undoLinks(open)
+ }
+ function list(){
+  const rows=[];
+  function item(id,art,name,count,kind,hint,price=0){
+   if(count>0)rows.push({id,art,name,count,kind,hint,price})
+  }
+  seeds.forEach((s,i)=>{
+   item('s'+i,s.icon,s.name+' seed',farm.stock[i],'Seeds',husbandry.nights(i)+' nights to grow');
+   item('c'+i,s.icon,s.name,farm.goods[i],'Harvest','Harvest Market',silos.price(i))
+  });
+  for(const k of produce)item('a'+k,animalTypes[k].product,k==='cow'?'Milk':k==='hen'?'Egg':'Wool',farm.pals[k].count,'Harvest','From the barn',animalTypes[k].price+3);
+  for(const k of packed())item('p'+k,extras[k].icon,k,farm.crate[k],'Harvest','Harvest Market',silos.packedPrice(k));
+  for(const [k,[name,where]] of Object.entries(resources))item('r'+k,k,name,owned(k),'Materials',where);
+  const order=Array.isArray(farm.bagOrder)?farm.bagOrder:[];
+  const rank=id=>order.includes(id)?order.indexOf(id):order.length;
+  return rows.sort((a,b)=>rank(a.id)-rank(b.id))
+ }
+ function bag(kind='All',back=menu,msg=''){
+  const rows=list(),shown=rows.filter(it=>kind==='All'||it.kind===kind);
+  page('Picture bag','bag',back,msg);
+  note(farm.coins+' coins · '+farm.water+'/'+capacity()+' pours · Harvest value '+silos.basket());
+  const parent=document.createElement('div');
+  parent.className='vbTabs';content.append(parent);
+  for(const choice of ['All','Seeds','Harvest','Materials']){
+   if(choice!=='All'&&!rows.some(it=>it.kind===choice)&&choice!==kind)continue;
+   const b=document.createElement('button');b.textContent=choice;b.setAttribute('aria-pressed',choice===kind);
+   b.onclick=()=>bag(choice,back);parent.append(b)
+  }
+  const again=msg=>bag(kind,back,msg);
+  if(shown.length)note('Tap a picture to learn more. Drag the grip to sort.');
+  else note('This pocket is empty.');
+  const grid=document.createElement('div');grid.className='vbGrid';content.append(grid);
+  function move(it,to){
+   const order=rows.map(r=>r.id);
+   order.splice(order.indexOf(it.id),1);
+   order.splice(to,0,it.id);
+   const ok=estate.saveChange(()=>{farm.bagOrder=order;return true});
+   again(ok?it.name+' moved.':estate.retry())
+  }
+  for(const [idx,it] of shown.entries()){
+   const card=document.createElement('div');card.className='vbItem';card.dataset.vb=it.id;
+   grid.append(card);
+   const b=document.createElement('button');
+   b.innerHTML=icon(it.art)+'<span>'+it.name+'</span><strong>× '+it.count+'</strong>';
+   b.onclick=()=>detail(it,idx);
+   card.append(b);
+   if(shown.length===1)continue;
+   const grip=document.createElement('button');grip.textContent='≡';grip.className='vbGrip';grip.setAttribute('aria-label','Move '+it.name);
+   card.append(grip);
+   let drag;
+   grip.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY};grip.setPointerCapture(e.pointerId)
+   };
+   grip.onpointermove=e=>{
+    if(e.pointerId!==drag?.id||Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6&&!drag.moving)return;
+    drag.moving=true;card.classList.add('vbMoving');
+    drag.target?.classList.remove('vbDrop');
+    drag.target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.vbItem');
+    drag.target?.classList.add('vbDrop')
+   };
+   grip.onpointerup=grip.onpointercancel=grip.onlostpointercapture=e=>{
+    if(drag?.id!==e.pointerId)return;
+    const {moving,target}=drag;drag=null;
+    target?.classList.remove('vbDrop');card.classList.remove('vbMoving');
+    if(e.type!=='pointerup')return;
+    if(moving&&target&&target!==card)move(it,rows.findIndex(r=>r.id===target.dataset.vb));
+    else if(moving)again()
+   };
+   grip.onclick=()=>{if(grip.isConnected)detail(it,idx)}
+  }
+  function detail(it,idx){
+   page(it.name,it.art,()=>again());
+   note(it.count+' in bag · '+it.hint+(it.price?' · '+it.price+' coins each · '+it.price*it.count+' for all':''));
+   if(it.kind==='Seeds')option('sprout','Choose a bed','Go to your garden',()=>growing.garden());
+   if(it.price&&growing.allowed(doors.produce))option('basket','Visit Harvest Market','Choose what to sell',()=>chapter()<9?growing.market():goTo('produce'));
+   if(it.kind==='Materials')option('compass','Find more',it.hint,()=>openValleyMap());
+   if(idx>0)option('bag','Move to front','Keep this picture first',()=>move(it,0));
+   if(idx+1<shown.length)option('bag','Move right','After '+shown[idx+1].name,()=>move(it,rows.indexOf(shown[idx+1])));
+   if(idx>0)option('bag','Move left','Before '+shown[idx-1].name,()=>move(it,rows.indexOf(shown[idx-1])))
+  }
+  undoLinks(()=>again())
+ }
+ // One current planting and one current market receipt. Never replay across loads.
+ let sale,seed;
+ function sold(moves,coins){
+  sale={day:farm.day,moves,coins}
+ }
+ function snapshot(i){
+  return [farm.soil.plots,farm.machinery.plowed,farm.country.straw,farm.country.stubble].map(bin=>bin&&bin[i]!=null?JSON.parse(JSON.stringify(bin[i])):null)
+ }
+ function planted(i,id,before){
+  seed={day:farm.day,i,id,before,bed:farm.beds[i],check:JSON.stringify([farm.beds[i],snapshot(i)])}
+ }
+ const intact=t=>t&&t===seed&&t.day===farm.day&&t.bed===farm.beds[t.i]&&
+  JSON.stringify([t.bed,snapshot(t.i)])===t.check;
+ function undoLinks(back,only=''){
+  const s=sale,t=seed;
+  function confirm(title,art,msg,apply){
+   page(title,art,back,msg);
+   const ok=option(art,'Yes, undo',title,()=>{
+    if(!ok.isConnected)return;
+    const worked=estate.saveChange(apply);
+    if(worked){
+     if(art==='sprout'){seed=null;drawBed(t.i)}else sale=null;
+     back();tell(art==='sprout'?'Your seed is back!':'Your items are back!',art)
+    }else{
+     // Rollback can recreate a bed object. Keep the same receipt retryable.
+     if(!canSave&&t===seed&&t&&art==='sprout')t.bed=farm.beds[t.i];
+     back();note(canSave?'That has changed since your last action.':estate.retry())}
+   });
+   option('exit','Keep it','Make no changes',back)
+  }
+  if(only!=='sale'&&intact(t)){
+   const msg='Return 1 '+seeds[t.id].name+' seed from plot '+(t.i+1)+' to your bag.';
+   option('sprout','Undo planting',msg,()=>confirm('Undo planting?','sprout',msg,()=>{
+    if(!intact(t))return false;
+    const i=t.i;
+    [farm.soil.plots,farm.machinery.plowed,farm.country.straw,farm.country.stubble].forEach((bin,n)=>{
+     if(!bin)return;
+     if(t.before[n]===null)delete bin[i];else bin[i]=t.before[n]
+    });
+    farm.beds[i]=null;farm.stock[t.id]++;return true
+   }))
+  }
+  if(only!=='seed'&&s&&s.day===farm.day){
+   const msg='Pay back '+s.coins+' coins for '+s.moves.reduce((v,m)=>v-m[2],0)+' sold. Your farm progress stays.';
+   option('basket','Undo last sale',msg,()=>confirm('Undo sale?','basket',msg,()=>{
+    if(s!==sale||farm.day!==s.day||farm.coins<s.coins)return false;
+    farm.coins-=s.coins;
+    for(const [obj,k,n] of s.moves)obj[k]=(obj[k]||0)-n;
+    return true
+   }),farm.coins<s.coins)
+  }
+ }
+ const badges=[['fish','Fishing spot'],['flower','Flowers'],['pickaxe','Rock hunt'],['wood','Wood pile'],['diamond','Secret place'],['heart','Favourite']];
+ const marked=()=>Array.isArray(farm.myPins)?farm.myPins.slice(0,badges.length).map(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z)&&Math.abs(p.x)<130&&Math.abs(p.z)<100?{x:p.x,z:p.z}:null):[];
+ function marks(){
+  return !openBeds()?[]:marked().flatMap((p,i)=>{
+   if(!p)return [];
+   const [art,name]=badges[i];
+   function go(){
+    closePanel();
+    if(!valleyWalkable(p.x,p.z))return tell('This spot is blocked. Move the pin.','atlas');
+    if(room)leaveRoom();
+    travel({...p,routeTitle:name,routeArt:art},true);
+    if(dist(route.at(-1)||pos,p)>.5){stopMoving();tell('The path is blocked. Try a nearby trail.','boot')}
+   }
+   return [{...p,name,art,key:'mine-'+i,group:'My pins',rank:0,mine:true,go}]
+  })
+ }
+ function pins(msg=''){
+  page('My pins','atlas',open,msg||'Pick a picture for a place you want to remember.');
+  const rows=marks();
+  badges.forEach(([ic,name],i)=>{
+   const there=rows.find(m=>m.key==='mine-'+i);
+   option(ic,name,there?districts.at(there.x,there.z).name+' · Walk or move':'Add to your map',()=>choose(i))
+  });
+  option('atlas','View my map','Look under Places',()=>openValleyMap('all','places'))
+ }
+ function choose(i,msg=''){
+  const [ic,name]=badges[i],there=marks().find(m=>m.key==='mine-'+i);
+  page(name,ic,()=>pins(),msg);
+  if(there)option(ic,'Walk to '+name,districts.at(there.x,there.z).name,there.go);
+  option('boot',there?'Move pin here':'Mark where I am',room?'Outside this door':'Keep this spot',()=>place(i,room?doors[room.id]:pos));
+  option('atlas','Pick on map','Tap a path or grass',()=>{closePanel();openValleyMap('all','places',i)});
+  if(there)option('exit','Remove pin','Only this pin',()=>place(i,null))
+ }
+ function place(i,p){
+  if(!Number.isInteger(i)||!badges[i]||!openBeds())return;
+  if(p&&!valleyWalkable(p.x,p.z))return choose(i,'That spot is blocked. Try a path.');
+  const saved=estate.saveChange(()=>{
+   const arr=marked();arr[i]=p?{x:p.x,z:p.z}:null;farm.myPins=arr;return true
+  });
+  pins(!saved?estate.retry():badges[i][1]+(p?' saved!':' removed.'))
+ }
+ add('trails','fish','Fishing quests','Where to cast and which fish to find',()=>adventures.show('fishing','',()=>shelf('trails')),()=>openBeds()>0);
+ add('trails','atlas','Trail passport','Search for clues and free rides',()=>adventures.show('trails','',()=>shelf('trails')),()=>openBeds()>0);
+ return {open,page,add,shelf,bag,marks,pins,place,snapshot,planted,sold,undoLinks}
+})();

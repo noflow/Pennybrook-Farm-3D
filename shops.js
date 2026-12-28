@@ -134,6 +134,8 @@ const bagSections={
   shoreLink();boatLink();
  },
  bag(){
+  option('bag','Picture bag','Sort your things and undo mistakes',()=>valleyBook.bag('All',bagPanel));
+  if(!simpleUI.on)option('orders','My journal','Pick an adventure',()=>valleyBook.open());
   const inBag=seeds.map((s,i)=>availableSeed(i)&&farm.stock[i]?farm.stock[i]+' '+s.name.toLowerCase():'').filter(Boolean);
   note('Seeds  ·  '+(simpleUI.on?inBag.join('  ·  ')||'No seeds left. Visit town for more.':stockText()));
   note('Harvest  ·  '+(items()||'Your basket is empty.'));
@@ -212,6 +214,7 @@ function marketPanel(status=''){
   if(status&&chapter()===3)option('barn','Next · Sunny Barn','See what you need to build it',()=>growing.path());
   option('home','Walk home','Return to the garden',()=>goTo('farm'))
  }
+ valleyBook.undoLinks(()=>marketPanel(),'sale');
  const sellNow=option('coin',total?'Sell all in bag  ·  '+total+' coins':'Your basket is empty',total?items():'Bring crops, farm goods, animal products or fish.',()=>silos.sellBag(),!total);
  if(total)guidebook.mark(sellNow,'sell');
  const stones=treasures.reduce((n,k)=>n+owned(k),0);

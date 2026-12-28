@@ -79,6 +79,7 @@ const simpleUI=(()=>{
   const [symbol,label,spot]=goal();
   if(spot)option(symbol,label,'Next task',()=>{closePanel();travel(spot,true)}).classList.add('taskRow');
   const tile=grid();
+  tile('orders','Journal',()=>valleyBook.open());
   for(const [key,[ic,name]] of Object.entries(groups)){
    const b=tile(ic,name,()=>section(key));
    if(key==='town'&&bag.classList.contains('hasQuest'))b.classList.add('questDot')

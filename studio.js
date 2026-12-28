@@ -19,7 +19,7 @@ $('#design').innerHTML=icon('build')+'Design';$('#design').onclick=openStudio;
 const designer=document.createElement('section');
 designer.id='designer';designer.hidden=true;designer.setAttribute('aria-label','Farm designer');
 designer.innerHTML='<div id="studioGlass" aria-label="Farm layout"></div>'+
- '<div class="toolbar bar"><b>'+icon('build')+'Farm designer</b><button id="shiftYard">Pan</button><button id="eraseYard">Erase</button><button id="turnYard">Turn</button><button id="undoYard">Undo</button><button id="quitYard">Cancel</button><button class="primary" id="saveYard">Save</button></div>'+
+ '<div class="toolbar bar"><b>'+icon('build')+'Farm designer</b><button id="shiftYard">Pan</button><button id="eraseYard">Erase</button><button id="turnYard">Turn</button><button id="undoYard">Undo</button><button id="redoYard">Redo</button><button id="quitYard">Cancel</button><button class="primary" id="saveYard">Save</button></div>'+
  '<div id="yardZoom"><button aria-label="Zoom in">+</button><button aria-label="Zoom out">−</button><button aria-label="Show whole farm">'+icon('compass')+'</button></div>'+
  '<div class="tray"><div role="status" id="yardTip"></div><div class="bar tools"><div class="tabs"></div><div id="yardSwatches"></div></div></div>';
 document.body.append(designer);
@@ -113,9 +113,10 @@ function planYard(){
  positionBuildings(s.layout.sites,false);
  s.draft.clear();
  for(const it of s.layout.items)s.draft.add(yardPiece(it));
- outlineSite();s.redraw=true;$('#undoYard').disabled=!s.history.length
+ outlineSite();s.redraw=true;$('#undoYard').disabled=!s.history.length;$('#redoYard').disabled=!s.redo.length
 }
 function remember(before){
+ studio.redo.length=0;$('#redoYard').disabled=true;
  studio.history.push(before);if(studio.history.length>48)studio.history.shift();$('#undoYard').disabled=false
 }
 function openStudio(){
@@ -123,11 +124,11 @@ function openStudio(){
  if(studio||doorMotion||requiredSleep||classic.active)return;
  closePanel();stopMoving();
  // Use an independent draft and orthographic camera. Indoors and the save stay intact.
- const s=studio={layout:layoutClone(farm.yard),history:[],tool:'home',turn:0,redraw:true,
+ const s=studio={layout:layoutClone(farm.yard),history:[],redo:[],tool:'home',turn:0,redraw:true,
   cam:new T.OrthographicCamera(-20,20,20,-20,.01,121),draft:group(scene),guides:group(scene),
   hidden:[],weather:scene.fog.density,oldBackground:scene.background};
  const hide=o=>{if(o?.visible){s.hidden.push(o);o.visible=false}};
- for(const o of [room?.root,placedYard,stallRoot,horseRig?.root,horseRig?.shade,hiveBees,wildLayer,hero.root,dog.root,footShade,pawShade,targetRing,drops,ripples,sky,pollen,env.stars,butterfly,...clouds,...smoke,...windows,...world.children.filter(o=>o.isPoints||o.isLineSegments)])hide(o);
+ for(const o of [room?.root,placedYard,stallRoot,horseRig?.root,horseRig?.shade,hiveBees,wildLayer,hero.root,dog.root,footShade,pawShade,targetRing,drops,ripples,sky,pollen,env.stars,butterfly,...smoke,...windows,...world.children.filter(o=>o.isPoints||o.isLineSegments)])hide(o);
  world.visible=true;scene.background=new T.Color(0x95ce74);scene.fog.density=0;
  clearSceneryFade();chips.clear();shadeAround(-12,0);
  selectSurface(null,exterior.blockers,true);showUpgrades();
@@ -162,10 +163,14 @@ function finishStudio(save){
  if(save&&!connectedYard(s.layout,msg=>issue=msg)){hintYard(issue,true);return}
  if(save){
   const building=!stableSite()&&stableSite(s.layout);
-  if(building&&!paySupplies(stableCost)){hintYard('You need 8 wood and 4 stone.',true);return}
-  farm.yard=s.layout;installYard();gardenShade();
-  if(!room&&!canWalk(pos.x,pos.z))warp(farmX,5.65,pi,0);
-  saveFarm()
+  if(building&&!canMake(stableCost)){hintYard('You need 8 wood and 4 stone.',true);return}
+  const saved=estate.saveChange(()=>{
+   if(building&&!paySupplies(stableCost))return false;
+   farm.yard=layoutClone(s.layout);return true
+  });
+  if(!saved){hintYard(estate.retry(),true);return}
+  installYard();gardenShade();
+  if(!room&&!canWalk(pos.x,pos.z)){warp(farmX,5.65,pi,0);saveFarm()}
  }else positionBuildings(farm.yard.sites,false);
  s.guides.removeFromParent();s.draft.removeFromParent();
  s.guides.traverse(o=>{o.geometry?.dispose();if(o.material&&o.material!==solid)o.material.dispose()});
@@ -190,8 +195,14 @@ $('#turnYard').onclick=()=>{
  s.turn=(s.turn+1)%4;hintYard(toolHint())
 };
 $('#undoYard').onclick=()=>{
- if(!studio.history.length)return;
+ if(!studio?.history.length||studio.stroke)return;
+ studio.redo.push(studio.layout);
  studio.layout=studio.history.pop();planYard();fitSquares();hintYard('Undone. '+toolHint())
+};
+$('#redoYard').onclick=()=>{
+ if(!studio?.redo.length||studio.stroke)return;
+ studio.history.push(studio.layout);
+ studio.layout=studio.redo.pop();planYard();fitSquares();hintYard('Redone. '+toolHint())
 };
 function zoomPlan(ratio){
  studio.zoom=clamp(studio.zoom*ratio,1,6);studio.redraw=true
@@ -283,6 +294,6 @@ glass.onpointercancel=glass.onlostpointercapture=e=>{
 addEventListener('keydown',e=>{
  if(!studio)return;
  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();finishStudio(false)}
- else if(e.key.toLowerCase()==='z'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('#undoYard').click()}
+ else if(e.key.toLowerCase()==='z'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$(e.shiftKey?'#redoYard':'#undoYard').click()}
 });
 

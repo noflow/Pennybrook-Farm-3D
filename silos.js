@@ -92,7 +92,7 @@ const silos=(()=>{
   if(first)farm.beginning.sold=true;
   const paid=commit(moves,amount);
   if(first&&!paid)delete farm.beginning.sold;
-  if(paid){guidebook.event('sell');saveFarm()}
+  if(paid){valleyBook.sold(moves,amount);guidebook.event('sell');saveFarm()}
   marketPanel(paid?'Earned '+amount+' coins':failed)
  }
  function receive(stacks){

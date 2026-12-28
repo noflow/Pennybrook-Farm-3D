@@ -341,12 +341,14 @@ function plant(i,id){
  const seed=seeds[id];
  if(i>=openBeds())return growing.later('plot');
  if(farm.beds[i]||!(farm.stock[id]>0))return;
+ const before=valleyBook.snapshot(i);
  const planted=estate.saveChange(()=>{
   if(!machinery.sow(i,id))return false;
   guidebook.event('plant');return true
  });
  if(!canSave){closePanel();return tell(estate.retry(),'bag')}
  if(!planted)return;
+ valleyBook.planted(i,id,before);
  closePanel();perform(plots[i],'plant');drawBed(i);
  tell(seed.name+' planted  ·  '+husbandry.nights(id)+' nights'+(husbandry.bonus(i,id)?'  ·  +1 at harvest':''),seed.icon)
 }
