@@ -257,6 +257,7 @@ function toolsPanel(status=''){
  else note('Trail boots equipped.');
  if(chapter()===9)counterLink(4);
  gearOption();option('axe','Axe and pickaxe','Upgrade at the workshop',()=>craftBook('tools'));
+ farmSign.link();
  if(chapter()===9)option('apple','Farm projects','Buildings, upgrades, fields and fruit trees',projectPanel);
  option('exit','Back to the square','',()=>{closePanel();leaveRoom()})
 }

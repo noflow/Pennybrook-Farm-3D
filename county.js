@@ -161,6 +161,7 @@ const county=(()=>{
   }
  }
  function village(){
+  farmSign.move();
   if(fence)fence.position.set(homeSite.x-2.53,0,homeSite.z+3.48);
   for(const {root} of neighbours)root.visible=dist(root.position,pos)<57
  }

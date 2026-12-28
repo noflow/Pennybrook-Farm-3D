@@ -143,6 +143,7 @@ function arrive(){
   if(s?.digGarden)return growing.dig();
   if(s?.fieldSite)return growing.expand('',true);
   if(s?.fixFence)return growing.fence(true);
+  if(s?.gateSign)return farmSign.arrive();
   if(s?.watch)return ranger.arrive(s.watch);
   if(s?.postcard)return postcards.arrive(s);
   if(s?.fetchStop)return fetchTrail.arrive(s.fetchStop);
@@ -800,7 +801,7 @@ scene.onAfterRender=()=>{surface.walker.value=noWalkerShadow};
 const persistent=new Set([world,sun,sun.target,ambient,hero.root,dog.root,footShade,pawShade,drops,targetRing]);
 for(const o of [...scene.children])if(!persistent.has(o)&&!o.userData.debris)world.add(o);
 installYard();buildWildlife();county.buildVillage();horizon.quality();greenroads.divide(world);planToday();
-textiles.build();growing.build();picnic.build();
+textiles.build();growing.build();picnic.build();farmSign.update();
 if(doors[farm.room])selectRoom(farm.room,farm.homeSection);else selectSurface(null,blockers);
 districts.migrate(farm);
 const valid=canWalk(farm.x,farm.z);

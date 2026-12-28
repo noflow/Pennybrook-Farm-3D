@@ -52,6 +52,7 @@ const horizon=(()=>{
   record();const r=rank();
   head('Farm career','star','Level '+r+' · '+ranks[r-1]+' · '+h.xp+' XP',msg);
   option('star','Farm legacy','Valuation, regional titles and trophies',()=>steward.legacy());
+  farmSign.link();
   if(!h.fixed&&farm.journeyMode==='career')option('build','Repair the old fence','Grandma left the farm to you. Fit three missing rails for 12 XP.',()=>repair());
   if(r<6){
    meter(h.xp-thresholds[r-1],thresholds[r]-thresholds[r-1],ranks[r]+' in '+(thresholds[r]-h.xp)+' XP');
@@ -119,7 +120,8 @@ const horizon=(()=>{
    if(current)data=farm;
    const step=data?.beginning?.step;
    const name=data?.beginning?.v===1&&Number.isInteger(step)&&step>=0&&step<9?'Chapter '+(step+1):data?.journeyMode||'classic';
-   option('home','Farm '+(i+1)+(current?' · Playing':''),data?name+' · Day '+data.day+' · '+data.coins+' coins':'Empty · Choose career or sandbox',()=>{
+   const sign=farmSign.name(data);
+   option('home','Farm '+(i+1)+(current?' · Playing':''),data?(sign?sign+' · ':'')+name+' · Day '+data.day+' · '+data.coins+' coins':'Empty · Choose career or sandbox',()=>{
     if(data)return switchTo(i);
     head('Farm '+(i+1),'sprout','New farm');
     option('sprout','Start small','Grow a new career from three carrot beds',()=>switchTo(i,'career'));

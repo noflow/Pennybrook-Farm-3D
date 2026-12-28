@@ -81,6 +81,7 @@ const adventures=(()=>{
   if(!cost())note('Pick your first orchard fruit later to open the tractor showroom and more upgrades.');
   if(!book.lesson)option('star','Gus’s tool challenge','Match four jobs to tools · Earn 4 coins',()=>lesson());
   meetLink(4);
+  if(!cost())farmSign.link();
   option('compass','Explore','Find another adventure',()=>show());
   option('home','Walk home','Back to the garden',()=>goTo('farm'))
  }
@@ -478,6 +479,7 @@ const adventures=(()=>{
    else option(storyReady(id)?'storyStar':'star',q[0],storySummary(id)+' · Quest '+(f.chapter+1)+' of 3',()=>questPage(id,true))
   }
   if(id===0)ranger.link();
+  if(id===4)farmSign.link();
   if(id===1){fishLink();seaLink()}
   option('heart','My neighbours',met()+' of 5 met · Visit someone else',()=>show('friends'));
   option('exit','See you later','',closePanel)

@@ -293,6 +293,7 @@ function conversation(id,line='',first=false){
  if(chapter()<9)return adventures.hello(id);
  adventures.pinOffer(id);
  if(id===0)ranger.link();
+ if(id===4)farmSign.link();
  deliveries.customerLinks('pal'+id);
  visitorActions(id);
  option('talk','Small talk','Pick a question or share a story',()=>startChat(id));

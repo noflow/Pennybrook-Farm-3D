@@ -151,6 +151,7 @@ const play=(()=>{
  }
  function backups(msg=''){
   const main=sheet(canSave?'Farm backups':'Saving paused',open);
+  if(farmSign.name())make(main,'strong','sysLead',farmSign.name()+' Farm');
   if(msg)make(main,'p','',msg).setAttribute('role','status');
   if(!canSave)recovery(main);
   try{
@@ -176,6 +177,7 @@ const play=(()=>{
  }
  function chooseSlot(data){
   const main=sheet('Restore a copy',()=>backups());
+  if(farmSign.name(data))make(main,'strong','sysLead',farmSign.name(data)+' Farm');
   make(main,'strong','sysLead','Day '+data.day+' · '+data.coins+' coins');
   make(main,'p','','Your current farm stays in slot '+(activeSlot+1)+'. Pick another slot, then open it from Display & saves.');
   for(let i=0;i<4;i++){

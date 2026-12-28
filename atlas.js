@@ -144,7 +144,7 @@ function directory(){
   if(at)list.push({key,name,art,x:at.x,z:at.z,group,go,rank})
  }
  const spot=k=>exterior.places.find(s=>s.kind===k);
- add('farm',chapter()<9?'Home path':'Your farm',chapter()<9?'boot':'home',{x:farmX,z:4.95},'Farm',undefined,0);
+ add('farm',farmSign.name()?farmSign.name()+' Farm':chapter()<9?'Home path':'Your farm',chapter()<9?'boot':'home',{x:farmX,z:4.95},'Farm',undefined,0);
  if(chapter()===1)list.push({key:'fence',x:homeSite.x-2.53,z:homeSite.z+3.48,name:'Broken fence',art:'build',group:'Farm',rank:0,go:growing.fence});
  add('square','Town square','town',townCentre,'Town',undefined,0);
  for(const [key,name,art,x,z,group] of [['garden','Garden pavilion','town',42.62,6.51,'Town'],['rest','Woodland shelter','axe',-99,-7,'Trails'],['cove','West cove','shell',-45,38,'Trails']]){

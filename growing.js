@@ -305,6 +305,7 @@ const growing=(()=>{
   adventures.link();
   const n=chapter();
   if(n||picnic.won())option('star','Farm scrapbook',n+' of 9 stickers earned',scrapbook);
+  if(n>=2)farmSign.link();
   option('orders','My day','Garden and animal chores',()=>day())
  }
  const keepsakes=[
@@ -352,7 +353,7 @@ const growing=(()=>{
    el(content,'div','rootsWin','✓ '+chapters[n-1][1]+' · '+chapters[n-1][3]+' now open!');
    stamp().seen=n;saveFarm()
   }
-  note(dateOf(farm.day)+' · '+estate.climate(farm.day)+' · '+farm.coins+' coins');
+  note((farmSign.name()?farmSign.name()+' Farm · ':'')+dateOf(farm.day)+' · '+estate.climate(farm.day)+' · '+farm.coins+' coins');
   card();button();
   const p=farm.beds.filter(ready).length,d=farm.beds.filter(dry).length;
   option('sprout','Garden',p+' ripe · '+d+' dry · '+openBeds()+' plots',()=>garden());

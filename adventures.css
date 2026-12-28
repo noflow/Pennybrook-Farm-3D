@@ -28,6 +28,19 @@
  #panel.wildPage #content .wildPortrait{grid-row:1/3;align-self:start}
  #panel.wildPage #content .choice{grid-column:1/-1}
 }
+.gatePreview{width:100%;height:auto;max-width:540px;align-self:center;border-radius:11px;box-shadow:0 3px #55331f;flex:none}
+.gatePaint{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));flex:none;gap:10px}
+.gateWord{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:5px;align-items:center;text-align:center;border:1px solid #d3aa6a;border-radius:18px;padding:4px;background:#ffe8bb}
+.gateWord small,.gateWord strong{display:block;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+.gateWord small{font-size:12px}
+#panel .gateWord button{padding:0;width:46px;min-width:46px;height:46px;min-height:46px;border-radius:14px;box-shadow:0 2px #ac7435;font:800 28px/1 system-ui}
+@media(max-width:525px),(max-height:440px){
+ .gatePaint{grid-template-columns:1fr;gap:6px}
+}
+@media(max-height:440px) and (min-width:550px){
+ #panel.gatePage #content{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:10px}
+ #panel.gatePage .gatePaint{grid-column:2;grid-row:1/4}
+}
 .rambleMore{flex:none}
 .rambleMore summary{font-size:1rem;font-weight:800;line-height:1.4;padding:13px 12px;color:#194638;border-radius:15px;background:#e1f4d9;border:2px solid #528462;min-height:48px;cursor:pointer}
 .rambleMore .choice{margin-top:9px;width:100%}
