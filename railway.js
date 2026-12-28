@@ -122,7 +122,7 @@ const valleyRail=(()=>{
   return bake(g,false)
  }
  function stock(g){
-  const train=group(g),car=group(g),axles=[],gilt=group(train);
+  const train=group(g),car=group(g),axles=[],gilt=group(train),cargo=group(car);
   function wheels(root,z,r){
    const set=group(root,0,.443+r,z);
    for(const s of [-1,1]){
@@ -153,8 +153,8 @@ const valleyRail=(()=>{
      wheels(car,s*1.05,.432)
     }
     for(let i=0;i<5;i++){
-     box(u,i%2?0xcc8145:0xeaa653,0,2.269,(i-2)*.62,1.54,1.26,.53);
-     box(u,cream,0,2.748,(i-2)*.62,1.556,.117,.548)
+     box(cargo,i%2?0xcc8145:0xeaa653,0,2.269,(i-2)*.62,1.54,1.26,.53);
+     box(cargo,cream,0,2.748,(i-2)*.62,1.556,.117,.548)
     }
    }else{
     for(let i=-1;i<=1;i++)wheels(train,i*1.4,.537);
@@ -196,7 +196,7 @@ const valleyRail=(()=>{
     tube(branch,cream,0,.122,0,.015,.103,.315,5)
    }
   }
-  return {train,car,axles,steam,gilt:bake(gilt,false)}
+  return {train,car,axles,steam,gilt:bake(gilt,false),cargo:bake(cargo,false)}
  }
  let view,active;
  function scenery(s){
@@ -224,6 +224,8 @@ const valleyRail=(()=>{
   if(!active)return;
   const {driver,host}=active;
   if(driver.root.parent===view.train)driver.root.removeFromParent();
+  if(active.gran?.root.parent===view.car)active.gran.root.removeFromParent();
+  view.cargo.visible=true;
   if(host.root.parent===view.scene)host.root.removeFromParent();
   active=null;dirty=true
  }
@@ -234,7 +236,9 @@ const valleyRail=(()=>{
   rails.visible=step>=2;car.visible=train.visible=step>=3;
   view.gilt.visible=mark()===4&&!farm.railway.teal;
   anchor(train,d);anchor(car,d-4.57);
-  const th=d/R,r=innerWidth/innerHeight,calm=quietMotion.matches;
+  const focus=a.gran?(phase==='done'?4.57:3.1):0;
+  const th=(d-focus)/R,r=innerWidth/innerHeight,calm=quietMotion.matches;
+  if(a.gran)a.gran.animate(dt,calm?0:a.t,0,false,{wave:1});
   driver.animate(dt,calm?0:a.t,0,false,{wave:phase==='done'?1:0});
   anchor(host.root,a.end,.73,14.88);
   host.animate(dt,calm?0:a.t,0,false,{wave:phase==='ride'?.91:0});host.root.rotation.y+=phase==='parcel'?.125:pi/2;
@@ -256,12 +260,12 @@ const valleyRail=(()=>{
    cam.updateProjectionMatrix();valleyWorks.draw(scene,cam);return
   }
   const along=angle===1,high=angle===2;
-  const span=high?15:along?8.44:7.48,zoom=Math.max(span*(high?1.12:r>1.47?1.16:.99),span*.815/r);
-  const eye=along?-.59:high?.39:.847,lens=th-eye;
+  const span=a.gran?(phase==='done'?6.35:10.74):high?15:along?8.44:7.48,zoom=Math.max(span*(high?1.12:r>1.47?1.16:.99),span*.815/r);
+  const eye=a.gran?(phase==='done'?-.184:-.45):along?-.59:high?.39:.847,lens=th-eye;
   const x=(R-(step<3?2.06:0))*Math.cos(th),z=(R-(step<3?2.06:0))*Math.sin(th);
   cam.fov=54;cam.aspect=r;
   cam.position.set(x+Math.cos(lens)*zoom,(high?1.08:along?.463:.292)*zoom+1.99,z+Math.sin(lens)*zoom);
-  cam.lookAt(x,high?.61:1.92,z);
+  cam.lookAt(x,a.gran?2.46:high?.61:1.92,z);
   cam.updateProjectionMatrix();valleyWorks.draw(scene,cam)
  }
  const phases=[
@@ -302,6 +306,7 @@ const valleyRail=(()=>{
    const count=stopsDone(),print=textiles.design('engine');
    fieldBanner('railway',stops[count]+' → '+stops[(count+1)%4],count+' / 4 parcels · '+(farm.railway.loops||0)+' full trips');
    option('railway',count?'Continue deliveries':'Drive the train','Four friends · Match a parcel at each stop',()=>start(back,false));
+   if(farm.railway.loops)homecoming.link(open);
    note('Tap Go to start. Brake at a platform or let the train stop itself. Gus packs the parcels. Your first trip earns the Little engines print.');
    if(textiles.owned(print))option('hat','Little engines ✓','Try your train print',()=>textiles.preview(print,0,'',undefined,open,open));
    const row=el(content,'railTickets');
@@ -316,17 +321,22 @@ const valleyRail=(()=>{
   }
   option('exit','Back','',back)
  }
- function start(back,building){
+ function start(back,building,gran=null){
   if(!available()||building===ready()||play.paused)return;
   stop();const {scene,train}=scenery(seasonIndex());
   const driver=valleyWorks.person();
   train.add(driver.root);driver.root.position.set(.29,1.56,-1.174);driver.root.rotation.y=.694;
   driver.root.scale.setScalar(1.01);
-  const index=building?0:stopsDone(),end=building?0:(index+1)*leg;
+  const index=gran?3:building?0:stopsDone(),end=building?0:(index+1)*leg+(gran?4.57:0);
   const a=active={driver,index,back,end,distance:index*leg,speed:0,t:0,draw:1,building,stamp:farm.day,plan:built(),loops:farm.railway?.loops||0,phase:building?'plan':'wait',angle:0};
   guest(a);
-  dialog(building?'Build with Gus':'Valley Railway','railway','brushing showVisit railVisit');
-  simpleUI.returnTo(()=>depot(back));
+  if(gran){
+   a.gran=gran;a.distance+=4.57;a.phase='ride';
+   view.cargo.visible=false;view.car.add(gran.root);
+   gran.root.position.set(.057,1.58,-.013);gran.root.rotation.set(0,1.174,0);gran.root.scale.setScalar(1.17)
+  }
+  dialog(gran?'Homecoming':building?'Build with Gus':'Valley Railway','railway','brushing showVisit railVisit');
+  simpleUI.returnTo(gran?back:()=>depot(back));
   a.pad=el(content,'brushPad');a.pad.setAttribute('role','img');
   const board=el(content,'showBar');
   a.info=el(board,'showText');a.info.setAttribute('role','status');a.info.setAttribute('aria-atomic','true');
@@ -335,7 +345,7 @@ const valleyRail=(()=>{
  }
  function current(a){
   return active===a&&a.pad.isConnected&&panel.open&&!play.paused&&available()&&a.stamp===farm.day&&a.plan===built()&&
-   (a.building||a.phase==='done'||(a.index===stopsDone()&&a.loops===(farm.railway.loops||0)))
+   (a.building||a.gran||a.phase==='done'||(a.index===stopsDone()&&a.loops===(farm.railway.loops||0)))
  }
  function action(a,name,go,disabled=false){
   const b=el(a.choices,'',name,'button');
@@ -402,7 +412,16 @@ const valleyRail=(()=>{
   const leave=()=>depot(back);
   const camera=()=>action(a,'View',()=>{a.angle=(a.angle+1)%3;a.draw=1});
   const dest=stops[(a.index+1)%4];
-  if(a.building){
+  if(a.gran){
+   a.pad.setAttribute('aria-label','Grandma waves from the train as you pull into Pennybrook.');
+   if(phase==='done'){
+    card('Welcome home!','“I saw your pinwheel!”');
+    action(a,'Walk home together',()=>{stop();homecoming.atHome(back)})
+   }else{
+    card('Here comes Grandma!','Last stop · Pennybrook');
+    action(a,'Skip ride',()=>arrive(a))
+   }
+  }else if(a.building){
    const p=phases[n],later=farm.railway?.day===farm.day,short=!canMake(p[2])||farm.coins<p[1];
    card(p[0],later?'Build tomorrow':supplies(p));
    a.pad.setAttribute('aria-label','Gus shows the next railway project. '+p[0]);
@@ -448,7 +467,7 @@ const valleyRail=(()=>{
   choices.firstChild?.focus({preventScroll:true})
  }
  function arrive(a,exact=false){
-  a.distance=a.end;a.speed=0;a.phase='parcel';
+  a.distance=a.end;a.speed=0;a.phase=a.gran?'done':'parcel';
   a.exact=exact;
   controls(a)
  }
@@ -469,7 +488,7 @@ const valleyRail=(()=>{
    if(calm||a.distance>=a.end)arrive(a);
    else{
     const metres=Math.ceil(a.end-a.distance);
-    if(a.metres!==metres){
+    if(!a.gran&&a.metres!==metres){
      a.metres=metres;
      a.sign.textContent=metres<=6?'Brake now! · '+metres+' m':metres+' m to go'
     }
@@ -479,5 +498,5 @@ const valleyRail=(()=>{
   render(a,Math.min(.13,a.draw));a.draw=0;a.w=innerWidth;a.h=innerHeight;a.calm=calm;
   return true
  }
- return {link,tick}
+ return {link,tick,depot,welcome:(back,gran)=>start(back,false,gran)}
 })();

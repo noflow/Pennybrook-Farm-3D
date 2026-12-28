@@ -148,7 +148,10 @@ const villagePost=(()=>{
    if(!finished()&&first()<due()){
     const k=next();
     option(badge(k),'Next letter',sender(k)+' · '+letters[k][0],()=>letter(k,back)).classList.add('rootsAction')
-   }else if(finished())option('home','See the pinwheel','Beside the farmhouse',visitBox)
+   }else if(finished()){
+    if(i===6)homecoming.link(()=>letter(i,back));
+    option('home','See the pinwheel','Beside the farmhouse',visitBox)
+   }
   }else if(!needed(i,back)){
    if(i===6)option('star','Make the pinwheel','Put your six colours together at the mailbox',visitBox).classList.add('rootsAction');
    else{
@@ -266,5 +269,5 @@ const villagePost=(()=>{
   if(!hit(a,spinner?1.89:1.26,b,1,spinner?2.37:1.29,.67)&&(!p.visible||Math.hypot(x-p.x,y-p.y)>24))return false;
   letter(farm.day<=7&&!has(due()-1)?due()-1:next());return true
  }
- return {link,hello,memory,letter,sync,tap,tick,atBox}
+ return {link,hello,memory,letter,sync,tap,tick,atBox,paint,answer,finished}
 })();

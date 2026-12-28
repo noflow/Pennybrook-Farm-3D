@@ -342,6 +342,7 @@ const growing=(()=>{
   else{grid.remove();story.remove()}
   memoryQuilt.link();
   villagePost.link(scrapbook,true);
+  if(n===9)homecoming.link(scrapbook);
   picnic.link(scrapbook);
   if(n<9)option(chapters[n][0],'Next sticker',chapters[n][1],()=>path());
   else note('Nine stickers! You built this farm from three little beds.')

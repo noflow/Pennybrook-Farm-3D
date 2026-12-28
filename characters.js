@@ -139,8 +139,9 @@ function strawHat(hat,shirt){
 }
 function farmer(look){
  const root=group(scene),body=group(root,0,.675,0),chest=group(body),head=group(body,0,.941,.014);
- const skin=skins[look.skin],hair=hairColors[look.hair],shirt=clothColors[look.shirt],npc=!!look.npc;
- const name=look.name,workshop=name==='Gus',shop=name==='Rosie'||name==='Hazel'||workshop;
+ const gran=look.npc&&look.name==='Grandma';
+ const skin=skins[look.skin],hair=gran?0xddd8cf:hairColors[look.hair],shirt=clothColors[look.shirt],npc=!!look.npc;
+ const name=look.name,workshop=name==='Gus',shop=gran||name==='Rosie'||name==='Hazel'||workshop;
  const jeans=npc?[0x655179,0x245a64,0x644238,0x425481,0x534457][look.shirt]:trouserColors[look.denim]??trouserColors[0];
  const cut=!npc&&Number.isInteger(look.cut)&&cuts[look.cut]?look.cut:0;
  const print=npc?null:look.print;
@@ -265,7 +266,7 @@ function farmer(look){
  oval(face,tone(skin,1.16),-.009,-.031,.42,.043,.027,.019,8);
  threadLine(face,lip,[[-.084,-.103,.374],[-.054,-.122,.377],[-.014,-.13,.378],[.026,-.129,.378],[.065,-.115,.375],[.089,-.092,.373]],.011,7);
  if(workshop)for(let s of [-1,1])oval(face,hair,s*.058,-.085,.386,.14,.062,.047).rotation.z=-s*.251;
- if(!npc&&[1,2,3].includes(look.specs)){
+ if((!npc||gran)&&[1,2,3].includes(look.specs)){
   const frame=[0,0x543126,0x9e2450,0x135958][look.specs];
   for(const s of [-1,1]){
    const rim=group(face,s*.158,.005,.427);rim.rotation.y=s*.301;
@@ -350,7 +351,21 @@ function farmer(look){
   }
  }
  const hat=group(face,0,.347,-.012);
- if(npc){
+ if(gran){
+  const bun=group(face,.03,.427,-.224);
+  oval(bun,hair,0,.038,0,.643,.557,.546,18);
+  for(let j=0;j<10;j++){
+   const a=tau*j/10;
+   oval(bun,j%2?0xc8c3bd:0xf4eedf,Math.sin(a)*.231,.056,Math.cos(a)*.161,.163,.496,.229).rotation.z=-.096
+  }
+  ring(bun,scarf,0,-.095,0,.303,.035).rotation.x=pi/2;
+  for(let j=0;j<6;j++)oval(face,cream,-.313+.084*Math.sin(j*pi/3),.297+.084*Math.cos(j*pi/3),.261,.093,.093,.074);
+  oval(face,brass,-.313,.297,.292,.109,.107,.062);
+  for(const s of [-1,1]){
+   oval(face,0xf0e3d5,s*.35,.015,.206,.081,.243,.095).rotation.z=s*.16;
+   oval(face,0xffce52,s*.39,-.093,.144,.062,.096,.064)
+  }
+ }else if(npc){
   const cap=look.hat;
   if(look.style){
    oval(face,hair,0,.457,-.119,.495,.415,.477,16);

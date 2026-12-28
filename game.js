@@ -147,6 +147,7 @@ function arrive(){
   if(s?.fixFence)return growing.fence(true);
   if(s?.gateSign)return farmSign.arrive();
   if(s?.visitMailbox)return villagePost.atBox();
+  if(s?.meetGran)return homecoming.arrive(s.meetGran);
   if(s?.watch)return ranger.arrive(s.watch);
   if(s?.postcard)return postcards.arrive(s);
   if(s?.fetchStop)return fetchTrail.arrive(s.fetchStop);
@@ -786,7 +787,7 @@ let lastFrame=0,dirty=true;
 function frame(now){
  const dt=clamp((now-(lastFrame||now-16))/1000,.001,.09);lastFrame=now;
  if(!document.hidden&&!play.paused){
-  if(grooming.tick(dt)||barnBuddies.tick(dt)||cloudbell.tick(dt)||skyWatch.tick(dt)||breedShow.tick(dt)||valleyRail.tick(dt)||wreaths.tick(dt)||subSafari.tick(dt)||homelands.mixTick(dt)){requestAnimationFrame(frame);return}
+  if(grooming.tick(dt)||barnBuddies.tick(dt)||cloudbell.tick(dt)||skyWatch.tick(dt)||breedShow.tick(dt)||valleyRail.tick(dt)||wreaths.tick(dt)||subSafari.tick(dt)||homecoming.tick(dt)||homelands.mixTick(dt)){requestAnimationFrame(frame);return}
   if(valleyWorks.active){valleyWorks.tick(dt);requestAnimationFrame(frame);return}
   if(farmPlay.active){farmPlay.tick(dt);requestAnimationFrame(frame);return}
   if(machinery.active){if(classic.active)classic.tick(dt);else machinery.tick(dt);requestAnimationFrame(frame);return}

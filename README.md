@@ -106,6 +106,12 @@ Choose **Drive the train** and tap **Go**. Change the view as you cross the wate
 
 Help Finn, Hazel, Rosie and Gus by matching each clue to a parcel. Your bag stays untouched. You can leave and pick up at your last delivery. Finish one loop to earn **Little engines** for your outfit. Finish a loop in each of the four seasons to turn your engine gold. Use the depot to switch colours for free.
 
+## Grandma’s visit
+
+Put up the pinwheel and complete one Valley Railway delivery loop. Tap **Grandma’s visit** at the depot, on the seventh farm letter or in your Farm scrapbook. **Bring Grandma home** takes you to the cottage and starts a special train ride. You can skip the ride. Your parcel route stays where you left it.
+
+Choose **Walk home together**. Tell Grandma about your garden, puppy or fishing trip. She remembers what you wrote! Try **Pose** for another picture or **Stories** for a different chat. **Photo → Keep photo** saves one family postcard and gives you the **Home colours** print. Your six letters decide its colours. Invite her again in another season or after changing the cottage. The earlier picture stays until you choose **Replace photo**.
+
 ## Grandma’s memory quilt
 
 After your first crop sale, look in **Farm path → Farm scrapbook → Grandma’s quilt**. Your farm earns five patches as you sell the first crop, finish Poppy’s breakfast, build the workshop, pick orchard fruit and finish Big wheels. For the other four, make your farm sign, earn all five neighbour pins, claim three fishing quests and collect the 11 trail stamps. Tap a lock to find its task or a finished patch for a memory. Older farms without chapters and sandbox farms can join in from **Farm career**, with the five farm patches ready.
@@ -126,7 +132,7 @@ Try **Prev** and **Next** to compare prints on your farmer. The mirror keeps you
 
 Tap the hanging cloth in the right window of Clover Seeds to try this season's special. Clover bunnies in spring, Melon slices in summer, Maple fox in autumn and Snow crystals in winter each cost **8 coins** in their season and **16 coins** otherwise. No print disappears when the season ends.
 
-There are 44 wearable prints. Two are free, eight are for sale, six come from lost spools, six from the Sewing Circle, five from the Postcard trail, four from Ribbon rides, three from the Fetch trail, four from exploring, meeting neighbours and fishing, and two from wildlife walks. Collect four more on Cloudbell Ridge, in Sky watch, on the Ribbon shelf and on the Valley Railway.
+There are 45 wearable prints. Two are free, eight are for sale, six come from lost spools, six from the Sewing Circle, five from the Postcard trail, four from Ribbon rides, three from the Fetch trail, four from exploring, meeting neighbours and fishing, and two from wildlife walks. Collect four more on Cloudbell Ridge, in Sky watch, on the Ribbon shelf and on the Valley Railway. Grandma brings one more when she visits.
 
 ### Fetch trail
 
