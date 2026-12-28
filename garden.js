@@ -258,6 +258,7 @@ function drawBed(i){
  }
  if(b?.stress)estate.warning(p,b.stress);
  soilCare.decorate(p,i);
+ if(farm.gardenSpray)underGlass.marker(p,i);
  if(b&&husbandry.bonus(i,b.id))husbandry.rotationFlag(p);
  if(farm.level===2){
   tube(p,0x3b6c74,.57,.279,.55,.05,.05,.31);
@@ -333,7 +334,7 @@ function morning(){
  }
  machinery.morning();
  farm.line=null;farm.fishTime=0;farm.rounds={};delete farm.bedWalk;
- farm.day++;const expired=deliveries.refresh(),news=ranch.morning();farmworks.dawn();croft.dawn();waters.supply();horizon.dawn();estate.dawn();acresPlus.dawn();steward.dawn();waters.dawn();husbandry.refreshMill();refreshShore();farm.minutes=420;planToday();morningPerks();refreshGather();advanceOrchard();decorateSquare();
+ farm.day++;const expired=deliveries.refresh(),news=ranch.morning();farmworks.dawn();croft.dawn();waters.supply();horizon.dawn();underGlass.dawn();estate.dawn();acresPlus.dawn();steward.dawn();waters.dawn();husbandry.refreshMill();refreshShore();farm.minutes=420;planToday();morningPerks();refreshGather();advanceOrchard();decorateSquare();
  closePanel();if(room)selectRoom(null);warp(homeSite.x+.07,homeSite.z+3.9,0,pi);syncPeople();
  const bars=finishSmelt(true);saveFarm();villagePost.sync();
  guidebook.morning(news,expired);

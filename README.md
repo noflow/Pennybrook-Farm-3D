@@ -48,6 +48,12 @@ Once the fence is fixed, open **Journal → My farm → Seed keepers**. Grandma 
 
 Water and tend a vegetable on two different days for a giant. Use the Giant club or the watered plot itself. Pick a ripe heirloom by hand for one rare sample on top of the regular harvest. Sell it at Harvest Market or enter it at the county fair for a 12 kg bonus. The separate ordinary giant still gets its usual 16 kg bonus. The club remembers your heaviest entry. Field machines still gather ordinary produce and the existing crop numbers, seasons and growth rates are unchanged.
 
+## Plant under glass and save water
+
+- After the first crop sale, open **Journal → My farm → Garden sprinkler**. Use 18 coins, one wood and one stone. Fill the tank from your can and put the sprinkler on any row of three garden beds. It sprays only at sunrise, using one pour if any growing crops still need water after the field pumps run. Rain catches a pour. Pause, move it, check the three-morning forecast or upgrade the tank. The forecast starts with your current care and plants. New planting, extra watering or storm damage can change it.
+- Once Poppy’s breakfast is complete, try **Journal → My farm → Under glass**. Raise both frames and fit the glass for 30 coins, two wood and one stone. Leave before the last step to keep your supplies. Walk to either bench, plant any ordinary saved seed, check its growth and pick the crop when ripe. The mist waters it through winter too.
+- South Plains expands those same saved beds to six, or ten with power. Water plus power keeps the existing alternating-night growth boost. Walk through your expanded greenhouse or use the original planting list. The aquaponic garden has its own nutrient supply as before.
+
 ## Start small
 
 New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your current farm and choose **Menu → System → Start small → an empty farm → Start small**. You can also find the four farm slots in **Display & saves**. Existing farms keep their progress and access. Sandbox still starts with its full equipment and 50,000 coins.

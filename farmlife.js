@@ -216,17 +216,18 @@ const farmlife=(()=>{
   if(!d.sites.glass)return south.plan(10,'Choose Greenhouse in the building planner.','glass');
   const cap=south.powered()?10:6;
   head('Greenhouse','sun',d.green.filter(Boolean).length+' / '+cap+' beds · Daily automatic watering',msg);
+  if(!classic.active&&!valleyWorks.active&&!voyage)option('sun','Walk inside','Visit your greenhouse benches',()=>underGlass.visit(-1,()=>glass()));
   note('Saved seeds work all year. Extra beds need electricity. Water and power together add a second growth stage on alternate nights.');
   d.green.forEach((b,i)=>{
    if(!b)return;
    const s=seeds[b.id],qty=1+farmworks.extra(b);
    pay(s.icon,s.name+' · '+(ready(b)?'Pick '+qty:b.age+' / '+s.days+' nights'),0,'Collect into your bag',()=>{
-    farm.goods[b.id]+=qty;farm.harvest++;farm.agriculture.picked[b.id]=(farm.agriculture.picked[b.id]||0)+1;d.green[i]=null
+    underGlass.take(i,b)
    },glass,ready(b)?'':'Growing')
   });
   if(d.green.filter(Boolean).length<cap)seeds.forEach((s,i)=>{
    if(farm.stock[i])pay(s.icon,'Plant '+s.name,0,farm.stock[i]+' seeds · '+s.days+' stages',()=>{
-    farm.stock[i]--;const next=d.green.indexOf(null);d.green[next<0?d.green.length:next]={id:i,age:0,strain:d.variety}
+    const next=d.green.indexOf(null);underGlass.plantAt(next<0?d.green.length:next,i)
    },glass)
   });
   option('build','South Plains','Utilities and buildings',()=>south.plan());back()

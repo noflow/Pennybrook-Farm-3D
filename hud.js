@@ -79,6 +79,7 @@ function riverPanel(bed){
  option('drop','Walk to the river','Refill at the wooden landing',()=>goTo('water'));
  if(!openBeds())return;
  gardenRounds.link(riverPanel);
+ if(farm.gardenSpray&&!voyage)option('drop','Garden sprinkler',farm.gardenSpray.tank+' pours stored · Check row',()=>underGlass.water());
  option('fish','Go fishing','Walk to Willow Bend',()=>goTo('fish'));
  if(chapter()===9)option('fish','Ocean fishing','Walk out to the end of Pearl Pier',()=>goTo('pier'));
  option('basket','Fish journal',fishCount(),fishBook);
