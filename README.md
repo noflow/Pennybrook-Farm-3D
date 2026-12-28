@@ -10,6 +10,12 @@ Tap **Menu → Journal** for a few suggestions you can follow, or **My bag → P
 
 Made a mistake? In this play session, before bedtime, undo your last hand planting while the bed is untouched, or buy back your latest Harvest Market bag sale for the coins you received. Look in the journal or picture bag. Earned chapters stay open. The designer opens again on established farms. If storage is full the draft stays open. In the farm designer, **Redo** brings back an edit until you make another change.
 
+## Follow the silver footprints
+
+After digging your first beds, open **Journal → Adventures → Treasure map** or meet Pip’s challenge at Honey Meadow, Fern Falls or Pine Hollow. Walk to each place to earn the usual ride back. Open the map there and take the scrap. In the little 3D clearings you can drag to steer, tap the ground, use arrow keys or follow the star. Stop and tap again when you're close to take a scrap or sweep the net. Your field guide remembers all eight tiny friends, even though you let them go.
+
+Reassemble the map, solve the picture lock and follow your dog to dig up Grandma’s old chest. The key opens the **Secret Forest** in Pine Hollow. Track the silver fox together. First finds give XP once, with no timer or cost to try again. Scraps, sightings, the key and the fox save as you go.
+
 ## Start small
 
 New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your current farm and choose **Menu → System → Start small → an empty farm → Start small**. You can also find the four farm slots in **Display & saves**. Existing farms keep their progress and access. Sandbox still starts with its full equipment and 50,000 coins.
