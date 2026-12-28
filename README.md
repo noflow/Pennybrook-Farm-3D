@@ -16,6 +16,12 @@ After digging your first beds, open **Journal → Adventures → Treasure map** 
 
 Reassemble the map, solve the picture lock and follow your dog to dig up Grandma’s old chest. The key opens the **Secret Forest** in Pine Hollow. Track the silver fox together. First finds give XP once, with no timer or cost to try again. Scraps, sightings, the key and the fox save as you go.
 
+## The Leafasaur and the six hidden chambers
+
+Find **Mine carts** on the Starfall lift or in **Journal → Adventures** once you have your workshop and pickaxe. Reach a level, turn the rail tiles to join the arrow to the gem and send the cart. Blue shows how far the wheels can go. **Help with one rail** fixes a piece for you. Brush away the dust in the chamber to collect a fossil and look for a stone. Each chamber gives one of each. Keep mining seams and upgrading your pickaxe to reach all six.
+
+Visit **Journal → Town life → Museum** at the fountain. Fit each fossil to make a full Leafasaur skeleton. You can also share copies of your nature sketches and adventure keepsakes and donate a stone from your bag. Check the confirmation before giving away a mineral. Walk through the 3D gallery to see it fill up. New displays and full rooms earn XP.
+
 ## Start small
 
 New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your current farm and choose **Menu → System → Start small → an empty farm → Start small**. You can also find the four farm slots in **Display & saves**. Existing farms keep their progress and access. Sandbox still starts with its full equipment and 50,000 coins.

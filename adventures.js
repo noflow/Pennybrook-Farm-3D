@@ -172,6 +172,7 @@ const adventures=(()=>{
   note('Follow a friend or visit a shop. Counters stay open while the neighbours are out.');
   if(fairDay())festivalLink();
   option('axe','Copper Tools',cost()?'Buy your first tools':'Your tool kit',tools);
+  valleyMuseum.link();
   option('talk','Meet the neighbours',met()+' of 5 met',()=>show('friends'));
   option('basket','Harvest Market','Sell crops, fish and shells',growing.market);
   if(aquariumOpen())aquarium.link();

@@ -143,6 +143,7 @@ function arrive(){
  destination=null;route=[];
  followRoute=false;
  if(!s?.kind){
+  if(s?.townDesk)return townVisits.arrive(s.townDesk);
   if(s?.digGarden)return growing.dig();
   if(s?.fieldSite)return growing.expand('',true);
   if(s?.fixFence)return growing.fence(true);

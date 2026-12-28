@@ -170,6 +170,7 @@ function minePanel(){
   row.disabled=current||!open;
   row.onclick=()=>visitLevel(n);stops.append(row)
  }
+ crystalCart.link();
  option('diamond','Mineral collection',knownMinerals()+' of '+mineKeys.length+' discovered  ·  Tap a stone to find it',mineralBook);
  if(here>=0)option('exit','Back to the surface','Return to the mountain trail',()=>{closePanel();leaveRoom()})
 }

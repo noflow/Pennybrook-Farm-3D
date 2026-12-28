@@ -185,6 +185,7 @@ function stepThrough(dt){
  if(t>.804)canvas.style.opacity=String(1-easeInto(.804,1,t));
  if(t>=1){
   swingDoor(id,0);doorMotion=null;enterRoom(id,m.homeTask?.mineLevel);
+  if(id==='mine'&&m.homeTask?.tracks)crystalCart.list();
   if(chapter()===4&&id==='barn')growing.henTrip();
   if(chapter()<9&&id==='seeds'&&m.homeTask?.friend==null)supplyPanel();
   if(chapter()<9&&id==='produce'&&!m.homeTask?.lesson&&m.homeTask?.friend==null)marketPanel();
