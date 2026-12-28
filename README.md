@@ -412,6 +412,18 @@ If a save won’t open, the game leaves it and its bedtime copy alone. Keep the 
 - In **Town**, walk to **My market stall**. Tap each shelf to display a product and set its price. Seven visitors come per day. A sale uses one item from your bag. Each customer has different favourites.
 - Visit the **County fair** for the tractor pull, precision plowing, giant vegetables and livestock judging. Give a growing vegetable two extra days of care to enter a giant. Keep your best scores and earn at least 260 across all four before the season ends. Claim a cup and 100 coins at the tent.
 
+## Kids & controls
+
+Open the gear on any menu or tap **Menu → System → Kids & controls**. Each farm remembers its own choices. Kids mode gives you bigger controls, picture menus, easier taps and a gentler walk. It leaves difficulty, the clock, horse speed and Manual or Auto driving alone. Pick **Gentle**, **Normal** or **Brisk** to set your own walking speed.
+
+- **Move buttons & resize stick** lets you drag the four circles or focus one and use the arrow keys. Resize the stick and tap **Save**. Leave a little space between buttons. Tall and wide screens remember different layouts. Left-handed controls mirror both. Use **Restore button positions** to start over.
+- **Smart camera** comes closer for garden jobs and animals, then eases back as you walk. Drag or zoom to take over. Reduced motion skips this extra camera movement.
+- **Read together** adds a speaker to menu titles. Tap a title for big writing. Use **Next** and **Previous** for one short passage at a time. **Listen** needs an English voice installed on the device. The large text also works without a voice.
+
+**Hands-free refills.** Tap a dry bed with an empty can and choose **Refill and return**. In Kids mode, tapping the bed starts the round trip right away. Your farmer scoops water, walks back and waters only that crop. Tap **Stop**, steer away or open a menu to stop the trip. This shortcut leaves your saved Garden rounds alone.
+
+Tap a tree or rock to walk up and use the right tool. Easy taps reaches farther when you tap the tree itself. The mine button shows the tool for each rock. On guided walks, leave **Trail arrows** on to see the destination picture and metres left along the path.
+
 ## Simple screen
 
 - The big button at the bottom right shows a suggested task. Get close to an animal, crop or doorway and the button changes to match. Tap **Nearby** to pick from a list or choose a garden plot.

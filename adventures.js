@@ -570,7 +570,7 @@ const adventures=(()=>{
  }
  // One small mesh for the next few turns. Sample the walkable route once
  // when it changes. The marks stay planted in the world as the farmer moves.
- let ribbon,walked,marks,segment,lastFirst=-1,percent=0;
+ let ribbon,walked,marks,segment,lastFirst=-1,percent=0,remaining=0;
  // Rotating the camera releases autoYaw, but the walk can still be stopped.
  const guiding=()=>!!(walked===route&&destination&&route.length&&!room&&!voyage&&!greenroads.driving&&!doorMotion);
  function stopTrip(){
@@ -620,6 +620,7 @@ const adventures=(()=>{
    if(marks.length&&length-marks[marks.length-1].at<.96)marks.pop()
   }
   const here=segment[segment.length-route.length]-dist(pos,route[0]);
+  remaining=Math.max(0,segment.at(-1)-here);
   percent=clamp(Math.round(100*here/Math.max(.001,segment.at(-1))),0,100);
   if(!arrowsOn()||!marks.length){if(ribbon)ribbon.visible=false;return}
   if(!ribbon)buildRibbon();
@@ -664,5 +665,5 @@ const adventures=(()=>{
   return key==='fish'||key==='square'||seen(key)
  }
  const milestones=()=>({pins:pinCount(),fishing:wins(),stamps:total()});
- return {milestones,open,show,link,today,boatsOpen,seaLink,islandQuests,aquariumOpen,choresOpen,routeMarks,guiding,stopTrip,get progress(){return percent},arrowsOn,arrowSetting,wardrobe,visitSign,pinOffer,shellFound,reportLink,fishLink,caught,discover,nearbyStops,atSquare,woods,has,pending,toolTask,counter,needTool,meetLink,hello,onMap,trip,travelPins,rodReady,printGoal}
+ return {milestones,open,show,link,today,boatsOpen,seaLink,islandQuests,aquariumOpen,choresOpen,routeMarks,guiding,stopTrip,get progress(){return percent},get remaining(){return remaining},arrowsOn,arrowSetting,wardrobe,visitSign,pinOffer,shellFound,reportLink,fishLink,caught,discover,nearbyStops,atSquare,woods,has,pending,toolTask,counter,needTool,meetLink,hello,onMap,trip,travelPins,rodReady,printGoal}
 })();

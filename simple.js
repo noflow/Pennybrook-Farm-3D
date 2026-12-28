@@ -2,7 +2,7 @@
 // Keep the world and the picture menu on the same game actions and save slot.
 const simpleUI=(()=>{
  const hud=$('#hud'),bag=$('#bag'),wallet=$('#wallet'),acres=$('#acres');
- const on=()=>horizon.h.simpleScreen??true;
+ const on=()=>!!farm.play?.kids||(horizon.h.simpleScreen??true);
  const create=(tag,cls,parent)=>{
   const el=document.createElement(tag);el.className=cls;parent.append(el);return el
  };
@@ -100,7 +100,8 @@ const simpleUI=(()=>{
   option('menu','Difficulty & controls',play.names[play.mode()]+' · Speed, controls and backups',play.open);
   if(chapter()<9)option('sprout','Farm path','See how your farm grows',()=>growing.path());
   else option('talk','Grandma’s lessons','Five steps to your first tractor',guidebook.lesson);
-  setting(settings);easyTap.setting(settings);
+  option('boot','Kids & controls','Buttons, walking, camera and reading',helpingHands.settings);
+  if(!helpingHands.active()){setting(settings);easyTap.setting(settings)}
   adventures.arrowSetting(settings);
   option(sound.label()==='Off'?'mute':'speaker','Sounds',sound.label(),sound.show);
   option('hat','Display & saves','Graphics and farm slots',()=>horizon.settings());
@@ -207,5 +208,5 @@ const simpleUI=(()=>{
   add('#acBack','home','Return home')
  }
  apply();
- return {get on(){return on()},returnTo,menu,settings,grid,inventory:()=>section('bag'),setting,refresh,showPin,trimPins,nearbyLinks,tractor}
+ return {get on(){return on()},apply,returnTo,menu,settings,grid,inventory:()=>section('bag'),setting,refresh,showPin,trimPins,nearbyLinks,tractor}
 })();

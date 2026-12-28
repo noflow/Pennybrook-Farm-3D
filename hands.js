@@ -1,0 +1,261 @@
+'use strict';
+// Touch and reading aids are per farm and independent of the difficulty preset.
+const helpingHands=(()=>{
+ const p=play.prefs,hud=$('#hud'),sys=$('#system'),title=$('#title');
+ const keys=['stick','action','jump','run'],labels=['Move','Use','Jump','Run'];
+ const el=(root,tag,cls,txt='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=txt;root.append(n);return n};
+ function button(root,txt,fn,pressed){
+  const b=el(root,'button','',txt);b.type='button';b.onclick=fn;
+  if(pressed!==undefined)b.setAttribute('aria-pressed',String(pressed));
+  return b
+ }
+ const active=()=>!!p.kids,smart=()=>p.autoView??active(),speech=()=>p.readPage??active();
+ const pace=()=>[.72,1,1.18].includes(p.walkPace)?p.walkPace:active()?.72:1;
+ let heldUntil=-1;
+ function manualView(){heldUntil=clock+6}
+ // Keep camera changes gentle. Let the player override them with a drag or pinch.
+ function view(target){
+  if(!smart()||clock<heldUntil||quietMotion.matches||greenroads.driving||riding||touches.size||lift||doorMotion)return;
+  if(work&&['water','plant','harvest','pet','feed'].includes(work.type))return [.55,5.45];
+  if(work)return;
+  if(moveSpeed<.2&&(target?.livestock||target?.kind==='plot'))return [.49,6.12];
+  if(occluders.some(o=>o.fade>.42&&!o.sign))return [Math.max(.73,pitch),Math.min(zoom,6.64)]
+ }
+ // A note reader uses only voices installed on the device. Large type still
+ // works where speech is unavailable or the device has no matching voice.
+ let utter=null;
+ function stopVoice(){
+  if(!utter)return;
+  utter=null;try{window.speechSynthesis.cancel()}catch{}
+ }
+ function reader(){
+  if(!panel.open||!speech())return;
+  const words=[title.innerText,...content.innerText.split(/\n+/)].map(s=>s.trim()).filter(Boolean);
+  const chunks=[];
+  for(const part of words){
+   for(const line of part.split(/(?<=[.!?])\s+/)){
+    const last=chunks.at(-1);
+    if(last&&last.length+line.length<134)chunks[chunks.length-1]+='\n'+line;
+    else chunks.push(line)
+   }
+  }
+  if(!chunks.length)return;
+  releaseControls();stopVoice();
+  const page=play.sheet('Read together',play.resume);
+  const progress=el(page,'strong','sysLead'),copy=el(page,'p','listenCopy');
+  const row=el(page,'div','sysRow');let i=0;
+  const prev=button(row,'Previous',()=>step(-1)),next=button(row,'Next',()=>step(1));
+  const speak=button(page,'Listen',()=>utter?silence():read());speak.className='goGreen';
+  const help=el(page,'p','');help.setAttribute('role','status');
+  button(page,'Back to game',play.resume);
+  function silence(){stopVoice();speak.textContent='Listen'}
+  function step(d){
+   silence();i=clamp(i+d,0,chunks.length-1);progress.textContent='Part '+(i+1)+' of '+chunks.length;
+   copy.textContent=chunks[i];prev.disabled=!i;next.disabled=i===chunks.length-1;help.textContent='';
+   sys.scrollTop=0
+  }
+  function read(){
+   const fallback=()=>{silence();help.textContent='No local English voice ready. Read the big words or try Listen again.'};
+   try{
+    const synth=window.speechSynthesis;
+    const voice=synth?.getVoices().find(v=>v.localService&&/^en(-|_|$)/i.test(v.lang));
+    if(!voice)return fallback();
+    const u=new SpeechSynthesisUtterance(chunks[i].replace(/→/g,' then ').replace(/✓/g,' done ').replace(/·|\n/g,'. '));
+    u.voice=voice;u.lang=voice.lang;u.rate=.86;utter=u;
+    u.onend=()=>{if(utter===u){utter=null;speak.textContent='Listen again'}};
+    u.onerror=()=>{if(utter===u)fallback()};
+    speak.textContent='Stop reading';help.textContent='';synth.speak(u)
+   }catch{fallback()}
+  }
+  step(0);read()
+ }
+ function readerTitle(){
+  title.classList.toggle('readTitle',speech());
+  if(speech()){
+   title.setAttribute('role','button');title.tabIndex=0;
+   title.setAttribute('aria-description','Read the page in large type or listen');
+   title.onclick=reader;
+   title.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();reader()}}
+  }else{
+   for(const k of ['role','tabindex','aria-description'])title.removeAttribute(k);
+   title.onclick=title.onkeydown=null
+  }
+ }
+ sys.addEventListener('close',stopVoice);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopVoice()});
+ // Positions are saved relative to the usable HUD. Different screens never
+ // share absolute screen pixels. A too-small device falls back to safe corners.
+ const orient=()=>innerWidth>innerHeight?'wide':'tall';
+ function geometry(size){
+  const rect=hud.getBoundingClientRect();
+  const w=rect.width||innerWidth,h=rect.height||innerHeight;
+  const tiny=w<385||h<410,phone=w<685||h<540;
+  const tool=tiny?50:phone?55:64,act=tiny?88:phone?100:121;
+  const pad=Math.min([tiny?94:104,tiny?106:phone?122:146,tiny?124:phone?143:174][size]||106,w-tool-act-46,h-168);
+  const dims=[Math.max(80,pad),act,tool,tool];
+  return {w,h,rect,dims,top:Math.min(Math.max(144,h*.37),h-Math.max(pad,act,2*tool+12)-15)}
+ }
+ function defaults(g){
+  const {w,h,dims:[m,a,j]}=g;
+  return [[14+m/2,h-14-m/2],[w-14-a/2,h-14-a/2],[w-26-a-j/2,h-14-j/2],[w-26-a-j/2,h-24-j*1.5]]
+ }
+ function limit(g,i,x,y){
+  const half=g.dims[i]/2;
+  return [clamp(x,half+8,g.w-half-8),clamp(y,half+g.top,g.h-half-9)]
+ }
+ function overlap(g,spots){
+  return spots.some(([x,y],i)=>spots.some(([u,v],j)=>i<j&&Math.max(Math.abs(x-u),Math.abs(y-v))<(g.dims[i]+g.dims[j])/2+6))
+ }
+ function positions(g,saved){
+  if(!Array.isArray(saved)||saved.length!==4||saved.some(a=>!Array.isArray(a)||a.length!==2||!a.every(Number.isFinite)))return defaults(g);
+  const spots=saved.map(([x,y],i)=>limit(g,i,x*g.w,y*g.h));
+  return overlap(g,spots)?defaults(g):spots
+ }
+ function style(b,g,spots,i){
+  const [x,y]=spots[i],d=g.dims[i];
+  b.style.setProperty('--grip-x',(p.left?g.w-x:x)-d/2+'px');
+  b.style.setProperty('--grip-y',y-d/2+'px');
+  b.style.setProperty('--grip-d',d+'px')
+ }
+ function apply(){
+  readerTitle();
+  document.documentElement.classList.toggle('youngHands',active());
+  const show=active()||!!p.grips;
+  hud.classList.toggle('grips',show);
+  if(show){
+   const config=p.grips?.[orient()],g=geometry(config?.size??1),spots=positions(g,config?.points);
+   keys.forEach((key,i)=>style($('#'+key),g,spots,i))
+  }
+  requestAnimationFrame(()=>easyTap.remeasure())
+ }
+ function adjust(){
+  releaseControls();const cfg=p.grips?.[orient()];
+  const page=play.sheet('Move buttons',settings);page.classList.add('gripPage');
+  let size=cfg?.size??1,g=geometry(size),spots=positions(g,cfg?.points),drag=null;
+  const hint=el(page,'small','gripHelp','Drag the circles or use arrow keys.');
+  const group=el(page,'div','sysRow');
+  const smaller=button(group,'Smaller',()=>reset(size-1)),larger=button(group,'Bigger',()=>reset(size+1));
+  button(group,'Reset',()=>reset(1,true));const keep=button(group,'Save',save);keep.className='goGreen';
+  const dots=labels.map((name,i)=>{
+   const b=button(page,name,()=>{});b.className='gripDot';
+   b.onpointerdown=e=>{
+    if(drag)return;
+    const r=b.getBoundingClientRect();drag={i,id:e.pointerId,prior:spots[i],dx:r.left+r.width/2-e.clientX,dy:r.top+r.height/2-e.clientY};
+    b.setPointerCapture(e.pointerId)
+   };
+   b.onpointermove=e=>{
+    if(drag?.id!==e.pointerId)return;
+    const box=sys.getBoundingClientRect(),x=e.clientX-box.left+drag.dx,y=e.clientY-box.top+drag.dy;
+    spots[i]=limit(g,i,p.left?g.w-x:x,y);draw()
+   };
+   b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{
+    if(drag?.id!==e.pointerId)return;
+    const bad=overlap(g,spots);
+    if(bad||e.type==='pointercancel')spots[i]=drag.prior;
+    drag=null;draw(bad?'Leave a gap between buttons.':'')
+   };
+   b.onkeydown=e=>{
+    const d={ArrowLeft:[-9,0],ArrowRight:[9,0],ArrowUp:[0,-9],ArrowDown:[0,9]}[e.key];
+    if(!d)return;
+    e.preventDefault();const prev=spots[i];
+    spots[i]=limit(g,i,prev[0]+d[0]*(p.left?-1:1),prev[1]+d[1]);
+    if(overlap(g,spots))spots[i]=prev;
+    draw()
+   };
+   return b
+  });
+  function draw(msg=''){
+   const bad=overlap(g,spots);keep.disabled=bad;smaller.disabled=size===0;larger.disabled=size===2;
+   hint.textContent=msg||(bad?'Leave a gap between buttons.':(orient()==='wide'?'Wide':'Tall')+' · Drag a circle. Resize the stick.');
+   dots.forEach((b,i)=>style(b,g,spots,i))
+  }
+  function reset(n,clear=false){
+   const old=spots;size=clamp(n,0,2);g=geometry(size);
+   spots=clear?defaults(g):old.map(([x,y],i)=>limit(g,i,x,y));
+   if(overlap(g,spots))spots=defaults(g);
+   draw()
+  }
+  function save(){
+   if(drag||overlap(g,spots))return;
+   estate.saveChange(()=>{p.grips={...p.grips,[orient()]:{size,points:spots.map(([x,y])=>[x/g.w,y/g.h])}}});
+   if(!canSave)return draw(estate.retry());
+   apply();settings()
+  }
+  draw()
+ }
+ function settings(){
+  releaseControls();
+  const page=play.sheet('Kids & controls',play.open);
+  const update=fn=>{
+   const y=sys.scrollTop;
+   estate.saveChange(fn);
+   if(canSave){simpleUI.apply();easyTap.apply();apply();settings();sys.scrollTop=y}
+   else{const msg=el(page,'p','',estate.retry());msg.setAttribute('role','alert');msg.scrollIntoView({block:'nearest'})}
+  };
+  const toggle=(txt,is,fn)=>button(page,txt+' · '+(is?'On':'Off'),()=>update(fn),is);
+  toggle('Kids mode',active(),()=>{p.kids=!active()});
+  el(page,'p','','Big buttons, picture menus and a gentle walk. Your difficulty and tractor controls stay the same.');
+  button(page,'Move buttons & resize stick',adjust);
+  toggle('Left-handed controls',!!p.left,()=>{p.left=!p.left});
+  if(p.grips)button(page,'Restore button positions',()=>update(()=>{delete p.grips}));
+  el(page,'strong','sysLead','Walking speed');
+  const row=el(page,'div','sysRow');
+  for(const [i,s] of [.72,1,1.18].entries())button(row,['Gentle','Normal','Brisk'][i],()=>update(()=>{p.walkPace=s}),pace()===s);
+  toggle('Smart camera',smart(),()=>{p.autoView=!smart()});
+  toggle('Read together',speech(),()=>{p.readPage=!speech()});
+  el(page,'p','','Tap a menu title with a speaker for big writing. Listen uses an English voice on this device.');
+  button(page,'Done',play.resume).className='goGreen'
+ }
+ addEventListener('resize',()=>{if(sys.open&&sys.querySelector('.gripPage'))settings();apply()});
+ // A short-lived instruction follows the scoop and the walk back.
+ // It never overwrites a garden round or continues after opening a menu.
+ function refill(i){
+  if(!Number.isInteger(i)||!dry(farm.beds[i])||i>=openBeds()||room||voyage||farm.water)return;
+  const dock=places.find(s=>s.kind==='water'&&!s.falls);
+  if(!dock)return;
+  closePanel();travel({...dock,fillFor:{i,day:farm.day,bed:farm.beds[i]}},true)
+ }
+ function valid(q){
+  return q&&q.day===farm.day&&q.i<openBeds()&&farm.beds[q.i]===q.bed&&dry(q.bed)&&
+   !q.bed.stress&&!soilCare.weeds(q.i)&&!room&&!voyage&&!panel.open&&!document.hidden
+ }
+ function pour(q){
+  if(!valid(q)||!canSave||!farm.water)return;
+  travel({...plots[q.i],pourFor:q},true)
+ }
+ function cancel(){
+  if(!work?.fillFor)return false;
+  work=null;stopMoving();tell('Watering stopped','can');return true
+ }
+ let lastTarget=null,tag;
+ function routeHint(t){
+  const s=destination;
+  if(!s||!adventures.guiding()||!adventures.arrowsOn()){
+   lastTarget=null;
+   return t<helpUntil?(mobile?'Tap to walk  ·  Drag to look':'WASD to walk  ·  Drag to look'):''
+  }
+  if(s!==lastTarget){
+   lastTarget=s;
+   let pic='boot',name='Walk';
+   const k=s.kind;
+   if(s.routeTitle){pic=s.routeArt||'compass';name=s.routeTitle}
+   else if(k==='plot'){[pic,name]=offer(s);name+=' · '+(s.index+1)}
+   else if(k==='gather'){[pic]=offer(s);name=resources[s.mat][0]}
+   else if(k==='friend'){pic='talk';name=villagers[s.index].name}
+   else if(s.visitMailbox){pic='orders';name='Farm letters'}
+   else if(k==='water'){pic='can';name='Refill'}
+   else if(s.fixFence){pic='build';name='Fence'}
+   else if(s.digGarden||s.fieldSite){pic='sprout';name='Garden'}
+   else if(s===townCentre){name='Town square';pic='town'}
+   else if(k==='trail'){name=landmarks[s.index]?.title;pic='compass'}
+   else if(k){
+    const pair=offer(s);pic=pair[0];
+    name=({home:'Home',tools:'Copper Tools',fish:'Willow Bend',barn:'Sunny Barn',mine:'Mine',produce:'Market',seeds:'Clover Seeds',beach:'Shell Beach',pier:'Pearl Pier',woods:'Cedar Woods',site:'Workshop',orchard:'Orchard',workshop:'Workshop',aquarium:'Aquarium'})[k]||pair[1]
+   }
+   const label=document.createElement('span');label.className='toGo';label.textContent=name||'Walk';
+   tag=icon(pic)+label.outerHTML
+  }
+  return tag+'<b>'+Math.max(1,Math.ceil(adventures.remaining))+' m</b>'
+ }
+ return {active,smart,manualView,view,pace,apply,settings,refill,pour,valid,cancel,routeHint}
+})();

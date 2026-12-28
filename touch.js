@@ -2,10 +2,12 @@
 // Touch preferences belong to the current farm. Mouse movement stays precise.
 const easyTap=(()=>{
  const coarse=matchMedia('(any-pointer: coarse)');
- let enabled=horizon.h.easyTap??(navigator.maxTouchPoints>0||coarse.matches);
+ const preference=()=>horizon.h.easyTap??(navigator.maxTouchPoints>0||coarse.matches);
+ let enabled;
  const hud=$('#hud'),acres=$('#acres'),shortcut=$('#nearbyList');
  shortcut.innerHTML=icon('boot')+'Nearby';
  function apply(){
+  enabled=!!farm.play?.kids||preference();
   document.documentElement.classList.toggle('bigTap',enabled);
   shortcut.hidden=true
  }
@@ -23,9 +25,8 @@ const easyTap=(()=>{
  // Track layout changes here instead of measuring every pin on every frame.
  const controls=[...hud.querySelectorAll('header,#goal,#nearbyList,#stick,#ride,#jump,#action,#run,#travelStrip,#center,#design,#mineLift,#kilnHud,#furnish')];
  let bounds=[];
- const observer=new ResizeObserver(()=>{
-  bounds=controls.map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height)
- });
+ function remeasure(){bounds=controls.map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height)}
+ const observer=new ResizeObserver(remeasure);
  controls.forEach(el=>observer.observe(el));observer.observe(hud);
  const blocked=({x,y})=>bounds.some(r=>x>r.left-28&&x<r.right+28&&y>r.top-28&&y<r.bottom+28);
 
@@ -131,5 +132,5 @@ const easyTap=(()=>{
   ring.style.left=x+'px';ring.style.top=y+'px';
   ring.animate?.([{opacity:1,transform:'scale(.55)'},{opacity:0,transform:'scale(1.3)'}],{duration:360,easing:'ease-out'})
  }
- return {get on(){return enabled},setting,begin,include,end,blocked,assisted,slop,pulse,consumeClick}
+ return {get on(){return enabled},apply,remeasure,setting,begin,include,end,blocked,assisted,slop,pulse,consumeClick}
 })();

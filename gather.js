@@ -196,7 +196,7 @@ function gatherOffer(s){
  if(s.kind==='mineLift')return ['mineLift','Lift'];
  if(s.kind==='gather'){
   if(needsPick(s.mat))return ['mineLock','Check'];
-  if(s.level!=null)return [s.mat,'Mine'];
+  if(s.level!=null)return [resources[s.mat][2]||s.mat,'Mine'];
   const tool=resources[s.mat][2];
   if(tool&&!adventures.has(tool))return [tool,'Buy tool'];
   return [tool||s.mat,tool?tool==='axe'?'Chop':'Mine':'Pick']
@@ -208,8 +208,9 @@ function tapGather(x,y){
  const ray=new T.Raycaster();
  ray.setFromCamera({x:x/innerWidth*2-1,y:1-y/innerHeight*2},camera);
  for(const s of places){
-   if(s.kind!=='gather'||!growing.allowed(s)||(picked(s)&&!s.timber)||!s.root.visible||dist(pos,s)>12||s.cover?.fade>.36||(!room&&pinObscured(s)))continue;
+   if(s.kind!=='gather'||!growing.allowed(s)||(picked(s)&&!s.timber)||!s.root.visible||dist(pos,s)>(easyTap.on?19:12)||s.cover?.fade>.36||(!room&&pinObscured(s)))continue;
   const {x:u,z:v}=s.anchor;
+  const distant=dist(pos,s)>12;
   if(s.timber){
    // Use the actual crown or trunk, not the empty space in its bounding box.
    const part=s.model.visible?s.model:s.sprout.visible?s.sprout:s.stump;
@@ -219,7 +220,8 @@ function tapGather(x,y){
   }
   const a=project(u,s.h+.176,v),b=project(u,.04,v);
   const d=Math.hypot(camera.position.x-u,camera.position.z-v,camera.position.y-s.h*.5);
-  const width=Math.max(easyTap.on?28:0,s.timber?19:Math.max(22,Math.abs(b.y-a.y)*.45));
+  if(distant&&s.timber)continue;
+  const width=distant?19:Math.max(easyTap.on?28:0,s.timber?19:Math.max(22,Math.abs(b.y-a.y)*.45));
   if(d<closest&&a.visible&&Math.abs(x-a.x)<width&&y>=a.y-(easyTap.on?19:12)&&y<=b.y+(easyTap.on?17:9)){
    target=s;closest=d
   }

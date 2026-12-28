@@ -366,7 +366,7 @@ function workBed(s){
   else celebrate(s,.69,seed.icon);
   tell((b.sizeCare>=2?'Giant for the fair! · ':'')+'+'+amount+' '+(quality==='Regular'?'':quality+' ')+seed.name+(extra?' · Rotation +1':'')+(meal?' · Meal +1':''),art)
  }else if(!b.wet){
-  if(!farm.water){riverPanel();return}
+  if(!farm.water){if(helpingHands.active())helpingHands.refill(i);else riverPanel(i);return}
   perform(s,'water');
   estate.saveChange(()=>{farm.water--;b.wet=true;guidebook.event('water')});
   if(!canSave){work=null;return tell(estate.retry(),'bag')}
@@ -423,7 +423,7 @@ function chore(s){
  if(s.kind==='trail')return visitLandmark(s.index);
  if(s.kind==='water'){
   if(farm.water===capacity()){tell('Your can is full','can');return}
-  perform(s,'refill')
+  perform(s,'refill');if(s.fillFor)work.fillFor=s.fillFor
  }
  if(s.delivery)return s.ticket?deliveries.arrival(s.ticket):deliveries.visit(s.kind);
  if(s.kind==='fish')return fishPanel();

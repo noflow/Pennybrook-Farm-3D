@@ -17,7 +17,7 @@ const play=(()=>{
  const sync=()=>document.documentElement.classList.toggle('leftHand',!!prefs.left);
  sync();
  function close(){
-  sys.close();lastFrame=0;dirty=true;sync();
+  sys.close();lastFrame=0;dirty=true;sync();helpingHands.apply();
   if(panel.open&&$('#title').textContent==='System'){
    const desc=content.querySelector('.choice small');if(desc)desc.textContent=names[mode()]+' · Speed, controls and backups'
   }
@@ -60,9 +60,10 @@ const play=(()=>{
   }
   for(const [key,name] of [['left','Left-handed controls'],['plan','Morning checklist']]){
    const b=btn(main,name+' · '+(prefs[key]!==false&&(key==='plan'||prefs[key])?'On':'Off'),()=>{
-    prefs[key]=!(prefs[key]??(key==='plan'));sync();saveFarm();open()
+    estate.saveChange(()=>{prefs[key]=!(prefs[key]??(key==='plan'))});sync();helpingHands.apply();open();if(!canSave)make(sys.querySelector('.sysPage'),'p','',estate.retry())
    });b.setAttribute('aria-pressed',String(prefs[key]??(key==='plan')))
   }
+  btn(main,'Kids & controls',helpingHands.settings);
   btn(main,'Backups & transfer',()=>backups());
   make(main,'small','',canSave?'Changes save with this farm. You can switch any time.':'Storage is unavailable. Download a backup before leaving.');
   btn(main,'Resume game',close,'goGreen')
@@ -210,7 +211,7 @@ const play=(()=>{
    }catch{}
   }
  }
- return {prefs,mode,names,open,backups,snapshot,read,get paused(){return sys.open},
+ return {prefs,mode,names,open,sheet,resume:close,backups,snapshot,read,get paused(){return sys.open},
   get clockRate(){return prefs.rate||1},get timing(){return [.79,1,1.19][mode()]},
   get costs(){return [0,1,1.55][mode()]},get pressure(){return [0,4,2][mode()]}}
 })();

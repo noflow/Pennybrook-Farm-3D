@@ -113,6 +113,7 @@ function stopMoving(){
  acresPlus.road.gearbox.velocity=0;
  if(voyage)cancelCourse();
  if(work?.roundRun)delete work.roundRun;
+ if(work?.fillFor)delete work.fillFor;
  releaseControls();destination=null;route=[];autoYaw=null;moveSpeed=0;followRoute=false
 }
 let viewTilt,viewLength,toolFocus=0;
@@ -178,6 +179,8 @@ function arrive(){
   pitch=Math.max(pitch,.55);
   if(Math.cos(yaw-heading)<-.58||Math.cos(yaw-heading)>.82)autoYaw=heading-pi-1.08
  }
+ if(s.pourFor&&(!farm.water||!helpingHands.valid(s.pourFor)))return;
+ if(s.fillFor&&!helpingHands.valid(s.fillFor))return;
  if(s.roundStop)return gardenRounds.arrive(s.roundStop);
  chore(s)
 }
@@ -206,7 +209,7 @@ function travel(s,guide=false){
  }
 }
 function useNearby(){
- if(gardenRounds.cancel()||adventures.stopTrip())return;
+ if(helpingHands.cancel()||gardenRounds.cancel()||adventures.stopTrip())return;
  if(greenroads.driving)return greenroads.onFoot();
  if(work?.type==='gather')return bonusStrike();
  if(active)travel(active);else travel(goal()[2],true)
@@ -364,6 +367,7 @@ canvas.onpointermove=e=>{
  const a=touches.get(e.pointerId);if(!a)return;
  const x=e.clientX,y=e.clientY;
  if(Math.hypot(x-a.X,y-a.Y)>easyTap.slop(e,6))a.drag=true;
+ if(a.drag||touches.size===2)helpingHands.manualView();
  if(touches.size===2){
   const b=Array.from(touches.values()).find(p=>p!==a);
   zoom=clamp(zoom*Math.hypot(a.x-b.x,a.y-b.y)/Math.max(1,Math.hypot(x-b.x,y-b.y)),4.6,11)
@@ -379,7 +383,7 @@ canvas.onpointerup=e=>{
  else tapWorld(e.clientX,e.clientY)
 };
 canvas.onpointercancel=canvas.onlostpointercapture=e=>touches.delete(e.pointerId);
-canvas.onwheel=e=>{zoom=clamp(zoom+e.deltaY*.008,4.6,11);e.preventDefault()};
+canvas.onwheel=e=>{helpingHands.manualView();zoom=clamp(zoom+e.deltaY*.008,4.6,11);e.preventDefault()};
 addEventListener('keydown',e=>{
  if(machinery.active||interiorEdit||studio||classic.active||doorMotion||panel.open||e.altKey||e.ctrlKey||e.metaKey)return;
  const k=e.key.toLowerCase();
@@ -473,17 +477,18 @@ function animateFarmer(dt,fast){
   })
  }
  if(u>=1){
-  const run=work?.roundRun;
+  const run=work?.roundRun,refilled=work?.fillFor;
   if(work?.help!=null)finishFarmHelp(work.help);
   work=null;
-  if(run)gardenRounds.finish(run)
+  if(run)gardenRounds.finish(run);
+  else if(refilled)helpingHands.pour(refilled)
  }
 }
 function walk(dt){
  const held=(a,b)=>Number(keys.has(a)||keys.has(b));
  let x=axisX+held('d','arrowright')-held('a','arrowleft'),z=axisY+held('s','arrowdown')-held('w','arrowup');
  const link=greenroads.carry();if(link)({x,z}=link);
- const fast=running||keys.has('shift'),stride=dt*(greenroads.driving?6:riding?(fast?10.7:6.65):fast?(farm.boots?7.38:5.85):3.18);
+ const fast=running||keys.has('shift'),stride=dt*(greenroads.driving?6:riding?(fast?10.7:6.65):(fast?(farm.boots?7.38:5.85):3.18)*helpingHands.pace());
  const strength=Math.hypot(x,z),old=pos.clone();
  if(strength>.1||greenroads.driving&&!route.length&&acresPlus.road.gearbox.velocity>.03){
   route=[];autoYaw=null;destination=null;work=null;helpUntil=0;
@@ -541,7 +546,8 @@ function walk(dt){
    if(s.kind==='festival'&&!fairDay())continue;
    const d=dist(pos,s);if(d>s.r||!nearby(s))continue;
    const score=d-.36*Math.cos(heading-Math.atan2(s.x-pos.x,s.z-pos.z));
-   if(score<best){best=score;active=s}
+   const assist=helpingHands.active()&&s.kind==='plot'&&(dry(farm.beds[s.index])||farm.beds[s.index]&&ready(farm.beds[s.index])) ? .29 : 0;
+   if(score-assist<best){best=score-assist;active=s}
   }
  }
 }
@@ -562,10 +568,11 @@ function view(dt){
  // Ease into the garden close-up and the wide view as the path meets the square.
  const follow=1-Math.exp(-dt*(touches.size?25:10));
  const swinging=work?.type==='gather'&&work.tool&&!quietMotion.matches;
- const length=riding?Math.max(6.4,zoom)*(camera.aspect<.75?1.32:1.18):swinging?(camera.aspect<.75?5.75:5.08):zoom*(camera.aspect<.75?1.15:1.08-.08*clamp((pos.x-7)/6,0,1));
+ const assist=helpingHands.view(active);
+ const length=riding?Math.max(6.4,zoom)*(camera.aspect<.75?1.32:1.18):swinging?(camera.aspect<.75?5.75:5.08):(assist?.[1]??zoom)*(camera.aspect<.75?1.15:1.08-.08*clamp((pos.x-7)/6,0,1));
  const dip=work?.type==='refill'&&!quietMotion.matches?span(work.elapsed,.05,.79,1.725,2.32):0;
  const approach=doorMotion&&!quietMotion.matches?easeInto(0,.63,doorMotion.elapsed):0;
- viewTilt=mix(viewTilt??pitch,mix(swinging?.195:pitch,.385,dip),follow);
+ viewTilt=mix(viewTilt??pitch,mix(swinging?.195:assist?.[0]??pitch,.385,dip),follow);
  viewLength=mix(viewLength??length,mix(length,(camera.aspect<.75?5.8:4.65),dip*.99+approach*.396),follow);
  toolFocus=mix(toolFocus,swinging?1:0,follow);
  const targetY=pos.y-lift*.82+(riding?.69:0)+mix(mix(2.17,.75,clamp((viewTilt-.34)/.8,0,1)),.805,dip)-approach*.633-.815*toolFocus;
@@ -826,7 +833,7 @@ view(.016);light();growing.scenery();
 if(room)renderer.shadowMap.needsUpdate=false;
 renderer.render(scene,camera);
 previewLook($('#face'),true);
-$('#hud').hidden=false;updateMiniMap(clock);restoreVoyage();$('#loading').hidden=true;
+$('#hud').hidden=false;helpingHands.apply();updateMiniMap(clock);restoreVoyage();$('#loading').hidden=true;
 if(canSave)horizon.welcome();
 if(!canSave)play.backups();
 machinery.prepare();

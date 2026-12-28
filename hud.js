@@ -73,8 +73,9 @@ function sleepPanel(forced=false){
  if(!forced&&memoryQuilt.ready())memoryQuilt.link();
  if(forced)option(sound.label()==='Off'?'mute':'speaker','Valley sounds  ·  '+sound.label(),'Listen or change volume',sound.show)
 }
-function riverPanel(){
+function riverPanel(bed){
  dialog('Watering can','can');note(farm.water+' of '+capacity()+' pours left. Water each plant once a day.');
+ if(Number.isInteger(bed)&&!farm.water&&dry(farm.beds[bed]))option('can','Refill and return','Water bed '+(bed+1)+' after the river trip',()=>helpingHands.refill(bed));
  option('drop','Walk to the river','Refill at the wooden landing',()=>goTo('water'));
  if(!openBeds())return;
  gardenRounds.link(riverPanel);
@@ -284,14 +285,14 @@ function refresh(active,t){
  updateText('#can',icon('can')+(farm.level===2?'Auto':'<span style="--fill:'+Math.round(100*farm.water/capacity())+'%">'+farm.water+'/'+capacity()+'</span>'));
  updateText('#wallet',icon('coin')+(farm.coins>=10000&&innerWidth<551?Math.floor(farm.coins/1000)+'k':farm.coins));
  updateText('#goal',icon(type)+'<span>'+task+'</span>'+icon('next'));
- const guiding=!!work?.roundRun||!!destination?.roundStop||adventures.guiding();
+ const guiding=!!work?.fillFor||!!work?.roundRun||!!destination?.roundStop||adventures.guiding();
  if(simpleUI.on)simpleUI.refresh(active,striking,id,name,type,task,next,guiding);
  if(guiding){
   updateText('#action',stopTripButton);
   const circle=$('#action .walkProgress'),left=work?.roundRun?0:100-adventures.progress;
   if(circle.left!==left){circle.left=left;circle.setAttribute('stroke-dashoffset',left)}
  }else if(!simpleUI.on)updateText('#action',icon(active||striking?id:type)+(active||striking?name:'Guide'));
- updateText('#hint',t<helpUntil?(mobile?'Tap to walk  ·  Drag to look':'WASD to walk  ·  Drag to look'):'');
+ updateText('#hint',helpingHands.routeHint(t));
  if(greenroads.driving)updateText('#action',icon('boot')+'<span>Get off</span>');
  $('#action').classList.toggle('near',!!active||greenroads.driving||guiding)
 }
