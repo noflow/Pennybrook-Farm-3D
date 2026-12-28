@@ -88,6 +88,20 @@ Each new course earns one rosette and 5 XP. Finish Meadow rails, Ribbon weave an
 
 When you have your own horse, choose **Riding partners** to ride Dapple around the valley. Return there to switch back. Your original horse always keeps their name, feeding, brushing, friendships and Derby results. If a save fails, purchases, care, training and race prizes roll back.
 
+## Rare families in Sunny Barn
+
+After building the workshop, open **Journal → Friends & pets → Family album**. Preview three rare families on the turntable. Tap **Open nursery** and choose a pair of unrelated adults from the same family. Each parent needs one heart and you need one spare space. **Start breeding** keeps the usual pairing, with a chance of a golden coat.
+
+At two hearts each, you can choose a rare baby directly. A rare parent can pass on that look at one heart.
+
+| Parents | Rare choice | Look for |
+| --- | --- | --- |
+| Two hens | Golden chick | Gold plumage and long tail feathers |
+| Two Holsteins, Jerseys or a mix | Highland calf | A shaggy fringe and sweeping horns |
+| Two sheep | Rainbow lamb | Curls of colourful wool |
+
+Babies arrive after two sleeps. A family card shows each parent, the trait inherited from each, and the markings they passed on. Turn the animal for a close look. Follow the family links across generations. Rare arrivals stay recorded if a grown animal later finds a new home. The familiar egg, milk and wool chores, quality grades, nursery capacity and growth times stay the same.
+
 ## Start small
 
 New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your current farm and choose **Menu → System → Start small → an empty farm → Start small**. You can also find the four farm slots in **Display & saves**. Existing farms keep their progress and access. Sandbox still starts with its full equipment and 50,000 coins.

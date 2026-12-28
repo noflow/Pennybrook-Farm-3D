@@ -30,8 +30,8 @@ const homelands=(()=>{
  }
  function nursery(){
   head('Nursery & genetics','heart',ranch.space());
-  note('Young animals inherit a parent’s markings. Each new arrival has a 12% chance of a golden coat. They reach adulthood after three nights.');
-  option('heart','Choose parents','Pair related breeds from different families',()=>ranch.book('family'));
+  note('Babies inherit one trait from each parent. Regular births have a 12% chance of a golden coat, plus any inherited gold. Grow up in three nights or two with Early.');
+  option('heart','Choose parents','Choose unrelated adults with one heart each',()=>ranch.book('family'));
   for(const pair of farm.ranch.pairs)note(pair.parents.map(k=>farm.pals[k].name).join(' + ')+' · '+(pair.due-farm.day)+' nights to go');
   for(const id of ranch.ids()){
    const p=farm.pals[id],young=!ranch.adult(id);

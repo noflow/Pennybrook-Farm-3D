@@ -55,7 +55,7 @@ const ranch=(()=>{
  const waiting=id=>data.pairs.find(p=>p.parents.includes(id));
  const count=()=>adults().filter(done).length;
  const choreText=()=>count()+' / '+adults().length+' chores';
- const description=id=>kind(id).name+(adult(id)?'':' · '+kind(id).young);
+ const description=id=>familyAlbum.display(id)||kind(id).name+(adult(id)?'':' · '+kind(id).young);
  const label=id=>adult(id)?kind(id).name:kind(id).young;
  const mood=id=>farmlife.fullness(id)<30?'Hungry':!fed()?(farmlife.fullness(id)===100?'Full belly':'Breakfast time'):!watered()?'Thirsty':!farmlife.healthy(id)?'Needs care':grade(id)===2?'Delighted':grade(id)===1?'Happy':'Content';
  const grade=id=>{
@@ -81,19 +81,19 @@ const ranch=(()=>{
   const names=[...kinds[type].names,'Mochi','Poppy','Dune','Fig','Birch','Pea','Button','Cosmo','June','Rain','Bear','Penny','Blue','Misty','Mango','Cherry'];
   return names.find(n=>!ids().some(i=>pals[i].name===n))
  }
- function arrive(type,parents=null){
+ function arrive(type,parents=null,choice=''){
   const id='pal'+data.next++,name=suggested(type);
   pals[id]={name,breed:type,bond:0,petted:0,collected:0,joined:farm.day};
   if(parents)Object.assign(pals[id],{parents,ancestors:[...new Set(parents.flatMap(i=>[i,...(pals[i].ancestors||[])]))],born:farm.day,grown:farm.day+3});
-  data.ids.push(id);estate.inherit(id,parents);steward.nature(id);homelands.coat(id,parents);return id
+  data.ids.push(id);estate.inherit(id,parents);steward.nature(id);homelands.coat(id,parents);familyAlbum.welcome(id,parents,choice);return id
  }
  function morning(){
   const news=[];
   for(const id of data.ids)if(pals[id].grown===farm.day)news.push(pals[id].name+' grew up!');
   data.pairs=data.pairs.filter(pair=>{
    if(pair.due>farm.day)return true;
-   const id=arrive(pair.type,pair.parents);
-   news.push('Meet '+pals[id].name+', your new '+kind(id).young+'!');return false
+   const id=arrive(pair.type,pair.parents,pair.heritage);
+   news.push('Meet '+pals[id].name+', your new '+(familyAlbum.display(id)||kind(id).young)+'!');return false
   });
   data.news=news;
   return news.join(' ')
@@ -267,6 +267,7 @@ const ranch=(()=>{
  }
  function matches(a,b){return a!==b&&kind(a).family===kind(b).family&&!related(a,b)&&readyParent(a)&&readyParent(b)}
  function nursery(){
+  if(chapter()>=7&&!voyage)option('heart','Family album','Rare breeds, traits and family cards',()=>familyAlbum.album());
   for(const pair of data.pairs)banner(pair.type,'A '+kinds[pair.type].young+' in '+nights(pair.due),pair.parents.map(id=>pals[id].name).join(' + '));
   for(const id of data.ids)if(!adult(id))option(breed(id),pals[id].name+' · '+kind(id).young,'Grown in '+nights(pals[id].grown),()=>animal(id));
   note('Pair two unrelated adults of the same species with one heart each. A baby arrives in two nights and grows up in two or three more.');
@@ -279,11 +280,16 @@ const ranch=(()=>{
     title('Grow your herd',breed(a));
     banner(breed(a),pals[a].name+' + '+pals[b].name,'A '+kind(a).young+' in two nights');
     note('This reserves one space in Sunny Barn. The parents can keep doing their daily chores.');
-    option('heart','Start breeding','Reserve a space · Free',()=>{
-     if(!free()||!matches(a,b))return;
-     estate.saveChange(()=>data.pairs.push({type:breed(Math.random()<.5?a:b),parents:[a,b],due:farm.day+2}));
+    function reserve(heritage){
+     if(!ids().includes(a)||!ids().includes(b)||!free()||!matches(a,b)||heritage&&!familyAlbum.eligible(a,b))return;
+     estate.saveChange(()=>{
+      for(const id of [a,b])estate.inherit(id,pals[id].parents);
+      return data.pairs.push({type:breed(Math.random()<.5?a:b),parents:[a,b],due:farm.day+2,heritage})
+     });
      book('family',canSave?'A new arrival is on the way!':estate.retry())
-    });
+    }
+    familyAlbum.plan(a,b,reserve);
+    option('heart','Start breeding','Regular pairing · One space · Free',()=>reserve(''));
     option('exit','Back','',()=>book('family'))
    })
   }
@@ -302,6 +308,7 @@ const ranch=(()=>{
    if(!data.ids.includes(id)||waiting(id)||!adult(id)||hasYoung(id))return;
    estate.saveChange(()=>{
     data.ids.splice(data.ids.indexOf(id),1);
+    familyAlbum.remember(id);
     delete pals[id];delete farm.barnBest[id];if(farm.rounds)delete farm.rounds[id]
    });
    book('herd',canSave?p.name+' has moved to a new farm.':estate.retry())
@@ -328,7 +335,7 @@ const ranch=(()=>{
   if(message)note(message);
   banner(type,description(id)+' · '+mood(id),summary(id));
   barnBuddies.link(id,()=>animal(id));
-  checkup(id);
+  checkup(id);familyAlbum.link(id,()=>animal(id));
   const parents=p.parents?.map(i=>pals[i]?.name).filter(Boolean);
   if(parents?.length)note('Family · '+parents.join(' + '));
   if(!fed())option('corn','Fill the feeders','Free hay for the whole herd',()=>animal(id,fillSupply(false)));

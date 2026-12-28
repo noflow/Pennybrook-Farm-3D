@@ -257,13 +257,18 @@ const estate=(()=>{
   option('wagon','Machinery & trade-ins','Upgrade the fleet at Copper Tools',()=>machinery.tradeIn());back()
  }
  const traits=['Friendly','Productive','Early','Silky'];
+ const traitSeed=id=>[...id].reduce((n,c)=>n+c.charCodeAt(0),0);
+ function firstTraits(id){
+  const seed=traitSeed(id);
+  return [traits[seed%4],traits[(seed+1+farm.day%2)%4]]
+ }
  function inherit(id,parents){
   const p=farm.pals[id];
   if(p.traits)return;
   // An older save may contain a parent that moved away.
   if(parents?.some(x=>!farm.pals[x]?.traits))parents=null;
-  const seed=[...id].reduce((n,c)=>n+c.charCodeAt(0),0);
-  p.traits=parents?.length===2?parents.map((x,i)=>farm.pals[x].traits[(seed+farm.day+i)%2]):[traits[seed%4],traits[(seed+1+farm.day%2)%4]];
+  const seed=traitSeed(id);
+  p.traits=parents?.length===2?parents.map((x,i)=>farm.pals[x].traits[(seed+farm.day+i)%2]):firstTraits(id);
   if(p.born&&p.grown>farm.day&&p.traits.includes('Early'))p.grown--;
   if(p.traits.includes('Friendly'))p.bond=Math.min(10,p.bond+1)
  }
@@ -313,8 +318,8 @@ const estate=(()=>{
  function genetics(){
   head('Breeding & genetics','heart','Young animals inherit one trait from each parent.');
   option('heart','Open nursery','Choose two unrelated adults with one friendship heart each',()=>ranch.book('family'));
-  note('Friendly starts with an extra heart. Early grows up one day sooner. Productive gives +1 yield at two hearts. Silky improves quality with daily care.');
-  for(const id of ranch.ids())option(ranch.breed(id),farm.pals[id].name+' · '+ranch.kind(id).name,farm.pals[id].traits.join(' + '),()=>ranch.animal(id));
+  note('Friendly starts with half a heart. Early grows up one day sooner. Productive gives +1 yield at two hearts. Silky improves quality with daily care.');
+  for(const id of ranch.ids())option(ranch.breed(id),farm.pals[id].name+' · '+ranch.kind(id).name,(farm.pals[id].traits||firstTraits(id)).join(' + '),()=>ranch.animal(id));
   option('cow','Ranch office','',livestock)
  }
  const lots=[['hen','Hen',35],['jersey','Jersey',125],['pig','Pig',95],['goat','Goat',85],['duck','Duck',45],['cow','Holstein',100],['sheep','Sheep',80]];
@@ -413,5 +418,5 @@ const estate=(()=>{
   for(const r of d.badges.slice(-5).reverse())note('★ '+seasons[r.season%4]+' · '+r.name+' · '+r.score);
   back()
  }
- return {show,d,link,office,harvesting,livestock,auction,garage,business,condition,crops,wet,drought,climate,bedtime,calendar,sowPlan,warning,overnight,dawn,inherit,yieldBonus,milk,deliver,head,pay,saveChange,retry,refresh}
+ return {show,d,link,office,harvesting,livestock,auction,garage,business,condition,crops,wet,drought,climate,bedtime,calendar,sowPlan,warning,overnight,dawn,inherit,firstTraits,yieldBonus,milk,deliver,head,pay,saveChange,retry,refresh}
 })();

@@ -77,7 +77,7 @@ function petPanel(id,status=''){
   }
  }
  if(!doggy)barnBuddies.link(id,()=>petPanel(id));
- if(!doggy&&chapter()>=6)ranch.checkup(id);
+ if(!doggy&&chapter()>=6){ranch.checkup(id);familyAlbum.link(id,()=>petPanel(id))}
  if(!doggy&&fed&&!done)note(ranch.mood(id)+' · '+ranch.quality(id)+' quality · '+(ranch.grade(id)===2?'Top price today!':'Water, grain and petting improve quality.'));
  if(!doggy)note((farm.barnBest[id]?'Best  ·  '+'★'.repeat(farm.barnBest[id])+'  ·  ':'')+'Earn a bonus item with three stars!');
  if(doggy){
