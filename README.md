@@ -36,6 +36,12 @@ Pick any of the **Noticeboard** jobs. Carry a parcel to a neighbour, count a new
 
 Visit a neighbour and choose **Friend time**. Try a favourite gift or something else they like. You can give one gift per friend per day. At two hearts, choose an ending together and keep the picture in **Journal → Friends & pets → Friendship album**. Friends can remember your Small talk replies on later days.
 
+## Four games for the village fairs
+
+**Journal → Town life → Festival games** takes you to the square. Try the painted egg hunt in spring, play the splash derby in summer, weigh pumpkins in autumn and throw snowballs at three targets in winter. Match the dots over a snow target to the strength of your throw. The derby has a slow option and keeps its own best length. Its fish swim away, leaving your real fishing records and daily limit alone.
+
+Practise any game on any day. On day seven of each season you can win a badge for the featured game. Win the featured game or the original lantern game for the season’s ribbon and 25 coins. You can play both, with one purse per fair day.
+
 ## Start small
 
 New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your current farm and choose **Menu → System → Start small → an empty farm → Start small**. You can also find the four farm slots in **Display & saves**. Existing farms keep their progress and access. Sandbox still starts with its full equipment and 50,000 coins.

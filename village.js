@@ -47,6 +47,7 @@ function villagePanel(){
  }
  if(fairDay())option('star',fairName(),'Walk to the fountain and play',()=>goTo('festival'));
  else note(fairName()+' in '+(7-farm.day%7)+' days at the fountain.');
+ fairFun.link();
  villagers.forEach((v,i)=>{
   const f=farm.friends[i];
   const loc=routine(i).label;
@@ -96,6 +97,7 @@ function festivalPanel(){
  dialog(fairName(),'star');
  simpleUI.returnTo(villagePanel);
  if(!fairDay()){note('Come back on the seventh day of the season.');return}
+ fairFun.link();
  if(farm.fair===farm.day){
   note('You won the '+fairName()+' ribbon! Come back next season.');
   option('star','Village calendar','View your ribbons',villagePanel);return

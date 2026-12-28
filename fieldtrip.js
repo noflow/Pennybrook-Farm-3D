@@ -48,7 +48,8 @@ const fieldTrip=(()=>{
    if(estate.saveChange(act))then();
    else{a.message=canSave?'Try another spot.':estate.retry();refresh(a)}
   };
-  a.finish=(text,fn=back)=>{
+  a.finish=(text,fn=back,label='Continue')=>{
+   a.finishLabel=label;
    a.to=null;a.items.length=0;a.won=fn;a.praise(text)
   };
   a.target=()=>a.items.find(it=>it.ready?.()!==false);
@@ -86,8 +87,8 @@ const fieldTrip=(()=>{
   const say=(n,v)=>{if(n.textContent!==v)n.textContent=v};
   const what=t&&(typeof t.how==='function'?t.how():t.how);
   say(a.label,a.labelText?.()||'Look around');
-  say(a.hint,a.message||(a.to?(a.walkWord?'On the way':'Follow the trail'):close?t.hint||'You found it!':a.clue?.()||'Tap the star to walk'));
-  say(a.action,a.won?'Continue':a.to?'Stop':close?what:t?(a.walkWord||'Walk to')+' '+(t.name||'clue'):'Look around');
+  say(a.hint,a.message||(a.to?(a.walkWord?'On the way':'Follow the trail'):close?(typeof t.hint==='function'?t.hint():t.hint)||'You found it!':a.clue?.()||'Tap the star to walk'));
+  say(a.action,a.won?a.finishLabel:a.to?'Stop':close?what:t?(a.walkWord||'Walk to')+' '+(t.name||'clue'):'Look around');
   a.aim.hidden=!t||!!a.to||!!a.won;
   if(t){
    a.aim.classList.toggle('ready',close);a.aim.setAttribute('aria-label',a.action.textContent);
