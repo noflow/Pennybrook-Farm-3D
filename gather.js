@@ -163,6 +163,7 @@ function gatherMotion(w,u,pose){
   craft.bag[k]=owned(k)+n;
   if(s.orchardIndex!=null)extra=cutOrchard(s.orchardIndex);
   else craft.taken[s.key]=farm.day+(s.timber?timberNights:k==='rock'?2:1);
+  extra+=skillTree.gather(s,tool);
   if(s.level!=null)next=mineProgress(s)
  });
  if(!canSave)return tell(estate.retry(),'bag');

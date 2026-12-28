@@ -82,7 +82,7 @@ const gardenRounds=(()=>{
   const total=ids.reduce((n,i)=>{
    const b=farm.beds[i];
    return n+1+farmworks.extra(b)+Number(husbandry.bonus(i,b.id))+Number(soilCare.grade(i)===2)
-  },meal);
+  },meal+Number(ids.some(i=>skillTree.extra(farm.beds[i]))));
   return count(n)+' · '+total+' for the basket'+(meal?' · Uses '+meal+' meal '+(meal===1?'bonus':'bonuses'):'')
  }
  function choose(q,back=reset,msg=''){

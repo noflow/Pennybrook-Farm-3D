@@ -118,6 +118,22 @@ Find Finn’s brass compass at Fern Falls, Hazel’s scarf at Pine Hollow and Pi
 
 **Herding school** opens after Poppy’s breakfast. Use **Open gate** and tap **Whistle** once per animal, steer on the grass or with arrow keys, or tap **Auto**. Bring the herd to pasture, shelter them, find a stray or try for a faster cup time. Both dogs train to level five and build friendship separately. Daily coins and career XP for each herding job are shared, even when you swap dogs.
 
+## Skill trees
+
+Once the garden is dug, open **Journal → Collections → Skill trees**. Pick one of two free perks at level 5, learn the other at 10 and take the specialty at 20. The order is yours. No XP or coins are spent. Your original farm level and 10-coin level rewards still work.
+
+| Tree | Practice needed for levels 5 / 10 / 20 | Perks |
+| --- | --- | --- |
+| Farming | 5 / 16 / 45 harvests | Extra pour, seed back and bonus crop |
+| Fishing | 4 / 11 / 28 landed fish | Extra catch, cooler reel and two pond rations |
+| Mining | 4 / 12 / 30 deposits or rocks | Bonus stone, copper and quartz |
+| Cooking | 3 / 8 / 16 dishes | Five meal slots, a carrot and a serving to share |
+| Animal care | 4 / 14 / 40 product chores | Vet discount, grain mix and faster bonding |
+| Exploration | 4 / 10 / 20 different discoveries | Wildflowers, extra forage and a different find |
+| Crafting | 3 / 9 / 22 workbench items, tool upgrades or bars | Wood offcuts, seven-bar furnace and faster jobs |
+
+The card explains when each perk works. Daily bonuses reset after sleep. Heirlooms keep their own seed rules. Earlier saves use existing records including mine-floor progress and best animal chores. Digs, bar output and completed chores now have lifetime counts. Existing smelting jobs keep their finish time.
+
 ## Start small
 
 New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your current farm and choose **Menu → System → Start small → an empty farm → Start small**. You can also find the four farm slots in **Display & saves**. Existing farms keep their progress and access. Sandbox still starts with its full equipment and 50,000 coins.

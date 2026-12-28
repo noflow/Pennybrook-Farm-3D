@@ -20,7 +20,7 @@ function gearOption(){
  if(farm.rod>=2)return note('Star rod equipped. Watch for legendary fish!');
  const price=farm.rod?145:65;
  if(!adventures.rodReady()||chapter()<8&&room?.id!=='tools')return;
- estate.pay('fish',rodNames[farm.rod+1],price,farm.rod?'Reel in legends and keep up to 6 fish a day':'Wider catch zone and 5 fish a day',()=>{
+ estate.pay('fish',rodNames[farm.rod+1],price,(farm.rod?'Reel in legends and keep up to ':'Wider catch zone and ')+(5+farm.rod+Number(trained('fish',0)))+' fish a day',()=>{
   farm.rod++;return '✓ '+rodNames[farm.rod]+' equipped!'
  },toolsPanel)
 }
@@ -37,7 +37,7 @@ function fishingPier(){
  bake(p);
  spot('fish',x-.289,z,1.66,1.18)
 }
-function catchLimit(){return 4+farm.rod-(farm.reelDay===farm.day?farm.casts:0)}
+function catchLimit(){return 4+farm.rod+Number(trained('fish',0))-(farm.reelDay===farm.day?farm.casts:0)}
 function fishPool(day=farm.day,minute=farm.minutes){
  const s=seasonIndex(day),w=forecast(day);
  const ids=[0,s+1,s+1];
@@ -57,6 +57,7 @@ function earnSkill(xp){
 function skillNote(){
  const xp=farm.skillXP;
  note('Farm skills  ·  Level '+(1+Math.floor(xp/100))+'  ·  '+xp%100+'/100 XP  ·  10 coins per level');
+ skillTree.go();
  option('heart',farm.gentle?'Gentle pace  ✓':'Standard pace',farm.gentle?'Switch to regular timing':'Try slower timing and longer egg reveals',()=>{
   farm.gentle=!farm.gentle;saveFarm();
   if(voyage||['Willow Bend','Lily Lake','Pearl Pier'].includes($('#title').textContent))fishPanel();else carePanel(room?.id!=='barn')

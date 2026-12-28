@@ -100,7 +100,7 @@ function dishPage(d){
   li.className='ingredient'+(count>=n?'':' short');
   li.innerHTML=icon(foodBins[name].icon)+'<span>'+name+'</span><b>'+count+' / '+n+(count>=n?' ✓':'')+'</b>';content.append(li)
  }
- if(readyDish(d))option('cookpot','Start cooking','Make one serving',()=>prepareDish(d));
+ if(readyDish(d))option('cookpot','Start cooking',skillTree.canShare()?'Share a plate · Make two servings':'Make one serving',()=>prepareDish(d));
  else{
   const missing=Object.keys(d.cost).find(k=>kitchenCount(k)<d.cost[k]);
   const field=seeds.find(s=>s.name===missing);
@@ -139,18 +139,20 @@ function prepareDish(d){
   }
   done=true;
   if(!inReach('stove')||!readyDish(d))return kitchenPanel();
+  let share=false;
   const ok=estate.saveChange(()=>{
    for(const [id,n] of Object.entries(d.cost)){
     const take=Math.min(n,foodCount(id));changeFood(id,-take);
     if(n>take){if(id==='Milk'||id==='Egg')ranch.useFood(id,n-take,true);else if(foodBins[id].bin===farm.goods)soilCare.use(foodBins[id].key,n-take,true);else farm.pantry[id]-=n-take}
    }
-   pack(d.name);farm.cooked[d.name]=(farm.cooked[d.name]||0)+1;
+   pack(d.name);farm.cooked[d.name]=(farm.cooked[d.name]||0)+1;share=skillTree.cooked(d);
    return true
   });
   if(!ok){done=false;prompt.textContent=estate.retry();return}
   dialog('Ready to serve!',d.key,'kit kitchen');
   const dish=document.createElement('div');dish.className='dishBanner';dish.style.setProperty('--food',d.color);
   dish.innerHTML=icon(d.key)+'<div><strong>'+d.name+'</strong><p>Packed in your bag  ·  '+d.price+' coins at Harvest Market</p></div>';content.append(dish);
+  if(share)note('Share a plate! Two servings packed.');
   eatOption(d);
   if(d.station)option('cookpot','Supper club','Show the neighbours your recipes',()=>production.supper());
   option('cookpot','Cook another meal','See the cookbook',()=>kitchenPanel());
@@ -158,10 +160,11 @@ function prepareDish(d){
  };
  next()
 }
+function mealLimit(){return trained('cook',0)?5:3}
 function eatOption(d){
- const full=farm.fullHarvests>=3;
- const button=option(d.key,'Eat '+d.name.toLowerCase(),full?'Three harvest bonuses saved. Pick a crop first.':'Get one extra crop on your next harvest',()=>{
-  if(!button.isConnected||farm.fullHarvests>=3||!(farm.crate[d.name]>0))return;
+ const full=farm.fullHarvests>=mealLimit();
+ const button=option(d.key,'Eat '+d.name.toLowerCase(),full?'Bonus slots full. Pick a crop first.':'Get one extra crop on your next harvest',()=>{
+  if(!button.isConnected||farm.fullHarvests>=mealLimit()||!(farm.crate[d.name]>0))return;
   const ok=estate.saveChange(()=>{farm.crate[d.name]--;farm.fullHarvests++;return true});
   if(!ok)return note(estate.retry());
   closePanel();
@@ -172,7 +175,7 @@ function mealsPanel(){
  dialog('My meals','supper','kit kitchen');listMeals()
 }
 function listMeals(){
- note('Bonus harvests  ·  '+farm.fullHarvests+' / 3. Each one gives an extra crop when you pick a ripe plant.');
+ note('Bonus harvests  ·  '+farm.fullHarvests+' / '+mealLimit()+'. Each one gives an extra crop when you pick a ripe plant.');
  for(const d of dishes){
   const n=farm.crate[d.name];if(!(n>0))continue;
   eatOption(d);content.lastChild.querySelector('span').firstChild.textContent+='  × '+n

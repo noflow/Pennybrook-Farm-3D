@@ -257,7 +257,7 @@ function toolsPanel(status=''){
   option('horse',myHorse()?'Your horse':'Horses  ·  '+horsePrice+' coins',myHorse()?horseName()+'  ·  Your stable':'Meet Maple, Pepper and Sunny',horseShop)
  }
  const cost=farm.level?150:60;
- if(farm.level<2)estate.pay('can',farm.level?'Irrigation':'Large watering can',cost,farm.level?'Automatic watering. Check dry plots in droughts.':'Holds '+(craft.made.flask?10:8)+' pours per refill.',()=>{
+ if(farm.level<2)estate.pay('can',farm.level?'Irrigation':'Large watering can',cost,farm.level?'Automatic watering. Check dry plots in droughts.':'Holds '+(capacity()+5)+' pours per refill.',()=>{
   farm.level++;farm.water=capacity();
   if(farm.level===2)for(const b of machinery.allCrops())if(dry(b))b.wet=true;
   return 'Upgrade installed!'

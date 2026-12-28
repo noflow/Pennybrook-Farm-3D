@@ -105,7 +105,8 @@ for(const [id,type] of Object.entries(animalTypes)){
  for(const key of ['bond','petted','played','collected','count'])if(!Number.isSafeInteger(p[key])||p[key]<0)p[key]=0
 }
 const produce=['cow','hen','sheep'];
-const capacity=()=>(farm.level?8:3)+(farm.craft?.made?.flask?2:0);
+function trained(k,i){return !!farm.skillTree?.[k]?.[i]}
+const capacity=()=>(farm.level?8:3)+(farm.craft?.made?.flask?2:0)+Number(trained('grow',0));
 const ready=b=>b&&b.age>=seeds[b.id].days;
 const dry=b=>b&&!ready(b)&&!b.wet;
 const value=()=>extraValue()+farm.goods.reduce((n,count,i)=>n+seeds[i].price*count,0)+produce.reduce((v,id)=>v+farm.pals[id].count*animalTypes[id].price,0);
@@ -372,7 +373,7 @@ function workBed(s){
   const {amount,meal,extra,quality,art,sample}=result;
   if(quality!=='Regular'||b.sizeCare>=2)celebrate(s,.82,art);
   else celebrate(s,.69,seed.icon);
-  tell((sample?'+'+sample+' · ':'')+(b.sizeCare>=2?'Giant for the fair! · ':'')+'+'+amount+' '+(quality==='Regular'?'':quality+' ')+seed.name+(extra?' · Rotation +1':'')+(meal?' · Meal +1':''),art)
+  tell((sample?'+'+sample+' · ':'')+(b.sizeCare>=2?'Giant for the fair! · ':'')+'+'+amount+' '+(quality==='Regular'?'':quality+' ')+seed.name+(extra?' · Rotation +1':'')+(meal?' · Meal +1':'')+(result.star?' · Star +1':'')+(result.seedBack?' · Seed +1':''),art)
  }else if(!b.wet){
   if(!farm.water){if(helpingHands.active())helpingHands.refill(i);else riverPanel(i);return}
   perform(s,'water');

@@ -135,7 +135,7 @@ const farmlife=(()=>{
   });
   const hay=()=>pay(seed?'wheat':'hay','Quick feed',0,'Give '+pal.name+' a free helping now',()=>{p.food=100;return pal.name+' munches the last bite!'},again);
   const wash=()=>pay('drop','Brush and wash',0,'Clean this animal',()=>{p.clean=100;return pal.name+' is squeaky clean!'},again);
-  const vet=()=>pay('heart','Call the vet',15,'Restore full health now',()=>{p.health=100;return pal.name+' feels better!'},again);
+  const vet=()=>pay('heart','Call the vet',trained('care',0)?10:15,'Restore full health now',()=>{p.health=100;return pal.name+' feels better!'},again);
   if(p.food<30)hay();
   if(p.clean<30)wash();
   vetClub.ticket(id,again);

@@ -104,11 +104,12 @@ const ranch=(()=>{
   const item=kind(id).unit,name=gradeNames[grade(id)]+kind(id).goods;
   if(base[name])pals[base[name]].count+=amount;
   else pack(name,amount);
-  p.collected=farm.day;p.bond=Math.min(10,p.bond+1);
+  const grain=skillTree.product();
+  p.collected=farm.day;p.bond=Math.min(10,p.bond+1+Number(trained('care',2)));
   farm.barnBest[id]=Math.max(farm.barnBest[id]||0,stars);
   const xp=5+stars*2,leveled=earnSkill(xp);
   if(farm.rounds)delete farm.rounds[id];if(save)saveFarm();
-  return {item,name,stars,amount,bonus,xp,leveled}
+  return {item,name,stars,amount,bonus,xp,leveled,grain}
  }
  function space(){
   return ids().length+' / '+capacity()+' animals'+(data.pairs.length?' · '+data.pairs.length+' on the way':'')

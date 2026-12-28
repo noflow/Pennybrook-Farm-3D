@@ -46,6 +46,7 @@ function finishSmelt(overnight=false){
  const key=job.ore+'Bar';
  delete craft.firing;
  craft.bag[key]=owned(key)+job.n;
+ craft.barsMade=(craft.barsMade||0)+job.n;
  const bars=job.n+' '+resources[key][0].toLowerCase()+(job.n>1?'s':'');
  if(overnight)return bars;
  tell('In your bag  ·  '+bars,key);
@@ -77,12 +78,14 @@ function furnacePage(ore,recipe){
  const key=j?.ore||ore||Object.keys(smelting).find(k=>owned(k)>=smelting[k])||'copper';
  dialog('Workshop furnace','furnace','kit kiln');
  const cost=smelting[key],bar=key+'Bar',metal=minerals[key].name;
- const max=Math.min(loadLimit,Math.floor(owned(key)/cost));
+ const cap=loadLimit+(trained('build',1)?2:0);
+ const minutes=j?(j.minutes||kilnMinutes):trained('build',2)?9:kilnMinutes;
+ const max=Math.min(cap,Math.floor(owned(key)/cost));
  const info=document.createElement('div');info.className='kilnBanner';
- info.innerHTML=icon('furnace')+'<span>'+(j?smeltStatus():'Choose a metal')+'<small>'+(j?'Close the menu to keep heating. Bars go straight into your bag.':'Every bar takes '+kilnMinutes+' farm minutes. Smelt up to five at a time.')+'</small></span>';
+ info.innerHTML=icon('furnace')+'<span>'+(j?smeltStatus():'Choose a metal')+'<small>'+(j?'Close the menu to keep heating. Bars go straight into your bag.':'Every bar takes '+minutes+' farm minutes. Smelt up to '+cap+' at a time.')+'</small></span>';
  content.append(info);
  if(j){
-  const meter=document.createElement('progress');meter.max=j.n*kilnMinutes;
+  const meter=document.createElement('progress');meter.max=j.n*minutes;
   meter.value=clamp(meter.max-(j.until-smithTime()),0,meter.max);meter.ariaLabel='Smelting progress';content.append(meter);
   option('furnace','Keep heating','You can leave the workshop while it runs',closePanel)
  }else{
@@ -100,12 +103,16 @@ function furnacePage(ore,recipe){
   else if(!here)option('furnace','Go to the furnace','Walk to the left side of your workshop',()=>toStation({ore:key,recipe}));
   if(here&&max){
    const start=n=>{
-    if(!panel.open||!info.isConnected||craft.firing||room?.id!=='workshop'||!nearby(kilnSpot)||n<1||n>max||!paySupplies({[key]:cost*n}))return;
-    craft.firing={ore:key,n,until:smithTime()+n*kilnMinutes};
-    closePanel();aim(kilnSpot.anchor);saveFarm();
-    tell('Heating '+n+' × '+metal+'  ·  '+n*kilnMinutes+' farm minutes','furnace')
+    if(!panel.open||!info.isConnected||craft.firing||room?.id!=='workshop'||!nearby(kilnSpot)||n<1||n>max||!canMake({[key]:cost*n}))return;
+    const ok=estate.saveChange(()=>{
+     if(!paySupplies({[key]:cost*n}))return false;
+     craft.firing={ore:key,n,minutes,until:smithTime()+n*minutes};return true
+    });
+    if(!ok)return note(estate.retry());
+    closePanel();aim(kilnSpot.anchor);
+    tell('Heating '+n+' × '+metal+'  ·  '+n*minutes+' farm minutes','furnace')
    };
-   const choice=n=>option(bar,'Smelt '+n+' '+key+' bar'+(n===1?'':'s'),n*cost+' '+key+'  ·  '+n*kilnMinutes+' farm minutes',()=>start(n));
+   const choice=n=>option(bar,'Smelt '+n+' '+key+' bar'+(n===1?'':'s'),n*cost+' '+key+'  ·  '+n*minutes+' farm minutes',()=>start(n));
    choice(1).classList.add('fireNow');
    if(max>1)choice(max);
    if(max>2){

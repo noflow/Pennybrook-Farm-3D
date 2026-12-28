@@ -42,7 +42,8 @@ const husbandry=(()=>{
   if(!ready(b))return {amount:0};
   const {id}=b,extra=bonus(i,id),meal=manual&&farm.fullHarvests>0;
   const grain=fleet?fleet.extra(id):0;
-  const amount=1+farmworks.extra(b)+grain+Number(meal)+Number(extra)+Number(soilCare.grade(i)===2);
+  const seeds=farm.stock[id],star=skillTree.harvest(b);
+  const amount=1+farmworks.extra(b)+grain+Number(meal)+Number(extra)+Number(soilCare.grade(i)===2)+star;
   if(meal)farm.fullHarvests--;
   const last=history(i).at(-1);
   data.plots[i]=extra?[]:last!=null&&family[last]!==family[id]?[last,id]:[id];
@@ -50,7 +51,7 @@ const husbandry=(()=>{
   const result=soilCare.harvest(i,id,amount,fleet);
   if(b.sizeCare>=2&&result.loaded<amount)fairgrounds.record(b,soilCare.grade(i));
   croft.record(i,id,amount,result.quality);farm.harvest++;guidebook.event('pick');beds[slot]=null;farmworks.residue(i,id,fleet);
-  return {amount,meal,extra,grain,...result,sample:seedKeepers.collect(b,manual&&!fleet)}
+  return {amount,meal,extra,grain,star,seedBack:farm.stock[id]>seeds,...result,sample:seedKeepers.collect(b,manual&&!fleet)}
  }
  function rotationFlag(root){
   rod(root,0x734429,[-.608,.19,.578],[-.608,.625,.578],.02,5);

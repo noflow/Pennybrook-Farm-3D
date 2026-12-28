@@ -197,14 +197,21 @@ function recipePage(k){
   }else if(room?.id!=='workshop'||!nearby(benchSpot)){
    option('workshop','Go to the workbench','Bring supplies to your workshop',()=>toStation({recipe:k}))
   }else option('build',gear?'Upgrade now':'Craft now',costLabel(cost),()=>{
-   if(!panel.open||room?.id!=='workshop'||!nearby(benchSpot)||(gear?craft[k]!==level:k!=='hamper'&&craft.made[k])||!paySupplies(cost))return;
-   if(gear)craft[k]++;
-   else{
-    craft.made[k]=(craft.made[k]||0)+1;
-    if(k==='hamper')farm.crate['Forest hamper']=(farm.crate['Forest hamper']||0)+1;
-    if(k==='flask')farm.water=capacity()
-   }
-   saveFarm();dialog(title+' ready!',k,'kit');note(desc);
+   if(!panel.open||room?.id!=='workshop'||!nearby(benchSpot)||(gear?craft[k]!==level:k!=='hamper'&&craft.made[k])||!canMake(cost))return;
+   let saved=false;
+   const ok=estate.saveChange(()=>{
+    if(!paySupplies(cost))return false;
+    saved=skillTree.offcut(cost);
+    if(gear)craft[k]++;
+    else{
+     craft.made[k]=(craft.made[k]||0)+1;
+     if(k==='hamper')farm.crate['Forest hamper']=(farm.crate['Forest hamper']||0)+1;
+     if(k==='flask')farm.water=capacity()
+    }
+    return true
+   });
+   if(!ok)return note(estate.retry());
+   dialog(title+' ready!',k,'kit');note(desc);if(saved)note('Offcuts saved! One wood back in your bag.');
    if(indoorRecipes[k])homeDesignLink(k);
    if(craftPieces.includes(k))option(k,'Place in Design','Your new design is reusable',()=>designNew(k));
    if(k==='hamper')option('basket','Harvest Market','Sell your hamper to Rosie',()=>goTo('produce'));

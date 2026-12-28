@@ -174,7 +174,7 @@ function stepFish(dt,held){
  f.time+=dt*(S.slow?.78:1);
  const pulling=fishPull(f),easy=(S.slow?.8:1)*(f.drag||1),mega=f.id==='meg';
  if(!held){
-  f.tension=X(0,f.tension-dt*(88+S.rod*8));
+  f.tension=X(0,f.tension-dt*(88+S.rod*8+(!lesson&&trained('fish',1)?20:0)));
   if(f.tension<36)f.rest=false
  }else if(!f.rest){
   f.tension=M(100,f.tension+dt*(mega?(pulling?127:51):31-3*S.rod+(pulling?44:0))*easy);
@@ -205,12 +205,14 @@ function reel(){
  if(farm.reelDay!==farm.day){farm.reelDay=farm.day;farm.casts=0}
  const name=goods[id].name;
  farm.casts++;farm.catches[name]=(farm.catches[name]||0)+1;pack(name);
+ const rations=farm.casts===1&&trained('fish',2);
+ if(rations)waters.d.food+=2;
  const spotBest=angling.record(id,cm,stars,record,f.spot,previous);
  if(id==='starfish')S.starDue=false;
  if(lakeFish[id].legend)S.legendYears[id]=f.year;
  const quest=adventures.caught(f,stars,record,previous);
  const leveled=earnSkill(xp);S.fish=null;save();
- return {id,cm,stars,xp,record,spotBest,quest,leveled,good:!!f.good,quick:f.quick,clean:!f.slips}
+ return {id,cm,stars,xp,record,spotBest,quest,rations,leveled,good:!!f.good,quick:f.quick,clean:!f.slips}
 }
 
 function newTask(id){
@@ -579,10 +581,11 @@ const lakeGame=(()=>{
   }else{
    let detail=record?'New best!':prize.spotBest?'Spot best!':'Best '+S.fishBest[id]+' cm';
   o+=cap(85,259,cm+' cm',25)+fishArt('trophy',155,272,30)+cap(236,259,detail,19,'#7e3a10');
-  o+=cap(171,prize.quest?283:294,'Harvest Market · '+(goods[id].value+3)+' coins',17);
-  o+=cap(171,prize.quest?306:321,'+'+xp+' XP'+(prize.leveled?' · Level up! +10 coins':clean?' · No slips!':''),19,'#076744');
-  if(prize.quest)o+=cap(171,331,prize.quest,17,'#854413');
-   hint=goods[id].name+', '+cm+' cm. '+detail+' Added to your bag. '+stars+' stars. '+xp+' XP. '+prize.quest
+  const tag=prize.quest||prize.rations&&'+2 fish rations for your pond';
+  o+=cap(171,tag?283:294,'Harvest Market · '+(goods[id].value+3)+' coins',17);
+  o+=cap(171,tag?306:321,'+'+xp+' XP'+(prize.leveled?' · Level up! +10 coins':clean?' · No slips!':''),19,'#076744');
+  if(tag)o+=cap(171,331,tag,17,'#854413');
+   hint=goods[id].name+', '+cm+' cm. '+detail+' Added to your bag. '+stars+' stars. '+xp+' XP. '+(prize.quest||'')+(prize.rations?' Two pond rations packed.':'')
   }
   const done=[17,347,97,49],again=[124,347,200,49];
   const againText=prize.lesson?'Practice again':catchLimit()?'Cast again':'Back to pier';
@@ -905,7 +908,7 @@ const barnGame=(()=>{
   for(let j=0;j<3;j++)o+=starToken(165+(j-1)*49,199-(j===1?10:0),j===1?27:21,j<stars);
   o+=shine(68,138,9)+shine(253,107,12);
   const title=practice?'Practice complete':'+'+amount+' '+reward.name+' · +'+xp+' XP';
-  const sub=practice?'No goods used or earned':bonus?'Perfect round! +1 bonus included':'Your goods are in your bag';
+  const sub=practice?'No goods used or earned':reward.grain?'Grain mix +1 for tomorrow':bonus?'Perfect round! +1 bonus included':'Your goods are in your bag';
   o+=label(165,248,title,title.length>22?16:20)+label(165,279,sub,17,blue);
   o+=key([19,307,292,55],'Back to barn');
   primary=[x+19*k,y+307*k,292*k,55*k];
