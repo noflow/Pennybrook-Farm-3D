@@ -275,8 +275,9 @@ const growing=(()=>{
   if(room||panel.open||horizon.h.intro)return;
   horizon.h.intro=true;saveFarm();
   page('From Grandma','home',null);card();
-  note('I started here with three carrot seeds. Now they’re yours. Dig your garden. Try Menu → Explore for fishing and friends. After watering, tap the clock for Farm letters. I have a mystery for you! Love, Grandma');
+  note('I started this farm with three carrot seeds. Now they’re yours! After watering, tap the clock for a mystery. Love, Grandma');
   button();
+  firstWalk.link(menu);
   option('menu','How to play','Walking, planting and controls',help)
  }
  function menu(msg=''){
@@ -398,7 +399,7 @@ const growing=(()=>{
  }
  function help(){
   page('How to play','talk');
-  button();
+  button();firstWalk.link(help);
   note('Tap a spot to walk. Drag to look around. Use two fingers to zoom. Nearby shows things you can reach.');
   note('Tap a bed to plant. Tap the sprout to water it each day. Rain helps! Tap the bed again to check it or pick the crop.');
   note('Open Menu for your next job. The clock shows your day. The little map helps you get around.');

@@ -163,6 +163,16 @@ const helpingHands=(()=>{
    set(prefix+'width',gap?gap.r-gap.l:Math.min(182,w-20))
   }
  }
+ function axis(base,thumb,e){
+  const r=base.getBoundingClientRect(),x=e.clientX-r.left-r.width*.5,y=e.clientY-r.top-r.height*.5;
+  const length=Math.max(r.width*.35,Math.hypot(x,y)),dx=x/length,dy=y/length;
+  thumb.style.transform='translate('+dx*r.width*.26+'px,'+dy*r.height*.26+'px)';
+  return [dx,dy]
+ }
+ function rehearsal(controls){
+  const config=p.grips?.[orient()],g=geometry(config?.size??1),spots=positions(g,config?.points);
+  controls.forEach((b,i)=>style(b,g,spots,i))
+ }
  function apply(){
   readerTitle();
   document.documentElement.classList.toggle('youngHands',active());
@@ -304,5 +314,5 @@ const helpingHands=(()=>{
   }
   return tag+'<b>'+Math.max(1,Math.ceil(adventures.remaining))+' m</b>'
  }
- return {active,smart,manualView,view,pace,apply,settings,refill,pour,valid,cancel,routeHint}
+ return {active,smart,manualView,view,pace,axis,rehearsal,apply,settings,refill,pour,valid,cancel,routeHint}
 })();

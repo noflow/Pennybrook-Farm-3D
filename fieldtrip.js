@@ -66,7 +66,7 @@ const fieldTrip=(()=>{
  }
  function go(a,it){
   if(!valid(a)||!it||a.won)return;
-  a.message='';a.keys.clear();
+  a.message='';a.keys.clear();a.beforeWalk?.(it);
   const p=it.approach||{x:it.x-1.17,z:it.z+(it.z>a.depth-1?-.75:.75)};
   a.to={...ground(a,p.x,p.z),item:it};refresh(a)
  }
@@ -90,12 +90,12 @@ const fieldTrip=(()=>{
   say(a.label,a.labelText?.()||'Look around');
   say(a.hint,a.message||(a.to?(a.walkWord?'On the way':'Follow the trail'):close?(typeof t.hint==='function'?t.hint():t.hint)||'You found it!':a.clue?.()||'Tap the star to walk'));
   say(a.action,a.won?a.finishLabel:a.to?'Stop':close?what:t?(a.walkWord||'Walk to')+' '+(t.name||'clue'):'Look around');
-  a.aim.hidden=!t||!!a.to||!!a.won||!!a.locked;
+  a.aim.hidden=!t||!!a.to||!!a.won||!!a.locked||!!t?.noStar;
   if(t){
    a.aim.classList.toggle('ready',close);a.aim.setAttribute('aria-label',a.action.textContent);
    a.mark.position.set(t.x,.074,t.z)
   }
-  a.mark.visible=!!t&&!a.won;
+  a.mark.visible=!!t&&!t.noStar&&!a.won;
   a.close=close
  }
  function use(a){
@@ -117,7 +117,8 @@ const fieldTrip=(()=>{
   };
   pad.onpointermove=e=>{
    const t=a.drag;if(t?.id!==e.pointerId)return;
-   t.dx=e.clientX-t.x;t.dz=e.clientY-t.y;t.moved||=Math.hypot(t.dx,t.dz)>10
+   t.dx=e.clientX-t.x;t.dz=e.clientY-t.y;t.moved||=Math.hypot(t.dx,t.dz)>10;
+   if(t.moved&&a.look)a.look(t.dx,t.dz)
   };
   pad.onlostpointercapture=pad.onpointercancel=e=>{if(e.pointerId===a.drag?.id)a.drag=null};
   pad.onpointerup=e=>{
@@ -126,7 +127,7 @@ const fieldTrip=(()=>{
    if(d.moved)return;
    const pixel=a.pixel;
    let pick=null,miss=45;
-   for(const it of a.items)if(it.ready?.()!==false){
+   for(const it of a.items)if(!it.noStar&&it.ready?.()!==false){
     pixel.set(it.x,it.height||.75,it.z).project(cam);
     const delta=Math.hypot(e.clientX-(1+pixel.x)*innerWidth/2,e.clientY-(1-pixel.y)*innerHeight/2);
     if(pixel.z<1&&delta<miss){pick=it;miss=delta}
@@ -137,19 +138,20 @@ const fieldTrip=(()=>{
    }
    const ray=new T.Raycaster();ray.setFromCamera({x:e.clientX*2/innerWidth-1,y:1-e.clientY*2/innerHeight},cam);
    if(ray.ray.intersectPlane(new T.Plane(V(0,1,0),0),pixel)){
-    a.to=ground(a,pixel.x,pixel.z);refresh(a)
+    a.resetStick?.();a.to=ground(a,pixel.x,pixel.z);refresh(a)
    }
   }
  }
  addEventListener('keydown',e=>{
   const a=current;if(!valid(a)||a.locked||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.toLowerCase();
+  if(a.shortcut?.(k,e)){e.preventDefault();return}
   if(['w','a','s','d','arrowup','arrowleft','arrowright','arrowdown'].includes(k)){
    e.preventDefault();a.keys.add(k);a.to=null;a.message='';refresh(a)
   }else if((k==='enter'||k===' ')&&e.target===a.pad&&!e.repeat){e.preventDefault();use(a)}
  });
  addEventListener('keyup',e=>current?.keys.delete(e.key.toLowerCase()));
- addEventListener('blur',()=>{if(current){current.keys.clear();current.to=null;current.drag=null;refresh(current)}});
+ addEventListener('blur',()=>{if(current){current.keys.clear();current.to=null;current.drag=null;current.resetStick?.();refresh(current)}});
  function move(a,dt){
   const {to,p,drag,keys:k}=a;
   let dx=0,dz=0;
@@ -157,9 +159,14 @@ const fieldTrip=(()=>{
   if(k.size){
    const down=(x,y)=>+(k.has(x)||k.has(y));
    dx=down('d','arrowright')-down('a','arrowleft');dz=down('s','arrowdown')-down('w','arrowup')
-  }else if(drag?.moved){dx=drag.dx;dz=drag.dz}
+  }else if(a.steer){dx=a.steer[0];dz=a.steer[1]}
+  else if(drag?.moved&&!a.look){dx=drag.dx;dz=drag.dz}
   else if(to){dx=to.x-p.x;dz=to.z-p.z}
-  const n=Math.hypot(dx,dz),speed=a.speed||4.5,step=Math.min(n,dt*speed);
+  const n=Math.hypot(dx,dz),speed=(a.speed||4.5)*(a.steer?Math.min(1,n):1),step=Math.min(n,dt*speed);
+  if(!to&&a.orbit){
+   const angle=Math.atan2(dx,dz)+a.orbit;
+   dx=Math.sin(angle)*n;dz=Math.cos(angle)*n
+  }
   if(n>0){
    const g=ground(a,p.x+dx*step/n,p.z+dz*step/n);
    if(!a.blocked?.(g)){p.x=g.x;p.z=g.z}
@@ -198,11 +205,13 @@ const fieldTrip=(()=>{
   c.lerp(centre,still?1:1-Math.exp(-dt*13));
   cam.aspect=innerWidth/innerHeight;cam.fov=portrait?58:47;
   cam.position.set(c.x,a.view?.up??(portrait?7.18:6.2),c.z+(a.view?.away??(portrait?7.32:6.86)));
-  cam.lookAt(c.x,a.view?.look??.86,c.z-.88);cam.updateProjectionMatrix();cam.updateMatrixWorld();
+  if(a.placeCamera)a.placeCamera(cam,c,portrait);
+  else cam.lookAt(c.x,a.view?.look??.86,c.z-.88);
+  cam.updateProjectionMatrix();cam.updateMatrixWorld();
   if(!aim.hidden&&a.focus){
    const it=a.focus,pix=a.pixel.set(it.x,it.badgeHeight??(it.height||1.35),it.z).project(cam),box=a.pad.getBoundingClientRect();
    const x=(1+pix.x)*innerWidth/2-box.left,y=(1-pix.y)*innerHeight/2-box.top;
-   const tx=clamp(x+42,25,box.width-25),ty=clamp(y-14,25,box.height-25);
+   const tx=clamp(x+42*(it.badgeSide||1),25,box.width-25),ty=clamp(y-14,25,box.height-25);
    aim.style.transform='translate('+Math.round(tx-24)+'px,'+Math.round(ty-24)+'px)';
    const s=a.close?'✓':Math.hypot(x-tx,y-ty)<54?'★':['→','↘','↓','↙','←','↖','↑','↗'][(Math.round(Math.atan2(y-ty,x-tx)*4/pi)+8)%8];
    if(s!==aim.textContent)aim.textContent=s

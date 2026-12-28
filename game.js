@@ -349,9 +349,7 @@ function tapWorld(x,y){
  p.x=clamp(p.x,westLimit+.02,71.65);p.z=clamp(p.z,-38.88,62.24);travel(p)
 }
 function steer(e){
- const r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width*.5,y=e.clientY-r.top-r.height*.5;
- const length=Math.max(r.width*.35,Math.hypot(x,y));axisX=x/length;axisY=y/length;
- $('#thumb').style.transform='translate('+axisX*r.width*.26+'px,'+axisY*r.height*.26+'px)'
+ [axisX,axisY]=helpingHands.axis(stick,$('#thumb'),e)
 }
 stick.onpointerdown=e=>{if(joyId!==-1)return;joyId=e.pointerId;stick.setPointerCapture(joyId);steer(e)};
 stick.onpointermove=e=>{if(joyId===e.pointerId)steer(e)};

@@ -102,6 +102,7 @@ const simpleUI=(()=>{
   if(chapter()<9)option('sprout','Farm path','See how your farm grows',()=>growing.path());
   else option('talk','Grandma’s lessons','Five steps to your first tractor',guidebook.lesson);
   option('boot','Kids & controls','Buttons, walking, camera and reading',helpingHands.settings);
+  firstWalk.link(settings);
   if(!helpingHands.active()){setting(settings);easyTap.setting(settings)}
   adventures.arrowSetting(settings);
   option(sound.label()==='Off'?'mute':'speaker','Sounds',sound.label(),sound.show);

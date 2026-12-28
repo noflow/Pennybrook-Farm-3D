@@ -144,6 +144,12 @@ The card explains when each perk works. Daily bonuses reset after sleep. Heirloo
 
 The glade has its own twilight. Visiting never skips the farm clock, changes your ship’s position or uses your day’s fishing allowance.
 
+## First walk
+
+Try **First walk** on Grandma’s welcome page or in **Menu → System**. Walk to the ball with the stick, tap the grass or choose **Walk to ball**. Pick it up, drag to look around or tap **Turn**, jump with the up arrow and roll the ball to your dog. Try the running boot too. On a keyboard use WASD or arrows, C to turn, Space to jump and E to use the big button.
+
+This little yard follows your button positions, handedness and walking speed. There’s no timer. A check mark remembers your first game. Leave at any point without spending a seed, moving your farm clock or losing your place in the valley. The **Dig three beds** button is still there for a quick start.
+
 ## Start small
 
 New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your current farm and choose **Menu → System → Start small → an empty farm → Start small**. You can also find the four farm slots in **Display & saves**. Existing farms keep their progress and access. Sandbox still starts with its full equipment and 50,000 coins.
