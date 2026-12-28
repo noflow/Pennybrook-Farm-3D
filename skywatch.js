@@ -271,5 +271,5 @@ const skyWatch=(()=>{
   u.clockSky.value=calm?0:a.t;u.skyDetail.value=horizon.h.quality;
   valleyWorks.draw(scene,cam);return true
  }
- return {entry,tick,earned:()=>total()===8}
+ return {entry,tick,viewer,report,earned:()=>total()===8}
 })();

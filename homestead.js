@@ -116,8 +116,8 @@ function showUpgrades(){
 }
 const improvements={
  home:[
-  ['Garden porch',85,3,'Get a seasonal seed every morning.'],
-  ['Loft cottage',195,8,'Get three seasonal seeds and wake with a full watering can.']
+  ['Garden porch',85,3,'A patio with visiting birds and a seasonal seed every morning.'],
+  ['Loft cottage',195,8,'A balcony with a telescope, three seasonal seeds and a full can each morning.']
  ],
  barn:[
   ['Barn wing',135,3,'Room for 10 animals and one extra item per chore.'],
@@ -138,13 +138,18 @@ function upgradeOptions(){
   const [name,price,day,benefit]=upgrade,wait=farm.day<day;
   option(key,title+' → '+name,(wait?'Day '+day+'  ·  ':'')+price+' coins  ·  '+benefit,()=>{
    if(farm[prop]!==tier||farm.day<day||farm.coins<price)return;
-   farm.coins-=price;farm[prop]++;
-   farm.barnWing=farm.barnTier>=2;
-   if(key==='barn'&&farm.barnTier===3){farm.feed=farm.day;estate.milk()}
+   const ok=estate.saveChange(()=>{
+    farm.coins-=price;farm[prop]++;
+    farm.barnWing=farm.barnTier>=2;
+    if(key==='barn'&&farm.barnTier===3){farm.feed=farm.day;estate.milk()}
+    return true
+   });
+   if(!ok)return note(estate.retry());
    syncUpgrades();gardenShade();
-   if(!room&&!canWalk(pos.x,pos.z))warp(barnSite.x,barnSite.z+3.8,0,pi);
-   saveFarm();dialog(name+' built!',key);
+   if(!room&&!canWalk(pos.x,pos.z)){warp(barnSite.x,barnSite.z+3.8,0,pi);saveFarm()}
+   dialog(name+' built!',key);
    note(benefit);note(farm.coins+' coins left.');
+   if(key==='home')option('home','Visit the '+(tier===1?'patio':'balcony'),'Walk upstairs or outside',()=>familyHome.move(tier===1?'patio':'balcony'));
    option(key,'Visit the '+(key==='home'?'farmhouse':'barn'),'Walk to the new entrance',()=>goTo(key));
    option('build','Farm projects','',projectPanel)
   },wait||farm.coins<price)

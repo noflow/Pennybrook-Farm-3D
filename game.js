@@ -708,7 +708,7 @@ function markers(){
    if(s.kind==='spool')s.model.visible=false;
    continue
   }
-  const a=project((s.anchor||s).x,s.h+(s.kind==='spool'?1.08:.42)+(easyTap.on?0:.047*Math.sin(clock*2)),(s.anchor||s).z);
+  const a=project(s.badgeX??(s.anchor||s).x,s.h+(s.kind==='spool'?1.08:.42)+(easyTap.on?0:.047*Math.sin(clock*2)),(s.anchor||s).z);
   const d=dist(pos,s),plot=s.kind==='plot';
   // Use the same eligibility rules for the shortcut, even behind the camera.
   const onScreen=a.visible&&a.y>innerHeight*.145&&a.y<innerHeight*.79&&d>.72;

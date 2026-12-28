@@ -216,7 +216,7 @@ function insideShop(g,root,people,d){
 function buildRoom(id,section='home'){
  const root=group(scene),g=group(root),people=[],d=roomType(id);
  blockers=[];places=[];
- if(id!=='mine'&&id!=='aquarium'&&id!=='barn')roomShell(g,id,cottageAt(id)?.paint||d?.paint||(id==='home'?0x56a297:0xbf4d36));
+ if(id!=='mine'&&id!=='aquarium'&&id!=='barn'&&!(id==='home'&&homeWings.deck(section)))roomShell(g,id,cottageAt(id)?.paint||d?.paint||(id==='home'?0x56a297:0xbf4d36));
  let tick=null;
  let interior;
  if(id==='home'){
@@ -239,7 +239,7 @@ function buildRoom(id,section='home'){
  return {id,section,root,people,places,blockers,tick,interior,lights:id==='mine'?null:indoorLights(root,id==='home'?section:id)}
 }
 function selectRoom(id,section='home'){
- if(!Object.hasOwn(familyHome.names,section))section='home';
+ if(!Object.hasOwn(familyHome.names,section)||!homeWings.enabled(section))section='home';
  farm.homeSection=id==='home'?section:'home';
  if(room)room.root.visible=false;
  const key=id==='mine'?'mine'+mining.level:id==='home'&&section!=='home'?'home-'+section:id;

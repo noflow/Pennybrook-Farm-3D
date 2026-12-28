@@ -58,6 +58,12 @@ Water and tend a vegetable on two different days for a giant. Use the Giant club
 
 Open **Journal → My farm → Paint shed** after fixing the garden fence. Each building joins the list as you finish it. Choose a roof, siding, trim and window tint for the farmhouse, Sunny Barn, the workshop or the windmill. Turn the 3D model while you try colours. **Save colours** applies your choices for free. **Original** resets the preview, and closing without saving leaves the farm as it was. Doors and shutters still share the original farmhouse palette. Your colours follow the buildings when you move them or upgrade.
 
+## A place to draw and watch the birds
+
+After building the workshop, open **Journal → My farm → House additions** or the farmhouse **Rooms** menu. Four wood and a wildflower build an art room. Walk up to the easel and paint a six-by-six mosaic. Try a pattern, undo a stroke or choose **Hang it** to keep the picture on the wall. Leaving the easel keeps your last saved picture.
+
+The Garden porch upgrade opens a walkable patio. Use the feeder to identify a different bird each day. Each first sighting earns a wildflower and 3 XP. Discover all four for a flower garland. The Loft cottage adds a balcony with a telescope and three-day outlook. Drag the telescope or use its arrows. Switching between morning and night leaves the clock alone. Sky watch challenges still open with the ranger. Existing upgraded homes get their new spaces automatically.
+
 ## Start small
 
 New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your current farm and choose **Menu → System → Start small → an empty farm → Start small**. You can also find the four farm slots in **Display & saves**. Existing farms keep their progress and access. Sandbox still starts with its full equipment and 50,000 coins.

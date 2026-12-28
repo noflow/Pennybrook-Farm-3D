@@ -1,0 +1,10 @@
+.mosaicBoard{max-width:362px;width:100%;margin:auto}
+.mosaicCells,.mosaicInks,.mosaicTools{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px}
+.mosaicCells button,.mosaicInks button,.mosaicTools button{min-width:0;min-height:45px;height:auto;line-height:1.1;box-shadow:none;color:#163936;padding:3px 1px;background:#fff7df;font-size:14px;font-weight:bold;border:1px solid #b69a73;border-radius:10px}
+.mosaicCells button{min-height:44px;aspect-ratio:1/1;outline-offset:-5px;width:100%;border:1px solid #79593440;border-radius:4px}
+.mosaicCells button:focus-visible{outline:3px double white}
+.mosaicInks{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:6px 0}
+.mosaicTools{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.mosaicTools button:last-child,.mosaicInks button[aria-pressed=true]{background:#136253;color:white}
+.mosaicHint{padding:3px 0 7px;font-weight:750;color:#694021;font-size:14px}
+@media (max-width:359px){.mosaicBoard{width:calc(100% + 16px);margin-left:-8px}.mosaicCells{gap:0}}

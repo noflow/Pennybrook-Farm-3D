@@ -10,6 +10,7 @@ const familyHome=(()=>{
  };
  Object.assign(offers,tasks);
  function move(k){
+  if(!homeWings.enabled(k))return;
   closePanel();
   if(room?.id!=='home')return homeTrip('room-'+k);
   selectRoom('home',k);warp(0,2.35,pi,0);sound.play('door');saveFarm();tell(names[k],'home')
@@ -19,6 +20,7 @@ const familyHome=(()=>{
   for(const [k,ic,txt] of [['home','cookpot','Kitchen, furniture and fireplace'],['den','sofa','Television, stairs and sofa'],['loft','bed','Sleep or read by the window'],['guest','shelf','Twin beds and a story shelf'],['bath','drop','Bubble bath and mirror']]){
    option(ic,names[k],txt,()=>move(k),room?.id==='home'&&here()===k)
   }
+  homeWings.options();
   if(room?.id==='home'){
    option('hearthLamp',on()?'Turn off lights':'Turn on lights',names[here()],()=>action('switchLight'));
    if(here()==='home')option('sun',h.fire?'Put out fireplace':'Light fireplace','Kitchen hearth',()=>action('hearth'))
@@ -132,6 +134,7 @@ const familyHome=(()=>{
   }
  }
  function action(k){
+  if(homeWings.handle(k))return;
   if(k==='hall')return menu();
   if(k==='upstairs')return move('loft');
   if(k==='dream')return sleepPanel();
@@ -167,6 +170,7 @@ const familyHome=(()=>{
    const s=spot(type,x,z,1.34,height);s.placeName=tasks[type][1];s.fixture=true;s.anchor={x:atX,z:atZ}
   };
   const lit=lightSprite(root,0,2.6,-.4,5,4,0xffd88a);
+  if(k==='artRoom'||homeWings.deck(k))return homeWings.add(root,g,k,use,model,lit);
   let screen,figures,bubbles,tub,photosOnTV,tvSpot;
   if(k==='home'){
    // The entry mat is reserved by the existing furniture editor.
