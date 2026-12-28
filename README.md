@@ -886,6 +886,8 @@ Sell gems, silver and platinum one at a time at **Harvest Market → Mineral cou
 
 ## Inside the farmhouse
 
+**Photo channel.** After building the workshop, walk inside and choose **Rooms → Family room → Watch TV** or use the sofa. Tap **Photo channel** to browse up to ten saved pictures from the Postcard trail, Ribbon rides, Pennybrook picnic and Grandma’s visit. Tap **Show on TV** to keep a favourite on the real TV in the room. With two pictures or more, **Slideshow** changes the picture every six seconds. Reduced motion keeps it still. Tap the screen to switch channels or turn it off. Your photos stay in their albums. The TV only saves which one to show.
+
 Open **Menu → Build → My farmhouse** to go straight to the kitchen, get a meal or decorate. You can also walk in and tap the steaming pot, table, wardrobe or bed.
 
 - Tap **Furnish** inside the house. Drag pieces, or select one and tap a new spot. Mint dots suggest where the piece might fit. Use **Turn**, **Put away** and **Undo** to try new layouts. **Walls** and **Floors** preview four finishes each. **Save** keeps the layout. **Cancel** leaves your old room in place.

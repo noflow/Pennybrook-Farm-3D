@@ -24,18 +24,119 @@ const familyHome=(()=>{
    if(here()==='home')option('sun',h.fire?'Put out fireplace':'Light fireplace','Kitchen hearth',()=>action('hearth'))
   }
  }
+ // The TV points to existing postcards. A retake changes the programme
+ // without adding another copy of the image to a farm save.
+ function album(){
+  const cards=[];
+  function add(id,title,q){
+   if(!Number.isSafeInteger(q?.day)||q.day<1||typeof q.pic!=='string'||q.pic.length>24000||
+    !/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(q.pic))return;
+   cards.push({id,title,day:q.day,pic:q.pic})
+  }
+  add('family','Grandma’s visit',farm.reunion);
+  add('friends','Pennybrook picnic',farm.rambles?.picnic?.card);
+  for(const [id,title] of Object.entries({berry:'Garden picnic',frog:'Lily Lake',hummer:'Fern Falls',orca:'Pearl Pier'}))
+   add(id,title,farm.postcards?.[id]);
+  for(const [i,title] of ['Flower cart','Farm tour','Hayride','Sleigh ride'].entries())
+   add('ride'+i,title,farm.waters?.ridePhotos?.[i]);
+  return cards.sort((a,b)=>b.day-a.day)
+ }
+ let tune=0;
+ function channel(i,label,card,play=false){
+  if(room?.id!=='home'||here()!=='den'||!panel.open)return;
+  estate.saveChange(()=>{
+   h.channel=i;
+   if(card)h.postcard=card.id;else delete h.postcard;
+   if(play)h.slides=true;else delete h.slides
+  });
+  if(!canSave){const error=content.querySelector('.rootsWin, p');if(error){error.setAttribute('role','alert');error.textContent=estate.retry()}return}
+  tune++;closePanel();tell(label,card?'heart':'compass')
+ }
+ function photos(cards,index,focus){
+  const back=()=>action('screen'),q=cards[index],el=wardrobeElement;
+  dialog('Photo channel','heart','picturePage rootsPage');
+  simpleUI.returnTo(back);
+  if(!q){
+   note('Keep your first picture to put it on TV! Try the Postcard trail in Outfit → Patterns → Quests. You can also bring home pictures from the picnic, Ribbon rides and Grandma’s visit.');
+   option('exit','Channels','',back);return
+  }
+  panel.classList.add('tvPhotos');
+  const viewer=el(content,'tvViewer');
+  const text=el(content,'rootsWin',q.title+' · Day '+q.day+' · '+(index+1)+' / '+cards.length);
+  text.setAttribute('role','status');
+  const pic=el(viewer,'showPhoto','','img');pic.alt=q.title+' on day '+q.day;
+  if(cards.length>1){
+   const row=el(viewer,'wearTabs');
+   for(const [d,title] of [[-1,'Previous'],[1,'Next']]){
+    const b=el(row,'',title,'button');
+    b.onclick=()=>photos(cards,(index+cards.length+d)%cards.length,d);
+    if(d===focus)b.focus({preventScroll:true})
+   }
+  }
+  const choose=option('heart','Show on TV','Keep this picture on the screen',()=>channel(0,q.title,q),true);
+  const play=cards.length>1&&!quietMotion.matches&&option('star','Slideshow','Change pictures every 6 seconds',()=>channel(0,'Slideshow',q,true),true);
+  pic.onload=()=>{choose.disabled=false;if(play)play.disabled=false};
+  pic.onerror=()=>{pic.hidden=true;text.textContent='This photo couldn’t open. Try a new picture.'};
+  pic.src=q.pic;
+  postcards.keepsake(pic,q.title,q.day,'Family room · Pennybrook TV');
+ }
+ function television(){
+  dialog('Pennybrook TV','compass','dayBook');
+  const cards=album(),index=cards.findIndex(c=>c.id===h.postcard);
+  const animal=farm.pals[produce[farm.day%3]].name;
+  const report=estate.climate(farm.day+1)+' tomorrow',market=trading.headline();
+  const playing=index>=0&&(h.slides&&!quietMotion.matches?'Slideshow':cards[index].title);
+  note(playing||['Choose a channel.',report+' · '+horizon.outlook(farm.day+1),market,'Today’s animal · '+animal][h.channel]);
+  option('heart','Photo channel',cards.length?cards.length+' / 10 pictures'+(playing?' · Now showing':''):'Find a picture for the TV',()=>photos(cards,Math.max(0,index)));
+  for(const [i,n] of ['Power off','Weather report','Market news','Animal corner'].entries())
+   option(['exit','sun','coin','cow'][i],n,!playing&&h.channel===i?'Now showing':'',()=>channel(i,['TV off',report,market,'Meet '+animal][i]))
+ }
+ function display(root){
+  let panel,texture,loaded,chosen,seen=-1,cards=[],index=0,last=-1,next=0,calm;
+  function paint(card){
+   if(loaded===card.pic)return;
+   if(!panel){
+    const c=document.createElement('canvas');c.width=640;c.height=328;
+    texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;
+    panel=new T.Mesh(new T.PlaneGeometry(3.27,1.68),new T.MeshBasicMaterial({map:texture}));
+    panel.position.set(0,2.2,-3.156);panel.name='Photo channel';root.add(panel)
+   }
+   const img=new Image();
+   loaded=card.pic;panel.visible=false;
+   img.onload=()=>{
+    if(loaded!==card.pic)return;
+    const c=texture.image.getContext('2d');
+    c.fillStyle='#145858';c.fillRect(0,0,640,328);
+    c.fillStyle='#ffedb0';c.fillRect(76,0,488,328);
+    c.drawImage(img,80,4,480,320);
+    for(const x of [38,602])for(let y=26;y<328;y+=46){
+     c.fillStyle=y===164?'#ffcd65':'#fff5d2';c.beginPath();c.arc(x,y,y===164?10:5,0,2*pi);c.fill()
+    }
+    panel.visible=true;texture.needsUpdate=true;dirty=true
+   };
+   img.src=card.pic
+  }
+  return t=>{
+   if(!h.postcard){
+    if(panel)panel.visible=false;
+    chosen=loaded=null;return false
+   }
+   if(chosen!==h.postcard||seen!==tune||calm!==quietMotion.matches||last<0||t-last>.5){
+    cards=album();chosen=h.postcard;seen=tune;calm=quietMotion.matches;
+    index=cards.findIndex(c=>c.id===chosen);next=t+6
+   }
+   last=t;
+   if(index<0){if(panel)panel.visible=false;loaded=null;return false}
+   if(h.slides&&!calm&&cards.length>1&&t>=next){index=(index+1)%cards.length;next=t+6}
+   paint(cards[index]);return true
+  }
+ }
  function action(k){
   if(k==='hall')return menu();
   if(k==='upstairs')return move('loft');
   if(k==='dream')return sleepPanel();
   if(k==='mirror')return dressPanel();
-  if(k==='screen'){
-   dialog('Pennybrook TV','compass','dayBook');
-   note(['Choose a channel.',estate.climate(farm.day+1)+' tomorrow · '+horizon.outlook(farm.day+1),trading.headline(),'Today’s animal · '+farm.pals[produce[farm.day%3]].name][h.channel]);
-   for(const [i,n] of ['Power off','Weather report','Market news','Animal corner'].entries())
-    option(['exit','sun','coin','cow'][i],n,h.channel===i?'Now showing':'',()=>{h.channel=i;saveFarm();closePanel();tell(i?[null,estate.climate(farm.day+1)+' tomorrow',trading.headline(),'Meet '+farm.pals[produce[farm.day%3]].name][i]:'TV off','compass')});
-   return
-  }
+  if(k==='screen')return television();
   if(k==='shelfRead'){
    dialog('The story shelf','shelf','dayBook');
    note(['Grandma planted an acorn on her first morning. By the time the barn needed a new roof, that oak shaded the whole picnic table.','Biscuit buried a carrot to grow a carrot tree. The next morning he found a rabbit, a leaf and a brand-new friend.','Poppy sat on a blue pebble all week. When it never hatched, she painted it yellow and gave it a name.'][farm.day%3]);
@@ -66,7 +167,7 @@ const familyHome=(()=>{
    const s=spot(type,x,z,1.34,height);s.placeName=tasks[type][1];s.fixture=true;s.anchor={x:atX,z:atZ}
   };
   const lit=lightSprite(root,0,2.6,-.4,5,4,0xffd88a);
-  let screen,figures,bubbles,tub;
+  let screen,figures,bubbles,tub,photosOnTV,tvSpot;
   if(k==='home'){
    // The entry mat is reserved by the existing furniture editor.
    use('hall',0,2.25,.4,-.88,3.49);
@@ -82,6 +183,7 @@ const familyHome=(()=>{
     box(g,wood,0,.58,-3.29,3.86,1.13,1.03);box(g,oak,0,1.17,-3.29,4.03,.12,1.18);
     for(let i=-1;i<=1;i++){box(g,teal,i*1.24,.6,-2.76,1.16,.84,.064);oval(g,honey,i*1.24,.66,-2.68,.13)}
     box(g,ink,0,2.19,-3.37,3.59,2.01,.27);block(0,-3.29,4.03,1.16);use('screen',0,-1.9,2.28,0,-3.12);
+    tvSpot=places.at(-1);photosOnTV=display(root);
     screen=box(root,0x74c6fc,0,2.2,-3.21,3.27,1.68,.07);
     figures=group(root,0,2.22,-3.1);
     oval(figures,0xffd757,.84,.29,0,.51,.51,.09);
@@ -123,7 +225,9 @@ const familyHome=(()=>{
   return t=>{
    lit.material.opacity=on()?.21:0;
    if(screen){
-    screen.visible=figures.visible=!!h.channel;
+    const showing=photosOnTV(t);
+    tvSpot.anchor.x=showing?-1.98:0;
+    screen.visible=figures.visible=!showing&&!!h.channel;
     screen.material=mat([ink,0x54ade3,0xff9f4d,0x8aca63][h.channel]);
     figures.position.x=Math.sin(t*.8)*.1
    }
@@ -132,6 +236,13 @@ const familyHome=(()=>{
  }
  function tap(x,y){
   if(fishFrames.tap(x,y))return true;
+  if(here()==='den'&&h.postcard){
+   const p=project(0,2.2,-3.156),edge=project(1.635,2.2,-3.156),top=project(0,3.04,-3.156);
+   if(p.visible&&Math.abs(p.x-x)<=Math.max(24,edge.x-p.x)&&Math.abs(p.y-y)<=Math.max(24,p.y-top.y)){
+    const tv=places.find(o=>o.kind==='screen');
+    if(tv){travel(tv,true);return true}
+   }
+  }
   for(const s of places.filter(s=>s.fixture)){
    const a=project(s.anchor.x,s.h,s.anchor.z);
    if(a.visible&&Math.hypot(a.x-x,a.y-y)<26){travel(s,true);return true}
