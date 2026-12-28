@@ -11,7 +11,9 @@ const soilCare=(()=>{
  const state=i=>data.plots[i]??={n:50,weed:false};
  const level=n=>n>=85?2:n>=60?1:0;
  const tier=i=>level(state(i).n);
- const grade=i=>Math.max(0,tier(i)-Number(state(i).weed));
+ const gradeAt=(n,weed)=>Math.max(0,level(n)-Number(!!weed));
+ const grade=i=>gradeAt(state(i).n,state(i).weed);
+ const quality=i=>names[gradeAt(data.plots[i]?.n??50,data.plots[i]?.weed)];
  const weeds=i=>state(i).weed;
  const fertile=i=>state(i).n>=85;
  const canFeed=i=>bed(i)!==undefined&&!ready(bed(i))&&!fertile(i);
@@ -54,7 +56,7 @@ const soilCare=(()=>{
  // Preview without creating plot state, applying mulch or consuming seeds.
  function preview(i,id){
   const s=data.plots[i],before=s?.n??50,n=planted(before+(s?farmworks.strawGain(i):0),s?.last,id);
-  const g=Math.max(0,level(n)-Number(!!s?.weed));
+  const g=gradeAt(n,s?.weed);
   return {before,n,after:picked(n,s?.last,id),grade:g,quality:names[g],rotate:Number(husbandry.bonus(i,id))}
  }
  function sow(i,id){
@@ -285,5 +287,5 @@ const soilCare=(()=>{
   tell('Weeds pulled! · '+names[grade(i)]+' crop · Tap again to '+(ready(bed(i))?'harvest':dry(bed(i))?'water':'inspect'),'weed')
  }
  function premium(){return data.gold>0}
- return {prices,tier,grade,preview,sow,harvest,overnight,canFeed,feed,stock,kind,bin,binReady,weeds,pull,decorate,book,inspect,seedLink,link,compostLink,buyLink,summary,stacks,count,use,premium}
+ return {prices,tier,grade,quality,preview,sow,harvest,overnight,canFeed,feed,stock,kind,bin,binReady,weeds,pull,decorate,book,inspect,seedLink,link,compostLink,buyLink,summary,stacks,count,use,premium}
 })();

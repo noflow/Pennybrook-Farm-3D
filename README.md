@@ -220,6 +220,12 @@ On a full farm, look for the heart and **Tend** in **Crop fields**. Walk to a tr
 
 Giant vegetables now enter the bag and county fair with the grade they had at picking, even if harvesting used enough nutrients to lower the soil grade. A failed save leaves the county cup available to claim again.
 
+### When can I pick my carrots?
+
+After digging, try **Journal → My farm → Harvest days**. See which home plots will ripen together. Tap **Wait a day** to see which picking dates would slip if you missed today’s care. **Care today** shows the earliest dates with healthy plants and daily watering. These buttons only change the preview.
+
+Pick a day, then tap a crop. Turn it around or compare **Now** with **Ripe**. The action button walks you to the actual bed to water, weed, tend or pick. You can do a whole row with **Garden rounds** after the fence. Previewing uses no seeds, water or time.
+
 ## Start small
 
 New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your current farm and choose **Menu → System → Start small → an empty farm → Start small**. You can also find the four farm slots in **Display & saves**. Existing farms keep their progress and access. Sandbox still starts with its full equipment and 50,000 coins.

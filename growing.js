@@ -455,6 +455,7 @@ const growing=(()=>{
    }
   }
   gardenRounds.link(()=>garden());
+  pickingDays.link(()=>garden());
   valleyBook.undoLinks(()=>garden(),'seed');
   if(n<2)note('Fix the old fence to open the next row.');
   if(n>=5&&farm.beds.length<24)option('sprout','More land',fields[farm.beds.length/6].name,()=>expand());
