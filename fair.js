@@ -172,7 +172,14 @@ const fairgrounds=(()=>{
   note(seasons[seasonIndex()]+' Cup · '+total+' / 400 · '+data.wins+' cups won');
   note('Score 260 in four events this season to win the cup. First entries earn 12 coins each. Your best scores count.');
   if(data.claimed)note('🏆 Champion! A new cup opens next season.');
-  else if(all&&total>=260)option('star','Claim the county cup','100 coins and a permanent win',()=>{if(data.claimed)return;data.claimed=true;data.wins++;farm.coins+=100;saveFarm();panelPage()}).classList.add('goGreen');
+  else if(all&&total>=260){
+   const cup=option('star','Claim the county cup','100 coins and a permanent win',()=>{
+    if(!cup.isConnected||data.claimed)return;
+    const won=estate.saveChange(()=>{data.claimed=true;data.wins++;farm.coins+=100;return true});
+    panelPage(won?'County cup · +100 coins!':estate.retry())
+   });
+   cup.classList.add('goGreen')
+  }
   kind.forEach((name,i)=>option(['tractor','sprout','basket','cow'][i],name,data.scores[i]==null?'Enter event':'Best · '+data.scores[i]+' / 100 · Try again',()=>i<2?start(i):i===2?weigh():judge()));
   option('star','Farm show','Enter the seasonal exhibition',()=>estate.show())
  }

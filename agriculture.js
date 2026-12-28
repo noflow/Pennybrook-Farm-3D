@@ -43,13 +43,15 @@ const husbandry=(()=>{
   const {id}=b,extra=bonus(i,id),meal=manual&&farm.fullHarvests>0;
   const grain=fleet?fleet.extra(id):0;
   const seeds=farm.stock[id],star=skillTree.harvest(b);
-  const amount=1+farmworks.extra(b)+grain+Number(meal)+Number(extra)+Number(soilCare.grade(i)===2)+star;
+  // Use the quality that goes in the bag. Harvesting depletes the soil.
+  const grade=soilCare.grade(i);
+  const amount=1+farmworks.extra(b)+grain+Number(meal)+Number(extra)+Number(grade===2)+star;
   if(meal)farm.fullHarvests--;
   const last=history(i).at(-1);
   data.plots[i]=extra?[]:last!=null&&family[last]!==family[id]?[last,id]:[id];
   data.picked[id]=(data.picked[id]||0)+1;
   const result=soilCare.harvest(i,id,amount,fleet);
-  if(b.sizeCare>=2&&result.loaded<amount)fairgrounds.record(b,soilCare.grade(i));
+  if(b.sizeCare>=2&&result.loaded<amount)fairgrounds.record(b,grade);
   croft.record(i,id,amount,result.quality);farm.harvest++;guidebook.event('pick');beds[slot]=null;farmworks.residue(i,id,fleet);
   return {amount,meal,extra,grain,star,seedBack:farm.stock[id]>seeds,...result,sample:seedKeepers.collect(b,manual&&!fleet)}
  }

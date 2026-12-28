@@ -214,6 +214,12 @@ Open **Journal → Adventures → Fishing quests → Plan a fishing trip** or us
 
 The planner uses the current rod, seasons, skies, catch order and sonar rules. It never casts or advances the clock. Travel uses the trail passport. Sail from the pier for offshore fishing. A hooked fish now asks before release. If a save fails, your line stays available to resume.
 
+### Tending a plot and showing a giant
+
+On a full farm, look for the heart and **Tend** in **Crop fields**. Walk to a troubled plant. **Tend one plot by hand** starts with that plot, and **Water with your can** gives that plot first drink. Early varieties show their shorter growing time.
+
+Giant vegetables now enter the bag and county fair with the grade they had at picking, even if harvesting used enough nutrients to lower the soil grade. A failed save leaves the county cup available to claim again.
+
 ## Start small
 
 New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your current farm and choose **Menu → System → Start small → an empty farm → Start small**. You can also find the four farm slots in **Display & saves**. Existing farms keep their progress and access. Sandbox still starts with its full equipment and 50,000 coins.

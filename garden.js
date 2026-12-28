@@ -363,7 +363,7 @@ function workBed(s){
  const i=s.index,b=farm.beds[i];
  if(i>=openBeds())return growing.later();
  if(!b){seedPanel(i);return}
- if(b.stress)return chapter()<9?growing.bed(i):estate.crops(machinery.ownedFields().find(f=>f.ids.includes(i)));
+ if(b.stress)return chapter()<9?growing.bed(i):estate.crops(machinery.ownedFields().find(f=>f.ids.includes(i)),'',i);
  if(soilCare.weeds(i))return soilCare.pull(i);
  const seed=seeds[b.id];
  if(ready(b)){

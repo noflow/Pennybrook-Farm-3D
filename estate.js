@@ -198,7 +198,7 @@ const estate=(()=>{
   if(horizon.h.pipes[f.index])option('drop','Check the pump','See the next three mornings',()=>waters.waterPlan(waters.d.flow,()=>again(day)));
   option('exit','Back','Keep my seeds',exit)
  }
- function crops(f=selected(),msg=''){
+ function crops(f=selected(),msg='',plot=-1){
   head('Field care','drop',f.name+' · '+condition(f),msg);
   option('drop','Water network','Ponds, pumps, pipes and weather protection',()=>horizon.water(f));
   option('sprout','Specialty crops','Varieties, harvesters, vines and glasshouses',()=>farmlife.growing(f));
@@ -206,25 +206,37 @@ const estate=(()=>{
   for(const k of fields()){
    const b=document.createElement('button');b.textContent=k.name;b.setAttribute('aria-pressed',String(k===f));b.onclick=()=>crops(k);tabs.append(b)
   }
-  const live=plants(f),bad=problems(f),thirsty=live.filter(dry),again=m=>crops(f,m);
+  const live=plants(f),focus=f.ids.includes(plot)?machinery.plantAt(plot):null;
+  const bad=problems(f),thirsty=live.filter(dry);
+  if(focus){
+   // Approaching one damaged plant should treat and water that plant first.
+   for(const list of [bad,thirsty]){
+    const at=list.indexOf(focus);
+    if(at>0)list.unshift(...list.splice(at,1))
+   }
+  }
+  const again=m=>{if(canSave)refresh(f);crops(f,m,plot)};
   const stress=[...new Set(bad.map(b=>b.stress))];
   note(live.length+' planted · '+thirsty.length+' dry · '+live.filter(ready).length+' ripe');
-  if(bad.length)note(stress.join(' · ')+' · Stressed plants pause until treated. No crops are lost.');
-  if(thirsty.length)pay('can','Water with your can',0,'Water up to '+farm.water+' dry plots',()=>{
+  if(bad.length){
+   note(stress.join(' · ')+' · Stressed plants pause until treated. No crops are lost.');
+   const target=bad[0],id=f.ids.find(i=>machinery.plantAt(i)===target);
+   pay('heart','Tend one plot by hand',0,'Plot '+(id+1)+' · '+target.stress+' · Free',()=>{
+    delete target.stress;return 'Recovered plot '+(id+1)
+   },again)
+  }
+  if(thirsty.length)pay('can','Water with your can',0,'Water up to '+Math.min(farm.water,thirsty.length)+' dry plots'+(thirsty[0]===focus?' · Plot '+(plot+1)+' first':''),()=>{
    for(const b of thirsty){if(!farm.water)break;b.wet=true;farm.water--;if(b.stress==='Wilt')delete b.stress}
-   refresh(f);return 'Watered · '+farm.water+' pours left'
+   return 'Watered · '+farm.water+' pours left'
   },again,!farm.water?'Refill at the river':'');
-  if(bad.length)pay('heart','Tend one plot by hand',0,'Clear '+bad[0].stress.toLowerCase()+' for free',()=>{
-   delete bad[0].stress;refresh(f);return 'Recovered one plot'
-  },again);
   if(!d.sprayer)pay('drop','Buy boom sprayer',115,'A tractor attachment for pests and leaf spot',()=>{d.sprayer=true},again,!kit.tractor?'Buy a tractor first':'');
   else if(bad.some(b=>['Aphids','Leaf spot'].includes(b.stress)))option('drop','Spray this field','Drive the sprayer over the affected plots',()=>machinery.special(f,'spray'));
   const weatherDamage=bad.filter(b=>['Storm damage','Hail damage','Frost','Flooded'].includes(b.stress));
   if(weatherDamage.length)pay('build','Repair weather damage',5,'Tend all weather-damaged plants',()=>{
-   for(const b of weatherDamage)delete b.stress;refresh(f)
+   for(const b of weatherDamage)delete b.stress
   },again);
   if(!d.pivots[f.index])pay('drop','Build centre pivot',f.size===6?105:160,'Daily watering and fewer outbreaks',()=>{
-   d.pivots[f.index]=true;for(const b of thirsty){b.wet=true;if(b.stress==='Wilt')delete b.stress}refresh(f)
+   d.pivots[f.index]=true;for(const b of thirsty){b.wet=true;if(b.stress==='Wilt')delete b.stress}
   },again);
   else note(horizon.flow(f.index)?'Centre pivot installed · Automatic watering and fewer outbreaks.':'Pivot dry · Check the water network.');
   option('earth','Soil health','Inspect individual plots',()=>soilCare.book(f));

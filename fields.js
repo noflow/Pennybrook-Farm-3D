@@ -107,7 +107,7 @@ function fieldPanel(message='',selected=null,nearbyList=null){
  function show(i){
   const f=fields[i],beds=farm.beds.slice(i*6,i*6+6);
   for(const [j,tab] of [...tabs.children].entries())tab.setAttribute('aria-pressed',String(i===j));
-  const counts=[[beds.filter(ready).length,'ripe'],[beds.filter(dry).length,'dry'],[beds.filter(b=>b&&b.wet&&!ready(b)).length,'growing'],[beds.filter(b=>!b).length,'empty']];
+  const counts=[[beds.filter(b=>b?.stress).length,'to tend'],[beds.filter(b=>!b?.stress&&ready(b)).length,'ripe'],[beds.filter(b=>!b?.stress&&dry(b)).length,'dry'],[beds.filter(b=>b?.wet&&!b.stress&&!ready(b)).length,'growing'],[beds.filter(b=>!b).length,'empty']];
   const heading=document.createElement('button');
   heading.className='gardenHead';heading.style.setProperty('--paint',fieldPaint[i]);
   heading.innerHTML='<b>'+(i+1)+'</b><strong>'+f.name+'</strong><small>'+counts.filter(c=>c[0]).map(c=>c.join(' ')).join(' · ')+'</small>'+icon('next');
@@ -117,13 +117,13 @@ function fieldPanel(message='',selected=null,nearbyList=null){
   for(let k=5;k>=0;k--){
    const b=beds[k],spot=plots[i*6+k],tile=document.createElement('button');
    const weeds=soilCare.weeds(spot.index),plowed=!b&&machinery.tilled(spot.index);
-   const label=weeds?'Weed':!b?'Plant':ready(b)?'Pick':dry(b)?'Water':'Growing';
-   tile.className=weeds?'weedy':!b?'free':ready(b)?'ripe':dry(b)?'dry':'growing';
+   const label=b?.stress?'Tend':weeds?'Weed':!b?'Plant':ready(b)?'Pick':dry(b)?'Water':'Growing';
+   tile.className=b?.stress||weeds?'weedy':!b?'free':ready(b)?'ripe':dry(b)?'dry':'growing';
    const extra=b&&husbandry.bonus(spot.index,b.id);
    const title=b?seeds[b.id].name:plowed?'Plowed':'Empty';
-   tile.innerHTML=(weeds?icon('weed'):b?icon(seeds[b.id].icon):'<b>+</b>')+
-    '<span>'+title+'<small>'+label+(b&&!ready(b)&&!weeds?' '+b.age+'/'+seeds[b.id].days:'')+'</small></span>'+(extra?'<i>+1</i>':'');
-   tile.setAttribute('aria-label',label+' '+title+' plot '+(spot.index+1)+(extra?' rotation bonus':''));
+   tile.innerHTML=(b?.stress?icon('heart'):weeds?icon('weed'):b?icon(seeds[b.id].icon):'<b>+</b>')+
+    '<span>'+title+'<small>'+label+(b&&!ready(b)&&!b.stress&&!weeds?' '+b.age+'/'+husbandry.nights(b.id,!!b.early):'')+'</small></span>'+(extra?'<i>+1</i>':'');
+   tile.setAttribute('aria-label',label+' '+(b?seedKeepers.name(b):title)+' plot '+(spot.index+1)+(b?.stress?' · '+b.stress:'')+(extra?' rotation bonus':''));
    tile.onclick=()=>{closePanel();if(room)leaveRoom();travel(spot,true)};
    cells.append(tile)
   }
