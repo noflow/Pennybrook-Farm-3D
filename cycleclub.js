@@ -186,5 +186,5 @@ const cycleClub=(()=>{
   })
  });
  register('boot','Ride & play','Bicycles and four sports',book);
- return {on,move,park,book}
+ return {on,move,park,book,model}
 })();

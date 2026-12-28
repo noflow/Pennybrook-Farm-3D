@@ -533,7 +533,7 @@ function walk(dt){
  animateFarmer(dt,fast);
  if(!greenroads.driving)walkPuppy(dt);else greenroads.driveHome(dt);
  hoofprints.tick(dt);
- if(moveSpeed>.01||!active||!nearby(active)){
+ if(moveSpeed>.01||!active||!nearby(active)||!work&&life.reconsider(active)){
   let best=Infinity;active=null;
   for(let s of places){
    // Most of the valley is well beyond the farmer's reach.
@@ -548,7 +548,8 @@ function walk(dt){
    const d=dist(pos,s);if(d>s.r||!nearby(s))continue;
    const score=d-.36*Math.cos(heading-Math.atan2(s.x-pos.x,s.z-pos.z));
    const assist=helpingHands.active()&&s.kind==='plot'&&(dry(farm.beds[s.index])||farm.beds[s.index]&&ready(farm.beds[s.index])) ? .29 : 0;
-   if(score-assist<best){best=score-assist;active=s}
+   const weight=score-assist+life.priority(s);
+   if(weight<best){best=weight;active=s}
   }
  }
 }
@@ -679,7 +680,7 @@ function light(){
  env.stars.position.copy(camera.position);
  env.stars.material.opacity=late;env.stars.visible=late>0;
  weatherFX(clock,late);scene.fog.color.copy(uniforms.low.value);
- scene.fog.density=forecast(farm.day)?.025:.016+.0037*dawn+.0026*gold;
+ scene.fog.density=forecast(farm.day)?.025:.016+.0037*dawn+.0026*gold;brook.mist();
  for(let o of windows){o.visible=k>0;o.material.opacity=.76*k}
 }
 // Skip pins on the far side of a building or tree. Leave room for the door itself.
@@ -750,7 +751,7 @@ function markers(){
   if(s.kind==='trail'||s.kind==='woods'||s.kind==='site')visible=visible&&d<11;
   if(visible&&(easyTap.on||simpleUI.on)&&!room)easyTap.include(s,d);
   if(visible&&simpleUI.on&&!simpleUI.showPin(s,d,focus))visible=false;
-  if(!onScreen||Math.abs(a.x-innerWidth*.5)<innerHeight*.093&&a.y>innerHeight*.457&&a.y<innerHeight*.79)visible=false;
+  if(!onScreen||Math.abs(a.x-innerWidth*.5)<innerHeight*.093&&a.y>(simpleUI.on?innerHeight*.35:innerHeight*.457)&&a.y<innerHeight*.79)visible=false;
   if(visible&&!room&&pinObscured(s))visible=false;
   if(visible&&s.model&&!s.model.visible)visible=false;
   if(visible){
@@ -791,10 +792,10 @@ function update(dt){
   windThings[0].rotation.z=-clock*.32;acresPlus.river();
  if(room)room.tick?.(clock);
  else{
-  ownWorld.tick(dt,!!(axisX||axisY||keys.size));greenroads.stream();county.village();villagePost.tick();roamWildlife(dt);westernMotion(clock);breeze(clock);trailMotion(clock);adventures.nearbyStops();apiaryMotion(clock);shoreMotion(clock);farmLife(clock);
+  life.tick(dt);ownWorld.tick(dt,!!(axisX||axisY||keys.size));greenroads.stream();county.village();villagePost.tick();roamWildlife(dt);westernMotion(clock);breeze(clock);trailMotion(clock);adventures.nearbyStops();apiaryMotion(clock);shoreMotion(clock);farmLife(clock);
   sprays.forEach((o,i)=>o.position.y=.776+.238*Math.abs(Math.sin(clock*5.45+i)))
  }
- light();view(dt);growing.scenery();markers();showGesture();refresh(active,clock);guidebook.update();
+ light();view(dt);growing.scenery();markers();showGesture();refresh(active,clock);guidebook.update();life.hud();
  if((saveIn-=dt)<=0)saveFarm()
 }
 let lastFrame=0,dirty=true;
@@ -842,7 +843,7 @@ scene.onAfterRender=()=>{surface.walker.value=noWalkerShadow};
 const persistent=new Set([world,sun,sun.target,ambient,hero.root,dog.root,footShade,pawShade,drops,targetRing]);
 for(const o of [...scene.children])if(!persistent.has(o)&&!o.userData.debris)world.add(o);
 exteriorPaint.restore();installYard();buildWildlife();county.buildVillage();horizon.quality();greenroads.divide(world);planToday();
-textiles.build();growing.build();picnic.build();farmSign.update();homeDays.update();villagePost.sync();ownWorld.build();
+textiles.build();growing.build();picnic.build();farmSign.update();homeDays.update();villagePost.sync();ownWorld.build();life.build();
 if(doors[farm.room])selectRoom(farm.room,farm.homeSection);else selectSurface(null,blockers);
 districts.migrate(farm);
 const valid=canWalk(farm.x,farm.z);

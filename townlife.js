@@ -262,5 +262,5 @@ const townLife=(()=>{
   }))
  }
  register('town','Valley square','Friends, school, repairs and market',()=>square());
- return {square,repairs,classes,talesDone,dusk,awning}
+ return {square,restore,repairs,classes,talesDone,dusk,awning}
 })();

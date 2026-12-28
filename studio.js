@@ -165,6 +165,7 @@ function finishStudio(save){
  let issue='Keep every doorway and your way out clear. Try Undo.';
  if(save&&!connectedYard(s.layout,msg=>issue=msg)){hintYard(issue,true);return}
  if(save){
+  const oldYard=layoutClone(farm.yard);
   const building=!stableSite()&&stableSite(s.layout);
   if(building&&!canMake(stableCost)){hintYard('You need 8 wood and 4 stone.',true);return}
   const saved=estate.saveChange(()=>{
@@ -172,6 +173,7 @@ function finishStudio(save){
    farm.yard=layoutClone(s.layout);return true
   });
   if(!saved){hintYard(estate.retry(),true);return}
+  if(!building)life.moved('yard',oldYard);
   installYard();gardenShade();
   if(!room&&!canWalk(pos.x,pos.z)){warp(farmX,5.65,pi,0);saveFarm()}
  }else positionBuildings(farm.yard.sites,false);

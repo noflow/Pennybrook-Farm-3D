@@ -260,5 +260,5 @@ const wildPaths=(()=>{
   })
  }
  register('compass','Wild paths','Mountains, caves and wildlife',()=>map());
- return {finds,snaps,level,map,album,snowWalk,camp,cave,oak}
+ return {cavern,finds,snaps,level,map,album,snowWalk,camp,cave,oak}
 })();

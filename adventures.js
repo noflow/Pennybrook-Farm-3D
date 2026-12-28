@@ -65,12 +65,16 @@ const adventures=(()=>{
   dialog('Copper Tools','axe','picturePage rootsPage');
   note(counterName(4)+' · '+farm.coins+' coins');
   if(message)notice(message);
+  life.refund(counter);
   for(const [id,[price,,use]] of Object.entries(gear)){
    if(has(id))continue;
    estate.pay(id,'Buy '+id,price,use+' · Yours to keep',()=>{
     farm.beginning.kit[id]=true;
     return '✓ '+kitName(id)+' in your bag! It works automatically.'
-   },msg=>{growing.invalidate();counter(msg)})
+   },msg=>{
+    if(canSave)life.bought(kitName(id),price,()=>room?.id==='tools'&&farm.beginning.kit[id]&&!craft[id],()=>{delete farm.beginning.kit[id]});
+    growing.invalidate();counter(msg)
+   })
   }
   if(farm.coins<cost())earningLink();
   if(!cost()&&(total()>=5||farm.boots))bootsOffer();

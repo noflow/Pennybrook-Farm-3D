@@ -274,7 +274,9 @@ const herdArt=(()=>{
     const phase=t+i++*1.16;
     const nap=farm.minutes>=1140;
     rig.root.scale.y=rig.root.scale.x*(nap?.71+.023*Math.sin(phase*1.9):1);
-    animate(rig,nap?phase*.09:phase,0,0,nap?.85:.215+.188*Math.sin(phase*.876));
+    const m=steward.nature(id),excited=!nap&&farm.pals[id].treat===farm.day;
+    animate(rig,nap?phase*.09:phase*(m==='Playful'?1.6:m==='Gentle'?.72:1),0,0,nap?.85:excited?.57:.215+.188*Math.sin(phase*.876));
+    if(!nap&&dist(pos,rig.root.position)<2.8)rig.head.rotation.y+=m==='Shy'?-.44:m==='Curious'?.45:0;
     barnBuddies.greet(id,rig.root,rig.head,t,i)
    }
   }

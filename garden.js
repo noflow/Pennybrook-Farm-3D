@@ -337,10 +337,11 @@ function morning(){
  }
  machinery.morning();
  farm.line=null;farm.fishTime=0;farm.rounds={};delete farm.bedWalk;
- farm.day++;patchwork.dawn();oldBranch.dawn();const expired=deliveries.refresh(),news=ranch.morning();farmworks.dawn();croft.dawn();waters.supply();horizon.dawn();underGlass.dawn();estate.dawn();acresPlus.dawn();steward.dawn();waters.dawn();husbandry.refreshMill();refreshShore();farm.minutes=420;planToday();morningPerks();refreshGather();advanceOrchard();decorateSquare();
+ farm.day++;homemade.dawn();seasonsBook.dawn();patchwork.dawn();oldBranch.dawn();const expired=deliveries.refresh(),news=ranch.morning();farmworks.dawn();croft.dawn();waters.supply();horizon.dawn();underGlass.dawn();estate.dawn();acresPlus.dawn();steward.dawn();waters.dawn();husbandry.refreshMill();refreshShore();farm.minutes=420;planToday();morningPerks();refreshGather();advanceOrchard();decorateSquare();
  closePanel();if(room)selectRoom(null);warp(homeSite.x+.07,homeSite.z+3.9,0,pi);syncPeople();
  const bars=finishSmelt(true);saveFarm();villagePost.sync();
  guidebook.morning(news,expired);
+ if(farm.day>1&&farm.day%28===1)seasonsBook.review();
  if(chapter()<5)return tell(dateOf(farm.day)+' · '+estate.climate(farm.day)+(farm.beds.some(ready)?' · Harvest time!':''),weatherIcon(farm.day));
  if(expired)return tell((news?news+' · ':'')+expired+(expired===1?' order expired':' orders expired')+' · Packed goods returned','parcel');
  if(news)return tell(news+wages,'heart');
@@ -377,11 +378,11 @@ function workBed(s){
   else celebrate(s,.69,seed.icon);
   tell((sample?'+'+sample+' · ':'')+(b.sizeCare>=2?'Giant for the fair! · ':'')+'+'+amount+' '+(quality==='Regular'?'':quality+' ')+seed.name+(extra?' · Rotation +1':'')+(meal?' · Meal +1':'')+(result.star?' · Star +1':'')+(result.seedBack?' · Seed +1':''),art)
  }else if(!b.wet){
-  if(!farm.water){if(helpingHands.active()||ownWorld.get().tools)helpingHands.refill(i);else riverPanel(i);return}
+  if(!farm.water){if(helpingHands.active()||ownWorld.get().tools||simpleUI.on&&chapter()<5)helpingHands.refill(i);else riverPanel(i);return}
   perform(s,'water');
   estate.saveChange(()=>{farm.water--;b.wet=true;guidebook.event('water')});
   if(!canSave){work=null;return tell(estate.retry(),'bag')}
-  tell(chapter()===0&&!farm.beds.some(dry)?'Watered! Menu → Explore to fish or find friends.':'Watered for today','drop')
+  tell(chapter()===0&&!farm.beds.some(dry)?farm.beds.filter(Boolean).length<3?'Watered! Plant another or tap Menu.':'Watered! Time to explore.':'Watered for today','drop')
  }else return chapter()<5?growing.bed(i):soilCare.inspect(i);
  drawBed(i)
 }

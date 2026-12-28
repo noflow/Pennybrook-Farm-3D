@@ -62,6 +62,7 @@ function beginHomeTask(task){
   else memoryQuilt.book();
   return
  }
+ if(task==='restoreRoom')return life.restoreRoom();
  if(task==='furnish')return editCottage();
  if(task.endsWith('Design'))return editCottage(task.slice(0,-6));
  const target=places.find(p=>p.kind===task);

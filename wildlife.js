@@ -200,6 +200,8 @@ function buildWildlife(){
  add(0,[[23.63,-24.12],[26.35,-23.43],[28,-26],[24.89,-26.36]],.87);
  perch(8,59,16);
  perch(8,5,5);
+ add(0,[[-9.4,5.6],[-11.7,5.4],[-9.3,6.72],[-7.2,5.35]],.72);
+ add(1,[[5.6,1.7],[9.94,2.23],[9.72,2.53],[4.71,.35]],.61);
  add(1,[[-60.34,-32.4],[-66,-33.4],[-69,-35.08],[-64.4,-36.6]],.915);
  add(6,[[20,-1.25],[20,-5.84],[18,-4.05],[19,-2]],1.06)
 }
@@ -236,6 +238,10 @@ function seatBirds(){
   a.root.position.set(a.x,y+.067,a.z);a.root.rotation.y=angle;
   if(g.children.length){g.children[0].geometry.dispose();g.clear()}
   g.position.set(x,0,z);g.rotation.y=angle;
+  if(a.id===8){
+   oval(g,0x875333,0,y+.011,reach,.72,.19,.57);
+   for(let j=0;j<3;j++)oval(g,0xaddfe8,j*.133-.133,y+.11,reach,.12,.17,.12)
+  }
   const fork=[0,y-.084,reach*.7];
   rod(g,0x795038,[0,1.25*s.size,0],fork,.163,8,.104);
   rod(g,0x835840,fork,[0,y,reach+.21],.102,7,.046);
@@ -273,6 +279,7 @@ function roamWildlife(dt){
   if(!root.visible)continue;
   const t=clock+a.phase,leg=a.legs[a.stage];
   a.wait-=dt;
+  const drinking=id===1&&a.x>9.2&&a.x<10.4&&a.z>2;
   const walking=a.wait<=0,rest=walking?0:Math.sin(pi*clamp(a.wait/a.pause,0,1));
   a.stride=mix(a.stride,walking?1:0,1-Math.exp(-dt*10));
   a.step+=dt*a.speed*(hop?9.6:id===1?5.02:7.96)*a.stride;
@@ -308,7 +315,7 @@ function roamWildlife(dt){
   const turn=Math.atan2(pos.x-a.x,pos.z-a.z)-a.turn;
   if(units.head){
    units.head.rotation.y=near<3.65?clamp(Math.atan2(Math.sin(turn),Math.cos(turn)),-.93,.93):.32*Math.sin(1.51*t);
-   units.head.rotation.x=.042*Math.sin(3.12*t)+rest*(id===1?.77:.43)+.07*swing
+   units.head.rotation.x=.042*Math.sin(3.12*t)+(drinking?.93:rest*(id===1?.77:.43))+.07*swing
   }
   if(units.tail){
    units.tail.rotation.y=(id===3||id===9?.41:.16)*Math.sin(t*4.63);

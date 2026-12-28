@@ -102,6 +102,7 @@ const ranch=(()=>{
   if(!fed()||!adult(id)||done(id))return;
   if(save)return estate.saveChange(()=>give(id,stars,false));
   const p=pals[id],bonus=stars===3?1:0,amount=yieldFor(id)+bonus;
+  if(!Number.isSafeInteger(amount)||amount<1)return false;
   const item=kind(id).unit,name=gradeNames[grade(id)]+kind(id).goods;
   if(base[name])pals[base[name]].count+=amount;
   else pack(name,amount);
@@ -336,6 +337,7 @@ const ranch=(()=>{
   if(p.traits)note(p.traits.join(' · '));steward.palLink(id);
   if(message)note(message);
   banner(type,description(id)+' · '+mood(id),summary(id));
+  homemade.taste(id,m=>animal(id,m));
   barnBuddies.link(id,()=>animal(id));
   checkup(id);familyAlbum.link(id,()=>animal(id));
   const parents=p.parents?.map(i=>pals[i]?.name).filter(Boolean);

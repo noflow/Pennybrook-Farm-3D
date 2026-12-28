@@ -163,14 +163,17 @@ function seedOffer(i,bulk,back,preview=false){
   if(!row.isConnected||farm.coins<cost||gift&&(farm.coins||farm.stock.some(Boolean)))return;
   estate.saveChange(()=>{farm.coins-=cost;farm.stock[i]+=qty});
   if(!canSave)return back(estate.retry());
+  const left=farm.stock[i];
+  life.bought(s.name+' × '+qty,cost,()=>farm.stock[i]===left,()=>{farm.stock[i]-=qty});
   back('+'+qty+' '+s.name.toLowerCase()+(qty===1?' seed':' seeds'))
  },farm.coins<cost);
  return row
 }
-function supplyPanel(status='',bulk=1){
+function supplyPanel(status='',bulk=1,group=0){
  if(chapter()<2)return growing.later();
  dialog('Clover Seeds','sprout');
  note(counterName(2)+'  ·  '+farm.coins+' coins'+(status?'  ·  '+status:''));
+ life.refund(msg=>supplyPanel(msg,bulk,group));
  if(chapter()===9)deliveries.customerLinks('seeds');
  else adventures.meetLink(2);
  if(chapter()>=8)textiles.counter();
@@ -184,12 +187,15 @@ function supplyPanel(status='',bulk=1){
  if(plots.length>6||farm.machinery.tractor){
   const sizes=[...new Set([1,6,12,...machinery.ownedFields().map(f=>f.count)])].sort((a,b)=>a-b);
   const next=sizes[(sizes.indexOf(bulk)+1)%sizes.length];
-  option('sprout','Buying '+bulk+' at a time',next===1?'Tap for single seeds':'Tap for packs of '+next,()=>supplyPanel('',next))
+  option('sprout','Buying '+bulk+' at a time',next===1?'Tap for single seeds':'Tap for packs of '+next,()=>supplyPanel('',next,group))
  }
+ const tabs=simpleUI.on&&chapter()>=5;
+ if(tabs)life.seedTabs(bulk,group);
  seeds.forEach((s,i)=>{
+  if(tabs&&life.seedGroup(i)!==group)return;
   if(!seedForSale(i)||chapter()<5&&i>=3)return;
   if(i>=16&&horizon.lock(2)){option(s.icon,s.name,horizon.lock(2),()=>horizon.career());return}
-  seedOffer(i,bulk,msg=>supplyPanel(msg,bulk))
+  seedOffer(i,bulk,msg=>supplyPanel(msg,bulk,group))
  });
  if(chapter()<9)return;
  option('wheat','Crop guide','All 21 crops and when to buy them',()=>husbandry.guide());
@@ -239,12 +245,16 @@ function bootsOffer(){
  if(farm.boots)return note('Trail boots equipped. Tap the boot as you walk to run faster.');
  estate.pay('boot','Trail boots',35,'Run faster and jump higher. Tap the boot while you walk.',()=>{
   farm.boots=true;return 'Boots equipped! Tap the boot as you walk to run faster.'
- },toolsPanel)
+ },msg=>{
+  if(canSave)life.bought('Trail boots',35,()=>farm.boots&&room?.id==='tools',()=>{farm.boots=false});
+  toolsPanel(msg)
+ })
 }
 function toolsPanel(status=''){
  if(chapter()<8)return adventures.counter(status);
  dialog('Copper Tools','can');
  note(counterName(4)+'  ·  '+farm.coins+' coins'+(status?'  ·  '+status:''));
+ life.refund(toolsPanel);
  if(chapter()===9)deliveries.customerLinks('tools');
  else adventures.meetLink(4);
  machinery.shopLink();

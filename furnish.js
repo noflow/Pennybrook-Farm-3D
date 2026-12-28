@@ -230,7 +230,9 @@ function finishCottage(save){
   const {error}=indoorAccess(data,e.draft);
   if(error){roomHint(error,true);return}
   if(e.pending){roomHint('Tap the floor to place it or tap its button again to put it away.',true);return}
-  farm.cottage=e.draft;
+  const oldRoom=copyRoom(farm.cottage);
+  if(!estate.saveChange(()=>{farm.cottage=e.draft;return true})){roomHint(estate.retry(),true);return}
+  life.moved('cottage',oldRoom);
   disposeFinish(data.wall);data.wall=e.finish;
   installPieces(data,e.draft);$('#markers').replaceChildren();
   for(let s of places)s.pin=null;

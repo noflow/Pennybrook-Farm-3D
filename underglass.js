@@ -117,6 +117,7 @@ const underGlass=(()=>{
   }else{
    note((big()?'South Plains greenhouse':'Cottage greenhouse')+' · '+d.green.filter(Boolean).length+'/'+cap()+' growing · '+readyCount()+' ready');
    option('sun','Walk inside','Plant and pick at the benches',()=>visit());
+   option('apple','Tropical benches','Design a mango and pineapple garden',()=>homemade.glass());
    note('Stored seeds grow in all seasons. Mist waters every bed. '+(big()&&south.powered()&&south.water(360)?'Water and power add an extra stage every second night.':'Growth takes one stage each night.'));
    for(const [i,b] of d.green.entries())if(b){
     const s=seeds[b.id];
@@ -298,5 +299,5 @@ const underGlass=(()=>{
  }
  valleyBook.add('farm','drop','Garden sprinkler',()=>kit()?label(kit())+' · '+kit().tank+' pours':'Water one row at sunrise',()=>water(),usable);
  valleyBook.add('farm','sun','Under glass',()=>cap()?readyCount()+' ready · '+cap()+' beds':'Build a little greenhouse',()=>house(),allowed,()=>readyCount()>0);
- return {dawn,marker,water,ahead,house,visit,take,plantAt,cap}
+ return {indoor,dawn,marker,water,ahead,house,visit,take,plantAt,cap}
 })();

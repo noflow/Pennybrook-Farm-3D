@@ -179,8 +179,12 @@ const growing=(()=>{
    const left=Math.min(...farm.orchard.filter(Boolean).map(a=>4-a.age));
    return ['moon','Grow fruit',sleep,'First fruit in '+left+(left===1?' night.':' nights.')+' Sleep or tend your farm.']
   }
+  if(n===0&&empty>=0&&empty<openBeds()&&farm.stock[0]>0)
+   return ['sprout','Plant plot '+(empty+1),bedAt(empty),'Keep planting or explore. One watered carrot is enough for today.'];
   if(n>=5&&empty!==-1&&farm.beds.filter(Boolean).length<3&&seedKeepers.any())
    return ['sprout','Plant plot '+(empty+1),bedAt(empty),'Grow a few crops together to save up faster.'];
+  if(n<=2&&farm.beds.some(Boolean)&&farm.day<=7&&!farm.beds.some(dry))
+   return ['compass','Play or sleep',()=>life.today(),'Your plants are happy. Pick a little adventure or head home.'];
   if(farm.beds.some(Boolean))return ['moon','Go to bed',sleep,'Sleep to grow your watered crops.'];
   if(n>=2&&!seedKeepers.any())return ['sprout','Buy seeds',restock,'Carrots cost just one coin.'];
   return ['sprout','Plant a seed',bedAt(0),'Walk to the first empty bed.']
@@ -283,7 +287,8 @@ const growing=(()=>{
   firstWalk.link(menu);
   option('menu','How to play','Walking, planting and controls',help)
  }
- function menu(msg=''){
+ function menu(msg='',more=false){
+  if(!more&&!msg&&simpleUI.on&&openBeds())return life.menu();
   if(chapter()===9)return simpleUI.menu();
   const n=chapter();
   page('Farm menu','bag',null);
@@ -307,7 +312,7 @@ const growing=(()=>{
   if(chapter()===9)return scrapbook();
   page('Farm path','orders');
   if(msg)note(msg);
-  card();button();
+  card();button();life.invite();
   villagePost.link(()=>path(),true);
   adventures.link();
   const n=chapter();
@@ -756,5 +761,5 @@ const growing=(()=>{
   memoryQuilt.link();
   option('star','Farm scrapbook','See your nine stickers',scrapbook)
  }
- return {hasMill,hasOrchard,mill,dig,expand,syncSite,record,reveal,rollback,invalidate,allowed,build,scenery,goal,next,later,welcome,menu,path,scrapbook,day,morning,map,market,help,bag,garden,bed,seed,seedCalendar,fence,raise,workshop,gather,henTrip,hen,barn,friends,orchard,finish}
+ return {task,hasMill,hasOrchard,mill,dig,expand,syncSite,record,reveal,rollback,invalidate,allowed,build,scenery,goal,next,later,welcome,menu,path,scrapbook,day,morning,map,market,help,bag,garden,bed,seed,seedCalendar,fence,raise,workshop,gather,henTrip,hen,barn,friends,orchard,finish}
 })();

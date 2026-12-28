@@ -1,11 +1,11 @@
 'use strict';
 const familyHome=(()=>{
  const h=farm.rooms??={fire:true,channel:0,lights:{}};
- const names={home:'Farmhouse',den:'Family room',loft:'Upstairs bedroom',guest:'Guest bedroom',bath:'Bathroom',library:'Upstairs library'};
+ const names={attic:'Attic',cellar:'Basement',bunk:'Bunk room',home:'Farmhouse',den:'Family room',loft:'Upstairs bedroom',guest:'Guest bedroom',bath:'Bathroom',library:'Upstairs library'};
  const here=()=>room?.section||'home';
  const on=()=>h.lights[here()]!==false;
  const tasks={
-  hall:['home','Rooms'],hearth:['sun','Fireplace'],screen:['compass','Watch TV'],switchLight:['hearthLamp','Lights'],
+  tank:['fish','Aquarium'],hall:['home','Rooms'],hearth:['sun','Fireplace'],screen:['compass','Watch TV'],switchLight:['hearthLamp','Lights'],
   bathTap:['drop','Bath'],shelfRead:['shelf','Read'],sofaRest:['sofa','Rest'],upstairs:['home','Upstairs'],dream:['moon','Sleep'],mirror:['hat','Outfit']
  };
  Object.assign(offers,tasks);
@@ -21,6 +21,11 @@ const familyHome=(()=>{
    option(ic,names[k],txt,()=>move(k),room?.id==='home'&&here()===k)
   }
   homeWings.options();
+  if(chapter()>=7){
+   option('bed','Bunk room','A spare bedroom',()=>move('bunk'));
+   option('shelf','Attic','Grandma’s story shelf',()=>move('attic'));
+   option('fish','Basement','Visit your aquarium',()=>move('cellar'))
+  }
   if(farm.ownWorld?.loft)option('shelf','Upstairs library','Read by the fire',()=>move('library'));
   if(chapter()>=7)option('flower','Wallpaper and floors','Choose a room',()=>loftWorks.roomsPage());
   if(room?.id==='home'){
@@ -138,6 +143,7 @@ const familyHome=(()=>{
  function action(k){
   if(homeWings.handle(k))return;
   if(k==='hall')return menu();
+  if(k==='tank')return seasonsBook.tank();
   if(k==='upstairs')return move('loft');
   if(k==='dream')return sleepPanel();
   if(k==='mirror')return dressPanel();
@@ -173,7 +179,7 @@ const familyHome=(()=>{
   };
   const lit=lightSprite(root,0,2.6,-.4,5,4,0xffd88a);
   if(k==='artRoom'||homeWings.deck(k))return homeWings.add(root,g,k,use,model,lit);
-  let screen,figures,bubbles,tub,photosOnTV,tvSpot;
+  let screen,figures,bubbles,tub,photosOnTV,tvSpot,fishTick;
   if(k==='home'){
    // The entry mat is reserved by the existing furniture editor.
    use('hall',0,2.25,.4,-.88,3.49);
@@ -204,6 +210,16 @@ const familyHome=(()=>{
      if(i%2===0)tube(g,cream,2.49,y+.49,z,.065,.065,.96)
     }
     rod(g,teal,[2.49,1.25,1.24],[2.49,3.95,-3.18],.092);block(3.52,-1.02,2.24,4.81);use('upstairs',3.46,2.01,1,3.42,1)
+   }else if(k==='cellar'){
+    fishTick=seasonsBook.aquarium(root,g,use);
+    model('fern',3.7,-2.32);model('chest',-3.72,-2.2);model('chair',3.6,.31)
+   }else if(k==='attic'){
+    for(const s of [-1,1]){
+     for(const z of [-3.42,.2,3.12])rod(g,wood,[s*4.82,1.5,z],[s*2.81,4.77,z],.13);
+     model('chest',s*3.42,-2.14);block(s*3.42,-2.14,1.66,.85)
+    }
+    model('shelf',0,-3.42);block(0,-3.42,1.74,.67);use('shelfRead',0,-2,1.42,0,-3.42);
+    model('hearthLamp',1.43,-3.11);model('quilt',-2.4,1)
    }else if(k==='library'){
     loftWorks.library(g,model,use)
    }else if(k==='bath'){
@@ -221,7 +237,8 @@ const familyHome=(()=>{
     block(2.83,-3.08,2.66,1.43);use('mirror',2.83,-1.88,2.35,2.83,-3.08);
     model('fern',4.18,2.83);model('shelf',4.38,.25,-pi/2)
    }else{
-    for(let x of k==='guest'?[-2.8,2.8]:[-2.86]){
+    for(let x of k==='guest'||k==='bunk'?[-2.8,2.8]:[-2.86]){
+     if(k==='bunk'){const top=furnitureModel('bed');top.position.set(x,1.56,-1.6);top.scale.setScalar(.86);root.add(top);for(const sign of [-1,1])for(const z of [-3,-.22])box(g,wood,x+sign*1.04,.97,z,.12,1.85,.12)}
      model('bed',x,-1.6,0,k==='loft'?1.08:.86);block(x,-1.6,2.81,3.61);use('dream',x,.94,1.19,x,-1.25)
     }
     model('shelf',0,-3.41);block(0,-3.41,1.73,.66);use('shelfRead',0,-2.26,1.45,0,-3.2);
@@ -231,6 +248,7 @@ const familyHome=(()=>{
   }
   box(g,teal,1.28,1.02,4.06,.34,.37,.2);box(g,cream,1.28,1.09,3.93,.17,.17,.11);
   return t=>{
+   fishTick?.(t);
    lit.material.opacity=on()?.21:0;
    if(screen){
     const showing=photosOnTV(t);

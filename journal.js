@@ -210,6 +210,7 @@ const valleyBook=(()=>{
  const intact=t=>t&&t===seed&&t.day===farm.day&&t.bed===farm.beds[t.i]&&
   JSON.stringify([t.bed,snapshot(t.i)])===t.check;
  function undoLinks(back,only=''){
+  if(!only)life.refund(back);
   const s=sale,t=seed;
   function confirm(title,art,msg,apply){
    page(title,art,back,msg);

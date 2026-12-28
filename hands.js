@@ -9,7 +9,7 @@ const helpingHands=(()=>{
   if(pressed!==undefined)b.setAttribute('aria-pressed',String(pressed));
   return b
  }
- const active=()=>!!p.kids,smart=()=>p.autoView??active(),speech=()=>p.readPage??active();
+ const active=()=>!!p.kids,smart=()=>p.autoView??(active()||simpleUI.on),speech=()=>p.readPage??active();
  const pace=()=>[.72,1,1.18].includes(p.walkPace)?p.walkPace:active()?.72:1;
  let heldUntil=-1;
  function manualView(){heldUntil=clock+6}
@@ -18,8 +18,12 @@ const helpingHands=(()=>{
   if(!smart()||clock<heldUntil||quietMotion.matches||greenroads.driving||riding||touches.size||lift||doorMotion)return;
   if(work&&['water','plant','harvest','pet','feed'].includes(work.type))return [.55,5.45];
   if(work)return;
-  if(moveSpeed<.2&&(target?.livestock||target?.kind==='plot'))return [.49,6.12];
-  if(occluders.some(o=>o.fade>.42&&!o.sign))return [Math.max(.73,pitch),Math.min(zoom,6.64)]
+  if(occluders.some(o=>o.fade>.24&&!o.sign))return [Math.max(.77,pitch),Math.min(zoom,6.5)];
+  if(moveSpeed<.24&&target){
+   if(target.livestock||['hen','cow','sheep','friend','host'].includes(target.kind))return [.39,5.65];
+   if(target.kind==='plot')return [.57,6.12];
+   if(doors[target.kind]||target.kind==='tree'||target.mat==='wood')return [Math.max(.54,pitch),Math.min(zoom,6.45)]
+  }
  }
  // A note reader uses only voices installed on the device. Large type still
  // works where speech is unavailable or the device has no matching voice.
@@ -344,7 +348,7 @@ const helpingHands=(()=>{
  let lastTarget=null,tag;
  function routeHint(t){
   const s=destination;
-  if(!s||!adventures.guiding()||!adventures.arrowsOn()){
+  if(!s||!adventures.guiding()){
    lastTarget=null;
    return t<helpUntil?(mobile?'Tap to walk  ·  Drag to look':'WASD to walk  ·  Drag to look'):''
   }
@@ -369,7 +373,8 @@ const helpingHands=(()=>{
    const label=document.createElement('span');label.className='toGo';label.textContent=name||'Walk';
    tag=icon(pic)+label.outerHTML
   }
-  return tag+'<b>'+Math.max(1,Math.ceil(adventures.remaining))+' m</b>'
+  const speed=(cycleClub.on()?(running?8.64:5.82):riding?(running?10.7:6.65):running?(farm.boots?7.38:5.85):3.18)*pace();
+  return tag+'<b>'+Math.max(1,Math.ceil(adventures.remaining))+' m · ~'+Math.max(1,Math.ceil(adventures.remaining/speed))+'s</b>'
  }
  return {active,smart,manualView,view,pace,axis,rehearsal,apply,settings,refill,pour,valid,cancel,routeHint}
 })();

@@ -25,6 +25,10 @@ function planToday(){
  if(v.id==null&&known.length&&farm.minutes<690)v.id=known[(farm.day-1)%known.length];
  const plans=dayPlans.map((base,id)=>{
   let route=base.slice();
+  if(farm.day%2===0&&id===0)route.push([977,'patio','Sharing tea with Finn']);
+  if(farm.day%2===0&&id===1)route.push([977,'cafe','Visiting Pip']);
+  if(farm.day%2&&id===2)route.push([773,'patio','Eating lunch']);
+  if(id===4)route.push([760,'market','Shopping for lunch']);
   for(const [i,m] of meetups.entries()){
    const k=m.ids.indexOf(id);
    if(k<0)continue;
@@ -42,7 +46,7 @@ function planToday(){
    route=route.filter(([at])=>at<720||at>=785);
    route.push([720,id?'cafe':'patio','Having lunch together'],[821,id?'lane':'market','Shopping for supper'])
   }
-  if(id<2&&v.id!==id)route.push([964,id?'booth':'fair','Visiting the seasonal fair']);
+  if(id<2&&v.id!==id&&farm.day%2)route.push([964,id?'booth':'fair','Visiting the seasonal fair']);
   return route.sort((a,b)=>a[0]-b[0])
  });
  compilePlans(plans)

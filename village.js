@@ -47,6 +47,7 @@ function villagePanel(){
  }
  if(fairDay())option('star',fairName(),'Walk to the fountain and play',()=>goTo('festival'));
  else note(fairName()+' in '+(7-farm.day%7)+' days at the fountain.');
+ if(openBeds())option('star','Village fair','Photos, food and the riding school',()=>ownWorld.go('fairlife'));
  fairFun.link();
  villagers.forEach((v,i)=>{
   const f=farm.friends[i];

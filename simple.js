@@ -42,7 +42,7 @@ const simpleUI=(()=>{
    const b=create('button','pictureTile',g);
    b.innerHTML=icon(artId);create('span','tileName',b).textContent=label;
    if(note)create('small','tileNote',b).textContent=note;
-   b.onclick=fn;return b
+   b.onclick=()=>fn();return b
   }
  }
  function section(key){
@@ -73,7 +73,8 @@ const simpleUI=(()=>{
  function use(selector){
   return ()=>{const button=$(selector);if(button&&!button.disabled){closePanel();button.click()}}
  }
- function menu(){
+ function menu(more=false){
+  if(more!==true&&on()&&openBeds()&&!voyage)return life.menu();
   if(chapter()<9)return growing.menu();
   dialog('Farm menu','bag','picturePage');
   const [symbol,label,spot]=goal();

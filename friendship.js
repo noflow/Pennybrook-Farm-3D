@@ -249,6 +249,7 @@ function questPage(id,visiting){
   },!!lock)
  }else{
   note('Reward  ·  '+storyPrize(id));
+  if(f.quest)option('compass',life.read().pin==='friend'+id?'Unpin quest':'Pin quest',goal.progress+' · '+(goal.ready?'Find '+who(id):goal.hint),()=>life.pin(life.read().pin==='friend'+id?'farm':'friend'+id));
   if(f.quest&&!goal.ready)option(goal.icon,goal.progress,goal.hint+'  ·  No time limit',goal.go);
   if(visiting&&goal.ready){
    const current=f.quest;
@@ -289,7 +290,7 @@ function conversation(id,line='',first=false){
  const f=farm.friends[id],story=neighbourStories[id],q=storyOf(id);
  friendshipPanel(id,first?'Meet '+who(id):who(id));
  const lines=story.chats;
- note('“'+(line||villagePost.memory(id)||frontPorch.memory(id)||(f.hearts>=4&&farm.day%2?lines[3]:lines[(farm.day+id+f.chapter)%3]))+'”');
+ note('“'+(line||brook.remember(id)||villagePost.memory(id)||frontPorch.memory(id)||(f.hearts>=4&&farm.day%2?lines[3]:lines[(farm.day+id+f.chapter)%3]))+'”');
  villagePost.hello(id);
  beaconStory.meet(id);
  frontPorch.link(id);

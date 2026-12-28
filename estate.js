@@ -284,9 +284,10 @@ const estate=(()=>{
   if(p.born&&p.grown>farm.day&&p.traits.includes('Early'))p.grown--;
   if(p.traits.includes('Friendly'))p.bond=Math.min(10,p.bond+1)
  }
- for(const id of ranch.ids())inherit(id,farm.pals[id].parents);
+ // Seed the founding animals even before their chapters open in this session.
+ for(const id of new Set([...produce,...ranch.ids()]))inherit(id,farm.pals[id].parents);
  function yieldBonus(id){
-  return homelands.feedBonus(id)+Number(d.served===farm.day)+Number(farm.pals[id].traits?.includes('Productive')&&farm.pals[id].bond>=4)
+  return homelands.feedBonus(id)+Number(d.served===farm.day)+Number(!!farm.pals[id].traits?.includes('Productive')&&farm.pals[id].bond>=4)
  }
  function serve(){
   if(!d.feed||d.served===farm.day)return;

@@ -21,7 +21,9 @@ const heirlooms=(()=>{
   ['Valley cup','Five reputation stars',stars()===5,0x48aa7e],
   ['Explorer cup','Three photos and three antiques',wildPaths.snaps()===3&&wildPaths.finds()===3,0x379ade],
   ['Friendship cup','Finish five friend stories',townLife.talesDone()===5,0xc94375],
-  ['Oak cup','Finish the treehouse and four lessons',wildPaths.level()===3&&townLife.classes()===4,0x9a5aca]
+  ['Oak cup','Finish the treehouse and four lessons',wildPaths.level()===3&&townLife.classes()===4,0x9a5aca],
+  ['Festival cup','Win two fair ribbons',farm.life?.ribbons>=2,0xe7702f],
+  ['Master Farmer','Finish the five chapters',farm.life?.chapter===5,0xf6d63e]
  ];
  function legacy(msg=''){
   page('Grandma’s legacy','star',book,msg);
@@ -133,5 +135,5 @@ const heirlooms=(()=>{
   })
  }
  register('star','Grandma’s legacy',()=>stars()+' / 5 stars · Letters and trophies',()=>legacy());
- return {stars,pages,has,mantel,legacy}
+ return {stars,pages,has,mantel,legacy,cups}
 })();

@@ -4,6 +4,28 @@
 
 A third-person farm for touch screens and desktop browsers. Grandma left you a cottage, three carrot seeds, a full watering can and Biscuit the puppy. The rest is grass. Dig a garden and turn it into a working farm.
 
+## Life in Pennybrook
+
+**Starting out** — Dig Grandma’s garden, plant a carrot and give it a drink. The big green button favours nearby thirsty plants and ripe vegetables. Tap the small green quest at the top for help. Finish as much as you like before sleeping. You only need one watered carrot for the first night.
+
+- **Menu → My day → My first week** has seven invitations. One appears each morning. Earn a sticker and a seed for watering a carrot, fixing the fence, meeting Finn, selling a crop, finding Willow Bend, visiting the square and reaching Pine camp. Discoveries count even if you went early. You can finish later.
+- **My quests** pins one job. You can follow your farm, a first-week invitation, the five neighbours, Grandma’s pages or an accepted neighbour quest. During a guided walk, metres and approximate seconds follow the route around obstacles. Tap Stop to stay where you are. Drag the view to take over from the smart camera. System has the camera setting.
+- **Undo** can return the last untouched hand planting, buy back a market sale or preview a previous saved room or yard layout. Confirm a layout in the editor. It also returns an unused seed purchase, a starter tool or trail boots at Copper Tools, and eligible purchases from Jun. Receipts end at bedtime or when the page reloads. Save backups remain under System. **All tools** opens the earlier menu.
+
+### Follow the signs
+
+Use **Menu → Explore**, a map marker or the green action beside a sign. The first distance is straight across the map. Follow a route for the walking estimate.
+
+- Find Mina and Ollie by the playground during the day. Swing, climb, slide and kick a ball. Look for Jun’s striped cart every third day and on fair days. Try a seasonal outfit, find a Moon carrot or open the rattling tin. Watch for rabbits in the garden, deer by the river, nests in the trees, morning mist and rainbows after rain.
+- Find three missing pages in the Forgotten Forest, the underground lake and on the secret island. The lake is also on the mine lift. Return to the forest with all three pieces to dig by the old oak. Watch for the white stag, golden fox and snowy owl. Rebuild Uma’s cottage and Nico’s bakery with wood and stone.
+- After selling your first crop, walk to the farm shop. Fill three shelf spaces, choose prices and serve up to three neighbours each day. Turn milk into cheese, fruit into jam or wheat into bread. In the greenhouse, arrange eight tropical beds, water by hand or fit sprinklers. Mango and pineapple take three watered nights. Give animals favourite snacks and watch babies grow up.
+- **My home** has the wardrobe, exterior paint, trophy shelf, camera and house rooms. Build the workshop to reach the attic, bunk room and basement aquarium. Display up to three catches and choose the tank colour. The camera saves a small picture of the game on this device. Take a new one to replace it. Bring a seasonal photograph and a dish to the fair every seventh day. Try riding school for jumps and weaving, then the Derby.
+- Visit **Help the town** to donate materials or complete the restoration activities by hand. See your reputation for crops, livestock, cooking and crafts. Each 28-day year brings a visit from Grandma. Earn the five letters at your own pace. The last one opens Master Farmer harvest challenges.
+
+### Checking the opening fortnight
+
+Run `node tests/life.cjs` from the project root with Playwright and Chromium installed. Set `CHROME_CHANNEL=chrome` to use a local Chrome installation. This uses a fresh browser context, local files and accelerated game updates. The walkthrough follows farming, the fence, a first sale, tool purchases, barn construction and Poppy’s egg game. It checks the market total after collecting eggs, a seed refund, Finn, fishing, camp, the grotto, bedtime and a day-15 reload. No existing browser profile is used.
+
 ## A World of Your Own
 
 After digging the first garden, open **Menu → My journal → My valley**. For a short play session, choose **What should I do?** for a farm goal, a place to explore and a friend to visit. New activities use the current farm save. The farm path, difficulty, Manual and Auto modes still work.

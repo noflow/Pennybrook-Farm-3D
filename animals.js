@@ -69,6 +69,7 @@ function petPanel(id,status=''){
  const prize=id==='cow'?'At 5 hearts, earn an extra jug.':id==='hen'?'At 3 hearts, find an extra egg.':id==='sheep'?'At 3 hearts, earn an extra fleece.':'At 3 hearts, unlock a golden ball.';
  const mood=doggy?'Loves chasing the ball and ear scratches.':id==='cow'?'A gentle grazer who loves a good brushing.':id==='sheep'?'A woolly friend who loves ear scratches.':'A curious explorer who loves a feather rub.';
  note(status||mood);
+ if(!doggy)homemade.taste(id,m=>petPanel(id,m));
  if(doggy&&petCentre.visit()){
   option('pawPrint','My pets','Adopt or choose a walking buddy',()=>petCentre.kennel());
   if(petCentre.active()){

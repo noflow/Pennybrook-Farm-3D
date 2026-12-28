@@ -186,5 +186,5 @@ const patchwork=(()=>{
   })
  });
  register('sprout','Patchwork garden','Shape beds, graft fruit and sell',book);
- return {book,dawn,graft,bonus}
+ return {book,dawn,graft,bonus,stand}
 })();
