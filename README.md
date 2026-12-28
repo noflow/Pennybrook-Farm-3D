@@ -176,6 +176,14 @@ Tap **Cast** as the shadow crosses the gold ring. When the float bobs, choose **
 
 The koi swims free. Its first visit and best length appear in the **Trophy album** as a bonus record, with the day, stars and season. It leaves your regular fish collection, bait, daily limit, weekly cup and aquarium alone. Catch it once per evening. The first visit earns a keepsake and a little XP.
 
+## Read together
+
+In **System → Kids & controls**, turn on **Read together** or Kids mode. Tap a page title with a speaker to see short parts in large type. **Read to end** carries on through that page. **Slower** changes the pace. Step forward or back, stop at any time or return to the very same game page. The controls work with a keyboard too.
+
+Speech uses an installed English voice on the device. When the voice supplies word timing, the current word lights up. If no local voice is ready, the large print and page buttons still work. Closing the reader or hiding the game stops playback.
+
+On small phones, the Outfit mirror and clothing tabs stay together as you scroll. Tap a tab to start at the top of that set of choices.
+
 ## Start small
 
 New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your current farm and choose **Menu → System → Start small → an empty farm → Start small**. You can also find the four farm slots in **Display & saves**. Existing farms keep their progress and access. Sandbox still starts with its full equipment and 50,000 coins.

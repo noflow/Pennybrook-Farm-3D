@@ -18,6 +18,51 @@
 #system .gripDot:focus-visible{outline:4px solid gold}
 #system .gripDot:active{background:#874620}
 #system .listenCopy{font-size:clamp(21px,4.5vmin,26px);font-weight:750;white-space:pre-line;line-height:1.42;padding:14px;background:#fffdf2;border-radius:18px;overflow-wrap:anywhere}
+#system .listenPage{
+ grid-template-columns:minmax(0,1fr);padding:12px;gap:10px
+}
+#system .listenStory,#system .listenControls{
+ display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:8px;align-content:start
+}
+#system .listenStory .listenCopy{
+ font-size:clamp(21px,5.1vmin,26px);padding:12px;line-height:1.37;margin:0;
+ height:clamp(142px,calc(100dvh - 414px),292px);overflow:auto
+}
+.listenCopy mark{background:#ffdb62;color:#302810;border-radius:4px}
+#system .listenPage button{min-width:44px;min-height:46px;height:auto;padding:5px 4px}
+#system .listenPage .sysRow{gap:8px}
+#system .listenPage .listenHelp{font-size:14px;color:#653c25;line-height:1.24}
+#system .listenPage .listenHelp:empty{display:none}
+#system .listenControls button:focus-visible,#system .listenCopy:focus-visible{outline:3px solid #1267b2;outline-offset:1px}
+@media(min-width:498px) and (max-height:519px){
+ #system:has(.listenPage){width:min(96vw,810px)}
+ #system .listenPage{
+  grid-template-columns:minmax(0,1fr) minmax(204px,32%);gap:12px;padding:9px 12px
+ }
+ #system .listenStory .listenCopy{height:calc(100dvh - 151px);min-height:105px;font-size:20px;line-height:1.28}
+ #system .listenPage .listenBack{display:none}
+ #system .listenPage .listenHelp{font-size:13px}
+ #system .listenControls{gap:6px}
+}
+.fittingRack{display:contents}
+@media(max-width:559px) and (min-height:510px){
+ #panel.wardrobe:not(.fabricBook){scroll-padding-top:min(72dvh,365px)}
+ #panel.wardrobe:not(.fabricBook) #content{padding:8px 10px 14px;gap:9px}
+ #panel.wardrobe .fittingRack{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:6px;
+  position:sticky;top:68px;z-index:1;background:#fff8e5;
+  box-shadow:0 0 0 6px #fff8e5,0 6px 8px #633f3040
+ }
+ #panel.wardrobe .fittingRack .lookPreview{position:static;box-shadow:none;padding:5px;gap:7px}
+ #panel.wardrobe .fittingRack .mirrorTools{gap:5px}
+ #panel.wardrobe .fittingRack .mirrorTools button{height:auto;min-height:44px;font-size:14px}
+ #panel.wardrobe .fittingRack .portrait{width:min(44vw,19vh,166px)}
+ #panel.wardrobe:not(.fabricBook) .fittingRack .wearTabs{grid-template-columns:1fr 1.08fr 1.1fr 1fr}
+ #panel.wardrobe .fittingRack .wearTabs button{padding:4px 0;font-size:13px;min-height:46px}
+ #panel.wardrobe .outfitRows .swatches{gap:7px}
+ #panel.wardrobe .outfitRows .swatches button{flex-basis:29%;min-width:44px}
+ #panel.wardrobe .outfitRows .swatches .colorChip{flex-basis:15%}
+}
 #panel .readTitle{min-height:44px;min-width:44px;text-decoration:underline dotted #f5d58b;text-underline-offset:3px;cursor:pointer}
 #panel #title.readTitle .ico{display:none}
 #panel .readTitle:before{content:"";display:block;flex:0 0 22px;width:22px;height:22px;background:#fff2ac;clip-path:polygon(0 35%,20% 35%,47% 11%,47% 89%,20% 65%,0 65%,0 35%,52% 35%,62% 24%,75% 40%,75% 60%,62% 76%,55% 67%,64% 55%,64% 45%,52% 35%,70% 16%,78% 7%,99% 35%,99% 65%,78% 93%,70% 84%,88% 60%,88% 40%,70% 16%,52% 35%)}

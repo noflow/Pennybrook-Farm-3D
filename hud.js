@@ -143,6 +143,8 @@ function dressPanel(turn=0,message='',tab=0,close=false){
  if(chapter()>=8||farm.patternBook&&Object.keys(farm.patternBook).length)textiles.link(mirror,()=>dressPanel(view.turn,'',tab,view.close));
  const status=wardrobeElement(content,'fittingStatus',message);status.setAttribute('role','status');
  const tabs=wardrobeElement(content,'wearTabs'),rows=wardrobeElement(content,'outfitRows');
+ const rack=document.createElement('div');rack.className='fittingRack';
+ content.prepend(rack);rack.append(content.querySelector('.lookPreview'),status,tabs);
  const names={
   shirt:['Poppy','Teal','Violet','Marigold','Rose','Indigo','Sky','Linen','Moss','Blackberry'],
   denim:['Denim','Pine','Russet','Plum','Slate','Sand'],
@@ -244,7 +246,7 @@ function dressPanel(turn=0,message='',tab=0,close=false){
   }
  }
  ;['Outfit','Colours','Hair & skin','Saved'].forEach((title,n)=>{
-  const b=wardrobeElement(tabs,'',title,'button');b.onclick=()=>{status.textContent='';show(n)}
+  const b=wardrobeElement(tabs,'',title,'button');b.onclick=()=>{status.textContent='';show(n);panel.scrollTop=0}
  });
  show(tab);
  adventures.wardrobe(msg=>dressPanel(2,msg,tab,view.close));

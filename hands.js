@@ -23,46 +23,98 @@ const helpingHands=(()=>{
  }
  // A note reader uses only voices installed on the device. Large type still
  // works where speech is unavailable or the device has no matching voice.
- let utter=null;
+ let utter=null,resetVoice=null;
  function stopVoice(){
   if(!utter)return;
-  utter=null;try{window.speechSynthesis.cancel()}catch{}
+  utter=null;resetVoice?.();resetVoice=null;
+  try{window.speechSynthesis.cancel()}catch{}
+ }
+ // Short phrases fit a phone in either orientation. Display the same
+ // words that the local voice receives so its word positions line up.
+ function phrases(text){
+  const chunks=[];
+  const material=text.replace(/→/g,' then ').replace(/✓/g,' done ').replace(/★+/g,s=>' '+s.length+(s.length===1?' star ':' stars '))
+   .replace(/(\d)\s*\/\s*(\d)/g,'$1 of $2').replace(/ *· */g,', ').replace(/♥/g,' hearts ');
+  for(const part of material.split(/\n+|(?<=[.!?])\s+/)){
+   let line='';
+   for(const w of part.trim().split(/\s+/)){
+    if(!w)continue;
+    if(line&&line.length+w.length>=72){chunks.push(line);line=''}
+    line+=(line?' ':'')+w
+   }
+   if(!line)continue;
+   const last=chunks.at(-1);
+   if(last&&last.length+line.length<74&&last.split('\n').length<4)chunks[chunks.length-1]+='\n'+line;
+   else chunks.push(line)
+  }
+  return chunks
  }
  function reader(){
   if(!panel.open||!speech())return;
-  const words=[title.innerText,...content.innerText.split(/\n+/)].map(s=>s.trim()).filter(Boolean);
-  const chunks=[];
-  for(const part of words){
-   for(const line of part.split(/(?<=[.!?])\s+/)){
-    const last=chunks.at(-1);
-    if(last&&last.length+line.length<134)chunks[chunks.length-1]+='\n'+line;
-    else chunks.push(line)
-   }
-  }
+  const chunks=phrases(title.innerText+'\n'+content.innerText);
   if(!chunks.length)return;
   releaseControls();stopVoice();
   const page=play.sheet('Read together',play.resume);
-  const progress=el(page,'strong','sysLead'),copy=el(page,'p','listenCopy');
-  const row=el(page,'div','sysRow');let i=0;
+  page.classList.add('listenPage');
+  const article=el(page,'div','listenStory'),controls=el(page,'div','listenControls');
+  const progress=el(article,'strong','sysLead'),copy=el(article,'p','listenCopy');
+  copy.tabIndex=0;
+  const row=el(controls,'div','sysRow');
+  let i=0,all=false,slow=false;
   const prev=button(row,'Previous',()=>step(-1)),next=button(row,'Next',()=>step(1));
-  const speak=button(page,'Listen',()=>utter?silence():read());speak.className='goGreen';
-  const help=el(page,'p','');help.setAttribute('role','status');
-  button(page,'Back to game',play.resume);
-  function silence(){stopVoice();speak.textContent='Listen'}
-  function step(d){
+  const speak=button(controls,'Listen',()=>utter?silence():read());speak.className='goGreen';
+  const more=el(controls,'div','sysRow');
+  const through=button(more,'Read to end',()=>{
+   all=!all;through.setAttribute('aria-pressed',String(all));
+   if(all&&!utter)read()
+  },false);
+  const pace=button(more,'Slower',()=>{
+   slow=!slow;pace.setAttribute('aria-pressed',String(slow));
+   if(utter){silence();read()}
+  },false);
+  const help=el(controls,'p','listenHelp');help.setAttribute('role','status');
+  const close=button(controls,'Back to game',play.resume);close.classList.add('listenBack');
+  const visible=()=>sys.open&&page.isConnected&&!document.hidden;
+  function plain(){if(copy.childElementCount)copy.textContent=chunks[i]}
+  function silence(){stopVoice();plain();speak.textContent='Listen'}
+  function step(d,auto=false){
+   const reading=auto||!!utter;
    silence();i=clamp(i+d,0,chunks.length-1);progress.textContent='Part '+(i+1)+' of '+chunks.length;
-   copy.textContent=chunks[i];prev.disabled=!i;next.disabled=i===chunks.length-1;help.textContent='';
-   sys.scrollTop=0
+   copy.textContent=chunks[i];copy.scrollTop=0;prev.disabled=!i;next.disabled=i===chunks.length-1;help.textContent='';
+   sys.scrollTop=0;
+   if(reading&&visible())read()
+  }
+  function mark(u,e){
+   if(utter!==u||!visible()||e.name&&e.name!=='word')return;
+   const text=chunks[i],at=e.charIndex;
+   if(!Number.isInteger(at)||at<0||at>=text.length)return;
+   const word=text.slice(at).match(/^\S+/)?.[0];
+   if(!word)return;
+   const span=document.createElement('mark');span.textContent=word;
+   copy.replaceChildren(text.slice(0,at),span,text.slice(at+word.length));
+   const r=span.getBoundingClientRect(),c=copy.getBoundingClientRect();
+   if(r.bottom>c.bottom-5||r.top<c.top+5)copy.scrollTop+=r.top-c.top-12
   }
   function read(){
-   const fallback=()=>{silence();help.textContent='No local English voice ready. Read the big words or try Listen again.'};
+   if(!visible())return;
+   const fallback=()=>{
+    silence();all=false;through.setAttribute('aria-pressed','false');
+    help.textContent='No local English voice ready. Read here or try Listen again.'
+   };
    try{
     const synth=window.speechSynthesis;
-    const voice=synth?.getVoices().find(v=>v.localService&&/^en(-|_|$)/i.test(v.lang));
+    const voices=synth?.getVoices().filter(v=>v.localService&&/^en(-|_|$)/i.test(v.lang))||[];
+    const voice=voices.find(v=>v.default)||voices[0];
     if(!voice)return fallback();
-    const u=new SpeechSynthesisUtterance(chunks[i].replace(/→/g,' then ').replace(/✓/g,' done ').replace(/·|\n/g,'. '));
-    u.voice=voice;u.lang=voice.lang;u.rate=.86;utter=u;
-    u.onend=()=>{if(utter===u){utter=null;speak.textContent='Listen again'}};
+    const u=new SpeechSynthesisUtterance(chunks[i]);
+    u.voice=voice;u.lang=voice.lang;u.rate=slow?.67:.86;utter=u;
+    resetVoice=()=>{plain();speak.textContent='Listen'};
+    u.onboundary=e=>mark(u,e);
+    u.onend=()=>{
+     if(utter!==u)return;
+     utter=null;resetVoice=null;plain();speak.textContent='Listen again';
+     if(all&&i<chunks.length-1&&visible())step(1,true)
+    };
     u.onerror=()=>{if(utter===u)fallback()};
     speak.textContent='Stop reading';help.textContent='';synth.speak(u)
    }catch{fallback()}
