@@ -183,6 +183,7 @@ function insideBarn(g,root){
  bake(drinkingWater,false);
  block(2.6,-.30,1.19,1.52);
  const original=livestock(root,true),herd=herdArt.stalls(root),station=homelands.station(root);
+ if(chapter()>=5)block(-6.54,1.39,1.46,1.14);
  for(const s of [-1,1])block(s*4.17,2.85,1.48,1.13);
  herd(0);return t=>{original(t);herd(t);station(t);drinkingWater.visible=ranch.watered()}
 }

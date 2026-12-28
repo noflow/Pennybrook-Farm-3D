@@ -97,7 +97,8 @@ const homelands=(()=>{
   if(friend)option(ranch.breed(friend),'Back to '+farm.pals[friend].name,'Care check',()=>farmlife.visit(friend));
   option('hay','Breakfast match','Learn all four recipes for free',()=>matchFood(()=>again(),friend));
   if(kit.day===farm.day){
-   note(kit.name+' served! Everyone has food and water. Mix again tomorrow.');
+   note(kit.name+' served! The feeders and troughs are full. Mix again tomorrow.');
+   breakfastCart.link();
    farmlife.roundLink();
    for(const id of ranch.adults().filter(id=>feedBonus(id))){
     const done=farm.pals[id].collected===farm.day;
@@ -113,6 +114,7 @@ const homelands=(()=>{
     option(seeds[id].icon,name+' blend',seeds[id].name+' × '+soilCare.count(id)+' in bag · '+(n?'+'+n+' '+unit+' today':'No extra '+unit+' today'),()=>blend(recipe,again))
    }
   }
+  if(kit.day!==farm.day)breakfastCart.link();
   option('drop','Free hay & water','Fill feeders and troughs without a mixer',()=>ranch.book('care'));
   option('cow','Make silage','Ferment corn or mix standard meals',()=>estate.livestock());
   option('exit','Dairy & feed','',()=>barn())
@@ -340,14 +342,15 @@ const homelands=(()=>{
   tube(g,0x91b6bf,4.17,1.29,2.85,.51,.58,.61,14);
   tube(g,0x1b5353,4.17,1.61,2.85,.31,.53,.13,12);gem(light,0x8dff94,0,.03,0,.31,.18,.31);
   for(let k=0;k<5;k++)box(m,k%2?0xdeb637:0xaf8b28,.36*Math.cos(k*1.26),.05,.36*Math.sin(k*1.26),.27,.23,.28).rotation.y=k;
-  const pumpTick=buildPump(g,root);
+  const pumpTick=buildPump(g,root),cartTick=breakfastCart.park(root);
   bake(g,false);bake(m,false);
-  return t=>{pumpTick(t);light.visible=!!d.milkhouse&&ranch.watered()&&farm.feed===farm.day;if(d.mixer&&!quietMotion.matches)m.rotation.y=t*2.9}
+  return t=>{pumpTick(t);cartTick(t);light.visible=!!d.milkhouse&&ranch.watered()&&farm.feed===farm.day;if(d.mixer&&!quietMotion.matches)m.rotation.y=t*2.9}
  }
  function tap(x,y){
   const top=project(pump.x,1.65,-.64),base=project(pump.x,.24,pump.z);
   const w=Math.abs(base.y-top.y);
   if((top.visible||base.visible)&&Math.abs(x-base.x)<Math.max(24,w*.52)&&Math.abs(y-(base.y+top.y)/2)<Math.max(24,w*.68))return pumpWater(),true;
+  if(breakfastCart.tap(x,y))return true;
   if(chapter()<6)return false;
   for(const side of [-1,1]){
    if(side>0&&chapter()<7)continue;

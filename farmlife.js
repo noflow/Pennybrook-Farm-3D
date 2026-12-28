@@ -81,6 +81,7 @@ const farmlife=(()=>{
    option('corn','Feed mixer','Choose a breakfast bonus before collecting',()=>homelands.mixer());
    ranch.supplies(m=>rounds(first,m),true)
   }
+  breakfastCart.link();
   for(const pen of Object.keys(stalls).sort((a,b)=>Number(b===first)-Number(a===first))){
    const group=pens[pen];
    const heading=document.createElement('h2');heading.className='stallLabel';

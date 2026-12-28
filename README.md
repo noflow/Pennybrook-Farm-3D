@@ -190,6 +190,12 @@ After a Hall project or your first friendship story, open **Journal → Town lif
 
 Each finished light hangs in the Community Hall. With five lights and four finished projects, return after 6 pm or choose to wait. Invite Pip, Finn, Hazel, Rosie and Gus in any order, then gather at the fountain star. Wear a tiny copy of a friend’s light on your backpack. Revisit the parade to swap it or put it away. The parade is repeatable and does not use up a seasonal festival.
 
+### Breakfast cart
+
+After Poppy’s first breakfast, tap the little cart beside the hay bales in Sunny Barn, or open **Journal → My farm → Breakfast cart**. A herd meal fills the feeders. An animal with a low belly meter also needs a helping by hand. Choose **Roll the cart** and follow the star, walk or tap a friend. Offer food, brush and cuddle, including little ones. One animal can earn the usual half-heart once a day. Leaving halfway keeps the care you already gave.
+
+For the best milk, try the cart before you fill the feeders and troughs. Use free supplies or, once it opens, the **Feed mixer**. Stars over friends show where a blend still has bonus produce waiting. A vet check stays a separate choice. When everyone is healthy, fed, watered and cuddled, **Ring the bell** once for the day. A bronze bell hangs on the cart after one day, silver after three, gold after seven. The days can be apart.
+
 ## Start small
 
 New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your current farm and choose **Menu → System → Start small → an empty farm → Start small**. You can also find the four farm slots in **Display & saves**. Existing farms keep their progress and access. Sandbox still starts with its full equipment and 50,000 coins.
