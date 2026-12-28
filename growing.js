@@ -146,7 +146,7 @@ const growing=(()=>{
   }
   for(const p of plots)p.art.visible=p.index<openBeds();
   dugAt=quietMotion.matches?null:clock;
-  syncSite();gardenShade();active=plots[0];perform(active,'plant');
+  villagePost.sync();syncSite();gardenShade();active=plots[0];perform(active,'plant');
   pitch=.6;autoYaw=-.48;zoom=8.8;
   celebrate(active,.6,'sprout');tell('Three beds ready! Tap Plant.','sprout')
  }
@@ -275,7 +275,7 @@ const growing=(()=>{
   if(room||panel.open||horizon.h.intro)return;
   horizon.h.intro=true;saveFarm();
   page('From Grandma','home',null);card();
-  note('The farm is yours! I left three carrot seeds and a full can. Let’s turn this grass into a garden. Then try Menu → Explore for fishing and friends! Love, Grandma');
+  note('I started here with three carrot seeds. Now they’re yours. Dig your garden. Try Menu → Explore for fishing and friends. After watering, tap the clock for Farm letters. I have a mystery for you! Love, Grandma');
   button();
   option('menu','How to play','Walking, planting and controls',help)
  }
@@ -303,6 +303,7 @@ const growing=(()=>{
   page('Farm path','orders');
   if(msg)note(msg);
   card();button();
+  villagePost.link(()=>path(),true);
   adventures.link();
   const n=chapter();
   if(n||picnic.won())option('star','Farm scrapbook',n+' of 9 stickers earned',scrapbook);
@@ -340,6 +341,7 @@ const growing=(()=>{
   if(n)select(n-1);
   else{grid.remove();story.remove()}
   memoryQuilt.link();
+  villagePost.link(scrapbook,true);
   picnic.link(scrapbook);
   if(n<9)option(chapters[n][0],'Next sticker',chapters[n][1],()=>path());
   else note('Nine stickers! You built this farm from three little beds.')
@@ -357,6 +359,7 @@ const growing=(()=>{
   }
   note((farmSign.name()?farmSign.name()+' Farm · ':'')+dateOf(farm.day)+' · '+estate.climate(farm.day)+' · '+farm.coins+' coins');
   card();button();
+  villagePost.link(()=>day(),true);
   const p=farm.beds.filter(ready).length,d=farm.beds.filter(dry).length;
   option('sprout','Garden',p+' ripe · '+d+' dry · '+openBeds()+' plots',()=>garden());
   adventures.link();

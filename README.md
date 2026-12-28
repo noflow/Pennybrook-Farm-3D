@@ -28,6 +28,17 @@ Tap **Farm path → Farm scrapbook** to see the stickers you’ve earned and the
 
 The rest of this guide describes the full farm. The usual career levels, equipment prices and difficulty settings still apply. New and returning farmers can choose Manual or Auto when working at Broad Acres.
 
+## Grandma’s lost pinwheel
+
+The wind scattered six paper blades the year Grandma started her farm. Dig your garden, then tap the clock → **Farm letters**, use **Farm path**, or tap the teal mailbox to the right of the cottage. The red flag means there’s an unfinished letter. A new envelope arrives each morning through day seven. You can leave mail for later, even across seasons. **Quiet mornings** still works.
+
+- Start with a watered seed. Meet Pip and pet your puppy. Show Finn that you’ve caught a fish.
+- Meet Hazel and visit Honey Meadow. Say hello to Rosie and pick up a shell at Shell Beach. Meet Gus and get your first axe and pickaxe.
+- Open each letter again and pick one of two replies. Your friends write back. Talk with them that day or the next to hear what happened. Each answer chooses one blade colour. Earlier visits and catches count, even if you’ve sold the fish.
+- On day seven or later, with all six replies and **First basket** complete, open Grandma’s last letter. Choose **Make the pinwheel**, match the six senders at the mailbox and tap **Put it up**. The finished pinwheel travels with the cottage and stays still with reduced motion.
+
+The letters and pinwheel are free. Your usual tool purchases and farm goals still apply. Old and sandbox farms can play from **My day → Farm letters**. Town seed parcels and your nine farm chapters are separate.
+
 ## Explore on your first day
 
 Dig your three beds, then open **Menu → Explore**. You can travel while your crops grow. Plant and water before bedtime so your first garden still gets a growing night.

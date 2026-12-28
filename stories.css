@@ -1,0 +1,25 @@
+.storyPaper,.postWheel,.postAnswer,.postQuestion,.postDays,.postPuzzle{flex:none}
+.storyPaper{border:2px solid #d3aa77;border-radius:14px;background:repeating-linear-gradient(155deg,#fffdf1 0 18px,#fff9de 18px 20px);color:#4d3226;padding:13px 14px 11px;text-align:left;box-shadow:0 2px #b89164}
+.storyPaper small,.storyPaper strong{display:block}
+.storyPaper small{font-weight:800;font-size:13px;color:#8a4630}
+.storyPaper strong{font:800 21px/1.18 Georgia,serif;margin:4px 0 7px}
+.storyStamp{float:right;display:grid;place-items:center;border:2px dashed #97763a;border-radius:7px;margin:0 0 6px 7px;background:#e2f4d3;width:51px;height:55px;transform:rotate(5deg)}
+#panel .storyStamp .ico{width:40px;height:40px}
+#panel .storyPaper p{color:#513324;font-size:16px;line-height:1.39;margin:0;padding:0}
+.postAnswer{padding:12px;background:#e0f5d8;color:#164f40;border:1px solid #87ba87;border-radius:12px;line-height:1.36}
+.postQuestion{font-size:16px;color:#54351f;margin-top:4px}
+#panel .postPick{border-left:13px solid var(--blade)}
+.postWheel{display:flex;align-items:center;gap:12px;padding:6px 12px;border-radius:12px;background:#155d55;color:white}
+.postWheel strong,.postWheel small{display:block}
+.postWheel small{color:#ffedc2;font-size:13px;line-height:1.32}
+.postFlower{position:relative;width:60px;height:60px;flex:none}
+.postFlower i{position:absolute;left:50%;bottom:50%;width:14px;height:28px;transform-origin:0 100%;clip-path:polygon(0 0,98% 22%,76% 66%,0 100%);background:var(--blade)}
+.postFlower:after{content:'';position:absolute;left:24px;top:24px;width:12px;height:12px;background:#ffd959;border-radius:50%;box-shadow:0 1px 1px #6b4529}
+.postDays,.postPuzzle{display:grid;grid-template-columns:repeat(auto-fit,minmax(69px,1fr));gap:7px}
+#panel .postDays button,#panel .postPuzzle button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;border-radius:13px;min-height:62px;padding:6px 2px;background:#fffdf0;color:#503723;font:700 13px/1.2 system-ui;border:2px solid #b38455;box-shadow:0 2px #93613d;white-space:normal;overflow-wrap:anywhere}
+#panel .postDays button[aria-pressed=true]{color:white;background:#176458;border-color:#0b5045}
+#panel .postDays .ico,#panel .postPuzzle .ico{width:32px;height:32px}
+#panel .postPuzzle{grid-template-columns:repeat(3,minmax(0,1fr))}
+#panel .postPuzzle button{border-top:8px solid var(--blade);font-size:15px}
+#panel .postPuzzle button:disabled{opacity:.52;background:#dfefce}
+#panel.windLetters button:focus-visible{outline:3px solid #0e698a;outline-offset:1px}

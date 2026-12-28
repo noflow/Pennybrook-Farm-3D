@@ -122,7 +122,7 @@ const inspections=(()=>{
   // Let nearby people win over the shop façade behind them.
   if(!hold&&activePeople.some(({s})=>{if(s.away)return false;const p=project(s.x,1,s.z);return p.visible&&Math.hypot(p.x-x,p.y-y)<52}))return false;
   // The painted board sits just in front of the farmhouse door target.
-  if(farmSign.tap(x,y,hit))return true;
+  if(farmSign.tap(x,y,hit)||villagePost.tap(x,y,hit))return true;
   const hits=[];
   for(const [id,s] of Object.entries(doors)){
    if(dist(pos,s)>22)continue;

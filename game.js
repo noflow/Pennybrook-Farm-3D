@@ -145,6 +145,7 @@ function arrive(){
   if(s?.fieldSite)return growing.expand('',true);
   if(s?.fixFence)return growing.fence(true);
   if(s?.gateSign)return farmSign.arrive();
+  if(s?.visitMailbox)return villagePost.atBox();
   if(s?.watch)return ranger.arrive(s.watch);
   if(s?.postcard)return postcards.arrive(s);
   if(s?.fetchStop)return fetchTrail.arrive(s.fetchStop);
@@ -766,7 +767,7 @@ function update(dt){
   windThings[0].rotation.z=-clock*.32;acresPlus.river();
  if(room)room.tick?.(clock);
  else{
-  greenroads.stream();county.village();roamWildlife(dt);westernMotion(clock);breeze(clock);trailMotion(clock);adventures.nearbyStops();apiaryMotion(clock);shoreMotion(clock);farmLife(clock);
+  greenroads.stream();county.village();villagePost.tick();roamWildlife(dt);westernMotion(clock);breeze(clock);trailMotion(clock);adventures.nearbyStops();apiaryMotion(clock);shoreMotion(clock);farmLife(clock);
   sprays.forEach((o,i)=>o.position.y=.776+.238*Math.abs(Math.sin(clock*5.45+i)))
  }
  light();view(dt);growing.scenery();markers();showGesture();refresh(active,clock);guidebook.update();
@@ -801,7 +802,7 @@ scene.onAfterRender=()=>{surface.walker.value=noWalkerShadow};
 const persistent=new Set([world,sun,sun.target,ambient,hero.root,dog.root,footShade,pawShade,drops,targetRing]);
 for(const o of [...scene.children])if(!persistent.has(o)&&!o.userData.debris)world.add(o);
 installYard();buildWildlife();county.buildVillage();horizon.quality();greenroads.divide(world);planToday();
-textiles.build();growing.build();picnic.build();farmSign.update();
+textiles.build();growing.build();picnic.build();farmSign.update();villagePost.sync();
 if(doors[farm.room])selectRoom(farm.room,farm.homeSection);else selectSurface(null,blockers);
 districts.migrate(farm);
 const valid=canWalk(farm.x,farm.z);
