@@ -160,7 +160,7 @@ const steward=(()=>{
   const event=q?(ranch.kind(id).unit==='egg'?'Egg hatches':'Baby due')+' in '+(q.due-farm.day)+' nights':ranch.adult(id)?'Family & care':'Growing up · Family & care';
   option('pawPrint',nature(id)+' · '+p.name,event,()=>family(id))
  }
- function family(id){
+ function family(id,message=''){
   const p=farm.pals[id],m=nature(id),pair=ranch.waiting(id);
   page(p.name,'pawPrint',()=>ranch.animal(id));
   const [activity,desc]={
@@ -173,10 +173,13 @@ const steward=(()=>{
   note('Family traits · '+(p.traits||[]).join(' & '));
   if(!ranch.adult(id))note('Grown in '+(p.grown-farm.day)+' nights · Follows a parent.');
   if(pair)note((ranch.kind(id).unit==='egg'?'Incubating':'Expecting')+' · '+pair.parents.map(k=>farm.pals[k].name).join(' + ')+' · '+(pair.due-farm.day)+' nights left');
+  if(message)note(message);
+  barnBuddies.link(id,()=>family(id));
   const done=p.comfort===farm.day;
   option('pawPrint',activity,done?'Happy today!':(p.bond/2)+' / 5 hearts · Once a day',()=>{
    if(p.comfort===farm.day)return;
-   p.comfort=farm.day;p.bond=Math.min(10,(p.bond||0)+1);d.care++;saveFarm();family(id)
+   estate.saveChange(()=>{p.comfort=farm.day;p.bond=Math.min(10,(p.bond||0)+1);d.care++});
+   family(id,canSave?'':estate.retry())
   },done);
   for(const k of ranch.ids()){
    const rel=p.parents?.includes(k)?'Parent':farm.pals[k].parents?.includes(id)?'Young':null;

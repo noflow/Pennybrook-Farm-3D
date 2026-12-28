@@ -153,7 +153,7 @@ const homelands=(()=>{
    if(missing()||ingredient()!==item||!soilCare.use(id))return 'Check your ingredients again.';
    if(chosen==='silage')d.silage--;else farm.hay.loft--;
    kit.day=farm.feed=farm.ranch.meal=farm.ranch.water=day;kit.unit=unit;kit.name=name;kit.mixes=(kit.mixes||0)+1;
-   const n=estate.milk();horizon.add(3);
+   const n=estate.milk(false);horizon.add(3);
    return 'Mixed 1 '+chosen+' and 1 '+item+(n?' · '+n+' milk collected':'')+(friends.length?' · '+farm.pals[friends[0]].name+' loves it!':'')
   },back);
   function update(){
@@ -274,8 +274,8 @@ const homelands=(()=>{
  }
  function parlour(msg=''){
   head('Milking station','milk',(farm.feed===farm.day?'Fed':'Hungry')+' · '+(ranch.watered()?'Watered':'Needs water'),msg);
-  if(!d.milkhouse)pay('barn','Build milking parlour',350,'Auto milk fed and watered cows and goats',()=>{d.milkhouse=true;const n=estate.milk();return 'Built · '+n+' milk collected'},parlour);
-  else pay('milk','Run milking line',0,'Collect from all ready animals once daily',()=>{const n=estate.milk();return n?n+' milk collected':'All done · Finish any open hand milking first'},parlour,!ranch.watered()||farm.feed!==farm.day?'Feed and water the herd first':'');
+  if(!d.milkhouse)pay('barn','Build milking parlour',350,'Auto milk fed and watered cows and goats',()=>{d.milkhouse=true;const n=estate.milk(false);return 'Built · '+n+' milk collected'},parlour);
+  else pay('milk','Run milking line',0,'Collect from all ready animals once daily',()=>{const n=estate.milk(false);return n?n+' milk collected':'All done · Finish any open hand milking first'},parlour,!ranch.watered()||farm.feed!==farm.day?'Feed and water the herd first':'');
   option('corn','Feed mixer','Prepare a custom diet',()=>mixer());
   option('drop','Care for herd','Water trough and feed',()=>ranch.book('care'));
   for(const id of ranch.adults())if(ranch.kind(id).unit==='milk'){
@@ -296,7 +296,8 @@ const homelands=(()=>{
   }
   pump.strokes=0;
   const result=ranch.fillSupply(true);
-  celebrate(pump,1.55,'drop');tell(canSave?chapter()===4?'Poppy has fresh water!':result:'Water ready · Could not save','drop')
+  if(!canSave){pump.strokes=2;return tell(estate.retry(),'drop')}
+  celebrate(pump,1.55,'drop');tell(chapter()===4?'Poppy has fresh water!':result,'drop')
  }
  function buildPump(g,root){
   const x=pump.x,iron=0x204a66,blue=0x1977af,brass=0xffc45e;

@@ -144,6 +144,7 @@ const farmlife=(()=>{
   if(p.food>=30&&p.food<100)feed();
   const next=ranch.ids().filter(k=>k!==id&&!settled(k)).sort(urgentFirst)[0];
   if(settled(id)&&next)option(ranch.breed(next),'Next · '+farm.pals[next].name,tip(next),()=>visit(next));
+  barnBuddies.link(id,()=>visit(id));
   homelands.recipeLink(id);
   ranch.supplies(again,true);
   option('heart','Visit '+pal.name,ranch.adult(id)?'Pet and collect produce':'Visit this little one',()=>ranch.animal(id));

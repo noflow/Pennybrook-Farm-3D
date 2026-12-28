@@ -61,8 +61,11 @@ const haymaking=(()=>{
  function feed(back){
   option('hay',served()?'Meadow hay served':'Serve a hay bale',words(data.loft)+' in loft · +1 item per adult with water today',()=>{
    if(!data.loft||served())return;
-   data.loft--;data.served=farm.day;farm.feed=farm.day;
-   const n=estate.milk();saveFarm();
+   const n=estate.saveChange(()=>{
+    data.loft--;data.served=farm.day;farm.feed=farm.day;
+    return estate.milk(false)
+   });
+   if(!canSave)return back(estate.retry());
    back('One bale feeds the whole herd.'+(n?' Parlour collected '+n+' milk.':'')+(ranch.watered()?' +1 per remaining chore.':' Fill the troughs for one extra item per chore.'))
   },!data.loft||served())
  }

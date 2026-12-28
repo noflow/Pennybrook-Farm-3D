@@ -318,7 +318,8 @@ const farmstead=(()=>{
    const {rig,target,rng,pen,index}=animal,{root,shade}=rig,[x,z,w,d]=animalYard[pen];
    const p=root.position,t=a.time+z+index*1.6,hen=rig.bird||id==='hen',cow=id==='cow';
    const mood=steward.nature(id),gapToFarmer=dist(p,a.p);
-   const near=gapToFarmer<(mood==='Shy'?1.35:2.2)&&!a.driving;
+   const recognises=barnBuddies.trained(id);
+   const near=gapToFarmer<(mood==='Shy'&&!recognises?1.35:2.2)&&!a.driving;
    let pace=0;
    // Stagger visits to the racks. Calves, lambs and chicks stay with a parent.
    const parents=farm.pals[id].parents;
@@ -334,8 +335,8 @@ const farmstead=(()=>{
     const gap=animal.radius+parent.radius+.27;
     target.set(clamp(q.x-gap*Math.sin(angle),x-w,x+w),.035,clamp(q.z-gap*Math.cos(angle),z-d,z+d))
    }
-   if(!parent&&!visit&&!rest&&!a.driving&&gapToFarmer<6&&!near&&(mood==='Curious'||mood==='Shy')){
-    const s=mood==='Shy'?-1:1;
+   if(!parent&&!visit&&!rest&&!a.driving&&gapToFarmer<(recognises?9:6)&&!near&&(recognises||mood==='Curious'||mood==='Shy')){
+    const s=mood==='Shy'&&!recognises?-1:1;
     target.set(clamp(p.x+s*(a.p.x-p.x),x-w,x+w),.035,clamp(p.z+s*(a.p.z-p.z),z-d,z+d));animal.wait=0
    }
    const eating=visit&&dist(target,p)<.14;

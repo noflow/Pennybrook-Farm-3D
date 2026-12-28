@@ -644,10 +644,12 @@ const growing=(()=>{
    const pour=fed;
    option(pour?'drop':'corn',pour?'Fill the trough':'Feed Poppy',pour?'Fresh water from the barn pump':'A free scoop from the barn',()=>{
     ranch.fillSupply(pour);
+    if(!canSave)return hen(estate.retry());
     sound.play('hen');celebrate(places.find(s=>s.kind==='hen').anchor,1.32,'heart');
-    hen(!canSave?'Saving paused. Check device storage.':pour?'✓ Fresh water!':'✓ Breakfast served!')
+    hen(pour?'✓ Fresh water!':'✓ Breakfast served!')
    })
   }else option('egg','Gather eggs','Play the nest game',()=>startChore('hen'))
+  barnBuddies.link('hen',()=>hen());
   if(fed&&!water)option('drop','Try the hand pump','Close this page and tap the blue pump three times',closePanel)
  }
  function friends(){
@@ -663,7 +665,7 @@ const growing=(()=>{
   note((fed?'✓ Fed':'Needs food')+' · '+(wet?'✓ Watered':'Needs water')+' · '+ranch.choreText()+' done');
   if(!inside)option('barn','Walk to Sunny Barn','Check on your animals',()=>go(doors.barn));
   else if(!fed||!wet)option(fed?'drop':'corn',fed?'Fill the troughs':'Fill the feeders',fed?'Free fresh water':'Free hay for all three',()=>{
-   ranch.fillSupply(fed);barn()
+   ranch.fillSupply(fed);barn();if(!canSave)note(estate.retry())
   });
   for(const id of ['hen','cow','sheep']){
    const p=farm.pals[id],job=id==='hen'?'Gather eggs':id==='cow'?'Milk':'Shear';

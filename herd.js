@@ -227,7 +227,7 @@ const herdArt=(()=>{
      const rig=make(ranch.breed(id),live,id),[x,z]=slots[j],s=size(id)*.816;
      const px=(i-1)*5.18+x;
      rig.root.position.set(px,.056,z);
-     rig.root.rotation.y=x<0?.286:-.286;rig.root.scale.setScalar(s);
+     rig.stance=x<0?.286:-.286;rig.root.scale.setScalar(s);
      contact(live,px,z,2.1*s,1.84*s,.062);rigs.set(id,rig)
     }
    }
@@ -237,11 +237,13 @@ const herdArt=(()=>{
    if(stamp!==previous){refresh();previous=stamp}
    showSigns(pens);
    let i=0;
-   for(const rig of rigs.values()){
+   for(const [id,rig] of rigs){
+    rig.root.rotation.y=rig.stance;
     const phase=t+i++*1.16;
     const nap=farm.minutes>=1140;
     rig.root.scale.y=rig.root.scale.x*(nap?.71+.023*Math.sin(phase*1.9):1);
-    animate(rig,nap?phase*.09:phase,0,0,nap?.85:.215+.188*Math.sin(phase*.876))
+    animate(rig,nap?phase*.09:phase,0,0,nap?.85:.215+.188*Math.sin(phase*.876));
+    barnBuddies.greet(id,rig.root,rig.head,t,i)
    }
   }
  }
@@ -323,7 +325,7 @@ const grooming=(()=>{
     gem(flower,0xf49825,0,0,.022,.056)
    }
   }
-  contact(scene,0,0,2.75,1.66,.032);
+  const shadow=contact(scene,0,0,2.75,1.66,.032);
   box(brush,0x1d796b,0,0,0,.48,.13,.15);
   box(brush,0xf19439,0,.1,0,.28,.11,.12);
   for(let i=-3;i<=3;i++)box(brush,0xffdb7b,i*.063,-.12,0,.052,.16,.13);
@@ -335,7 +337,7 @@ const grooming=(()=>{
    return bake(g,false)
   });
   cam.position.set(-.13,3.3,10);cam.lookAt(-.13,1.02,0);cam.updateMatrixWorld();
-  return {scene,cam,brush,bubbles,foam}
+  return {scene,cam,brush,bubbles,foam,shadow}
  }
  // A handful is just for this friend. Herd rations and chore rewards are separate.
  function handful(grain){
@@ -410,6 +412,8 @@ const grooming=(()=>{
  function open(id,finish,exit,feeding=false){
   const type=ranch.breed(id),pal=farm.pals[id],family=ranch.kind(id).family;
   yard??=build();
+  yard.shadow.position.set(0,.032,0);
+  yard.shadow.scale.set(2.75,1.66,1);
   if(active){
    yard.scene.remove(active.rig.root);
    if(active.food)active.food.visible=false
@@ -518,5 +522,11 @@ const grooming=(()=>{
   });
   valleyWorks.draw(scene,cam);return true
  }
- return {open,tick}
+ function paddock(){
+  yard??=build();
+  yard.brush.visible=false;
+  for(const obj of [...yard.bubbles,...yard.foam])obj.visible=false;
+  return yard
+ }
+ return {open,tick,paddock}
 })();

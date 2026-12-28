@@ -275,12 +275,13 @@ const estate=(()=>{
   if(!d.feed||d.served===farm.day)return;
   d.feed--;d.served=farm.feed=farm.ranch.water=farm.ranch.meal=farm.day
  }
- function milk(){
+ // When another save covers the whole meal, defer individual milk saves.
+ function milk(saveEach=true){
   if(!d.milkhouse)return 0;
   if(d.autoFeed&&d.lastMealCheck!==farm.day){d.lastMealCheck=farm.day;serve()}
   if(farm.feed!==farm.day||!ranch.watered())return 0;
   let n=0;
-  for(const id of ranch.adults())if(ranch.kind(id).unit==='milk'&&!farm.rounds?.[id])n+=ranch.give(id,1)?.amount||0;
+  for(const id of ranch.adults())if(ranch.kind(id).unit==='milk'&&!farm.rounds?.[id])n+=ranch.give(id,1,saveEach)?.amount||0;
   return n
  }
  function livestock(msg=''){
@@ -291,10 +292,11 @@ const estate=(()=>{
   option('wagon','Livestock auction',d.cargo?'Bring your animal home':'New animal every day',auction);
   option('heart','Breeding & genetics','Choose parents and see inherited traits',genetics);
   option('cow','Herd care','Feed and water animals',()=>ranch.book('care'));
-  if(!d.milkhouse)pay('barn','Build milking parlour',350,'Collect milk after feeding and watering cows and goats',()=>{d.milkhouse=true;milk()},livestock);
+  if(!d.milkhouse)pay('barn','Build milking parlour',350,'Collect milk after feeding and watering cows and goats',()=>{d.milkhouse=true;milk(false)},livestock);
   else{
    option('cow','Automatic milking · '+(d.autoFeed?'Daily feed on':'Daily feed off'),'Toggle morning mixed meal and water. Fed and watered animals are milked automatically.',()=>{
-    d.autoFeed=!d.autoFeed;d.lastMealCheck=0;const n=milk();saveFarm();livestock(n?n+' milk collected':'Parlour settings saved')
+    const n=saveChange(()=>{d.autoFeed=!d.autoFeed;d.lastMealCheck=0;return milk(false)});
+    livestock(!canSave?retry():n?n+' milk collected':'Parlour settings saved')
    });
    note('Finish any milking game already in progress. Fresh milk goes to your bag.')
   }
@@ -304,7 +306,7 @@ const estate=(()=>{
   else for(const id of [12,14])pay(seeds[id].icon,'Mix with '+seeds[id].name.toLowerCase(),0,'1 silage + 1 grain → 2 herd meals',()=>{
    soilCare.use(id);d.silage--;d.feed+=2
   },livestock,!d.silage||!soilCare.count(id)?'Needs silage and '+seeds[id].name.toLowerCase():'');
-  if(d.feed&&d.served!==farm.day)pay('oats','Serve mixed meal',0,'Feed and water everyone · +1 yield today',()=>{serve();milk()},livestock);
+  if(d.feed&&d.served!==farm.day)pay('oats','Serve mixed meal',0,'Feed and water everyone · +1 yield today',()=>{serve();milk(false)},livestock);
   if(d.served===farm.day)note('Mixed meal served · +1 yield today');
   back()
  }

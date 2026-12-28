@@ -69,6 +69,7 @@ function petPanel(id,status=''){
  const prize=id==='cow'?'At 5 hearts, earn an extra jug.':id==='hen'?'At 3 hearts, find an extra egg.':id==='sheep'?'At 3 hearts, earn an extra fleece.':'At 3 hearts, unlock a golden ball.';
  const mood=doggy?'Loves chasing the ball and ear scratches.':id==='cow'?'A gentle grazer who loves a good brushing.':id==='sheep'?'A woolly friend who loves ear scratches.':'A curious explorer who loves a feather rub.';
  note(status||mood);
+ if(!doggy)barnBuddies.link(id,()=>petPanel(id));
  if(!doggy&&chapter()>=6)ranch.checkup(id);
  if(!doggy&&fed&&!done)note(ranch.mood(id)+' · '+ranch.quality(id)+' quality · '+(ranch.grade(id)===2?'Top price today!':'Water, grain and petting improve quality.'));
  if(!doggy)note((farm.barnBest[id]?'Best  ·  '+'★'.repeat(farm.barnBest[id])+'  ·  ':'')+'Earn a bonus item with three stars!');
@@ -90,7 +91,10 @@ function petPanel(id,status=''){
    travel({x:dogPos.x,z:dogPos.z},true)
   })
  }else option('heart',id==='cow'?'Brush '+p.name:'Pet '+p.name,loved||p.bond>=10?'Again for fun':'Daily care  ·  +½ heart',()=>{
-  if(p.petted!==farm.day){ranch.cuddle(id);saveFarm()}
+  if(p.petted!==farm.day){
+   estate.saveChange(()=>ranch.cuddle(id));
+   if(!canSave)return petPanel(id,estate.retry())
+  }
   closePanel();
   if(machinery.active)return machinery.pet(id);
   const s=places.find(v=>v.kind===id);
@@ -116,7 +120,7 @@ function renamePanel(id){
  content.append(input);
  const accept=option('heart','Save name','Up to 14 letters',()=>{
   const next=safeName(input.value);if(!next)return;
-  p.name=next;saveFarm();petPanel(id,'Hello, '+next+'!')
+  estate.saveChange(()=>{p.name=next});petPanel(id,canSave?'Hello, '+next+'!':estate.retry())
  });
  input.oninput=()=>{accept.disabled=!safeName(input.value)};
  input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();accept.click()}};

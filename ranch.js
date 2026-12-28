@@ -98,7 +98,7 @@ const ranch=(()=>{
   data.news=news;
   return news.join(' ')
  }
- function give(id,stars){
+ function give(id,stars,save=true){
   if(!fed()||!adult(id)||done(id))return;
   const p=pals[id],bonus=stars===3?1:0,amount=yieldFor(id)+bonus;
   const item=kind(id).unit,name=gradeNames[grade(id)]+kind(id).goods;
@@ -107,7 +107,7 @@ const ranch=(()=>{
   p.collected=farm.day;p.bond=Math.min(10,p.bond+1);
   farm.barnBest[id]=Math.max(farm.barnBest[id]||0,stars);
   const xp=5+stars*2,leveled=earnSkill(xp);
-  if(farm.rounds)delete farm.rounds[id];saveFarm();
+  if(farm.rounds)delete farm.rounds[id];if(save)saveFarm();
   return {item,name,stars,amount,bonus,xp,leveled}
  }
  function space(){
@@ -158,8 +158,11 @@ const ranch=(()=>{
   const can=free()>0&&farm.coins>=k.cost;
   const buy=option('coin','Buy for '+k.cost+' coins',!free()?'Barn full':farm.coins<k.cost?'You need '+(k.cost-farm.coins)+' more coins':farm.coins+' coins in your bag',()=>{
    if(!buy.isConnected||!free()||farm.coins<k.cost||room?.id!=='produce')return;
-   const id=arrive(type);pals[id].name=safeName(input.value)||pals[id].name;
-   farm.coins-=k.cost;saveFarm();
+   const id=estate.saveChange(()=>{
+    const added=arrive(type);pals[added].name=safeName(input.value)||pals[added].name;
+    farm.coins-=k.cost;return added
+   });
+   if(!canSave){note(estate.retry());return}
    title('Welcome, '+pals[id].name+'!',type);
    banner(type,description(id),space());
    option('barn','Visit '+pals[id].name,farm.minutes>=1140?'Sunny Barn':areaName[yard(id)],()=>find(id));
@@ -218,8 +221,11 @@ const ranch=(()=>{
  // The pump, animal cards and herd book all trigger the same parlour check.
  function fillSupply(water){
   if(water?watered():fed())return '';
-  if(water)data.water=farm.day;else farm.feed=farm.day;
-  const milk=estate.milk();saveFarm();
+  const milk=estate.saveChange(()=>{
+   if(water)data.water=farm.day;else farm.feed=farm.day;
+   return estate.milk(false)
+  });
+  if(!canSave)return estate.retry();
   return (water?'Fresh water for everyone!':'Breakfast is ready for the whole herd!')+(milk?' · '+milk+' milk collected':'')
  }
  function supplies(again,onlyMissing=false){
@@ -237,14 +243,16 @@ const ranch=(()=>{
   haymaking.feed(msg=>book('care',msg));
   option('wheat',rich()?'Grain served':'Serve grain mix',data.grain+' portions · One feeds the whole herd today',()=>{
    if(rich()||!data.grain)return;
-   data.grain--;data.meal=farm.day;farm.feed=farm.day;estate.milk();saveFarm();book('care','Grain served. Fill the troughs and pet an animal for gold goods.')
+   estate.saveChange(()=>{data.grain--;data.meal=farm.day;farm.feed=farm.day;estate.milk(false)});
+   book('care',canSave?'Grain served. Fill the troughs and pet an animal for gold goods.':estate.retry())
   },rich()||!data.grain);
   note('Water and pet for silver goods. Add grain or reach three hearts for gold. Care for them before collecting.');
   for(const i of [7,2]){
    const n=i===7?3:5;
    option(seeds[i].icon,'Mix '+n+' portions of feed','Use 1 '+seeds[i].name.toLowerCase()+' · '+soilCare.count(i)+' harvested',()=>{
-    if(!soilCare.use(i))return;
-    data.grain+=n;saveFarm();book('care','Mixed '+n+' portions. Serve one to your herd.')
+    if(!soilCare.count(i))return;
+    estate.saveChange(()=>{if(soilCare.use(i))data.grain+=n});
+    book('care',canSave?'Mixed '+n+' portions. Serve one to your herd.':estate.retry())
    },!soilCare.count(i))
   }
   option('mower','Hay meadows',haymaking.summary()+' · Mow, bale and haul',machinery.hayMenu);
@@ -273,8 +281,8 @@ const ranch=(()=>{
     note('This reserves one space in Sunny Barn. The parents can keep doing their daily chores.');
     option('heart','Start breeding','Reserve a space · Free',()=>{
      if(!free()||!matches(a,b))return;
-     data.pairs.push({type:breed(Math.random()<.5?a:b),parents:[a,b],due:farm.day+2});
-     saveFarm();book('family','A new arrival is on the way!')
+     estate.saveChange(()=>data.pairs.push({type:breed(Math.random()<.5?a:b),parents:[a,b],due:farm.day+2}));
+     book('family',canSave?'A new arrival is on the way!':estate.retry())
     });
     option('exit','Back','',()=>book('family'))
    })
@@ -292,9 +300,11 @@ const ranch=(()=>{
   option('heart','Keep '+p.name,'Back to animal care',()=>animal(id));
   option('home','Confirm permanent move','Cannot be undone',()=>{
    if(!data.ids.includes(id)||waiting(id)||!adult(id)||hasYoung(id))return;
-   data.ids.splice(data.ids.indexOf(id),1);
-   delete pals[id];delete farm.barnBest[id];if(farm.rounds)delete farm.rounds[id];
-   saveFarm();book('herd',p.name+' has moved to a new farm.')
+   estate.saveChange(()=>{
+    data.ids.splice(data.ids.indexOf(id),1);
+    delete pals[id];delete farm.barnBest[id];if(farm.rounds)delete farm.rounds[id]
+   });
+   book('herd',canSave?p.name+' has moved to a new farm.':estate.retry())
   })
  }
  const hasYoung=id=>data.ids.some(i=>!adult(i)&&pals[i].parents.includes(id));
@@ -304,7 +314,7 @@ const ranch=(()=>{
   const el=nameInput(p.name);
   const btn=option('heart','Save name','',()=>{
    const next=safeName(el.value);if(!next)return;
-   p.name=next;saveFarm();animal(id,'Hello, '+next+'!')
+   estate.saveChange(()=>{p.name=next});animal(id,canSave?'Hello, '+next+'!':estate.retry())
   });
   el.oninput=()=>btn.disabled=!safeName(el.value);
   el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();btn.click()}};
@@ -317,6 +327,7 @@ const ranch=(()=>{
   if(p.traits)note(p.traits.join(' · '));steward.palLink(id);
   if(message)note(message);
   banner(type,description(id)+' · '+mood(id),summary(id));
+  barnBuddies.link(id,()=>animal(id));
   checkup(id);
   const parents=p.parents?.map(i=>pals[i]?.name).filter(Boolean);
   if(parents?.length)note('Family · '+parents.join(' + '));
@@ -327,7 +338,10 @@ const ranch=(()=>{
   }
   if(!adult(id))note('Little ones grow while you sleep. Give them a cuddle today!');
   option('heart',k.unit==='milk'?'Brush '+p.name:'Pet '+p.name,p.petted===farm.day?'Again for fun':'Daily care · +½ heart',()=>{
-   if(p.petted!==farm.day){cuddle(id);saveFarm()}
+   if(p.petted!==farm.day){
+    estate.saveChange(()=>cuddle(id));
+    if(!canSave)return animal(id,estate.retry())
+   }
    if(machinery.active){closePanel();return machinery.pet(id)}
    animal(id,p.name+' is happy!')
   });

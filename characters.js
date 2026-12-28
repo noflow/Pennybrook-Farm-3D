@@ -725,7 +725,12 @@ function livestock(parent=scene,inside=false,meadow=false){
   hen.position.set(hx+small*calm*.613*Math.sin(t*.711),calm*.061*Math.abs(Math.sin(t*5)),hz+.432*calm*Math.cos(t*.654));
   hen.rotation.y=(inside?-.51:.45)+calm*.94*Math.cos(t*.711);
   neck.rotation.x=sleepy?.54:1.479*Math.max(0,Math.sin(t*3.57))**3;
-  henShadow.position.x=hen.position.x;henShadow.position.z=hen.position.z
+  henShadow.position.x=hen.position.x;henShadow.position.z=hen.position.z;
+  if(inside){
+   barnBuddies.greet('cow',cow,h,t,0);
+   barnBuddies.greet('hen',hen,neck,t,1);
+   barnBuddies.greet('sheep',flock.root,flock.face,t,2)
+  }
  }
  tick(0);return tick
 }

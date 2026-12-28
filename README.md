@@ -217,6 +217,18 @@ Earn the season’s ribbon, or use one from an earlier year. After today’s thr
 
 See **Ribbon rides** at the gates or in **Outfit → Patterns → Quests**. Try your prize on, or take another ride with a different guest. **Replace photo** changes just that season’s picture. Back leaves the previous one alone. All four pictures come from the game and stay in the farm save.
 
+## Barn buddies
+
+After building Sunny Barn, visit Poppy and tap **Barn buddies**. Later, try it from an animal’s page or **Care check**. Babies can play too.
+
+1. Watch your friend. Roll a ball for a playful animal, sit still with a shy one, try soft pats for a gentle one or open a basket for a curious nose.
+2. Choose a snack using the clue. Each animal remembers a favourite, and babies can share a parent’s taste. These are play treats. They cost nothing and leave breakfast, crops, water and chores alone.
+3. Choose **Call left** or **Call right**. Practise on three different days to teach this friend your call. A trained animal looks up as you approach its stall and comes closer in the pasture. Let sleeping, eating and drinking animals finish first. Little ones still follow a parent.
+
+A visit and the quick personality activity share the same daily half-heart, up to five hearts. You can retry or replay at any time, with no penalty. Reduced motion shows each step as a still pose.
+
+Feed, water and milk from a barn meal now save together. A failed save leaves the ingredients and the milk where they were. When the pump can’t save on the third stroke, try that stroke again after freeing space.
+
 ## Sunny Barn breakfast
 
 Tap the **blue hand pump** beside the middle stall three times. Watch the basin fill and check the water in all three stalls. The last stroke waters the whole herd. You can still use **Fill water troughs** in Care. With the automatic parlour, finishing breakfast and water starts milking from either the herd book or an animal’s page.
