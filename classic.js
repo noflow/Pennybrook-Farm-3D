@@ -2,7 +2,10 @@
 // Mirror Lake & Sunny Barn. Adapted from Pennybrook Farm's original SVG scenes and controls.
 // Only one clock runs at a time. The 3D scene stays paused behind the active dialog.
 const classic=(()=>{
- const ART=valleyArt,save=()=>saveFarm();
+ // The lesson has its own clock and line, never a cast on the farm.
+ let lesson=null;
+ const ART=valleyArt,save=()=>{if(!lesson)saveFarm()};
+ const tapReeling=()=>!!play.prefs.tapReel;
  const LAKE=[1550,872,'mirror-lake.jpg'],BARNSTAGE='sunny-barn.jpg';
  const F=Math.floor,M=Math.min,X=Math.max;
  const N=x=>Math.round(x*100)/100;
@@ -27,10 +30,10 @@ const gradient=(name,list,radial=false)=>{
  const lakeSpots=['Lily Cove','Deep Water','The Reeds','Coral Reef','Open Sea','The Trench','Kelp Banks','Blue Shelf','Midnight Rift'];
  const S={
   get rod(){return farm.rod},get day(){return farm.day},get minute(){return farm.minutes},
-  get fish(){return farm.line},set fish(v){farm.line=v},
+  get fish(){return lesson?lesson.line:farm.line},set fish(v){if(lesson)lesson.line=v;else farm.line=v},
   get slow(){return play.mode()===0||farm.gentle},get calm(){return quietMotion.matches},
   get found(){return Object.fromEntries(speciesIds.map(id=>[id,farm.catches[goods[id].name]]))},
-  get elapsed(){return farm.fishTime||0},
+  get elapsed(){return lesson?lesson.time:farm.fishTime||0},
   get starDue(){return farm.starDue},set starDue(v){farm.starDue=v},
   legendYears:farm.legendYears??={},fishBest:farm.fishBest??={}
  };
@@ -175,7 +178,10 @@ function stepFish(dt,held){
   if(f.tension<36)f.rest=false
  }else if(!f.rest){
   f.tension=M(100,f.tension+dt*(mega?(pulling?127:51):31-3*S.rod+(pulling?44:0))*easy);
-  if(f.tension>=100){
+  if(lesson&&f.tension>=69){
+   // Pause the pull until the learner releases. Give them time to read.
+   f.rest=true
+  }else if(f.tension>=100){
    f.slips++;f.rest=true;f.progress=X(0,f.progress-(mega?17:8))
   }else{
    const speed=lakeFish[f.id].pace;
@@ -188,6 +194,7 @@ function stepFish(dt,held){
 function reel(){
  const f=S.fish;
  if(!f||f.stage!=='fight'||!(f.progress>=100))return false;
+ if(lesson){S.fish=null;return {id:f.id,stars:3,lesson:true}}
  const id=f.id,stars=1+Number(!!f.good)+Number(f.quick);
  const xp=(id==='meg'?65:lakeFish[id].legend?24:id==='starfish'?10:lakeFish[id].spot!=null?7:4)+(stars-1)*2+(f.slips===0?1:0);
  const {min:low,range}=lakeFish[id];
@@ -510,7 +517,14 @@ const lakeGame=(()=>{
   const [x,y,w,h]=deck,[gx,gy,gw]=gauge,mid=gx+gw/2;
   const aiming=stage==='aim',reeling=stage==='fight',bite=stage==='bite',waiting=stage==='wait';
   let label='Cast!',hint='Cast when the arrow hits green',tone='leaf',o=slab(...deck,23);
-  if(aiming){o+=dial(aimValue(),castZone(spot));const k=lakeLegend(spot);if(k)hint='Cast in green for a legend!'}
+  if(aiming){
+   const zone=castZone(spot);o+=dial(aimValue(),zone);
+   if(lesson){
+    const ready=aimValue()>=zone.centre-zone.half;
+    hint=ready?'On the tick! Tap Cast.':'Wait for the arrow to reach green';
+    if(!ready){label='Aim…';tone='blue'}
+   }else if(lakeLegend(spot))hint='Cast in green for a legend!'
+  }
   if(waiting||bite){
    hint=bite?'A bite! Tap Hook now!':'Watch the float…';
    label=bite?'Hook!':'Waiting…';tone=bite?'hot':'blue';
@@ -526,12 +540,20 @@ const lakeGame=(()=>{
    else if(pull)hint='Fish pulling! Ease off';
    else hint=held?'Let go before red!':'Hold to reel · Let go before red';
    label=f.rest&&!held?'Cooling…':(danger||pull)&&held?'Let go!':pull?'Wait…':held?'Reeling…':'Hold to reel';
+   if(tapReeling()){
+    label=held?'Tap to stop':f.rest?'Cooling…':'Tap to reel';
+    hint=held?danger?'Tap to loosen the line!':'Tap again before red!':f.rest?'Wait for green…':pull?'Wait for the fish to rest':'Tap to start reeling'
+   }
+   if(lesson&&f.rest&&held){
+    label=tapReeling()?'Tap to stop':'Let go!';
+    hint=tapReeling()?'Tap to loosen the line!':'Let go to loosen the line!'
+   }
    tone=danger||pull?'hot':'leaf';
    o+=dial(f.tension/100,null)
   }
   o+=cap(mid,y+27,hint,wide?19:17,tone==='hot'?'#9b2615':ink);
   o+=button(actionBox,label,tone,held||waiting);
-  setControls(actionBox,exitBox,label,hint,waiting);
+  setControls(actionBox,exitBox,label,hint,waiting||!!(lesson&&aiming&&label==='Aim…'));
   return o
  }
  function result(){
@@ -548,16 +570,25 @@ const lakeGame=(()=>{
   else o+=rays+ellipse(171,190,78,10,'#052642',.48)+'<image width="'+(id==='meg'?282:213)+'" height="151" x="'+(id==='meg'?30:64.5)+'" y="58" xlink:href="'+shoal.uri(id,!calm)+'"/>';
   for(let [x,y,r] of [[84,105,9],[263,129,10],[65,162,5],[279,95,5]])o+=glint(x,y,r);
   for(let j=0;j<3;j++)o+=burstStar(171+49*(j-1),213-(j===1?9:0),j===1?26:21,j<stars);
-  let detail=record?'New best!':prize.spotBest?'Spot best!':'Best '+S.fishBest[id]+' cm';
+  let hint;
+  if(prize.lesson){
+   o+=cap(171,260,'Cast, hook and reel!',25,'#076744');
+   o+=cap(171,294,'The practice fish swam away.',18);
+   o+=cap(171,319,'No bait or catches used.',17);
+   hint='Practice complete. No bait or catches used. Tap Done to return.'
+  }else{
+   let detail=record?'New best!':prize.spotBest?'Spot best!':'Best '+S.fishBest[id]+' cm';
   o+=cap(85,259,cm+' cm',25)+fishArt('trophy',155,272,30)+cap(236,259,detail,19,'#7e3a10');
   o+=cap(171,prize.quest?283:294,'Harvest Market · '+(goods[id].value+3)+' coins',17);
   o+=cap(171,prize.quest?306:321,'+'+xp+' XP'+(prize.leveled?' · Level up! +10 coins':clean?' · No slips!':''),19,'#076744');
   if(prize.quest)o+=cap(171,331,prize.quest,17,'#854413');
+   hint=goods[id].name+', '+cm+' cm. '+detail+' Added to your bag. '+stars+' stars. '+xp+' XP. '+prize.quest
+  }
   const done=[17,347,97,49],again=[124,347,200,49];
-  const againText=catchLimit()?'Cast again':'Back to pier';
+  const againText=prize.lesson?'Practice again':catchLimit()?'Cast again':'Back to pier';
   o+=button(done,'Done','blue')+button(again,againText,'leaf');
   const map=b=>[x+k*b[0],y+k*b[1],b[2]*k,b[3]*k];
-  setControls(map(again),map(done),againText,goods[id].name+', '+cm+' cm. '+detail+' Added to your bag. '+stars+' stars. '+xp+' XP. '+prize.quest,false);
+  setControls(map(again),map(done),againText,hint,false);
   return rect(0,0,W,H,0,'#001729','opacity=".48"')+spin(x,y,0,o,k)
  }
  function setControls(b,back,label,hint,waiting){
@@ -580,29 +611,37 @@ const lakeGame=(()=>{
   if(angling.enabled)angling.render({stage,f,spot,prize,t:local,elapsed:S.elapsed,pull:f?.stage==='fight'&&fishPull(f),held,calm,aim:aimValue()});
   let view=prize?result():(angling.enabled?'':water(f,stage))+status(f,stage)+control(f,stage);
   if(!prize){const k=stage==='aim'?lakeLegend(spot):lakeFish[f.id].legend?f.id:null;
-   let desc=k?'Legendary · '+goods[k].name:dateInfo().name+' · '+weatherNames[sky()]+' · '+timeString();
-   view+=pill(cx-139,deck[1]-40,278,31,k?'gold':'blue')+cap(cx,deck[1]-24,desc,15,k?ink:ivory)
+   let desc=lesson?'Finn’s lesson · '+(stage==='aim'?'1. Cast':stage==='fight'?'3. Reel':'2. Hook'):k?'Legendary · '+goods[k].name:dateInfo().name+' · '+weatherNames[sky()]+' · '+timeString();
+   view+=pill(cx-139,deck[1]-40,278,31,k||lesson?'gold':'blue')+cap(cx,deck[1]-24,desc,15,k||lesson?ink:ivory)
   }
   play.innerHTML='<g font-family="Trebuchet MS, Arial, sans-serif" font-weight="bold">'+view+'</g>'
  }
- function start(i){
+ function start(i,practice=false){
   if(dialog.open||!Number.isInteger(i)||i<0||i>=lakeSpots.length||!canFishSpot(i))return;
+  if(practice&&(farm.line||voyage||i!==0&&i!==3))return;
+  lesson=practice?{time:0,line:null}:null;
   spot=S.fish?.spot??i;local=phase=0;held=false;prize=owner=null;info=mode='';
   calm=S.calm||!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  dialog.setAttribute('aria-label',fishingPlace()+' fishing');
+  dialog.setAttribute('aria-label',lesson?'Finn’s fishing lesson':fishingPlace()+' fishing');
   if(angling.enabled)angling.start(spot);
   dialog.showModal();layoutView();press.focus({preventScroll:true});lastFrame=0
  }
  function stop(){
   if(!dialog.open)return;
   owner=null;held=false;prize=null;dialog.close();angling.stop();
-  play.innerHTML='';scene.innerHTML='';lastFrame=0;save();fishPanel()
+  play.innerHTML='';scene.innerHTML='';lastFrame=0;save();lesson=null;fishPanel()
  }
  function activate(token){
   if(!dialog.open||owner!==null)return;
   switch(current()){
-   case 'landed':if(!catchLimit())return stop();prize=null;phase=local=0;if(angling.enabled){angling.stop();angling.start(spot)}break;
-   case 'aim':cast(spot,aimValue());sound.play("water",.48);save();break;
+   case 'landed':if(!lesson&&!catchLimit())return stop();prize=null;phase=local=0;if(angling.enabled){angling.stop();angling.start(spot)}break;
+   case 'aim':
+    if(lesson){
+     const zone=castZone(spot);
+     if(aimValue()<zone.centre-zone.half)return;
+     S.fish={spot,id:spot===3?'clown':'trout',aim:aimValue(),good:true,stage:'wait',castTime:S.elapsed,at:S.elapsed+2.1}
+    }else cast(spot,aimValue());
+    sound.play("water",.48);save();break;
    case 'wait':return;
    case 'bite':hookFish();if(S.fish?.id==='meg')sound.play('water',.75);save();break;
    case 'fight':
@@ -617,7 +656,7 @@ const lakeGame=(()=>{
  function tick(dt){
   if(!dialog.open||prize)return;
   local+=dt;
-  if(!S.fish)phase=(phase+dt*(S.slow?.48:.68))%2;
+  if(!S.fish)phase=lesson?M(castZone(spot).centre,phase+dt*.22):(phase+dt*(S.slow?.48:.68))%2;
   else if(S.fish.stage==='fight'){
    const got=stepFish(dt,held);
    if(got){
@@ -628,22 +667,30 @@ const lakeGame=(()=>{
  }
  press.addEventListener('pointerdown',e=>{
   if(!e.isPrimary||e.button!==0)return;
-  e.preventDefault();press.setPointerCapture?.(e.pointerId);activate(e.pointerId)
+  e.preventDefault();
+  if(tapReeling()&&current()==='fight'){
+   if(owner==='tap')release('tap');else activate('tap');
+   return
+  }
+  press.setPointerCapture?.(e.pointerId);activate(e.pointerId)
  });
  for(let event of ['pointerup','pointercancel','lostpointercapture'])press.addEventListener(event,e=>release(e.pointerId));
  press.addEventListener('keydown',e=>{
   if(e.key!==' '&&e.key!=='Enter')return;
-  e.preventDefault();if(!e.repeat)activate('keys')
+  e.preventDefault();if(e.repeat)return;
+  if(tapReeling()&&current()==='fight'){
+   if(owner==='tap')release('tap');else activate('tap')
+  }else activate('keys')
  });
  press.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();release('keys')}});
  press.addEventListener('blur',()=>release());
  // Switch Control and screen readers can send a standalone activation without a pointer.
  press.addEventListener('click',e=>{
   if(e.detail!==0||e.pointerType)return;
-  if(owner==='switch')release('switch');else activate('switch')
+  if(owner==='switch'||owner==='tap')release();else activate('switch')
  });
  leave.addEventListener('click',stop);
- dialog.addEventListener('close',()=>{if(!dialog.open){if(owner!==null)release();angling.stop()}});
+ dialog.addEventListener('close',()=>{if(!dialog.open){if(owner!==null)release();lesson=null;angling.stop()}});
  dialog.addEventListener('cancel',e=>{e.preventDefault();stop()});
  window.addEventListener('blur',()=>release());
  document.addEventListener('visibilitychange',()=>{if(document.hidden)release()});
@@ -1008,13 +1055,17 @@ const barnGame=(()=>{
 })();
 return {
  get active(){return lakeGame.active||barnGame.active},
- get line(){return S.fish},
+ get line(){return farm.line},
  fishName:id=>goods[id]?.name||id,ids:speciesIds,fish:lakeFish,spots:lakeSpots,available:fishActive,legend:lakeLegend,bitePool,canHook,
  startLake(i){if(catchLimit()<1||!canFishSpot(S.fish?.spot??i))return;stopMoving();lakeGame.start(i)},
+ practiceCast(){
+  if(farm.line||voyage||lakeGame.active||barnGame.active)return;
+  stopMoving();lakeGame.start(onOceanPier()?3:0,true)
+ },
  startBarn(id,practice=false,key=id){stopMoving();barnGame.open(id,practice,key)},
  tick(dt){
   dt*=play.timing;
-  if(lakeGame.active){farm.fishTime=S.elapsed+dt;lakeGame.tick(dt)}
+  if(lakeGame.active){if(lesson)lesson.time+=dt;else farm.fishTime=S.elapsed+dt;lakeGame.tick(dt)}
   else if(barnGame.active)barnGame.tick(dt)
  }
 }

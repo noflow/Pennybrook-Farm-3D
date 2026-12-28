@@ -407,7 +407,7 @@ const growing=(()=>{
   option('sprout','Seeds',seedsInBag||'No seeds left',()=>garden());
   if(chapter()>=2)option('sprout','Buy seeds','Walk to Clover Seeds',restock);
   if(allowed(doors.produce))option('basket','Harvest Market',items()||'Your basket is empty',market);
-  if(chapter()>=3)option('wood','Materials',owned('wood')+' wood · '+owned('rock')+' stone',gather);
+  if(chapter()>=3||openBeds()&&(owned('wood')||owned('rock')||farm.beginning?.kit?.axe||farm.beginning?.kit?.pickaxe))option('wood','Materials',owned('wood')+' wood · '+owned('rock')+' stone',gather);
   if(openBeds()){
    option('axe','Tool kit',['axe','pickaxe'].map(k=>adventures.has(k)?kitName(k):'Buy '+k).join(' · '),()=>goTo('tools'));
    option('fish','Fish journal',fishCount(),fishBook);

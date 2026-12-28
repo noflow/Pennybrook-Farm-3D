@@ -73,6 +73,7 @@ const adventures=(()=>{
    },msg=>{growing.invalidate();counter(msg)})
   }
   if(farm.coins<cost())earningLink();
+  if(rodReady())gearOption();
   if(boatsOpen())boatLink();
   for(const [id,[,mat,use]] of Object.entries(gear))if(has(id)){
    option(id,kitName(id)+' ✓',use+' · Walk to one',()=>findMaterial(mat))
@@ -200,6 +201,8 @@ const adventures=(()=>{
  const completed=([k,,,n])=>progress(k)>=n;
  const claimable=q=>!claims[q[0]]&&completed(q);
  const wins=()=>quests.filter(q=>claims[q[0]]).length;
+ const rodTarget=()=>6*(farm.rod+1);
+ const rodReady=()=>farm.rod<2&&(chapter()>=8||wins()>=rodTarget());
  function caught(f,stars,record,previous){
   const before=quests.filter(completed).length;
   const offshore=f.spot>=6&&f.spot<=8;
@@ -244,6 +247,11 @@ const adventures=(()=>{
   }
   printGoal('float',done,6,refresh);
   printGoal('marlin',done,12,refresh);
+  if(!voyage&&farm.rod<2&&chapter()<8){
+   const next=rodNames[farm.rod+1];
+   if(rodReady())option('fish',next+' at Copper Tools','Walk to town · '+(farm.rod?145:65)+' coins',tools);
+   else if(done)node(content,'div','ramblePrize',next+' in store after '+rodTarget()+' quests')
+  }
   if(!voyage&&aquariumOpen())aquarium.link();
   seaLink();
   if(back)option('fish','Back to fishing','Continue at '+fishingPlace(),back);
@@ -645,5 +653,5 @@ const adventures=(()=>{
   if(!open()||!byKey.has(key))return null;
   return key==='fish'||key==='square'||seen(key)
  }
- return {open,show,link,today,boatsOpen,seaLink,islandQuests,aquariumOpen,choresOpen,routeMarks,guiding,stopTrip,get progress(){return percent},arrowsOn,arrowSetting,wardrobe,visitSign,pinOffer,shellFound,reportLink,fishLink,caught,discover,nearbyStops,atSquare,woods,has,pending,toolTask,counter,needTool,meetLink,hello,onMap,trip,travelPins}
+ return {open,show,link,today,boatsOpen,seaLink,islandQuests,aquariumOpen,choresOpen,routeMarks,guiding,stopTrip,get progress(){return percent},arrowsOn,arrowSetting,wardrobe,visitSign,pinOffer,shellFound,reportLink,fishLink,caught,discover,nearbyStops,atSquare,woods,has,pending,toolTask,counter,needTool,meetLink,hello,onMap,trip,travelPins,rodReady}
 })();

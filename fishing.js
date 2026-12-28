@@ -19,10 +19,10 @@ function pack(name,n=1){farm.crate[name]=(farm.crate[name]||0)+n}
 function gearOption(){
  if(farm.rod>=2)return note('Star rod equipped. Watch for legendary fish!');
  const price=farm.rod?145:65;
- option('fish',rodNames[farm.rod+1]+'  ·  '+price+' coins',farm.rod?'Reel in legends and keep up to 6 fish a day':'Wider catch zone and 5 fish a day',()=>{
-  if(farm.coins<price||farm.rod===2)return;
-  farm.coins-=price;farm.rod++;saveFarm();toolsPanel('New rod equipped!')
- },farm.coins<price)
+ if(!adventures.rodReady()||chapter()<8&&room?.id!=='tools')return;
+ estate.pay('fish',rodNames[farm.rod+1],price,farm.rod?'Reel in legends and keep up to 6 fish a day':'Wider catch zone and 5 fish a day',()=>{
+  farm.rod++;return '✓ '+rodNames[farm.rod]+' equipped!'
+ },toolsPanel)
 }
 function fishingPier(){
  const x=riverX(4.56)-2.66,z=4.56;
@@ -137,10 +137,11 @@ function canFishSpot(n){
  return n>=0&&n<6&&onOceanPier()===(n>=3)
 }
 function fishingPlace(){return voyage?waterAt(pos)?.name||'Pearl Sound':onOceanPier()?'Pearl Pier':!room&&dist(pos,landmarks[3])<4?'Lily Lake':'Willow Bend'}
-function fishPanel(){
+function fishPanel(msg=''){
  if(voyage&&(voyage.isle||!waterAt(pos)))return seaChart();
  dialog(fishingPlace(),'fish');
  const remaining=catchLimit(),ocean=onOceanPier(),bank=voyage&&waterAt(pos);
+ if(typeof msg==='string'&&msg)note(msg);
  if(ocean&&adventures.boatsOpen())boatLink();
  if(voyage||ocean&&(fleet.owned||!adventures.boatsOpen()))adventures.seaLink();
  adventures.fishLink(fishPanel);
@@ -148,7 +149,8 @@ function fishPanel(){
  option('fish','Bite forecast',fishingPlace()+' · Now, later and tomorrow',()=>angling.outlook(fishPanel));
  if(chapter()>=7||fleet.owned)option('seaRod','Tackle & weekly cup','Fishing gear, records and camera',()=>angling.club(fishPanel));
  note(rodNames[farm.rod]+'  ·  '+dateOf(farm.day)+'  ·  '+skies[forecast(farm.day)]+'  ·  '+formatTime());
- note(remaining?remaining+' catches left. Cast in green, hook at the bite, then reel in short bursts. Release before the line turns red!':'That’s your catch for today. Come back tomorrow!');
+ note(remaining?remaining+' catches left. Cast in green. Tap Hook at the bite. '+(play.prefs.tapReel?'Tap to reel and tap again before red!':'Hold to reel and let go before red!'):'That’s your catch for today. Come back tomorrow!');
+ if(!voyage&&!classic.line)option('talk','Finn’s fishing lesson','Practise for free. No bait or daily catches used.',classic.practiceCast);
  if(classic.line){
   const spot=classic.line.spot;
   if(!canFishSpot(spot)){
@@ -177,6 +179,11 @@ function fishPanel(){
   if(silos.basket())option('coin','Harvest Market','Sell catches in town',growing.market);
   option('compass','Explore','Find your next stamp',()=>adventures.show())
  }
- if(chapter()>=8&&!voyage)option('can','Visit Copper Tools','Upgrade your rod in town',()=>goTo('tools'));
+ if(!voyage&&(chapter()>=8||adventures.rodReady()))option('can','Visit Copper Tools',farm.rod===2?'Your Star rod is equipped':'Upgrade to the '+rodNames[farm.rod+1],()=>goTo('tools'));
+ const tap=!!play.prefs.tapReel;
+ estate.pay('fish',tap?'Tap reeling · On':'Tap reeling · Off',0,tap?'Switch back to holding the button':'Tap once to reel, once to stop',()=>{
+  play.prefs.tapReel=!tap;
+  return tap?'Hold to reel. Release before red!':'Tap to reel. Tap again before red!'
+ },fishPanel).setAttribute('aria-pressed',String(tap));
  skillNote()
 }

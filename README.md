@@ -44,9 +44,13 @@ Dig your three beds, then open **Menu → Explore**. You can travel while your c
 | Rosie | Shell Beach | Find a shell in the sand. |
 | Gus | Fern Falls | Guide the frog to all three fireflies and back to the spring. |
 
-**The first tool kit.** Go to **Explore → Copper Tools**. A new farmer starts with 15 coins. Buy an axe for 5 and a pickaxe for 7. Both stay in your bag and equip themselves when you gather. The counter works even if Gus is out. Try **Gus’s tool challenge** for 4 coins once, or sell fish and shells at Harvest Market. Only selling a crop counts for **First basket**. Farms saved before this update keep both basic tools and any upgrades they already earned.
+**The first tool kit.** Go to **Explore → Copper Tools**. A new farmer starts with 15 coins. Buy an axe for 5 and a pickaxe for 7. Both stay in your bag and equip themselves when you gather. Check **My bag → Materials** for wood and stone. The counter works even if Gus is out. Try **Gus’s tool challenge** for 4 coins once, or sell fish and shells at Harvest Market. Only selling a crop counts for **First basket**. Farms saved before this update keep both basic tools and any upgrades they already earned.
 
 **Your first catch.** The Willow rod is free. At Willow Bend, tap **Lily Cove**, **Deep Water** or **The Reeds**. Cast in green, tap **Hook** at the bite, then hold to reel and let go before the bar turns red. The starting rod allows four catches a day across all waters. For the sunset quest, cast from 6 pm. **Bite forecast** shows local conditions. You can resume a line after reloading on the same farm day.
+
+**Finn’s fishing lesson.** Practise at Willow Bend, Lily Lake or Pearl Pier. The arrow waits on the tick. Cast, tap Hook when the fish bites, then hold to reel. Let go when Finn asks and watch the line cool. Practice fish swim away. Lessons cost no bait, take no daily catch and award no XP, records or quest progress. Finish or release a saved line first. For one-handed play, switch **Tap reeling** on at the water. Tap once to reel, then again to stop. This choice stays with the farm.
+
+**Rods from the logbook.** Claim six fishing quests to unlock the Maple rod at Copper Tools (65 coins, five catches per day). After all twelve, upgrade from Maple to the Star rod (145 coins, six catches per day). The usual route through the first orchard harvest still works. Each upgrade keeps today’s catches on the counter.
 
 **New prints.** Meet all five neighbours for **Best buds** and discover all 11 stops for **Trail blazer**. Claim six fishing quests for **Bobber dots** and all twelve for **Marlin club**. Tap **Collect** on the matching tab. Try earned prints right away under **Outfit → Patterns**. On a full farm, find the travel book in **Menu → Explore → Trail book** or through **Fishing quests** at the water.
 
