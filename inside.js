@@ -251,6 +251,7 @@ function selectRoom(id,section='home'){
  $('#markers').replaceChildren();
  for(let s of places)s.pin=null;
  if(room)room.root.visible=true;
+ if(id==='home'&&room.interior)fishFrames.mount();
  if(id==='aquarium')room.tick(clock);
  const underground=id==='mine';
  $('#mineLift').hidden=!underground;$('#design').hidden=underground||id==='aquarium'||id==='workshop'||!!cottageAt(id);

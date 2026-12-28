@@ -271,6 +271,7 @@ const adventures=(()=>{
    const row=option(byKey.get(where)[2],name+' · '+progress(key)+'/'+target,detail+help+' → '+byKey.get(where)[1],()=>trip(where));
    if(more)more.append(row)
   }
+  fishFrames.link(null,()=>show('fishing','',back));
   option('basket','Fish journal',fishCount(),()=>fishBook());
   if(done)note('✓ '+quests.filter(([k])=>claims[k]).map(q=>q[1]).join(' · '))
  }

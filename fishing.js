@@ -101,7 +101,7 @@ function watchFish(id,scrollTop=0,album=null){
  note((f.spot==null?'':classic.spots[f.spot]+' · ')+f.where);
  note(n?n+' caught'+(best?' · Best '+best+' cm':''):'Undiscovered · Catch one to fill in your journal.');
  option('compass','Find this fish',waters.d.targetFish===id?'Your pinned fish':'Next bite and fishing spot',()=>angling.plan(id,()=>watchFish(id,scrollTop,album)));
- if(best)angling.bestNote(id);
+ if(best){fishFrames.link(id,()=>watchFish(id,scrollTop,album));angling.bestNote(id)}
  if(id==='meg')note('Star rod '+(farm.rod===2?'✓':'needed')+' · Ocean species '+Math.min(3,seaCount())+'/3. Let go during all three pulls.')
 }
 function fishBook(ocean=!!voyage||onOceanPier()){

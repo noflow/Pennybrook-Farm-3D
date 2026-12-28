@@ -167,6 +167,20 @@ Tap **Now** and choose **Cast at** a spot to play. A saved line or a full daily 
 
 Open **Trophy album** from the forecast or club. Filter by freshwater or ocean, tap a fish and use the arrows to browse your records. New personal bests remember the spot, day, time, weather and stars. Older records keep their original lengths. **Cup** lists the last twelve weekly results.
 
+### A picture above the clock
+
+Once you have a measured catch, try **Explore → Fishing → Fish frames** on land or **Frame this catch** on a measured portrait in **Fish journal** or **Trophy album**. Tap the arrows to choose a fish and try any border. The Oak frame is free. Choose **Walk home to hang it**, then **Hang my picture** in your kitchen. You can replace it or take it down by tapping the picture above the clock. It always shows your best length for that species, even after selling or donating the fish.
+
+Meet each neighbour and complete their fishing challenge in either order. Tap a border marked **?** to visit that friend or walk to the water. Old measurements still count where the record shows the relevant spot or stars.
+
+| Frame | Neighbour | Catch |
+| --- | --- | --- |
+| Fern | Pip | Fish at The Reeds |
+| Waves | Finn | Land a fish at Lily Lake |
+| Bloom | Hazel | Fish at Lily Cove |
+| Shell | Rosie | Land a fish at Pearl Pier |
+| Stars | Gus | Land a three-star catch |
+
 ## Open farm ribbons
 
 Open **Menu → Farm → Harvest & Waters** and choose **Blossom days**, **Berry days**, **Harvest days** or **Snow days**. Pick an admission price before opening the gates. The preview shows how many visitors to expect and how much you can earn if everyone arrives.

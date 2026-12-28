@@ -55,6 +55,7 @@ function homeTrip(task){
 function beginHomeTask(task){
  if(task.startsWith('room-'))return familyHome.move(task.slice(5));
  if(!room.interior)familyHome.move('home');
+ if(task.startsWith('picture.'))return fishFrames.arrive(task);
  if(task==='sewing'){
   const bed=places.find(p=>p.kind==='bed');
   if(bed)travel({...bed,sewing:true},true);

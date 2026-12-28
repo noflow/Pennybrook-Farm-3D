@@ -131,6 +131,7 @@ const familyHome=(()=>{
   }
  }
  function tap(x,y){
+  if(fishFrames.tap(x,y))return true;
   for(const s of places.filter(s=>s.fixture)){
    const a=project(s.anchor.x,s.h,s.anchor.z);
    if(a.visible&&Math.hypot(a.x-x,a.y-y)<26){travel(s,true);return true}
