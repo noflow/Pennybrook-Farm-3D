@@ -354,6 +354,7 @@ const aquarium=(()=>{
   }
   ticks.push(display(root,g,0,-3.339,9.57,4.128,0,2));
   block(0,-3.969,11.19,1.897);
+  subSafari.trophy(root);
   // Ticket counter with a small shell and an open donation ledger.
   const counter=group(g,-3.34,0,2.063);
   box(counter,teal,0,.533,0,2.093,1.038,1.067);
@@ -472,6 +473,7 @@ const aquarium=(()=>{
   const card=add(content,'section','aqProgress','<strong>'+total()+' species on display</strong><div><i style="width:'+100*n/classic.ids.length+'%"></i></div>');
   add(card,'span','',n===classic.ids.length?'Every species has a home. Thank you!':all.length?'Choose one fish from your bag to donate.':'Bring a new species from the lake or ocean.');
   option('compass','Keeper’s wish list',filled()+' / 7 tanks have fish · Find a missing species',wishList);
+  subSafari.entry(catalog);
   const tabs=add(content,'div','aqTabs');
   button(tabs,'',icon('fish')+'Tour tanks','Tour tanks',()=>viewTank(habitat(classic.ids.find(displayed))||groups[0]));
   button(tabs,'aqGold',icon('aquarium')+'Megalodon','Megalodon Hall',()=>viewTank(groups[6]));

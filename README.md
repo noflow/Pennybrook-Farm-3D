@@ -513,6 +513,14 @@ Land your first fish to open **Pennybrook Aquarium** in **Explore → Fishing**.
 - Tap the freshwater or ocean glass to watch your collection swim. Use the arrows to visit all seven exhibits. Tap a swimmer for its name, donation day and your best catch. **Fish** lists the residents and where to look for missing species.
 - The enormous window at the back belongs to the Megalodon. Donate one to see it cruise past the little yellow submarine in **Megalodon Hall**.
 
+### Submarine safari
+
+Donate one fish and return to the **Aquarium desk → Submarine safari**. Finn lends you his underwater camera. Visit **Coral arch**, **Lost ship** and **Midnight rift**. Photograph all three fish at each dive to open the next one. The final dive takes you past a Megalodon.
+
+Drag to look around, tap **Left** or **Right**, or use the arrow keys. **Guide** turns the camera for you. Tap **Photo** when the circle turns green and says **In focus**. Reopen a picture for a downloadable postcard or choose **Find this fish** for its usual bite forecast.
+
+Dives work any time. A photo goes in your dive album. It uses no bait and leaves your bag, aquarium residents, catch limit and fishing records alone. Find all ten for a golden submarine beside the aquarium exit.
+
 ## Shell Beach and Pearl Pier
 
 - Head south from Honey Meadow or pick **Shell Beach** under **Map → Places**. Tap a shell or choose **Find a shell** to walk to it. Ten wash up every morning. Each has a 5% chance of containing a pearl. You keep both and can sell them at Harvest Market for 5 coins per shell and 85 per pearl.

@@ -1,0 +1,12 @@
+.subThumb{width:52px;height:40px;object-fit:contain;align-self:center}
+.subPad{cursor:grab;user-select:none}
+.subPad:active{cursor:grabbing}
+.subPad:focus-visible{outline:2px solid #fff5ba;outline-offset:-4px;border-radius:22px}
+.subScope{pointer-events:none;position:absolute;inset:0;overflow:hidden;border-radius:28px;background:radial-gradient(ellipse,transparent 50%,#04355a33 77%,#00243d9c);box-shadow:inset 0 0 0 3px #fad37499,inset 0 0 0 8px #12354766}
+.subScope::before,.subScope::after{content:"";position:absolute;left:50%;top:50%;translate:-50% -50%;box-sizing:border-box;width:clamp(128px,49vmin,370px);aspect-ratio:1;max-height:88%;border-radius:50%;border:2px dashed #fff9d0b3}
+.subScope::after{border:3px solid;border-color:#ffe390 transparent;width:clamp(142px,52vmin,384px);max-height:94%}
+.subScope.inSight:before{border:3px solid #abffce;box-shadow:0 0 0 2px #12485955}
+#panel.diveVisit .showActions button.inSight{background:#acffd6;color:#15392b;border-color:#187452}
+#panel.diveVisit .showActions button{padding-inline:1px}
+@media(max-width:385px){#panel.diveVisit .showActions{gap:4px}}
+@media(max-height:440px){#panel.diveVisit .showText{width:38%}}
