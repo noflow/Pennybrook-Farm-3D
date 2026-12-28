@@ -55,7 +55,8 @@ const fieldTrip=(()=>{
   a.target=()=>a.items.find(it=>it.ready?.()!==false);
   a.go=it=>go(a,it);a.refresh=()=>refresh(a);
   a.dog=()=>{
-   const dog=tracker??=puppy();a.scene.add(dog.root);dog.root.position.set(a.p.x-.83,0,a.p.z-.7);
+   const dog=farmDogs.partnerRig()||(tracker??=puppy());farmDogs.wear(dog);
+   a.scene.add(dog.root);dog.root.position.set(a.p.x-.83,0,a.p.z-.7);
    const shade=contact(a.scene,0,0,1.39,1.13,.044);
    a.puppy={dog,shade};
    return a.puppy

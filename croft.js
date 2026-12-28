@@ -38,7 +38,7 @@ const croft=(()=>{
   tile('drill','Seed shed','Fill & breed',()=>seedList());
   tile('silo','Grain yard',d.dryer?'Dryer & bins':'Test moisture',()=>grain());
   tile('atlas','Shape land','South Plains',()=>design());
-  tile('pawPrint','Herding',safeName(farm.pals.dog.name)+' & the herd',()=>farmPlay.dogMenu());
+  tile('pawPrint','Herding',farmDogs.name()+' & the herd',()=>farmPlay.dogMenu());
   tile('orders','Local jobs','Work for friends',()=>farmPlay.offers());
   tile('mill','Workshops','Six businesses',()=>mills());
   note('Tap the score to pause an activity or × to leave it.')

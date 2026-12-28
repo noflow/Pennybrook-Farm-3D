@@ -16,11 +16,11 @@ const farmPlay=(()=>{
   r.scene.fog=new T.Fog(0xa6ddec,42,78);
   return r
  }
- function exit(next){
+ function exit(next,checked=false){
   const r=run;if(!r)return;run=null;
   r.screen.remove();document.body.classList.remove('cfPlaying');
   if(r.owned)r.scene.traverse(m=>{if(m.geometry&&m.userData.cfBatch)m.geometry.dispose()});
-  r.cleanup?.();dirty=true;saveFarm();if(machinery.active)machinery.tick(.01);else{light();view(.01);renderer.render(scene,camera)}
+  r.cleanup?.();dirty=true;if(!checked)saveFarm();if(machinery.active)machinery.tick(.01);else{light();view(.01);renderer.render(scene,camera)}
   if(next)next()
  }
  function bat(g){bake(g,false);if(g.children[0])g.children[0].userData.cfBatch=true;return g}
@@ -219,18 +219,22 @@ const farmPlay=(()=>{
  }
  const paddocks=['Clover','Brook','Hill'];
  function dogMenu(msg=''){
-  const dog=farm.pals.dog,level=Math.min(5,d.dog+1);
-  page('Working dog','pawPrint',croft.hub,msg);
-  note(safeName(dog.name)+' · Level '+level+' · Tap the grass to send your dog behind the herd. Push them through the gate. Auto can help at any time.');
+  const level=farmDogs.level()+1;
+  page('Working dog','pawPrint',machinery.active?croft.hub:()=>farmDogs.desk(),msg);
+  note(farmDogs.name()+' · Level '+level+' · Open the gate, then tap Whistle once per animal. Tap the grass to steer or use Auto.');
   const herd=farm.country.paddock;
   paddocks.forEach((p,i)=>option(i===1?'cow':'sheep',p+' pasture',i===herd?'Training run · '+farm.country.yards[i]+'% grass':'Move herd · '+farm.country.yards[i]+'% grass',()=>herding(i)));
   option('barn','Bring everyone inside',d.shelter===farm.day?'Safe in Sunny Barn':forecast(farm.day+1)===2?'Storm tomorrow!':'Rest cattle and sheep in the barn',()=>herding(3),d.shelter===farm.day);
   option('compass','Find a stray','Look for the missing sheep and lead it to the gate',()=>herding(4));
   option('star','Herding cup','Three animals · '+(d.best?'Best '+d.best+' seconds':'Try for a ribbon'),()=>herding(5));
-  option('cow','Animal care','Feed, bedding and health',()=>farmlife.herd())
+  farmDogs.report(dogMenu);
+  if(chapter()>=7)option('cow','Animal care','Feed, bedding and health',()=>farmlife.herd())
  }
  function herding(mode){
-  const r=playArea('Herding','Auto',()=>{r.auto=!r.auto},()=>dogMenu());
+  if(chapter()<5||run)return;
+  let focus=null;
+  const r=playArea('Herding','Auto',()=>{focus=null;r.auto=!r.auto},()=>dogMenu());
+  const level=farmDogs.level();
   land(r,0x87b94e);
   const gates=[],fence=group(r.scene);
   for(const s of [-1,1]){
@@ -252,7 +256,7 @@ const farmPlay=(()=>{
   }
   for(const z of [-4.8,-6.3,-3.7])oval(fence,0xc9a567,0,.052,z,4.65,.034,1.97);
   bat(fence);
-  const pup=workDog??=puppy();r.scene.add(pup.root);pup.root.scale.setScalar(1.5);
+  const pup=farmDogs.partnerRig()||(workDog??=puppy());farmDogs.wear(pup);r.scene.add(pup.root);pup.root.scale.setScalar(1.5);
   const p=pup.root.position;p.set(0,.025,6);
   const pen=mode===4?['sheep']:mode===5?['sheep','cow','sheep']:['cow','sheep'];
   const animals=pen.map((kind,i)=>{
@@ -260,11 +264,22 @@ const farmPlay=(()=>{
    rig.root.scale.setScalar(1.18);return {rig,saved:false}
   });
   const cursor=ring(r.scene,0xffdd65,0,.08,0,.62,.088);cursor.rotation.x=pi/2;
-  let open=false,target=p.clone(),angle=0;const gate=btn(r.bar,'Open gate',()=>open=!open);
-  btn(r.bar,'Whistle',()=>{r.auto=false;behind()});r.auto=!play.mode();
+  let open=false,target=p.clone(),angle=0;
+  const gate=btn(r.bar,'Open gate',()=>{r.auto=false;open=!open;if(!open)focus=null});
+  const whistle=btn(r.bar,'Whistle',()=>{
+   r.auto=false;open=true;
+   focus=animals.find(a=>!a.saved);
+   behind()
+  });
+  r.key=key=>{
+   r.auto=false;focus=null;
+   target.x=clamp(target.x+1.22*((key==='Right')-(key==='Left')),-9,9);
+   target.z=clamp(target.z+1.22*((key==='Down')-(key==='Up')),-4.6,9)
+  };
+  r.auto=!play.mode();
   const cast=new T.Raycaster(),floor=new T.Plane(V(0,1,0),0);
   const steer=e=>{
-   r.auto=false;cast.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-2*e.clientY/innerHeight},r.cam);
+   focus=null;r.auto=false;cast.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-2*e.clientY/innerHeight},r.cam);
    const q=cast.ray.intersectPlane(floor,V());if(q)target.set(clamp(q.x,-9,9),.03,clamp(q.z,-4.6,9))
   };
   r.screen.onpointerdown=e=>{if(e.target===r.screen){r.screen.setPointerCapture(e.pointerId);steer(e)}};
@@ -276,21 +291,22 @@ const farmPlay=(()=>{
   r.update=dt=>{
    const aspect=r.cam.aspect;
    r.cam.position.set(0,17*Math.max(1,.91/aspect),14*Math.max(1,.91/aspect));r.cam.lookAt(0,0,0);r.cam.updateMatrixWorld();
-   if(r.auto){open=true;behind()}
+   if(r.auto||focus){open=true;behind()}
+   whistle.textContent=focus?'Guiding…':'Whistle';whistle.setAttribute('aria-pressed',String(!!focus));
    gate.textContent=open?'Close gate':'Open gate';r.right.textContent=r.auto?'Steer':'Auto';
    angle=mix(angle,open?1.58:0,1-Math.exp(-dt*7));
    for(const [s,g] of gates)g.rotation.y=-s*angle;
-   const distance=dist(target,p),step=Math.min(distance,(6+Math.min(4,d.dog))*dt);
+   const distance=dist(target,p),step=Math.min(distance,(6+level)*dt);
    if(distance>.04){
     pup.root.rotation.y=nearAngle(pup.root.rotation.y,Math.atan2(target.x-p.x,target.z-p.z),1-Math.exp(-dt*14));p.lerp(target,step/distance)
    }
-   pup.animate(r.time,step/dt,false);cursor.position.set(target.x,.06,target.z);
+   pup.animate(quietMotion.matches?0:r.time,quietMotion.matches?0:step/dt,false);cursor.position.set(target.x,.06,target.z);
    for(const a of animals){
     const q=a.rig.root.position;if(a.saved)continue;
-    const near=dist(p,q)<2.7+Math.min(4,d.dog)*.23,speed=near?2.18+Math.min(4,d.dog)*.32:0;
+    const near=(!focus||focus===a)&&dist(p,q)<2.7+level*.23,speed=near?2.18+level*.32:0;
     if(near){
      const v=q.clone().sub(p);v.y=0;v.normalize();
-     if(r.auto||dist(q,V(0,0,-5))<2.3)v.copy(V(-q.x,0,-5.7-q.z)).normalize();
+     if(r.auto||focus===a||dist(q,V(0,0,-5))<2.3)v.copy(V(-q.x,0,-5.7-q.z)).normalize();
      q.addScaledVector(v,speed*dt);q.x=clamp(q.x,-7.75,7.75);q.z=clamp(q.z,-6,6.4);
      if(angle<1.36||Math.abs(q.x)>2.16)q.z=Math.max(-4.25,q.z);
      a.rig.root.rotation.y=nearAngle(a.rig.root.rotation.y,Math.atan2(v.x,v.z),1-Math.exp(-dt*7));
@@ -298,16 +314,22 @@ const farmPlay=(()=>{
     }
     herdArt.animate(a.rig,r.time,r.time*9,near?1:0,0)
    }
+   if(focus?.saved){focus=null;target.copy(p)}
    const n=animals.filter(a=>a.saved).length;
    r.info.textContent=(mode===4?'Find sheep':mode===5?'Cup · '+Math.ceil(r.time)+'s':open?'Herd to gate':'Open gate')+' · '+n+'/'+animals.length;
    if(n===animals.length){
-    if(mode<3){farm.country.paddock=mode;delete d.shelter}
-    if(mode===3)d.shelter=farm.day;
-    if(mode===5)d.best=Math.min(d.best||9999,Math.ceil(r.time));
-    const daily=d.stamps[mode]!==farm.day;d.stamps[mode]=farm.day;
-    const coins=daily?(mode===5?25:6):0;
-    if(daily){d.dog=Math.min(4,d.dog+1);farm.pals.dog.bond=Math.min(10,farm.pals.dog.bond+1);farm.coins+=coins;horizon.add(3)}
-    exit(()=>dogMenu((mode===5?'Ribbon won! ':mode===3?'Safe in the barn! ':mode===4?'Stray rescued! ':'Herd moved! ')+(coins?'+'+coins+' coins':'Practice complete.')))
+    const daily=d.stamps[mode]!==farm.day,coins=daily?(mode===5?25:6):0;
+    const ok=estate.saveChange(()=>{
+     if(mode<3){farm.country.paddock=mode;delete d.shelter}
+     if(mode===3)d.shelter=farm.day;
+     if(mode===5)d.best=Math.min(d.best||9999,Math.ceil(r.time));
+     farmDogs.training(mode);
+     d.stamps[mode]=farm.day;
+     if(daily){farm.coins+=coins;horizon.add(3)}
+     return true
+    });
+    const text=mode===5?'Ribbon won! ':mode===3?'Safe in the barn! ':mode===4?'Stray rescued! ':'Herd moved! ';
+    exit(()=>dogMenu(ok?text+(coins?'+'+coins+' coins':'Practice complete.'):estate.retry()),true)
    }
   }
  }

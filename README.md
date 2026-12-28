@@ -110,6 +110,14 @@ Watch the return and tap **Sign card**. A new stamp earns 5 XP. Your first compl
 
 Earn all four stamps to meet Thimble the miniature donkey. Choose **Walk together** from the clinic or **My pets**, and try a carrot hunt in the garden. This friend doesn’t take a stall or use up your first free adoption.
 
+## Two working dogs
+
+After digging your garden, look in **Journal → Friends & pets → Working dog**. Biscuit can take every job. Adopt Pepper and choose **Work with Pepper** to switch your working partner. The pet walking with you keeps that role. Your chosen dog also joins the treasure map and Secret Forest adventures.
+
+Find Finn’s brass compass at Fern Falls, Hazel’s scarf at Pine Hollow and Pip’s picnic tin in Honey Meadow. Travel to the landmark, tap **Track with** your dog and follow their nose. Check the scent twice, then dig. The first find on each trail gives that dog half a heart and earns 5 XP. Recover all three with one partner to earn a brass trail badge for that dog.
+
+**Herding school** opens after Poppy’s breakfast. Use **Open gate** and tap **Whistle** once per animal, steer on the grass or with arrow keys, or tap **Auto**. Bring the herd to pasture, shelter them, find a stray or try for a faster cup time. Both dogs train to level five and build friendship separately. Daily coins and career XP for each herding job are shared, even when you swap dogs.
+
 ## Start small
 
 New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your current farm and choose **Menu → System → Start small → an empty farm → Start small**. You can also find the four farm slots in **Display & saves**. Existing farms keep their progress and access. Sandbox still starts with its full equipment and 50,000 coins.

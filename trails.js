@@ -50,7 +50,7 @@ function visitLandmark(i,passing=false){
  if(!passing){
   dialog(s.title,trailIcons[i],'kit outing');note(s.story);
   outingOptions(i);
-  leafTrail.link(i);
+  leafTrail.link(i);farmDogs.link(i);
   if(i===0)cloudbell.link();
   ranger.onTrail(i);
   if(chapter()===9){
