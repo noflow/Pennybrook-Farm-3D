@@ -28,6 +28,14 @@ Open **Journal → Adventures → Forgotten lighthouse** and ask Finn about the 
 
 At **Pearl Pier → Forgotten lighthouse**, repair the harbour tender, wait for sunset and turn the three marked keys. Sail the short route past the flags to Mystery Island, grow Grandma’s hidden garden and take a copy of its compass to the museum. Your regular Sandpiper and ocean chart stay separate. **After dark** also offers a lantern crab walk each evening, even before you repair the tender. Waiting for 6 pm takes a confirmation and leaves four in-game hours until bed.
 
+## Everyone helps in the square
+
+Choose **Journal → Town life → Community Hall**. Bring supplies for the roof, books, kitchen and party. Review each donation, then step inside to see what changed. On days 2 and 5 of each seven-day season, **Marigold’s cart** brings supplies, seed deals and a new glass chime for the hall. Three helper stamps unlock a free chime when you visit. You keep your stamps.
+
+Pick any of the **Noticeboard** jobs. Carry a parcel to a neighbour, count a new catch for Finn or bring a requested item. Return to report your fish. The board resets each morning. Stamps stay on your farm.
+
+Visit a neighbour and choose **Friend time**. Try a favourite gift or something else they like. You can give one gift per friend per day. At two hearts, choose an ending together and keep the picture in **Journal → Friends & pets → Friendship album**. Friends can remember your Small talk replies on later days.
+
 ## Start small
 
 New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your current farm and choose **Menu → System → Start small → an empty farm → Start small**. You can also find the four farm slots in **Display & saves**. Existing farms keep their progress and access. Sandbox still starts with its full equipment and 50,000 coins.

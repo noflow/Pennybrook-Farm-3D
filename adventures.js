@@ -173,6 +173,7 @@ const adventures=(()=>{
   if(fairDay())festivalLink();
   option('axe','Copper Tools',cost()?'Buy your first tools':'Your tool kit',tools);
   valleyMuseum.link();
+  townClub.link();
   option('talk','Meet the neighbours',met()+' of 5 met',()=>show('friends'));
   option('basket','Harvest Market','Sell crops, fish and shells',growing.market);
   if(aquariumOpen())aquarium.link();

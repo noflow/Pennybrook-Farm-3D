@@ -41,8 +41,8 @@ function startChat(id){
   option('talk',topic,'',()=>{
    friendshipPanel(id);note('“'+prompt+'”');
    for(const [reply,response] of [[a,lineA],[b,lineB]])option('talk',reply,'',()=>{
-    f.chatTurn=(n+1+stories.length-(farm.day+id)%stories.length)%stories.length;
-    saveFarm();friendshipPanel(id);note('“'+response+'”');
+    const saved=frontPorch.remember(id,n,reply===a?2:4);
+    friendshipPanel(id);note(saved?'“'+response+'”':estate.retry());
     option('talk','Keep chatting','',()=>startChat(id));
     option('heart','Back to '+who(id),'Quests and gifts',()=>conversation(id));
     option('exit','See you later','',closePanel)

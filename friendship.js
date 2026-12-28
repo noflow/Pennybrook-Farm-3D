@@ -289,9 +289,10 @@ function conversation(id,line='',first=false){
  const f=farm.friends[id],story=neighbourStories[id],q=storyOf(id);
  friendshipPanel(id,first?'Meet '+who(id):who(id));
  const lines=story.chats;
- note('“'+(line||villagePost.memory(id)||(f.hearts>=4&&farm.day%2?lines[3]:lines[(farm.day+id+f.chapter)%3]))+'”');
+ note('“'+(line||villagePost.memory(id)||frontPorch.memory(id)||(f.hearts>=4&&farm.day%2?lines[3]:lines[(farm.day+id+f.chapter)%3]))+'”');
  villagePost.hello(id);
  beaconStory.meet(id);
+ frontPorch.link(id);
  if(chapter()<9)return adventures.hello(id);
  adventures.pinOffer(id);
  if(id===0)ranger.link();
@@ -308,7 +309,7 @@ function conversation(id,line='',first=false){
  const fav=storyItem(story.favourite),given=f.present===farm.day;
  option(fav.icon,given?'Gift given today':'Give '+fav.name.toLowerCase()+' as a gift',given?'Come back tomorrow':fav.count()?'Uses 1 from your bag'+(f.hearts<5?'  ·  +½ heart':''):fav.hint,()=>{
   if(f.present===farm.day||!fav.count())return;
-  fav.take(1);f.present=farm.day;f.hearts=Math.min(5,f.hearts+.5);saveFarm();conversation(id,story.giftLine)
+  frontPorch.confirm(id,story.favourite)
  },given||!fav.count());
  weeklyRequest(id);
  const yard=friendFarms[id];
