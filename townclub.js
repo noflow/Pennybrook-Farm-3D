@@ -45,6 +45,7 @@ const townClub=(()=>{
   note(h+' / 4 projects · '+stamps()+' helper stamps. Everyone can help.');
   option('orders','Noticeboard',points()+' / 3 today · Fresh jobs every morning',()=>board());
   option('build',name(),h===4?'See what you helped build':'Choose one thing to give',h===4?tour:()=>projectPage());
+  storyParade.link();
   if(growing.hasMill())option('cookpot','Supper club',production.served()+' / 3 recipes',()=>production.supper());
   if(h<4)option('home','Walk inside','Look around the hall',tour);
   option('basket','Marigold’s cart',marketInfo(),()=>cart());
@@ -219,6 +220,7 @@ const townClub=(()=>{
    }else{
     for(let i=0;i<8;i++)box(g,oak,3.45,1.33,.477*i,.56,2.53,.442).rotation.z=.98
    }
+   storyParade.rack(g);
    const chimesOn=[];
    for(let j=0;j<4;j++)if(state().chimes?.[j]){
     const at=a.object((j-1.5)*1.146,-4.831,g=>{
@@ -291,5 +293,5 @@ const townClub=(()=>{
  valleyBook.add('town','orders','Noticeboard',()=>points()+' / 3 jobs today · '+stamps()+' stamps',()=>board(),active,()=>active()&&points()===0);
  valleyBook.add('town','basket','Marigold’s cart',marketInfo,()=>cart(),active,()=>active()&&visiting(farm.day));
  valleyBook.add('farm','cookpot','Supper club',()=>production.served()+' / 3 recipes · '+(farm.production.supper?'Tiny chefs ✓':'Share in town'),()=>production.supper(),()=>growing.hasMill()&&!voyage,()=>!farm.production.supper&&production.served()===3);
- return {link,hall,board,cart,delivery}
+ return {link,hall,board,cart,delivery,project,tour}
 })();

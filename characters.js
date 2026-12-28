@@ -199,6 +199,7 @@ function farmer(look){
     gem(chest,0xfff6d8,x,y,z-.022,.045,.053,.01)
    }
   }
+  if(Number.isInteger(look.storyCharm))storyParade.charm(chest,look.storyCharm);
   // Leather satchel with piped edges, rolled blanket and a brass latch.
   softBox(chest,0x54322a,0,.274,-.224,.461,.43,.195,.062);
   softBox(chest,0xc4753c,0,.258,-.272,.44,.387,.202,.055);

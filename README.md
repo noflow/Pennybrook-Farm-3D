@@ -184,6 +184,12 @@ Speech uses an installed English voice on the device. When the voice supplies wo
 
 On small phones, the Outfit mirror and clothing tabs stay together as you scroll. Tap a tab to start at the top of that set of choices.
 
+### Story parade
+
+After a Hall project or your first friendship story, open **Journal → Town life → Story parade**. Find each neighbour, reach two hearts and choose what happens in **Friend time**. At the town fountain, try paper colours with the big arrows and match a picture to your answer. All ten story endings have their own designs. Changing paper is free and keeps the story you chose.
+
+Each finished light hangs in the Community Hall. With five lights and four finished projects, return after 6 pm or choose to wait. Invite Pip, Finn, Hazel, Rosie and Gus in any order, then gather at the fountain star. Wear a tiny copy of a friend’s light on your backpack. Revisit the parade to swap it or put it away. The parade is repeatable and does not use up a seasonal festival.
+
 ## Start small
 
 New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your current farm and choose **Menu → System → Start small → an empty farm → Start small**. You can also find the four farm slots in **Display & saves**. Existing farms keep their progress and access. Sandbox still starts with its full equipment and 50,000 coins.

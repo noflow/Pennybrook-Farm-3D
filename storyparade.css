@@ -1,0 +1,3 @@
+#panel.ftVisit .storyTurn{position:absolute;z-index:2;top:50%;left:2%;transform:translateY(-50%);width:clamp(49px,9vmin,76px);height:clamp(54px,10vmin,80px);display:grid;place-items:center;color:#472019;background:#ffdd76;border:2px solid #fff6d1;border-radius:18px;box-shadow:0 3px 0 #ae7040;font-size:40px;font-weight:900;line-height:1;padding:0 0 5px;touch-action:manipulation}
+#panel.ftVisit .storyTurn+.storyTurn{right:2%;left:auto}
+#panel.ftVisit .storyTurn:active{background:#ff9e55}

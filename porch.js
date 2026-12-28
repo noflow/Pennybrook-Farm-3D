@@ -75,7 +75,8 @@ const frontPorch=(()=>{
   if(story(id)){
    const a=p.porch.choice*2;
    note('You chose “'+s[2+a]+'”.');note('“'+s[3+a]+'”');note(s[6]);
-   option(s[7],'Friendship album',told()+' / 5 pictures',album);return
+   option(s[7],'Friendship album',told()+' / 5 pictures',album);
+   storyParade.link();return
   }
   for(const choice of [0,1]){
    const pick=option(s[7],s[2+2*choice],'',()=>{
@@ -91,6 +92,7 @@ const frontPorch=(()=>{
  function album(){
   page('Friendship album','heart',()=>valleyBook.shelf('friends'));
   note(told()+' / 5 pictures · Talk or bring gifts to grow your friendships.');
+  storyParade.link();
   for(const [id,v] of villagers.entries()){
    const p=f(id),s=tales[id];
    if(!p){adventures.meetLink(id);continue}
@@ -99,5 +101,5 @@ const frontPorch=(()=>{
   }
  }
  valleyBook.add('friends','heart','Friendship album',()=>told()+' / 5 · Gifts and stories',album,()=>openBeds()>0,()=>villagers.some((_,id)=>f(id)?.hearts>=2&&!story(id)));
- return {memory,remember,link,album,confirm}
+ return {memory,remember,link,album,confirm,tales,story,told}
 })();
