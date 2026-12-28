@@ -291,6 +291,7 @@ function conversation(id,line='',first=false){
  const lines=story.chats;
  note('“'+(line||villagePost.memory(id)||(f.hearts>=4&&farm.day%2?lines[3]:lines[(farm.day+id+f.chapter)%3]))+'”');
  villagePost.hello(id);
+ beaconStory.meet(id);
  if(chapter()<9)return adventures.hello(id);
  adventures.pinOffer(id);
  if(id===0)ranger.link();

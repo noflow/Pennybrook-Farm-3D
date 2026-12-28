@@ -86,8 +86,8 @@ const fieldTrip=(()=>{
   const say=(n,v)=>{if(n.textContent!==v)n.textContent=v};
   const what=t&&(typeof t.how==='function'?t.how():t.how);
   say(a.label,a.labelText?.()||'Look around');
-  say(a.hint,a.message||(a.to?'Follow the trail':close?t.hint||'You found it!':a.clue?.()||'Tap the star to walk'));
-  say(a.action,a.won?'Continue':a.to?'Stop':close?what:t?'Walk to '+(t.name||'clue'):'Look around');
+  say(a.hint,a.message||(a.to?(a.walkWord?'On the way':'Follow the trail'):close?t.hint||'You found it!':a.clue?.()||'Tap the star to walk'));
+  say(a.action,a.won?'Continue':a.to?'Stop':close?what:t?(a.walkWord||'Walk to')+' '+(t.name||'clue'):'Look around');
   a.aim.hidden=!t||!!a.to||!!a.won;
   if(t){
    a.aim.classList.toggle('ready',close);a.aim.setAttribute('aria-label',a.action.textContent);
@@ -183,7 +183,7 @@ const fieldTrip=(()=>{
  }
  function render(a,dt,speed){
   const {p,cam,farmer,aim}=a,still=quietMotion.matches,t=still?0:a.time;
-  farmer.root.position.copy(p);farmer.animate(dt,t,still?0:speed,speed>4,{wave:still?0:clamp(1-a.time+a.fx,0,1)});
+  farmer.root.position.copy(p);farmer.animate(dt,t,still||a.riding?0:speed,!a.riding&&speed>4,{wave:still?0:clamp(1-a.time+a.fx,0,1)});
   a.shadow.position.set(p.x,.052,p.z);
   if(a.puppy)follow(a,dt,t);
   a.animate?.(t,dt,speed);
@@ -193,8 +193,8 @@ const fieldTrip=(()=>{
   if(focus)centre.x+=.48*(focus.x-p.x);
   c.lerp(centre,still?1:1-Math.exp(-dt*13));
   cam.aspect=innerWidth/innerHeight;cam.fov=portrait?58:47;
-  cam.position.set(c.x,(portrait?7.18:6.2),c.z+(portrait?7.32:6.86));
-  cam.lookAt(c.x,.86,c.z-.88);cam.updateProjectionMatrix();cam.updateMatrixWorld();
+  cam.position.set(c.x,a.view?.up??(portrait?7.18:6.2),c.z+(a.view?.away??(portrait?7.32:6.86)));
+  cam.lookAt(c.x,a.view?.look??.86,c.z-.88);cam.updateProjectionMatrix();cam.updateMatrixWorld();
   if(!aim.hidden&&a.focus){
    const it=a.focus,pix=a.pixel.set(it.x,it.height||1.35,it.z).project(cam),box=a.pad.getBoundingClientRect();
    const x=(1+pix.x)*innerWidth/2-box.left,y=(1-pix.y)*innerHeight/2-box.top;

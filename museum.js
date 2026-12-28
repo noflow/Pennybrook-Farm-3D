@@ -22,6 +22,7 @@ const valleyMuseum=(()=>{
   ['atlas','Grandma’s map','Open the old chest at Pine Hollow',()=>!!farm.leafTrail?.chest],
   ['pawPrint','Silver paw cast','Befriend the silver fox',()=>!!farm.leafTrail?.fox],
   ['mineLift','Brass rail token','Find three fossils',()=>crystalCart.total()>=3],
+  ['compass','Island compass','Restore Grandma’s hidden garden',()=>!!farm.beaconBook?.garden],
   ['fish','Shipwreck picture','Photograph a fish at the Lost ship',()=>['sword','sail','hammer'].some(k=>farm.subPhotos?.[k]?.day)]
  ];
  const seen=(room,i)=>!!farm.museumWall?.[room]?.[i];
@@ -179,11 +180,11 @@ const valleyMuseum=(()=>{
      if(!seen(id,i))continue;
      a.object(x+(i-2.5)*.474,z,g=>gem(g,minerals[k].color,0,1.59,0,.431,.776,.575))
     }
-    if(id==='artifacts')for(let i=0;i<4;i++){
+    if(id==='artifacts')for(let i=0;i<relics.length;i++){
      if(!seen(id,i))continue;
-     a.object(x+(i-1.5)*.729,z,g=>{
+     a.object(x+(i-(relics.length-1)/2)*.623,z,g=>{
       box(g,0xb33f36,0,1.65,0,.56,.92,.08);box(g,0xfff5ba,0,1.648,.068,.49,.789,.05);
-      gem(g,[0xf39c44,0x8299bc,0x57accc,0x55c7bd][i],0,1.692,.13,.391,.391,.13)
+      gem(g,[0xf39c44,0x8299bc,0x57accc,0xe6b750,0x55c7bd][i],0,1.692,.13,.391,.391,.13)
      })
     }
     if(id==='nature')for(let i=0;i<8;i++)if(seen(id,i)){

@@ -143,6 +143,10 @@ function fishPanel(msg=''){
  const remaining=catchLimit(),ocean=onOceanPier(),bank=voyage&&waterAt(pos);
  if(typeof msg==='string'&&msg)note(msg);
  if(ocean&&adventures.boatsOpen())boatLink();
+ if(ocean&&!voyage){
+  beaconStory.link();
+  option('moon','After dark','Lantern crabs and sunset at Pearl Pier',()=>beaconStory.nightBook())
+ }
  if(voyage||ocean&&(fleet.owned||!adventures.boatsOpen()))adventures.seaLink();
  adventures.fishLink(fishPanel);
  if(fishingPlace()==='Lily Lake')adventures.reportLink(1);

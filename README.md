@@ -22,6 +22,12 @@ Find **Mine carts** on the Starfall lift or in **Journal → Adventures** once y
 
 Visit **Journal → Town life → Museum** at the fountain. Fit each fossil to make a full Leafasaur skeleton. You can also share copies of your nature sketches and adventure keepsakes and donate a stone from your bag. Check the confirmation before giving away a mineral. Walk through the 3D gallery to see it fill up. New displays and full rooms earn XP.
 
+## A bottle, a beacon and a secret garden
+
+Open **Journal → Adventures → Forgotten lighthouse** and ask Finn about the **Message in a bottle**. Any real catch earns his blue key. For the amber key, bring Gus 3 wood, 1 stone and 1 quartz. You can get quartz from Lily pad hop at Fern Falls. Meet the silver fox for the green key.
+
+At **Pearl Pier → Forgotten lighthouse**, repair the harbour tender, wait for sunset and turn the three marked keys. Sail the short route past the flags to Mystery Island, grow Grandma’s hidden garden and take a copy of its compass to the museum. Your regular Sandpiper and ocean chart stay separate. **After dark** also offers a lantern crab walk each evening, even before you repair the tender. Waiting for 6 pm takes a confirmation and leaves four in-game hours until bed.
+
 ## Start small
 
 New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your current farm and choose **Menu → System → Start small → an empty farm → Start small**. You can also find the four farm slots in **Display & saves**. Existing farms keep their progress and access. Sandbox still starts with its full equipment and 50,000 coins.
