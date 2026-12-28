@@ -150,6 +150,14 @@ Try **First walk** on Grandma’s welcome page or in **Menu → System**. Walk t
 
 This little yard follows your button positions, handedness and walking speed. There’s no timer. A check mark remembers your first game. Leave at any point without spending a seed, moving your farm clock or losing your place in the valley. The **Dig three beds** button is still there for a quick start.
 
+## Choose your journal cards
+
+After you dig three beds, open **Menu → Journal → Choose cards**. Pick one or two favourites, such as Fishing quests or the Treasure map. The star keeps that card there tomorrow, with progress from your actual game. Pick the same activity in the other spot to swap the cards, or choose **Surprise me** to get daily ideas again. Your next farm step always stays first.
+
+Find the **Trail passport** and **Fishing quests** under Adventures, **Meet neighbours** under Friends & pets, or the full **Fish journal** under Collections. A favourite that’s temporarily unavailable waits for you to get back.
+
+The farmer now reappears when leaving a close-up animal view for a walking activity, even if you keep the same outfit.
+
 ## Start small
 
 New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your current farm and choose **Menu → System → Start small → an empty farm → Start small**. You can also find the four farm slots in **Display & saves**. Existing farms keep their progress and access. Sandbox still starts with its full equipment and 50,000 coins.

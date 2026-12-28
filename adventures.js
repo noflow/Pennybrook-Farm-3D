@@ -258,7 +258,7 @@ const adventures=(()=>{
   }
   if(!voyage&&aquariumOpen())aquarium.link();
   seaLink();
-  if(back)option('fish','Back to fishing','Continue at '+fishingPlace(),back);
+  if(back&&back!==valleyBook.open)option('fish','Back to fishing','Continue at '+fishingPlace(),back);
   if(!catchLimit())note('Today’s catches are full. Sleep to fish again.');
   let pending=0,more;
   for(const [key,name,detail,target,,where] of quests){
@@ -667,5 +667,8 @@ const adventures=(()=>{
   return key==='fish'||key==='square'||seen(key)
  }
  const milestones=()=>({pins:pinCount(),fishing:wins(),stamps:total()});
- return {milestones,open,show,link,today,boatsOpen,seaLink,islandQuests,aquariumOpen,choresOpen,routeMarks,guiding,stopTrip,get progress(){return percent},get remaining(){return remaining},arrowsOn,arrowSetting,wardrobe,visitSign,pinOffer,shellFound,reportLink,fishLink,caught,discover,nearbyStops,atSquare,woods,has,pending,toolTask,counter,needTool,meetLink,hello,onMap,trip,travelPins,rodReady,printGoal}
+ const stampHint=()=>total()+' / '+stops.length+' stamps · Free rides';
+ const friendsHint=()=>met()+' / '+villagers.length+' met · '+pinCount()+' trail pins';
+ const readyFish=()=>quests.some(claimable);
+ return {fishHint,stampHint,friendsHint,readyFish,milestones,open,show,link,today,boatsOpen,seaLink,islandQuests,aquariumOpen,choresOpen,routeMarks,guiding,stopTrip,get progress(){return percent},get remaining(){return remaining},arrowsOn,arrowSetting,wardrobe,visitSign,pinOffer,shellFound,reportLink,fishLink,caught,discover,nearbyStops,atSquare,woods,has,pending,toolTask,counter,needTool,meetLink,hello,onMap,trip,travelPins,rodReady,printGoal}
 })();

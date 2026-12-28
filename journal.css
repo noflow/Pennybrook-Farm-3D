@@ -1,5 +1,7 @@
 .vbPage .vbCard{background:linear-gradient(116deg,#fff6d6,#fffdf0);border-left:6px solid #d99536}
 .vbPage .vbCard:first-of-type{background:linear-gradient(116deg,#d9f3dc,#fffceb);border-left-color:#287458}
+.vbPage .vbFavourite{border-left-color:#cc731d;background:linear-gradient(116deg,#ffe7a3,#fffdf0)}
+.vbPage .choice[aria-pressed=true]{background:#def4cf;border-color:#287458}
 .vbPage .vbCard>.ico:first-child{width:39px;height:39px}
 .vbTabs,.vbGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(98px,1fr));gap:7px;width:100%;margin:6px 0}
 .vbTabs button,.vbItem button{min-height:46px;font-size:15px;white-space:normal;overflow-wrap:anywhere;min-width:0}

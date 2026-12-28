@@ -107,7 +107,7 @@ const valleyWorks=(()=>{
    outfitKey=key
   }
   if(!cast.has(key))cast.set(key,farmer(look));
-  const p=cast.get(key);p.root.position.set(0,0,0);p.root.rotation.set(0,0,0);p.root.scale.setScalar(1);p.can.visible=false;return p
+  const p=cast.get(key);p.root.visible=true;p.root.position.set(0,0,0);p.root.rotation.set(0,0,0);p.root.scale.setScalar(1);p.can.visible=false;return p
  }
  function tractor(g,i,x=0,z=0){
   const m=M.buildTractor(i),body=m.frame.clone();g.add(body);body.visible=true;body.position.set(x,0,z);body.rotation.set(0,0,0);

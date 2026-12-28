@@ -15,18 +15,76 @@ const valleyBook=(()=>{
   page(name,art,open);
   for(const e of entries)if(e.group===id&&e.ready())option(e.art,e.title,get(e.description),e.open)
  }
+ // Existing adventures use the same live progress and routes everywhere.
+ const inland=()=>openBeds()>0&&!voyage;
+ add('trails','atlas','Trail passport',()=>adventures.stampHint(),()=>adventures.show('trails','',open),inland);
+ add('trails','fish','Fishing quests',()=>adventures.fishHint(),()=>adventures.show('fishing','',open),()=>!!openBeds(),()=>adventures.readyFish());
+ add('friends','heart','Meet neighbours',()=>adventures.friendsHint(),()=>adventures.show('friends','',open),inland);
+ add('keepsakes','seaRod','Fish journal',()=>fishCount(),()=>{fishBook();simpleUI.returnTo(open)},()=>!!openBeds());
+ // Titles identify journal activities. Ignore old or duplicate selections.
+ function favourites(){
+  const keys=Array.isArray(farm.favouriteCards)?farm.favouriteCards:[];
+  return [0,1].map(i=>i&&keys[0]===keys[i]?null:entries.find(e=>e.title===keys[i])||null)
+ }
+ function choices(msg=''){
+  page('Choose cards','star',open,msg);
+  note('Your farm goal always comes first. Keep two favourite cards or let the journal surprise you.');
+  favourites().forEach((e,i)=>{
+   const title='Card '+(i+1)+' · '+(e?.title||'Surprise me');
+   option(e?.art||'star',title,e?e.ready()?'Change this favourite':'Away for now · Change card':'A daily suggestion',()=>pick(i))
+  });
+  option('orders','Show my journal','See my cards',open)
+ }
+ function pick(i,group){
+  const kept=favourites(),other=kept[1-i];
+  const again=()=>pick(i);
+  const set=e=>{
+   if(!panel.open)return;
+   if(!inland()||e&&!e.ready())return open();
+   const swap=e&&other===e;
+   const saved=estate.saveChange(()=>{
+    if(swap)kept[1-i]=kept[i];
+    kept[i]=e;
+    farm.favouriteCards=kept.map(c=>c?.title||null);
+    return true
+   });
+   choices(saved?swap?'Cards swapped!':(e?.title||'A new suggestion each day')+' · Saved!':estate.retry())
+  };
+  page('Choose card '+(i+1),'star',group?again:()=>choices());
+  if(!group){
+   option('sun','Surprise me','Let the journal pick each day',()=>set(null));
+   const tile=simpleUI.grid();
+   for(const [key,[art,title]] of Object.entries(groups))if(entries.some(e=>e.group===key&&e.ready()))tile(art,title,()=>pick(i,key))
+  }else{
+   note(groups[group][1]+' · Pick one card.');
+   for(const e of entries)if(e.group===group&&e.ready()){
+    option(e.art,e.title,other===e?'Swap cards':get(e.description),()=>set(e)).setAttribute('aria-pressed',String(kept[i]===e))
+   }
+  }
+ }
  function open(){
   page('My journal','orders',menu);
   const [art,name,spot]=goal(),free=entries.filter(e=>e.ready());
-  const todo=free.filter(e=>e.suggest());
-  const prompts=todo.length?[...todo.slice(farm.day%todo.length),...todo.slice(0,farm.day%todo.length)]:[];
+  const kept=favourites().map(e=>free.includes(e)?e:null);
+  const others=free.filter(e=>!kept.includes(e)),todo=others.filter(e=>e.suggest());
+  const offset=todo.length?farm.day%todo.length:0;
+  const prompts=[...todo.slice(offset),...todo.slice(0,offset),...others.filter(e=>!todo.includes(e))];
   note(openBeds()?'What sounds fun today? Pick any card.':'Your first job is to make a garden.');
-  const cards=[[art,name,chapter()<9?'Farm path · Chapter '+(1+chapter()):'My day',()=>{closePanel();if(chapter()<9)growing.next();else if(spot)travel(spot,true);else guidebook.planner()}]];
-  for(const e of prompts.slice(0,2))cards.push([e.art,e.title,get(e.description),e.open]);
-  if(openBeds()&&cards.length<3)cards.push(['compass','Find a new trail','Explore, fish or meet friends',()=>adventures.show('trails','',open)]);
-  if(openBeds()&&cards.length<3)cards.push(['fish','Try a cast',catchLimit()+' catches left today',()=>goTo('fish')]);
-  for(const [ic,title,detail,go] of cards)option(ic,title,detail,go).classList.add('vbCard');
+  option(art,name,chapter()<9?'Farm path · Chapter '+(1+chapter()):'My day',()=>{
+   closePanel();if(chapter()<9)growing.next();else if(spot)travel(spot,true);else guidebook.planner()
+  }).classList.add('vbCard');
+  if(openBeds())for(const saved of kept){
+   const e=saved||prompts.shift();
+   if(!e)continue;
+   const b=option(e.art,e.title,get(e.description),e.open);
+   b.classList.add('vbCard');
+   if(saved){
+    b.classList.add('vbFavourite');
+    b.querySelector('span').prepend('★ ')
+   }
+  }
   const tile=simpleUI.grid();
+  if(inland())tile('star','Choose cards',()=>choices());
   for(const [id,[ic,title]] of Object.entries(groups))if(free.some(e=>e.group===id))tile(ic,title,()=>shelf(id));
   tile('bag','Picture bag',()=>bag('All',open));
   if(openBeds())tile('atlas','My pins',()=>pins());
@@ -209,7 +267,5 @@ const valleyBook=(()=>{
   });
   pins(!saved?estate.retry():badges[i][1]+(p?' saved!':' removed.'))
  }
- add('trails','fish','Fishing quests','Where to cast and which fish to find',()=>adventures.show('fishing','',()=>shelf('trails')),()=>openBeds()>0);
- add('trails','atlas','Trail passport','Search for clues and free rides',()=>adventures.show('trails','',()=>shelf('trails')),()=>openBeds()>0);
  return {open,page,add,shelf,bag,marks,pins,place,snapshot,planted,sold,undoLinks}
 })();
