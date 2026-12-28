@@ -1,0 +1,30 @@
+/* The travel book fits inside the existing menu, including at large type. */
+#panel.rambleBook #content{gap:9px}
+.rambleTabs,.rambleGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;flex:none}
+#panel .rambleTabs button,#panel .rambleGrid button{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.18;padding:6px 3px;min-height:48px;font-size:clamp(14px,2.1vw,17px);color:#244937;background:#fff8e6;border:2px solid #b88e5a;border-radius:15px;box-shadow:0 2px #916436;text-align:center}
+#panel .rambleTabs button[aria-pressed=true]{color:#fffbee;background:#16665c;border-color:#145248;box-shadow:0 2px #123b35}
+#panel .rambleGrid button{position:relative;min-height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px dashed #a57040;background:#fffef2;font-size:clamp(13px,2vw,16px)}
+#panel .rambleGrid button:active,#panel .rambleTabs button:active{transform:translateY(2px);box-shadow:none}
+#panel .rambleGrid button:focus-visible,#panel .rambleTabs button:focus-visible{outline:3px solid #1557a3;outline-offset:1px}
+.rambleGrid .ico{width:36px;height:36px;flex:none}
+.rambleScene{position:relative;display:flex;gap:12px;padding:13px;align-items:center;flex:none;overflow:hidden;border-radius:18px;border:2px solid #548c7d;background:radial-gradient(ellipse 64% 64% at 5% 107%,#83bc75 0 95%,transparent 96%),radial-gradient(ellipse 82% 58% at 91% 98%,#7bcfd0 0 97%,transparent 98%),linear-gradient(#a2def1,#fff4c7);color:#173d33}
+.rambleScene i{display:grid;place-items:center;flex:none;width:58px;aspect-ratio:1;border-radius:50%;border:3px solid #e2a647;box-shadow:0 3px #835832;background:#fff2bc;transform:rotate(-9deg)}
+.rambleScene .ico{width:78%;height:78%}
+.rambleScene div{display:grid;gap:3px;background:#fffdf0ee;border-radius:13px;padding:9px 12px;flex:1}
+.rambleScene strong{font-size:1.12rem}
+.rambleScene span,.ramblePrize{line-height:1.3;font-size:.95rem;font-weight:700}
+.ramblePrize{text-align:center;border-radius:11px;background:#ffe5af;color:#70401e;padding:7px 4px}
+.rambleMore{flex:none}
+.rambleMore summary{font-size:1rem;font-weight:800;line-height:1.4;padding:13px 12px;color:#194638;border-radius:15px;background:#e1f4d9;border:2px solid #528462;min-height:48px;cursor:pointer}
+.rambleMore .choice{margin-top:9px;width:100%}
+#panel.rambleBook .pictureGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ramblePins{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;flex:none}
+#panel .ramblePins button{min-width:44px;min-height:64px;padding:3px 0;display:grid;justify-items:center;align-items:center;gap:1px;font-size:13px;line-height:1.2;color:#51391e;border-radius:16px;background:#fff9e3;border:2px dashed #a77845;box-shadow:0 2px #a57951}
+#panel .ramblePins button[data-got=yes]{background:#dbf2cd;color:#135846;border:2px solid #3b885d}
+.ramblePins .ico{width:32px;height:32px}
+@media(max-width:315px){.ramblePins{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:380px),(max-height:440px){
+ .rambleScene{padding:6px;gap:6px}.rambleScene i{width:40px}.rambleScene div{padding:6px}
+ #panel .rambleTabs button{font-size:14px}#panel .rambleGrid button{font-size:13px}
+}
+@media(min-width:700px){.rambleGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}

@@ -150,7 +150,10 @@ function arrive(){
   if(s?.visitFarm&&dist(pos,s)<.71){farmArrival(s.visitFarm);return}
   if(s===townCentre){
    autoYaw=-pi/2;pitch=.224;zoom=8.91;heading=pi*.5;
-   if(innerWidth<841)tell('Pennybrook Square','town')
+   if(dist(pos,townCentre)<2.2){
+    adventures.discover('square');adventures.atSquare()
+   }
+   if(!panel.open&&innerWidth<841)tell('Pennybrook Square','town')
   }
   else if(s?.overview){autoYaw=s.view;pitch=.643;zoom=8.82;heading=pi+s.view}
   else if(s?.x===farmX&&s.z===4.95){autoYaw=0;pitch=.3;zoom=7.6}
@@ -163,6 +166,7 @@ function arrive(){
   if(s.kind==='friend'&&trackedPoint&&dist(s,trackedPoint)>.01)return travel(s,true);
   tell('Move closer to try again','boot');return
  }
+ if(!room&&['fish','pier','woods','beach'].includes(s.kind))adventures.discover(s.kind);
  aim(s);active=s.resident?places.find(o=>o.kind===s.kind):s;
  if(s.kind==='plot'){
   pitch=Math.max(pitch,.55);
@@ -188,7 +192,11 @@ function travel(s,guide=false){
  if(s.kind&&nearby(s)&&(s.kind!=='gather'||dist(pos,s)<.29)){arrive();return}
  route=findPath(s,s.kind==='gather'?.17:s.kind==='hive'?.41:s.kind?(s.kind==='plot'?1.28:s.kind==='friend'?1.15:1.02):.24);
  if(!route.length){arrive();return}
- if(guide&&!room){followRoute=true;autoYaw=Math.atan2(pos.x-s.x,pos.z-s.z);pitch=s.kind==='plot'?.52:.297}
+ if(guide&&!room){
+  followRoute=true;autoYaw=Math.atan2(pos.x-s.x,pos.z-s.z);
+  // A shallow camera hides the first few turns behind the farmer's hat.
+  pitch=s.kind==='plot'?.52:adventures.arrowsOn()&&dist(pos,s)>6?.54:.297
+ }
 }
 function useNearby(){
  if(greenroads.driving)return greenroads.onFoot();
@@ -240,7 +248,7 @@ function tapWorld(x,y){
   dismount();petPanel('dog');return
  }
  if(!room&&county.villageTap(x,y))return;
- if((chapter()===9&&aquarium.tap(x,y))||(chapter()>=8&&growing.hasMill()&&husbandry.tapMill(x,y)))return;
+ if((adventures.aquariumOpen()&&aquarium.tap(x,y))||(chapter()>=8&&growing.hasMill()&&husbandry.tapMill(x,y)))return;
  if(room&&cottageAt(room.id)){
   const f=cottageAt(room.id),a=rayToGround(x,y,.96);
   if(a&&Math.abs(a.x-f.desk.x)<1.26&&Math.abs(a.z+.303)<.78)return travel(f.desk,true)
@@ -255,8 +263,8 @@ function tapWorld(x,y){
  }
  if(chapter()===9&&!room&&workers.tap(x,y))return;
  if(chapter()>=8&&!room&&textiles.tap(x,y))return;
- if(chapter()===9&&!room&&(tapCoast(x,y)||spotAnimal(x,y)||tapOuting(x,y)))return;
- if(chapter()>=3&&tapGather(x,y))return;
+ if(adventures.open()&&!room&&(tapCoast(x,y)||spotAnimal(x,y)||tapOuting(x,y)))return;
+ if(adventures.open()&&tapGather(x,y))return;
  if(!room&&pos.x<-13&&tapTree(x,y))return;
  if(!room){
   // Tap a walker in front of the shops before checking the door behind them.
@@ -529,6 +537,7 @@ function resize(){
  camera.fov=room?(a<1?56:50):(a<1?62:a>1.95?52:55);camera.aspect=a;camera.updateProjectionMatrix()
 }
 function view(dt){
+ adventures.routeMarks();
  if(voyage)return seaView(dt);
  if(room){indoorView(dt);return}
  if(autoYaw!==null){
@@ -667,7 +676,10 @@ function markers(){
  easyTap.begin();
  const focus=goal()[2],used=[],hive=room?null:nearestHive();
  for(let s of places){
-  if(!growing.allowed(s)){
+  // Distant resources cannot be touched or listed. Avoid projecting
+  // hundreds of faraway trees and creating hidden buttons for them.
+  if(s.kind==='gather'&&(Math.abs(pos.x-s.x)>8||Math.abs(pos.z-s.z)>8||
+    chapter()<3&&adventures.pending(s.mat))||!growing.allowed(s)){
    if(s.pin&&!s.pin.hidden)s.pin.hidden=true;
    if(s.kind==='spool')s.model.visible=false;
    continue
@@ -748,7 +760,7 @@ function update(dt){
   windThings[0].rotation.z=-clock*.32;acresPlus.river();
  if(room)room.tick?.(clock);
  else{
-  greenroads.stream();county.village();roamWildlife(dt);westernMotion(clock);breeze(clock);trailMotion(clock);apiaryMotion(clock);shoreMotion(clock);farmLife(clock);
+  greenroads.stream();county.village();roamWildlife(dt);westernMotion(clock);breeze(clock);trailMotion(clock);adventures.nearbyStops();apiaryMotion(clock);shoreMotion(clock);farmLife(clock);
   sprays.forEach((o,i)=>o.position.y=.776+.238*Math.abs(Math.sin(clock*5.45+i)))
  }
  light();view(dt);growing.scenery();markers();showGesture();refresh(active,clock);guidebook.update();

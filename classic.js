@@ -140,7 +140,7 @@ function cast(i,aim=0){
  const good=Math.abs(aim-z.centre)<=z.half;
  const id=pickFish(i,good);
  if(i<3&&lakeFish[id].legend&&fishActive('starfish',i))S.starDue=true;
- S.fish={spot:i,id,good,year:dateInfo().year,stage:'wait',castTime:S.elapsed,at:S.elapsed+3.45-S.rod*.58-(good?.88:0)};
+ S.fish={spot:i,id,good,bankName:fishingPlace(),dusk:farm.minutes>=1080,year:dateInfo().year,stage:'wait',castTime:S.elapsed,at:S.elapsed+3.45-S.rod*.58-(good?.88:0)};
  angling.cast(S.fish,aim);
  return true
 }
@@ -201,8 +201,9 @@ function reel(){
  const spotBest=angling.record(id,cm,stars,record,f.spot,previous);
  if(id==='starfish')S.starDue=false;
  if(lakeFish[id].legend)S.legendYears[id]=f.year;
+ const quest=adventures.caught(f,stars,record,previous);
  const leveled=earnSkill(xp);S.fish=null;save();
- return {id,cm,stars,xp,record,spotBest,leveled,good:!!f.good,quick:f.quick,clean:!f.slips}
+ return {id,cm,stars,xp,record,spotBest,quest,leveled,good:!!f.good,quick:f.quick,clean:!f.slips}
 }
 
 function newTask(id){
@@ -549,13 +550,14 @@ const lakeGame=(()=>{
   for(let j=0;j<3;j++)o+=burstStar(171+49*(j-1),213-(j===1?9:0),j===1?26:21,j<stars);
   let detail=record?'New best!':prize.spotBest?'Spot best!':'Best '+S.fishBest[id]+' cm';
   o+=cap(85,259,cm+' cm',25)+fishArt('trophy',155,272,30)+cap(236,259,detail,19,'#7e3a10');
-  o+=cap(171,294,'Harvest Market · '+(goods[id].value+3)+' coins',17);
-  o+=cap(171,321,'+'+xp+' XP'+(prize.leveled?' · Level up! +10 coins':clean?' · No slips!':''),19,'#076744');
+  o+=cap(171,prize.quest?283:294,'Harvest Market · '+(goods[id].value+3)+' coins',17);
+  o+=cap(171,prize.quest?306:321,'+'+xp+' XP'+(prize.leveled?' · Level up! +10 coins':clean?' · No slips!':''),19,'#076744');
+  if(prize.quest)o+=cap(171,331,prize.quest,17,'#854413');
   const done=[17,347,97,49],again=[124,347,200,49];
   const againText=catchLimit()?'Cast again':'Back to pier';
   o+=button(done,'Done','blue')+button(again,againText,'leaf');
   const map=b=>[x+k*b[0],y+k*b[1],b[2]*k,b[3]*k];
-  setControls(map(again),map(done),againText,goods[id].name+', '+cm+' cm. '+detail+' Added to your bag. '+stars+' stars. '+xp+' XP.',false);
+  setControls(map(again),map(done),againText,goods[id].name+', '+cm+' cm. '+detail+' Added to your bag. '+stars+' stars. '+xp+' XP. '+prize.quest,false);
   return rect(0,0,W,H,0,'#001729','opacity=".48"')+spin(x,y,0,o,k)
  }
  function setControls(b,back,label,hint,waiting){

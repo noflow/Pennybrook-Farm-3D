@@ -186,6 +186,18 @@ function farmer(look){
  oval(chest,tone(scarf,1.22),-.035,.54,.184,.107,.089,.079,9);
  for(let s of [-1,1])oval(chest,scarf,-.04+s*.04,.497,.193,.075,.109,.041,8).rotation.z=s*.52;
  if(!npc){
+  // Enamel pins sit proud of the flap. They bake into the same chest
+  // mesh as the straps, so collecting five adds no per-frame draw calls.
+  if(farm.rambles?.display!==false&&farm.rambles?.pins){
+   const enamel=[0xcd5681,0x2188b3,0xf2a322,0x9855b2,0x439358];
+   for(let i=0;i<5;i++)if(farm.rambles.pins[i]){
+    const [x,y]=[[-.15,.36],[-.054,.38],[.054,.38],[.15,.36],[0,.158]][i];
+    const z=i===4?-.385:-.411;
+    oval(chest,brass,x,y,z,.095,.095,.022,10);
+    oval(chest,enamel[i],x,y,z-.01,.077,.077,.018,10);
+    gem(chest,0xfff6d8,x,y,z-.022,.045,.053,.01)
+   }
+  }
   // Leather satchel with piped edges, rolled blanket and a brass latch.
   softBox(chest,0x54322a,0,.274,-.224,.461,.43,.195,.062);
   softBox(chest,0xc4753c,0,.258,-.272,.44,.387,.202,.055);

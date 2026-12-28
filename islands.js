@@ -27,6 +27,37 @@ Object.assign(art,{
  moonGem:'<path fill="#926ce3" d="M2 12 8 5H24L30 12 16 29Z"/><path fill="#eadbff" d="M2 12H30L24 5H8Z"/><path d="M16 29 10 12 16 5 22 12Z" fill="#c699ff"/>'
 });
 for(const i of isles)extras[i.item]={price:i.sale-3,icon:i.key};
+// Three little flags on the stern, earned for a catch and a chest.
+// Match each existing catch by fishing ground, never by bag contents.
+const bankCatch=i=>classic.ids.some(id=>classic.fish[id].spot===banks[i].spot&&farm.catches[classic.fish[id].name]>0);
+const flagEarned=i=>fleet.visits.includes(isles[i].name)&&bankCatch(i);
+const pennants=[];
+function showPennants(){
+ if(!skiff||!fleet.owned)return;
+ for(let i=0;i<3;i++){
+  if(pennants[i]||!flagEarned(i))continue;
+  const g=pennants[i]=group(skiff,-1.075-.034*i,1.382+i*.408,-1.96);
+  g.name=isles[i].name+' flag';
+  const hue=[0x168657,0xd7433c,0x7850ab][i];
+  // Cream trim and the island emblem read in both directions.
+  box(g,hue,-.431,0,0,.87,.34,.034);
+  for(const s of [-1,1])box(g,cream,-.431,s*.145,0,.87,.031,.043);
+  if(i===0){
+   box(g,0xffde82,-.42,-.037,0,.027,.165,.072);
+   for(const d of [-1,1])oval(g,0xecffa2,-.42+.072*d,.049,0,.18,.064,.063).rotation.z=-.43*d
+  }else if(i===1){
+   for(let j=0;j<5;j++){
+    const ray=group(g,-.43,0,0);ray.rotation.z=j*tau/5;
+    gem(ray,0xffe26e,0,.045,0,.091,.146,.125,1)
+   }
+  }else{
+   oval(g,cream,-.445,0,0,.202,.215,.075);
+   oval(g,hue,-.39,.018,0,.167,.174,.097)
+  }
+  g.rotation.y=-.18;
+  bake(g,false)
+ }
+}
 function buildSkiff(){
  const rig=group(seaGroup),hull=group(rig);
  // Broad stern, flared gunwales, pointed bow and a two-tone waterline.
@@ -200,7 +231,7 @@ function makeIsle(i,index){
 function siteReady(s){return s.chest?!fleet.visits.includes(s.isle.name):fleet.gathered[s.id]!==farm.day}
 function buildArchipelago(){
  const saved=randomSeed;
- skiff=buildSkiff();skiff.visible=!!fleet.owned;seaWake.visible=false;
+ skiff=buildSkiff();skiff.visible=!!fleet.owned;seaWake.visible=false;showPennants();
  skiff.position.set(harbour.x,.055,harbour.z);
  isles.forEach(makeIsle);
  for(const b of banks){

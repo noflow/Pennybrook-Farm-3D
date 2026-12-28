@@ -23,6 +23,14 @@
 .aqRow:disabled{opacity:1;box-shadow:none;background:#dcece9}
 .aqRow:disabled img{filter:grayscale(1);opacity:.52}
 .aqRow .ico,.aqList .ico{width:1rem;flex:none}
+.aqTanks{display:grid;flex:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#panel .aqTanks button{height:auto;min-height:60px;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.15;text-align:left;display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;gap:2px 5px;font-size:14px;color:#1a4852;background:#fffef7;border:2px dashed #45838a;padding:6px 2px;box-shadow:none;border-radius:14px}
+#panel .aqTanks .aqFilled{background:#bcf0dc;border:2px solid #187367}
+#panel .aqTanks .ico{width:30px;height:30px;grid-row:1/3}
+#panel .aqTanks button:last-child{grid-column:1/-1;grid-template-columns:30px auto auto;justify-content:center;column-gap:10px}
+#panel .aqTanks button:last-child .ico{grid-row:auto}
+@media(min-width:400px){#panel .aqTanks button{padding-inline:9px;font-size:15px}}
+#panel .aqTanks small{font-size:13px}
 .aqRow .ico,.aqList span{margin-left:auto}
 .aqList i{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 2px #ffffff70,0 0 0 2px #276071}
 .aqList span{color:#04706d}

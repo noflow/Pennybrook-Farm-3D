@@ -23,6 +23,7 @@ const silos=(()=>{
   const crop=graded.get(key);
   return crop?price(...crop):extras[key].price+3
  }
+ const hasCrop=()=>farm.goods.some(n=>n>0)||packed().some(k=>graded.has(k));
  function basket(){
   const crops=farm.goods.reduce((sum,n,id)=>sum+n*price(id),0);
   const other=packed().reduce((sum,k)=>sum+farm.crate[k]*packedPrice(k),0);
@@ -87,7 +88,7 @@ const silos=(()=>{
   }
   if(!amount)return;
   // Save the first sale and the barn invitation in the same transaction.
-  const first=chapter()===2&&farm.harvest>0;
+  const first=chapter()===2&&farm.harvest>0&&moves.some(([store,k])=>store===farm.goods||store===farm.crate&&graded.has(k));
   if(first)farm.beginning.sold=true;
   const paid=commit(moves,amount);
   if(first&&!paid)delete farm.beginning.sold;
@@ -283,5 +284,5 @@ const silos=(()=>{
   });
   option('exit','Keep my grain','',()=>open())
  }
- return {grain,top,sellBag,units,used,capacity,free,summary,price,packedPrice,basket,open,board,receive,marketLink,farmLink}
+ return {grain,top,hasCrop,sellBag,units,used,capacity,free,summary,price,packedPrice,basket,open,board,receive,marketLink,farmLink}
 })();

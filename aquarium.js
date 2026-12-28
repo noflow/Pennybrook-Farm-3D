@@ -427,12 +427,51 @@ const aquarium=(()=>{
   const b=add(parent,'button',cn,text);
   b.setAttribute('aria-label',label);b.onclick=fn;return b
  }
+ // At most one suggestion per fishing spot, using the same pool as a
+ // real cast. Never draw from the RNG or change the selected bait here.
+ const filled=()=>groups.filter(g=>g.ids.some(displayed)).length;
+ function wishList(){
+  if(!inHall())return;
+  page('Keeper’s wish list');
+  simpleUI.returnTo(catalog);
+  const n=filled(),m=count();
+  const card=add(content,'section','aqProgress','<strong>'+n+' / 7 tanks have fish</strong><div><i style="width:'+100*n/7+'%"></i></div>');
+  add(card,'span','',n===7?'A swimmer in every tank!':m?'Find a new species. Each fish gets a permanent home.':'Your first mission is to give one fish a home.');
+  const tags=add(content,'div','aqTanks');
+  for(const g of groups){
+   const many=residents(g).length;
+   button(tags,many?'aqFilled':'',icon(g.wing===0?'fish':g.wing===1?'seaRod':'star')+'<span>'+g.name+'</span><small>'+many+' / '+g.ids.length+'</small>',g.name+' · '+many+' of '+g.ids.length,()=>roster(g))
+  }
+  const waiting=ready();
+  if(waiting.length)option('aquarium','Ready to donate',waiting.map(id=>fish[id].name).join(' · '),catalog);
+  if(m<classic.ids.length){
+   const tomorrow=!catchLimit(),day=farm.day+Number(tomorrow),minute=tomorrow?420:farm.minutes;
+   add(content,'h2','aqHeading',tomorrow?'Try tomorrow at 7 am':'Biting now · '+formatTime());
+   note('Tap a fish for its forecast and route. Look for an empty tank first. Bites change after a catch.');
+   if(classic.line)note('Your current line is out at '+classic.spots[classic.line.spot]+'. Finish that catch first.');
+   const chosen=new Set();
+   for(let spot=0;spot<(fleet.owned?9:6);spot++){
+    const possible=classic.ids.filter(id=>(spot<6||waters.d.sonar||fish[id].legend)&&!displayed(id)&&!available(id)&&!chosen.has(id)&&classic.canHook(id,spot,day,minute));
+    const id=possible.find(k=>!habitat(k).ids.some(displayed))||possible[0];
+    if(!id)continue;
+    chosen.add(id);
+    const g=habitat(id),f=fish[id];
+    const location=spot<3?'Freshwater':spot<6?'Pearl Pier':'Boat';
+    const detail=location+' · '+classic.spots[spot]+(f.legend?' · Cast in green':'')+(g.ids.some(displayed)?'':' · Empty tank');
+    const row=button(content,'aqRow','<img alt="" src="'+valleyArt[id][2]+'"><span><b>'+f.name+'</b><small>'+detail+'</small></span>'+icon('next'),f.name+' · '+detail,()=>angling.plan(id,wishList,'',spot));
+    row.dataset.wish=id;row.dataset.spot=spot
+   }
+   if(!chosen.size)note('No new species at these spots right now. Tap a tank for its full list and next bites.')
+  }
+  option('exit','Back to the desk','Donations and tank tours',catalog)
+ }
  function catalog(){
   if(!inHall())return;
   page('Aquarium desk');
   const all=ready(),n=count();
   const card=add(content,'section','aqProgress','<strong>'+total()+' species on display</strong><div><i style="width:'+100*n/classic.ids.length+'%"></i></div>');
   add(card,'span','',n===classic.ids.length?'Every species has a home. Thank you!':all.length?'Choose one fish from your bag to donate.':'Bring a new species from the lake or ocean.');
+  option('compass','Keeper’s wish list',filled()+' / 7 tanks have fish · Find a missing species',wishList);
   const tabs=add(content,'div','aqTabs');
   button(tabs,'',icon('fish')+'Tour tanks','Tour tanks',()=>viewTank(habitat(classic.ids.find(displayed))||groups[0]));
   button(tabs,'aqGold',icon('aquarium')+'Megalodon','Megalodon Hall',()=>viewTank(groups[6]));
@@ -529,15 +568,16 @@ const aquarium=(()=>{
  function roster(g){
   page(g.name);
   button(content,'aqYes',icon('aquarium')+'Watch tank','Watch tank',()=>viewTank(g));
-  note(residents(g).length+' of '+g.ids.length+' on display. Tap a resident to see it in the tank.');
+  note(residents(g).length+' of '+g.ids.length+' on display. Tap a resident to watch it, or a missing fish for its next bite.');
   for(const id of g.ids){
    const f=fish[id],here=displayed(id),bag=available(id);
    const text=here?'Donated on day '+records[id]:bag?'In your bag  ·  Donate one':(f.spot==null?'':classic.spots[f.spot]+' · ')+f.where;
-   const b=button(content,'aqRow','<img alt="" src="'+valleyArt[id][2]+'"><span><b>'+f.name+'</b><small>'+text+'</small></span>'+(here||bag?icon('next'):''),f.name+' · '+text,()=>{
+   const b=button(content,'aqRow','<img alt="" src="'+valleyArt[id][2]+'"><span><b>'+f.name+'</b><small>'+text+'</small></span>'+icon('next'),f.name+' · '+text,()=>{
     if(here)viewTank(g,id,false);
-    else if(bag)confirmFish(id)
+    else if(bag)confirmFish(id);
+    else angling.plan(id,()=>roster(g))
    });
-   b.disabled=!here&&!bag
+   b.dataset.resident=id
   }
  }
  // A single active close-up uses the game loop. Fish coast, turn at the ends

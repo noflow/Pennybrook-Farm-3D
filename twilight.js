@@ -28,6 +28,14 @@ const twilight=(()=>{
   const records=Object.values(d.bestTrips||{}).filter(t=>today(t?.day)).length;
   const friends=[...ranch.ids(),'dog'].filter(id=>today(farm.pals[id]?.petted)).length;
   const events=[];
+  const visits=Object.values(farm.rambles?.visits||{}).filter(today).length;
+  const quests=Object.values(farm.rambles?.claims||{}).filter(today).length;
+  const pins=Object.values(farm.rambles?.pins||{}).filter(today).length;
+  const met=Object.values(farm.friends).filter(f=>today(f.day)).length;
+  if(visits)events.push(count(visits,'new stop'));
+  if(met)events.push(count(met,'new friend'));
+  if(quests)events.push(count(quests,'fishing quest'));
+  if(pins)events.push(count(pins,'trail pin'));
   if(today(d.hostRibbons?.[seasonIndex()]))events.push('Open Farm ribbon');
   if(prints)events.push(count(prints,'new print'));
   if(records)events.push(count(records,'fishing record'));

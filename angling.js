@@ -141,7 +141,7 @@ const angling=(()=>{
   const f=classic.fish[id],spots=f.spot!=null?[f.spot]:preferred==null?habitats(id):[preferred];
   if(id==='meg'&&(farm.rod<2||seaCount()<3))return {hint:'Bring the Star rod and catch 3 ocean species. You have '+Math.min(3,seaCount())+' of 3.'};
   if(f.local>=10&&farm.rod<2)return {hint:'Get the Star rod from the Tackle box or Copper Tools.'};
-  if(f.spot>=6&&!fleet.owned)return {hint:'Get a fishing boat at Copper Tools. Launch at Pearl Pier.'};
+  if(f.spot>=6&&!fleet.owned)return {hint:adventures.boatsOpen()?'Get a fishing boat at Copper Tools. Launch at Pearl Pier.':'Earn Finn’s Lake explorer pin and catch a fish from Pearl Pier.'};
   if(f.spot>=6&&!f.legend&&!d.sonar)return {hint:'Fit a boat fish finder in the Tackle box to see this bite.'};
   if(!f.ocean&&!f.legend){
    const due=classic.available('starfish',0);
@@ -211,7 +211,8 @@ const angling=(()=>{
    return pin?'Pin removed.':f.name+' pinned!'
   },s=>plan(id,exit,s,preferred));
   if(!voyage){
-   if(f.spot>=6&&!fleet.owned)option('skiff','Walk to Copper Tools','Fishing boats',()=>goTo('tools'));
+   if(f.spot>=6&&!adventures.boatsOpen())option('skiff','Finn’s sailing quest','Fishing boats open with Finn or after Big wheels.',adventures.islandQuests);
+   else if(f.spot>=6&&!fleet.owned)option('skiff','Walk to Copper Tools','Fishing boats',()=>goTo('tools'));
    else if(f.ocean&&!onOceanPier())option('skiff','Walk to Pearl Pier','Shell Beach',()=>goTo('pier'));
    if(!f.ocean){
     option('fish','Walk to Willow Bend','Freshwater fishing',()=>goTo('fish'));

@@ -65,6 +65,7 @@ function nextResource(k){
  return list.sort((a,b)=>dist(pos,a)-dist(pos,b))[0]
 }
 function findMaterial(k){
+ if(resources[k]&&adventures.pending(k))return adventures.needTool(resources[k][2]);
  if(barOre[k])return furnacePage(barOre[k]);
  if(minerals[k])return findMineral(k);
  if(room)leaveRoom();

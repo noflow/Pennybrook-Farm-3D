@@ -106,6 +106,7 @@ function watchFish(id,scrollTop=0,album=null){
 }
 function fishBook(ocean=!!voyage||onOceanPier()){
  dialog('Fish journal','fish');
+ adventures.fishLink();
  note(fishCount()+'  ·  '+dateOf(farm.day)+'  ·  '+formatTime());
  option(ocean?'fish':'seaRod',ocean?'Freshwater fish':'Ocean fish  ·  '+seaCount()+' / '+Object.keys(oceanFish).length,ocean?'View the river and lake journal':'Pearl Pier  ·  Includes the Megalodon',()=>fishBook(!ocean));
  if(ocean){
@@ -116,7 +117,7 @@ function fishBook(ocean=!!voyage||onOceanPier()){
  }else if(voyage)option('skiff','Ocean chart','Back to your trip',seaChart);
  else option('fish','Walk to Willow Bend','Downstream from the water landing',()=>goTo('fish'));
  note('Legends need a green cast. Each legend can be caught once a year. Copper Tools sells rod upgrades.');
- if(!voyage)aquarium.link();
+ if(!voyage&&adventures.aquariumOpen())aquarium.link();
  note('Tap a fish to see it up close.');
  const list=document.createElement('div');list.className='fishCards';
  for(const id of classic.ids){
@@ -140,9 +141,12 @@ function fishPanel(){
  if(voyage&&(voyage.isle||!waterAt(pos)))return seaChart();
  dialog(fishingPlace(),'fish');
  const remaining=catchLimit(),ocean=onOceanPier(),bank=voyage&&waterAt(pos);
- if(ocean)boatLink();
+ if(ocean&&adventures.boatsOpen())boatLink();
+ if(voyage||ocean&&(fleet.owned||!adventures.boatsOpen()))adventures.seaLink();
+ adventures.fishLink(fishPanel);
+ if(fishingPlace()==='Lily Lake')adventures.reportLink(1);
  option('fish','Bite forecast',fishingPlace()+' · Now, later and tomorrow',()=>angling.outlook(fishPanel));
- if(chapter()>=7)option('seaRod','Tackle & weekly cup','Fishing gear, records and camera',()=>angling.club(fishPanel));
+ if(chapter()>=7||fleet.owned)option('seaRod','Tackle & weekly cup','Fishing gear, records and camera',()=>angling.club(fishPanel));
  note(rodNames[farm.rod]+'  ·  '+dateOf(farm.day)+'  ·  '+skies[forecast(farm.day)]+'  ·  '+formatTime());
  note(remaining?remaining+' catches left. Cast in green, hook at the bite, then reel in short bursts. Release before the line turns red!':'That’s your catch for today. Come back tomorrow!');
  if(classic.line){
@@ -162,12 +166,17 @@ function fishPanel(){
   const img=document.createElement('img');img.alt='';img.className='lakeThumb';img.src=valleyArt[id||bank?.art||['koi','trout','bass','clown','sword','hammer'][i]][2];
   button.firstChild.replaceWith(img)
  });
- if(ocean)note('Megalodon  ·  The Trench, 7–10 PM. Star rod '+(farm.rod===2?'✓':'needed')+'  ·  Ocean species '+Math.min(3,seaCount())+'/3. Cast in green and release during its powerful pulls.');
+ if(ocean&&chapter()>=8)note('Megalodon  ·  The Trench, 7–10 PM. Star rod '+(farm.rod===2?'✓':'needed')+'  ·  Ocean species '+Math.min(3,seaCount())+'/3. Cast in green and release during its powerful pulls.');
  if(bank){
   note(bank.spot===8?'Watch for the Starlight squid from 6 to 10 PM. Cast in green!':'Your daily catch limit is shared with Pearl Pier and freshwater fishing.');
   option('skiff','Ocean chart','Sail to another fishing ground or island',seaChart)
  }
  option('basket','Fish journal',fishCount(),fishBook);
- if(chapter()>=8&&!bank)option('can','Visit Copper Tools','Upgrade your rod in town',()=>goTo('tools'));
+ if(chapter()<9&&!voyage){
+  if(adventures.aquariumOpen())aquarium.link();
+  if(silos.basket())option('coin','Harvest Market','Sell catches in town',growing.market);
+  option('compass','Explore','Find your next stamp',()=>adventures.show())
+ }
+ if(chapter()>=8&&!voyage)option('can','Visit Copper Tools','Upgrade your rod in town',()=>goTo('tools'));
  skillNote()
 }

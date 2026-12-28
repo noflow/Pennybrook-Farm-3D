@@ -39,6 +39,7 @@ function jobSpot(f){
 }
 function walkToJob(f){
  if(doorMotion||requiredSleep)return;
+ if(!adventures.choresOpen(f.id))return adventures.visitSign(f.id);
  const indoor=dailyJob(f).site==='desk';
  closePanel();
  if(room&&(!indoor||room.id!==f.house))leaveRoom();
@@ -46,6 +47,7 @@ function walkToJob(f){
  travel(jobSpot(f),true)
 }
 function farmBoard(id,at=null){
+ if(!adventures.choresOpen(id))return adventures.visitSign(id);
  const f=friendFarms[id],friend=farm.friends[id],job=dailyJob(f),inside=room?.id===f.house;
  dialog(f.name,f.icon,'kit friends');
  if(!friend){
@@ -69,7 +71,8 @@ function farmBoard(id,at=null){
  }
  if(!inside)option('home','Enter cottage',f.name+'  ·  Chore table',()=>goTo(f.house));
  else option(f.icon,'Go outside','Back to the farmyard',()=>{closePanel();leaveRoom()});
- option('heart','Friends’ farms','Open the map',()=>friendBook('farms'));
+ if(chapter()===9)option('heart','Friends’ farms','Open the map',()=>friendBook('farms'));
+ else option('heart','My neighbours','Trail pins and farm jobs',()=>adventures.show('friends'));
  option('home','Walk home','Return across the bridge',()=>goTo('farm'))
 }
 function tableGame(f,job){
@@ -109,12 +112,19 @@ function beginHelp(f,job){
 }
 function finishFarmHelp(id){
  const f=friendFarms[id],friend=farm.friends[id],s=jobSpot(f),job=dailyJob(f);
- if(!friend||!s||!nearby(s)||friend.helpDay===farm.day)return;
+ if(!friend||!s||!nearby(s)||friend.helpDay===farm.day||!adventures.choresOpen(id))return;
+ const previous=friend.helpDay,stock=craft.bag[job.key];
  friend.helpDay=farm.day;
  const before=friend.hearts;friend.hearts=Math.min(5,before+.5);
  craft.bag[job.key]=owned(job.key)+job.count;
+ saveFarm();
+ if(!canSave){
+  if(previous==null)delete friend.helpDay;else friend.helpDay=previous;
+  if(stock==null)delete craft.bag[job.key];else craft.bag[job.key]=stock;
+  friend.hearts=before;
+  return tell('Job not saved. Check System → Backups & transfer.','bag')
+ }
  if(job.site==='help')f.thanks=clock;
  active=null;celebrate(s.anchor,1.433,job.key);
- tell(who(id)+' thanks you!  +'+job.prize+(before<5?'  ·  +½ heart':''),job.key);
- saveFarm()
+ tell(who(id)+' thanks you!  +'+job.prize+(before<5?'  ·  +½ heart':''),job.key)
 }

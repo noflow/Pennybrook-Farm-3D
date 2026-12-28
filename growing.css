@@ -1,6 +1,7 @@
 /* An illustrated farm path lives inside the existing touch menu. */
 .smallFarm #hud #design{display:none}
-.smallFarm .atlasTabs button{min-height:44px;color:#fffbe5;background:#16665c}
+.smallFarm .atlasTabs button{min-height:44px;color:#453322;background:#f5e5bf}
+.smallFarm .atlasTabs button[aria-pressed=true],.smallFarm .atlasTabs button:only-child{color:#fffbe5;background:#16665c}
 .smallFarm .atlasRow,.smallFarm .atlasZoom button{min-height:44px}
 #panel.rootsPage #content{gap:10px}
 #panel .rootsStickers button,#panel .rootsBed{white-space:normal;line-height:1.18;text-align:center}

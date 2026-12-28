@@ -139,7 +139,7 @@ function swingDoor(id,k){
 }
 function openDoor(id,homeTask){
  if(doorMotion||room||panel.open)return;
- if(!growing.allowed(doors[id]))return growing.later();
+ if(!growing.allowed(homeTask?.friend!=null?{...doors[id],homeTask}:doors[id]))return growing.later(id);
  if(chapter()===3&&id==='barn')return growing.raise();
  dismount();
  if(closingDoor){swingDoor(closingDoor.id,0);closingDoor=null}
@@ -186,9 +186,9 @@ function stepThrough(dt){
  if(t>=1){
   swingDoor(id,0);doorMotion=null;enterRoom(id,m.homeTask?.mineLevel);
   if(chapter()===4&&id==='barn')growing.henTrip();
-  if(chapter()<9&&id==='seeds')supplyPanel();
-  if(chapter()<9&&id==='produce'&&!m.homeTask?.lesson)marketPanel();
-  if(chapter()===8&&id==='tools'&&!m.homeTask?.tractor)toolsPanel();
+  if(chapter()<9&&id==='seeds'&&m.homeTask?.friend==null)supplyPanel();
+  if(chapter()<9&&id==='produce'&&!m.homeTask?.lesson&&m.homeTask?.friend==null)marketPanel();
+  if(chapter()<9&&id==='tools'&&!m.homeTask?.tractor&&m.homeTask?.friend==null)toolsPanel();
   $('#hud').inert=false;$('#markers').hidden=false;
   if(m.homeTask?.ticket)deliveries.toCounter(m.homeTask.ticket);
   if(id==='barn'&&m.homeTask?.animal){
@@ -202,6 +202,8 @@ function stepThrough(dt){
   if(m.id==='produce'&&m.homeTask?.grainMarket)silos.board();
    if(m.id==='workshop'&&m.homeTask)toStation(m.homeTask);
   if(m.id==='home'&&m.homeTask)beginHomeTask(m.homeTask);
+  if(chapter()<9&&id==='aquarium')aquarium.goDesk();
+  if(chapter()<9&&cottageAt(id)&&m.homeTask?.friend==null&&m.homeTask?.job==null)adventures.visitSign(cottageAt(id).id);
   if(m.homeTask?.job!=null)walkToJob(friendFarms[m.homeTask.job]);
    if(m.homeTask?.friend!=null)visitNeighbour(m.homeTask.friend);
   canvas.style.opacity='';canvas.animate([{opacity:0},{opacity:1}],{duration:quietMotion.matches?50:203})

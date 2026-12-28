@@ -10,23 +10,45 @@ New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your 
 
 Tap **Dig three beds** in Grandma’s letter. Your farmer walks to the grass and digs a free garden. Tap **Plant** beside a new bed. You can walk across future building sites until you build there. Buildings, field markers, gates and paths appear as you finish projects. Existing crops and buildings stay in place. Older farms keep their access and equipment. Unbuilt workshop and orchard sites stay grassy until you build or buy them.
 
-Tap the green action at the top of **Menu** for help with your next job. Your farmer walks to the spot. Use **Nearby** to pick a bed or **Menu → Garden** to check every plot. Tap the clock for **My day**. Use **Places** outdoors or **Map** indoors to visit new destinations. **Gather** becomes **Build** when the workshop project opens. Explore, play with Biscuit and change your outfit whenever you like.
+Tap the green action at the top of **Menu** for help with your next job. Your farmer walks to the spot. Use **Nearby** to pick a bed or **Menu → Garden** to check every plot. Tap the clock for **My day**. Use **Explore** to travel. **Map** is also available indoors and **Places** opens after you fix the fence. **Gather** becomes **Build** when the workshop project opens. Explore, play with Biscuit and change your outfit whenever you like.
 
 | Chapter | What to do | What opens |
 | --- | --- | --- |
-| First sprouts | Dig three beds, plant a carrot, water it and sleep at home. | Grandma’s broken fence |
+| First sprouts | Dig three beds, plant a carrot, water it and sleep at home. | Day-one trips after digging, then Grandma’s broken fence after sleep |
 | Mend the fence | Fit the three rails beside the cottage. | A second row of beds, five seeds and Clover Seeds |
-| First basket | Water each day. After three watered nights, pick a carrot and sell it at Harvest Market. | Gathering wood and stone, and the barn project |
-| Raise Sunny Barn | Bring 3 wood and 2 stone to the barn site and tap **Raise Sunny Barn**. | Poppy the hen |
-| Poppy’s breakfast | Feed Poppy, fill her trough and find the eggs under the straw. | Buttercup, Cloud and fishing at Willow Bend |
+| First basket | Water each day. After three watered nights, pick a carrot and sell it at Harvest Market. | The barn project and neighbour stories |
+| Raise Sunny Barn | Buy your first tools and bring 3 wood and 2 stone to the barn site and tap **Raise Sunny Barn**. | Poppy the hen |
+| Poppy’s breakfast | Feed Poppy, fill her trough and find the eggs under the straw. | Buttercup and Cloud |
 | Cottage field | Harvest two kinds of crops. Tap **Add six beds** to walk to the meadow, then prepare the field for 45 coins. Earlier harvests count. | More land, the feed mixer and the workshop project |
 | Your workshop | Take 6 wood and 4 stone to the building lot. | The workbench, mine, house rooms, cooking and orchard land |
-| Put down roots | Buy West Orchard for 85 coins. Your apple sapling grows on its own. Pick fruit after four nights. | Clothing patterns, Copper Tools and windmill plans |
+| Put down roots | Buy West Orchard for 85 coins. Your apple sapling grows on its own. Pick fruit after four nights. | The full pattern book, tractor showroom and windmill plans |
 | Big wheels | Take 4 wood and 2 stone to the windmill site. Build the mill, then buy the Rowan tractor at Copper Tools for 180 coins. | Broad Acres and the full farm menu |
 
 Tap **Farm path → Farm scrapbook** to see the stickers you’ve earned and the day you earned them. After Big wheels, find your scrapbook in **My day**. You can grow extra crops, take breaks or explore between chapters. There’s no deadline. Tap **Quiet mornings** to skip the daily checklist while keeping new chapter messages.
 
 The rest of this guide describes the full farm. The usual career levels, equipment prices and difficulty settings still apply. New and returning farmers can choose Manual or Auto when working at Broad Acres.
+
+## Explore on your first day
+
+Dig your three beds, then open **Menu → Explore**. You can travel while your crops grow. Plant and water before bedtime so your first garden still gets a growing night.
+
+- **Trails** gives you clues. Tap **Find Willow Bend** or **Find Town square** to start walking, or use the stick and find places yourself. Each of the 11 stops earns a stamp when you get there. Tap a stamp for a free ride back. Tap **Home** in the stamp book for the garden. The map still lets you walk. Move the stick to cancel a walk. **Menu → System → Trail arrows** switches the route markers on or off.
+- **Friends** shows where each neighbour is right now. Tap a name to follow them, even to a shop or cottage. Chat, follow their clue and tell them what you did for a trail pin and half a heart, up to five hearts. The five pin pictures are shortcuts to the clues. There’s no time limit. You keep what you find. Open **Outfit** to show or hide pins on your backpack. Each pin also opens a daily job at that neighbour’s farm. Tap an earned pin, choose **Help** and walk to the chore. Your neighbour provides the supplies. Each of the five farms rotates through four jobs. Your first crop sale opens the neighbours’ longer stories.
+- **Fishing** tracks 12 quests in Finn’s logbook. Tap a quest for a trip to the water. One catch can help with several quests. Look under **More fishing quests** for longer challenges. After landing a fish, tap **Done → Fishing quests → Claim** for coins. Selling a catch keeps your record.
+
+| Neighbour | Where to look | How to earn a pin |
+| --- | --- | --- |
+| Pip | Pine Hollow | Match three tracks. |
+| Finn | Lily Lake | Land a fish at the woodland pier. |
+| Hazel | Honey Meadow | Gather six golden drops and fill the jar. |
+| Rosie | Shell Beach | Find a shell in the sand. |
+| Gus | Fern Falls | Guide the frog to all three fireflies and back to the spring. |
+
+**The first tool kit.** Go to **Explore → Copper Tools**. A new farmer starts with 15 coins. Buy an axe for 5 and a pickaxe for 7. Both stay in your bag and equip themselves when you gather. The counter works even if Gus is out. Try **Gus’s tool challenge** for 4 coins once, or sell fish and shells at Harvest Market. Only selling a crop counts for **First basket**. Farms saved before this update keep both basic tools and any upgrades they already earned.
+
+**Your first catch.** The Willow rod is free. At Willow Bend, tap **Lily Cove**, **Deep Water** or **The Reeds**. Cast in green, tap **Hook** at the bite, then hold to reel and let go before the bar turns red. The starting rod allows four catches a day across all waters. For the sunset quest, cast from 6 pm. **Bite forecast** shows local conditions. You can resume a line after reloading on the same farm day.
+
+**New prints.** Meet all five neighbours for **Best buds** and discover all 11 stops for **Trail blazer**. Claim six fishing quests for **Bobber dots** and all twelve for **Marlin club**. Tap **Collect** on the matching tab. Try earned prints right away under **Outfit → Patterns**. On a full farm, find the travel book in **Menu → Explore → Trail book** or through **Fishing quests** at the water.
 
 ## The pattern book
 
@@ -42,7 +64,7 @@ Try **Prev** and **Next** to compare prints on your farmer. The mirror keeps you
 
 Tap the hanging cloth in the right window of Clover Seeds to try this season's special. Clover bunnies in spring, Melon slices in summer, Maple fox in autumn and Snow crystals in winter each cost **8 coins** in their season and **16 coins** otherwise. No print disappears when the season ends.
 
-There are 34 wearable prints. Two are free, eight are for sale, six come from lost spools, six from the Sewing Circle, five from the Postcard trail, four from Ribbon rides and three from the Fetch trail. No purchases are needed to finish the clothing quests.
+There are 38 wearable prints. Two are free, eight are for sale, six come from lost spools, six from the Sewing Circle, five from the Postcard trail, four from Ribbon rides, three from the Fetch trail and four from exploring, meeting neighbours and fishing. No purchases are needed to finish the clothing quests.
 
 ### Fetch trail
 
@@ -380,8 +402,9 @@ New slots open immediately. Tomorrow’s offers use your new prices. From Town f
 
 ## Pennybrook Aquarium
 
-Cross the town bridge and turn left at the blue dome with the gold fish. You can also choose **Pennybrook Aquarium** under **Places** on the map.
+Land your first fish to open **Pennybrook Aquarium** in **Explore → Fishing**. You can donate a catch or keep it to sell. Only a confirmed donation removes a fish from your bag. Cross the town bridge and turn left at the blue dome with the gold fish. You can also choose **Pennybrook Aquarium** under **Places** on the map.
 
+- Open the **Keeper’s wish list** at the desk to fill the seven tanks. It suggests missing fish that can bite now, or tomorrow morning if you used today’s catches. Tap a suggestion to see the forecast and where to cast. Tap a tank to check any species, even one that’s out of season.
 - Tap **Donate** or visit the desk on the left. Pick a fish from your bag and confirm to give it a permanent home. The aquarium accepts one of each of the 50 species. You keep your extra fish, journal entries and personal records.
 - Tap the freshwater or ocean glass to watch your collection swim. Use the arrows to visit all seven exhibits. Tap a swimmer for its name, donation day and your best catch. **Fish** lists the residents and where to look for missing species.
 - The enormous window at the back belongs to the Megalodon. Donate one to see it cruise past the little yellow submarine in **Megalodon Hall**.
@@ -401,6 +424,8 @@ Equip the Star rod from Copper Tools and log three different ocean species to un
 
 ## Sailing on Pearl Sound
 
+**Finn’s sailing quest** opens the boat shop before Big wheels. Meet Finn, catch a fish at Lily Lake and tell him about it to earn his **Lake explorer** pin. Land one fish from Pearl Pier. These steps count in either order. See **Explore → Fishing** for progress. Buying a boat also opens **Tackle & weekly cup**. No boat is required for the farm path or for Finn’s 12 fishing quests.
+
 1. Visit **Copper Tools → Fishing boat** and buy the Sandpiper for 150 coins. Your boat stays with your farm and trips are free.
 2. Choose **Go to Pearl Pier** and walk to the end of the dock. Tap **Launch your boat**. Your usual rod works on board.
 3. Use the stick or arrow keys to steer. Drag to look, pinch to zoom and tap the speedometer or hold Shift for more speed. Tap open water to cruise there. The stick takes over at any time.
@@ -412,6 +437,8 @@ Equip the Star rod from Copper Tools and log three different ocean species to un
 | Coconut Cay | 3 coconuts | 9 coins |
 | Starfish Key | 3 pieces of sea glass | 12 coins |
 | Moonstone Isle | 3 moonstones | 17 coins |
+
+Tap **Island flags** at Pearl Pier or in your boat log. Match a catch from Kelp Banks with the Coconut Cay chest for the Palm flag. Pair Blue Shelf with Starfish Key for the Star flag, and Midnight Rift with Moonstone Isle for the Moon flag. Tap a task to set a course. Once ashore, tap it again to find the chest. Each completed pair adds a flag to the stern. Catches and chests from older saves count too.
 
 Explore each island for a chest worth 20 coins. Each chest opens once. Collect all three for a bonus pearl.
 
@@ -435,7 +462,7 @@ Choose **Farms** on the valley map or open **Menu → Town → Neighbours → Fa
 | Rosie | Berrybank | Pick berries, pack the cart | Mix a fruit bowl, bake muffins |
 | Gus | Oak Forge | Stack firewood, oil the sails | Mend a clock, wrap an axe handle |
 
-- Meet the owner first. Tap the farm sign, the cottage table or the green chore button to find today's job. All supplies are provided. At the table, tap the three pictures in the order shown. You can try again if you miss one.
+- Before Big wheels, earn the owner’s pin in **Explore → Friends**. On a full farm, meet the owner first. Tap the farm sign, the cottage table or the green chore button to find today's job. All supplies are provided. At the table, tap the three pictures in the order shown. You can try again if you miss one.
 - Each friend offers one job per day. Each one earns supplies and up to half a friendship heart. The four jobs rotate after sleep. A star on the table means you already helped today.
 - Check **Daily routine** to catch a neighbour at home in the early morning or evening. The chores are available while they're away. Choose **Small talk** in conversation to ask questions and pick your replies. At a staffed shop, select **Chat** at the counter first.
 

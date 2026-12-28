@@ -75,7 +75,7 @@ function sleepPanel(forced=false){
 function riverPanel(){
  dialog('Watering can','can');note(farm.water+' of '+capacity()+' pours left. Water each plant once a day.');
  option('drop','Walk to the river','Refill at the wooden landing',()=>goTo('water'));
- if(chapter()<5)return;
+ if(!openBeds())return;
  option('fish','Go fishing','Walk to Willow Bend',()=>goTo('fish'));
  if(chapter()===9)option('fish','Ocean fishing','Walk out to the end of Pearl Pier',()=>goTo('pier'));
  option('basket','Fish journal',fishCount(),fishBook);
@@ -136,7 +136,7 @@ function dressPanel(turn=0,message='',tab=0,close=false){
  dialog('My farmer','hat','wardrobe');
  const view={turn,close},mirror=fittingMirror(view);
  if(simpleUI.on)simpleUI.returnTo(simpleUI.menu);
- if(chapter()>=8)textiles.link(mirror,()=>dressPanel(view.turn,'',tab,view.close));
+ if(chapter()>=8||farm.patternBook&&Object.keys(farm.patternBook).length)textiles.link(mirror,()=>dressPanel(view.turn,'',tab,view.close));
  const status=wardrobeElement(content,'fittingStatus',message);status.setAttribute('role','status');
  const tabs=wardrobeElement(content,'wearTabs'),rows=wardrobeElement(content,'outfitRows');
  const names={
@@ -242,6 +242,7 @@ function dressPanel(turn=0,message='',tab=0,close=false){
   const b=wardrobeElement(tabs,'',title,'button');b.onclick=()=>{status.textContent='';show(n)}
  });
  show(tab);
+ adventures.wardrobe(msg=>dressPanel(2,msg,tab,view.close));
  if(Object.values(farm.waters?.hostRibbons||{}).some(Boolean)){
   const badge=wardrobeElement(content,'hatAwards');
   wardrobeElement(badge,'','Tap a prize ribbon to wear on your hat.');

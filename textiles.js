@@ -48,12 +48,16 @@ const textiles=(()=>{
   {id:'bell',ride:3,name:'Sleigh bells',note:'Gold bells tied with a scarlet bow.',col:['#185c56','#ffda64','#ec3549']},
   {id:'bone',fetch:true,name:'Lucky bones',note:'Cream biscuit bones with a little heart.',col:['#bc2951','#fff4cd','#ffbd4c']},
   {id:'skimmer',fetch:true,name:'Dragonflies',note:'Jewel blue wings above the river reeds.',col:['#163f63','#51e5de','#ffd37a']},
+  {id:'peak',trail:true,name:'Trail blazer',note:'Snowy peaks and a sunrise over Pennybrook.',col:['#215762','#83c2a0','#ffb14d']},
+  {id:'hearts',trail:true,name:'Best buds',note:'A heart from each of your five new friends.',col:['#5c336b','#ff9394','#ffe5a0']},
+  {id:'float',trail:true,name:'Bobber dots',note:'Red floats dancing on a blue stream.',col:['#217890','#fbf5e0','#ed4738']},
+  {id:'marlin',trail:true,name:'Marlin club',note:'Golden fish on deep ocean blue. All twelve fishing quests!',col:['#103767','#ffbf44','#fcf5bd']},
   {id:'volley',fetch:true,name:'Beach balls',note:'Bright beach balls and sea spray.',col:['#39bdca','#f23e4c','#ffcf39']}
  ];
  const design=id=>designs.find(d=>d.id===id);
  const price=d=>d.season===seasonIndex()?8:d.price;
  const special=()=>designs.find(d=>d.season===seasonIndex());
- const owned=d=>!!d&&(!d.price&&!d.hide&&!d.card&&!d.fetch&&d.pal==null&&d.ride==null||Number.isInteger(farm.patternBook?.[d.id])&&farm.patternBook[d.id]>0);
+ const owned=d=>!!d&&(!d.price&&!d.hide&&!d.card&&!d.fetch&&!d.trail&&d.pal==null&&d.ride==null||Number.isInteger(farm.patternBook?.[d.id])&&farm.patternBook[d.id]>0);
  function learn(d){
   if(!farm.patternBook||typeof farm.patternBook!=='object'||Array.isArray(farm.patternBook))farm.patternBook={};
   farm.patternBook[d.id]=farm.day
@@ -67,7 +71,24 @@ const textiles=(()=>{
   const rect=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
   const dot=(col,x,y,w,h=w,a=0)=>{g.fillStyle=col;g.beginPath();g.ellipse(x,y,w,h,a,0,tau);g.fill()};
   function motif(){
-   if(d.id==='daisy'||d.id==='sunflower'){
+   if(d.id==='peak'){
+    dot(light,11,-10,10);
+    for(const [x,y] of [[-7,-16],[9,-8]]){
+     g.fillStyle=ink;g.beginPath();g.moveTo(x-17,16);g.lineTo(x,y);g.lineTo(x+16,16);g.fill();
+     g.fillStyle='#fffbe7';g.beginPath();g.moveTo(x-5,y+9);g.lineTo(x,y);g.lineTo(x+5,y+9);g.lineTo(x,y+7);g.fill()
+    }
+   }else if(d.id==='hearts'){
+    g.fillStyle=ink;g.beginPath();g.moveTo(0,17);g.bezierCurveTo(-45,-12,-9,-28,0,-11);g.bezierCurveTo(9,-28,45,-12,0,17);g.fill();
+    dot(light,-10,-9,4,2,-.6);dot(light,17,16,3)
+   }else if(d.id==='float'){
+    rect(light,-1.5,-21,3,12);dot(ink,0,-1,11,14);
+    g.fillStyle=light;g.beginPath();g.arc(0,-3,11,pi,tau);g.fill();
+    rect(ink,-18,14,20,3);rect(ink,1,19,18,2);dot(ink,16,-11,2)
+   }else if(d.id==='marlin'){
+    g.fillStyle=light;g.beginPath();g.moveTo(-22,-11);g.lineTo(-10,0);g.lineTo(-22,11);g.fill();
+    dot(ink,1,0,16,9);dot(light,1,4,12,4);dot(ink,17,-2,10,1.6,-.12);dot(base,10,-3,2.2);
+    dot(light,17,-14,2);dot(light,21,-19,2.7)
+   }else if(d.id==='daisy'||d.id==='sunflower'){
     const petals=d.id==='daisy'?7:13;
     for(let k=0;k<petals;k++){
      const a=k*tau/petals;dot(ink,Math.cos(a)*12,Math.sin(a)*12,petals===7?10:13,petals===7?5.4:4,a)
@@ -451,7 +472,8 @@ const textiles=(()=>{
   wardrobeElement(stats,'',count+' / '+(designs.length-1)+' prints','strong');
   wardrobeElement(stats,'',farm.coins+' coins','strong');
   const tabs=wardrobeElement(content,'wearTabs');
-  ['My prints','Shop','Find','Quests'].forEach((name,n)=>{
+  if(chapter()<8){tab=0;tabs.remove();adventures.link()}
+  else ['My prints','Shop','Find','Quests'].forEach((name,n)=>{
    const b=wardrobeElement(tabs,'',name,'button');b.setAttribute('aria-pressed',n===tab);
    b.onclick=()=>{open(n,back);content.querySelector('.wearTabs [aria-pressed=true]')?.focus({preventScroll:true})}
   });

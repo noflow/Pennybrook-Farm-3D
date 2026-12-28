@@ -35,7 +35,7 @@ function freshStart(){
 // Only a brand-new career opts in. Older saves are merged with freshStart()
 // when read, so a missing chapter must never put an existing farm back at day one.
 function smallFarm(){
- return {...freshStart(),stock:[3,0,0],beginning:{v:1,step:0,seen:0,garden:false,dates:{}}}
+ return {...freshStart(),stock:[3,0,0],beginning:{v:1,step:0,seen:0,garden:false,dates:{},kit:{}}}
 }
 // Keep the exact bytes we opened. A different slot value can be a newer
 // session in another tab, a restored backup or a cleared browser profile.
@@ -265,8 +265,8 @@ function makeGarden(){
  buildFields()
 }
 function goal(){
- if(chapter()<9)return growing.goal();
  if(room?.id==='aquarium')return aquarium.heading();
+ if(chapter()<9)return growing.goal();
  const neighbour=cottageAt(room?.id)||localFarm();
  if(neighbour&&!work&&(room||dist(pos,neighbour)<11)){
   const f=farm.friends[neighbour.id],job=dailyJob(neighbour);
@@ -360,7 +360,7 @@ function workBed(s){
  }else if(!b.wet){
   if(!farm.water){riverPanel();return}
   perform(s,'water');farm.water--;b.wet=true;guidebook.event('water');
-  tell('Watered for today','drop')
+  tell(chapter()===0&&!farm.beds.some(dry)?'Watered! Menu → Explore to fish or find friends.':'Watered for today','drop')
  }else return chapter()<5?growing.bed(i):soilCare.inspect(i);
  drawBed(i);saveFarm()
 }
@@ -380,7 +380,7 @@ function chore(s){
  if(s.kind==='shell')return takeShell(s);
  if(s.kind==='pier'){dismount();heading=0;autoYaw=pi;pitch=.23;return fishPanel()}
  dismount();
- if(s.kind==='farmVisit')return farmBoard(s.index);
+ if(s.kind==='farmVisit')return chapter()<9?adventures.visitSign(s.index):farmBoard(s.index);
  if(s.kind==='spool')return textiles.riddle(s);
  if(s.kind==='helpFarm'||s.kind==='jobTable')return farmBoard(s.index,s);
  if(s.kind==='host')return s.away?visitNeighbour(s.index):talk(s.index,true);
@@ -390,6 +390,7 @@ function chore(s){
  if(s.kind==='furnace')return furnacePage(s.ore,s.recipe);
  if(s.kind==='benchSpot')return s.recipe?recipePage(s.recipe):craftBook('plans');
  if(s.kind==='woods'){
+  if(chapter()<9)return adventures.woods();
   autoYaw=pi;pitch=.403;
   tell('Tap a mature tree or a rock to gather.','axe');return
  }
@@ -401,7 +402,10 @@ function chore(s){
  if(s.kind==='chest')return pantryPanel();
  if(s.kind==='dining')return mealsPanel();
  if(s.kind==='wardrobe')return dressPanel();
- if(s.kind==='keeper'&&chapter()<9)return openShop(s.index);
+ if(s.kind==='keeper'&&chapter()<9){
+  if(s.visitId!=null)return s.away?visitNeighbour(s.index):talk(s.index,true);
+  return openShop(s.index)
+ }
  if(s.kind==='keeper'&&s.ticket)return deliveries.arrival(s.ticket);
  if(s.kind==='friend'||s.kind==='keeper')return s.away&&s.kind==='keeper'?openShop(s.index):talk(s.index,s.visitId!=null);
  if(s.kind==='hive')return hivePanel(s);

@@ -108,6 +108,7 @@ function fieldTool(parent,k,tier){
 function startGather(s){
  if(s.level!=null&&(room?.id!=='mine'||s.level!==mining.level))return;
  if(picked(s))return s.timber?inspectTimber(s):undefined;
+ if(adventures.pending(s.mat))return adventures.needTool(resources[s.mat][2]);
  if(needsPick(s.mat))return showResource(s.mat);
  const tool=resources[s.mat][2],tier=tool?craft[tool]:0;
  perform(s,'gather');active=s;
@@ -193,6 +194,7 @@ function gatherOffer(s){
   if(needsPick(s.mat))return ['mineLock','Check'];
   if(s.level!=null)return [s.mat,'Mine'];
   const tool=resources[s.mat][2];
+  if(tool&&!adventures.has(tool))return [tool,'Buy tool'];
   return [tool||s.mat,tool?tool==='axe'?'Chop':'Mine':'Pick']
  }
  return {site:['build','Build'],woods:['wood','Woods'],workshop:['workshop','Enter'],mine:['mine','Enter'],benchSpot:['build','Craft']}[s.kind]

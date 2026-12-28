@@ -74,7 +74,7 @@ $('#town').onclick=()=>{if(room)leaveRoom(true);else if(chapter()<9&&!inTown()&&
 $('#jump').onpointerdown=e=>{if(e.button===0){e.preventDefault();jump()}};
 $('#jump').onclick=e=>{if(e.detail===0)jump()};
 function townPanel(){
- if(chapter()<9)return growing.map();
+ if(chapter()<9)return adventures.open()?adventures.show():growing.map();
  dialog('Town guide','town');
  note('Pick a place to walk there. You’ve met '+Object.keys(farm.friends).length+' of 5 neighbours.');
  fairgrounds.links();workers.link();
@@ -157,6 +157,7 @@ function supplyPanel(status='',bulk=1){
  dialog('Clover Seeds','sprout');
  note(counterName(2)+'  ·  '+farm.coins+' coins'+(status?'  ·  '+status:''));
  if(chapter()===9)deliveries.customerLinks('seeds');
+ else adventures.meetLink(2);
  if(chapter()>=8)textiles.counter();
  if(chapter()===9){
   option('sprout','Planting calendar','Seasons, weather and expected harvest',estate.calendar);
@@ -197,6 +198,8 @@ function marketPanel(status=''){
   counterLink(3);
   if(aquarium.ready().length)aquarium.link()
  }else{
+  if(adventures.aquariumOpen()&&aquarium.ready().length)aquarium.link();
+  adventures.meetLink(3);
   if(status&&chapter()===3)option('barn','Next · Sunny Barn','See what you need to build it',()=>growing.path());
   option('home','Walk home','Return to the garden',()=>goTo('farm'))
  }
@@ -220,11 +223,13 @@ function marketPanel(status=''){
  option('exit','Back to the square','',()=>{closePanel();leaveRoom()})
 }
 function toolsPanel(status=''){
- if(chapter()<8)return growing.later();
+ if(chapter()<8)return adventures.counter(status);
  dialog('Copper Tools','can');
  note(counterName(4)+'  ·  '+farm.coins+' coins'+(status?'  ·  '+status:''));
  if(chapter()===9)deliveries.customerLinks('tools');
+ else adventures.meetLink(4);
  machinery.shopLink();
+ if(chapter()<9&&adventures.boatsOpen())boatLink();
  if(chapter()===9){
   machinery.tradeLink();
   machinery.wideLink();

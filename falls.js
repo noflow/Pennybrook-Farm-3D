@@ -43,6 +43,7 @@ function startFrog(){
     dialog('Fern Falls','frog','kit outing');
     fieldBanner('quartz','2 quartz  ·  8 XP','Frog home safe!');
     note('Three fireflies light the spring. Your frog friend left two pink crystals in your bag.');
+    adventures.reportLink(4);
     option('compass','Back to the trail','New lily pads tomorrow',closePanel);
     return
    }

@@ -131,7 +131,7 @@ function directory(){
  function add(key,name,art,at,group,go=()=>goTo(key),rank=1){
   if(chapter()<9){
    if(key==='workshop'&&!craft.built){if(chapter()<6)return}
-   else if(key!=='farm'&&!growing.allowed({kind:key}))return;
+   else if(key!=='farm'&&!(adventures.onMap(key)??growing.allowed({kind:key})))return;
    if(key==='barn'&&chapter()===3){name='Barn site';art='build'}
    if(key==='mill'&&!growing.hasMill()){name='Windmill site';art='build'}
    if(key==='orchard'&&!farm.land){name='Orchard site';art='build'}
@@ -197,12 +197,12 @@ leaveValleyMap=()=>{dispose?.();dispose=null};
 openValleyMap=(region='all')=>{
  if(doorMotion||requiredSleep||classic.active||studio||interiorEdit)return;
  const learning=chapter()<9;
- if(learning&&region==='all'&&chapter()<2)region='farm';
- const defaultHint=learning?'Tap a pin to walk there. More places open as you build.':simpleUI.on?'Tap a pin or a path to '+(riding?'ride':'walk')+' there.':'Tap a place, neighbour or path to '+(riding?'ride':'walk')+' there.';
+ if(learning&&region==='all'&&!openBeds())region='farm';
+ const defaultHint=learning?'Tap a pin to walk. Explore to earn more pins.':simpleUI.on?'Tap a pin or a path to '+(riding?'ride':'walk')+' there.':'Tap a place, neighbour or path to '+(riding?'ride':'walk')+' there.';
  const way=riding?'Ride to ':'Walk to ';
  const here=room?doors[room.id]:pos;
  const location=room?roomTitle(room.id):districts.at(pos.x,pos.z).name;
- const stops=directory(),friends=learning?[]:neighbours(),items=[...friends,...stops];
+ const stops=directory(),friends=learning&&!openBeds()?[]:neighbours(),items=[...friends,...stops];
  dialog('Valley map','atlas','atlas');
  make($('#title'),'small','atlasTime',formatTime());
  const left=make(content,'div','atlasLeft');
@@ -252,14 +252,14 @@ openValleyMap=(region='all')=>{
   }
  }
  for(const [id,title] of [['people','Neighbours'],['places','Places']]){
-  if(learning){
+  if(learning&&!openBeds()){
    if(id==='places')button(tabs,'','Farm path','Farm path',()=>{closePanel();growing.path()});
    continue
   }
   button(tabs,'',title,title,()=>{
    showList(id);
    // A neighbour may be far outside the current region.
-   if(simple&&id==='people')jumpTo('all');else draw()
+   if((simple||learning)&&id==='people')jumpTo('all');else draw()
   }).dataset.tab=id
  }
  for(const item of items){

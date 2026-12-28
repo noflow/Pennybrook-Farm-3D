@@ -167,7 +167,7 @@ function tapCoast(x,y){
 function takeShell(s){
  const log=farm.shore;
  if(!s.model.visible||log.found.includes(s.index)||!nearby(s))return;
- log.found.push(s.index);s.model.visible=false;active=null;pack('Seashell');
+ adventures.shellFound();log.found.push(s.index);s.model.visible=false;active=null;pack('Seashell');
  const rare=Math.random()<.05;
  if(rare){log.pearls++;pack('Pearl')}
  saveFarm();
@@ -187,7 +187,9 @@ function beachPanel(){
  const log=farm.shore;
  fieldBanner('shell',shellStops.length-log.found.length+' shells left today',log.pearls+' pearls found');
  note('New shells wash ashore every morning. Each has a 5% chance of hiding a pearl. Sell both at Harvest Market.');
- boatLink();
+ adventures.reportLink(3);
+ if(adventures.boatsOpen())boatLink();
+ if(chapter()<9)adventures.link();
  option('seaRod','Fish from Pearl Pier','Follow the long dock out to sea',()=>goTo('pier'));
  const next=nextShell();
  if(next)option('shell','Find a shell','Go to the nearest uncollected shell',()=>{closePanel();if(room)leaveRoom();travel(next,true)});

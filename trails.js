@@ -22,6 +22,7 @@ function areaName(){
 function trailPanel(){
  dialog('Explore the valley','compass','trailBook');
  note(foundCount()+' of '+landmarks.length+' stamps  ·  Visit each place to unlock a farm decoration.');
+ adventures.link();
  shoreLink();
  option('spool','Lost spools','Find six hidden clothing prints',()=>textiles.open(2));
  option('atlas','Valley map','See all paths and neighbours',openValleyMap);
@@ -41,14 +42,18 @@ function visitLandmark(i,passing=false){
  const s=landmarks[i],first=!farm.discoveries.includes(i);
  if(!passing){autoYaw=s.view;pitch=.27;zoom=8;heading=s.view+pi}
  if(first){
-  farm.discoveries.push(i);saveFarm();
+  const key='trail'+i;
+  farm.discoveries.push(i);farm.rambles.visits[key]=farm.day;saveFarm();
+  if(!canSave){farm.discoveries.pop();delete farm.rambles.visits[key];return}
   celebrate(s,2.52,'star');tell(s.title+'  ·  '+s.prize+' unlocked!','star')
  }
  if(!passing){
   dialog(s.title,trailIcons[i],'kit outing');note(s.story);
   outingOptions(i);
-  option('build','Design farm','Place your '+s.prize.toLowerCase(),()=>designNew(awards[i]));
-  option('compass','More trails','Explore the valley',trailPanel);
+  if(chapter()===9){
+   option('build','Design farm','Place your '+s.prize.toLowerCase(),()=>designNew(awards[i]));
+   option('compass','More trails','Explore the valley',trailPanel)
+  }else option('compass','Explore','Ride unlocked · Choose your next clue',()=>adventures.show());
   option('home','Return to the fields','',()=>goTo('farm'))
  }
 }
@@ -216,7 +221,7 @@ function wildTrails(){
 }
 function trailMotion(t){
  // Give walkers their stamp without stealing the camera or interrupting travel.
- if(inWilds()&&farm.discoveries.length<landmarks.length){
+ if(canSave&&adventures.open()&&inWilds()&&farm.discoveries.length<landmarks.length){
   for(let i=0;i<landmarks.length;i++)if(destination!==landmarks[i].place&&!farm.discoveries.includes(i)&&dist(pos,landmarks[i])<1.45)visitLandmark(i,true)
  }
  const near=dist(pos,landmarks[0])<28;

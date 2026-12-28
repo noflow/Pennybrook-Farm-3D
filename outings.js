@@ -157,6 +157,7 @@ function startTracks(){
     if(!last)option('pawPrint','Next tracks','Keep exploring',round);
     else{
      note('You found 2 berries and 2 mushrooms on the trail. Look for fresh tracks tomorrow.');
+     adventures.reportLink(0);
      option('tent','Field journal',farm.tracks.seen.length+' of '+trackBook.length+' stamps',trackJournal);
      option('bag','Back to the trail','Your finds are in Materials',closePanel)
     }

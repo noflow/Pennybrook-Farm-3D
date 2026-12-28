@@ -153,6 +153,7 @@ function finishHoney(it){
  note('Sell your honey for 18 coins at Harvest Market or roast a carrot with it in your kitchen.');
  const next=hiveSpots.find(s=>hiveReady(s.anchor));
  if(next)option('bee','Another hive is ready','Walk to it',()=>visitHive(next));
- if(wild)option('build','Place a farm hive','Design  ·  Decor  ·  Beehive',()=>designNew('bee'));
+ if(wild)adventures.reportLink(2);
+ if(wild&&chapter()===9)option('build','Place a farm hive','Design  ·  Decor  ·  Beehive',()=>designNew('bee'));
  option('bag','Keep exploring','More honey after you sleep',closePanel)
 }

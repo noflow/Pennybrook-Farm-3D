@@ -54,6 +54,7 @@ const simpleUI=(()=>{
    option('can','Watering can',farm.level===2?'Irrigation is on':farm.water+' of '+capacity()+' pours left',riverPanel)
   }
   if(key==='build'&&room?.interior)option('sofa','Furnish','Move furniture in your home',use('#furnish'));
+  if(key==='travel')adventures.link();
   if(key==='travel')option('home','Walk home','Return to the farm path',()=>goTo('farm'));
   bagSections[key]();
   linkBack(()=>section(key))
@@ -100,6 +101,7 @@ const simpleUI=(()=>{
   if(chapter()<9)option('sprout','Farm path','See how your farm grows',()=>growing.path());
   else option('talk','Grandma’s lessons','Five steps to your first tractor',guidebook.lesson);
   setting(settings);easyTap.setting(settings);
+  adventures.arrowSetting(settings);
   option(sound.label()==='Off'?'mute':'speaker','Sounds',sound.label(),sound.show);
   option('hat','Display & saves','Graphics and farm slots',()=>horizon.settings());
   if(chapter()===9)option('sprout','Start small','Choose an empty slot for a new three-bed career',()=>horizon.slots());

@@ -5,20 +5,22 @@ function boatLink(){
   owned?(atDock?'Take the helm  ·  3 islands and 3 fishing grounds':'Pearl Pier  ·  '+fleet.visits.length+' of 3 treasures'):
   store?'Visit islands and fish offshore':'Buy at Copper Tools in town',owned&&atDock?()=>launchBoat():boatPanel)
 }
-function boatPanel(){
+function boatPanel(msg=''){
+ if(!adventures.boatsOpen())return adventures.islandQuests();
  dialog('Fishing boat','skiff','kit outing');
+ if(typeof msg==='string'&&msg)note(msg);
  fieldBanner('skiff','The Sandpiper',fleet.owned?'Moored at Pearl Pier':'Copper Tools  ·  '+boatPrice+' coins');
  note('Steer with the stick or tap your ocean chart to sail. Go ashore for treasure and catch deep-sea fish. Your regular rod works on board.');
  if(fleet.owned){
   option('skiff',onOceanPier()?'Launch boat':'Go to Pearl Pier','Unlimited trips  ·  No fuel needed',()=>onOceanPier()?launchBoat():goTo('pier'));
-  option('seaRod','Ocean journal',fishCount(),()=>fishBook(true));return
+  adventures.seaLink();option('seaRod','Ocean journal',fishCount(),()=>fishBook(true));return
  }
  if(room?.id!=='tools')option('can','Visit Copper Tools','Town square  ·  You have '+farm.coins+' coins',()=>goTo('tools'));
  else if(farm.coins<boatPrice)option('basket','Earn '+(boatPrice-farm.coins)+' more coins','Sell catches and crops at Harvest Market',()=>goTo('produce'));
- else option('coin','Buy boat for '+boatPrice+' coins','You’ll have '+(farm.coins-boatPrice)+' coins left',()=>{
-  if(fleet.owned||room?.id!=='tools'||farm.coins<boatPrice)return;
-  farm.coins-=boatPrice;fleet.owned=true;skiff.visible=true;saveFarm();
-  boatPanel()
+ else estate.pay('coin','Buy boat',boatPrice,'You’ll have '+(farm.coins-boatPrice)+' coins left',()=>{
+  fleet.owned=true;return 'The Sandpiper is yours!'
+ },text=>{
+  skiff.visible=!!fleet.owned;showPennants();boatPanel(text)
  });
  if(room?.id==='tools')option('can','Back to Copper Tools','Shop for equipment',toolsPanel)
 }
@@ -87,20 +89,36 @@ function reboard(){
 function islandFind(s){
  if(voyage?.isle!==s.isle||!siteReady(s)||dist(pos,s)>1.9)return;
  stopMoving();const i=s.isle;
+ // Do not hide a find or pay an island prize until the slot accepts it.
+ const key=s.chest?'Pearl':i.item,before=farm.crate[key],day=fleet.gathered[s.id];
  if(s.chest){
   fleet.visits.push(i.name);farm.coins+=20;
   const all=fleet.visits.length===isles.length;
   if(all)pack('Pearl');
+  saveFarm();
+  if(!canSave){
+   fleet.visits.pop();farm.coins-=20;
+   if(before==null)delete farm.crate[key];else farm.crate[key]=before;
+   return tell('Treasure not saved. Check System → Backups & transfer.','bag')
+  }
+  showPennants();
   dialog(all?'Island explorer!':'Treasure found!','coin','kit outing');
   fieldBanner('isle',i.name,fleet.visits.length+' of 3 chests opened',true);
   note('You found 20 coins! '+(all?'You found all three chests and earned a pearl.':'Find all three island chests to earn a pearl.'));
+  if(flagEarned(isles.indexOf(i)))note('Look for a new flag on your boat!');
   option('isle','Keep exploring','Look for shiny island finds',closePanel);
+  adventures.seaLink();
   option('skiff','Ocean chart','Pick your next stop',seaChart)
  }else{
-  fleet.gathered[s.id]=farm.day;pack(i.item);
+  fleet.gathered[s.id]=farm.day;pack(i.item);saveFarm();
+  if(!canSave){
+   if(day==null)delete fleet.gathered[s.id];else fleet.gathered[s.id]=day;
+   if(before==null)delete farm.crate[key];else farm.crate[key]=before;
+   return tell('Find not saved. Check System → Backups & transfer.','bag')
+  }
   tell(i.item+'  ·  Worth '+i.sale+' coins',i.key)
  }
- s.glint.visible=s.root.visible=false;celebrate(s,1.23,s.chest?'coin':i.key);saveFarm()
+ s.glint.visible=s.root.visible=false;celebrate(s,1.23,s.chest?'coin':i.key)
 }
 const seaObstacles=[...isles.map(i=>({x:i.x,z:i.z,r:12.85})),...banks.map(b=>({x:b.x,z:b.z,r:1.94}))];
 function seaClear(p){
@@ -333,6 +351,7 @@ function seaChart(){
 }
 function islandLog(){
  dialog('Island treasures','isle');
+ adventures.seaLink();
  option('menu','System','Difficulty, controls and backups',play.open);
  note('Open each island’s treasure chest once for 20 coins. Find all three to earn a pearl. Smaller finds return every morning.');
  for(const i of isles)option(i.key,i.name+(fleet.visits.includes(i.name)?'  ✓':''),i.item+'  ·  '+i.sites.filter(s=>!s.chest&&siteReady(s)).length+' left today',()=>setCourse(i));
