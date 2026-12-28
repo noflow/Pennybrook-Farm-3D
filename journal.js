@@ -100,6 +100,9 @@ const valleyBook=(()=>{
    item('s'+i,s.icon,s.name+' seed',farm.stock[i],'Seeds',husbandry.nights(i)+' nights to grow');
    item('c'+i,s.icon,s.name,farm.goods[i],'Harvest','Harvest Market',silos.price(i))
   });
+  for(const p of seedKeepers.packets()){
+   item('h'+p.id,p.icon,p.name+' seed',seedKeepers.packet(p.id),'Seeds',husbandry.nights(p.id)+' watered nights. Pick by hand for a rare sample.')
+  }
   for(const k of produce)item('a'+k,animalTypes[k].product,k==='cow'?'Milk':k==='hen'?'Egg':'Wool',farm.pals[k].count,'Harvest','From the barn',animalTypes[k].price+3);
   for(const k of packed())item('p'+k,extras[k].icon,k,farm.crate[k],'Harvest','Harvest Market',silos.packedPrice(k));
   for(const [k,[name,where]] of Object.entries(resources))item('r'+k,k,name,owned(k),'Materials',where);
@@ -119,13 +122,16 @@ const valleyBook=(()=>{
    b.onclick=()=>bag(choice,back);parent.append(b)
   }
   const again=msg=>bag(kind,back,msg);
-  if(shown.length)note('Tap a picture to learn more. Drag the grip to sort.');
+  if(shown.length)note(shown.length===1?'Tap the picture to learn more.':'Tap a picture to learn more. Tap or drag ≡ to move it.');
   else note('This pocket is empty.');
   const grid=document.createElement('div');grid.className='vbGrid';content.append(grid);
   function move(it,to){
-   const order=rows.map(r=>r.id);
-   order.splice(order.indexOf(it.id),1);
-   order.splice(to,0,it.id);
+   // Only shuffle the visible pictures. Keep the other pockets in their slots.
+   const sorted=shown.map(r=>r.id);
+   sorted.splice(shown.indexOf(it),1);
+   sorted.splice(to,0,it.id);
+   let next=0;
+   const order=rows.map(r=>kind==='All'||kind===r.kind?sorted[next++]:r.id);
    const ok=estate.saveChange(()=>{farm.bagOrder=order;return true});
    again(ok?it.name+' moved.':estate.retry())
   }
@@ -134,6 +140,10 @@ const valleyBook=(()=>{
    grid.append(card);
    const b=document.createElement('button');
    b.innerHTML=icon(it.art)+'<span>'+it.name+'</span><strong>× '+it.count+'</strong>';
+   if(it.id.startsWith('h')){
+    card.classList.add('vbRare');
+    b.querySelector('strong').textContent='★ Rare × '+it.count
+   }
    b.onclick=()=>detail(it,idx);
    card.append(b);
    if(shown.length===1)continue;
@@ -156,7 +166,7 @@ const valleyBook=(()=>{
     const {moving,target}=drag;drag=null;
     target?.classList.remove('vbDrop');card.classList.remove('vbMoving');
     if(e.type!=='pointerup')return;
-    if(moving&&target&&target!==card)move(it,rows.findIndex(r=>r.id===target.dataset.vb));
+    if(moving&&target&&target!==card)move(it,shown.findIndex(r=>r.id===target.dataset.vb));
     else if(moving)again()
    };
    grip.onclick=()=>{if(grip.isConnected)detail(it,idx)}
@@ -164,12 +174,16 @@ const valleyBook=(()=>{
   function detail(it,idx){
    page(it.name,it.art,()=>again());
    note(it.count+' in bag · '+it.hint+(it.price?' · '+it.price+' coins each · '+it.price*it.count+' for all':''));
-   if(it.kind==='Seeds')option('sprout','Choose a bed','Go to your garden',()=>growing.garden());
+   if(it.kind==='Seeds'&&!voyage){
+    if(openBeds())seedKeepers.findBed();
+    if(!openBeds()||farm.beds.slice(0,openBeds()).some(b=>!b))option('sprout','Choose a bed','Go to your garden',()=>growing.garden());
+    if(it.id.startsWith('h'))option('star','Seed keepers','Grandma’s seed box and the Giant club',()=>seedKeepers.book())
+   }
    if(it.price&&growing.allowed(doors.produce))option('basket','Visit Harvest Market','Choose what to sell',()=>chapter()<9?growing.market():goTo('produce'));
    if(it.kind==='Materials')option('compass','Find more',it.hint,()=>openValleyMap());
    if(idx>0)option('bag','Move to front','Keep this picture first',()=>move(it,0));
-   if(idx+1<shown.length)option('bag','Move right','After '+shown[idx+1].name,()=>move(it,rows.indexOf(shown[idx+1])));
-   if(idx>0)option('bag','Move left','Before '+shown[idx-1].name,()=>move(it,rows.indexOf(shown[idx-1])))
+   if(idx+1<shown.length)option('bag','Move right','After '+shown[idx+1].name,()=>move(it,idx+1));
+   if(idx>0)option('bag','Move left','Before '+shown[idx-1].name,()=>move(it,idx-1))
   }
   undoLinks(()=>again())
  }

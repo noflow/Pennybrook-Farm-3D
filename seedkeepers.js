@@ -19,6 +19,8 @@ const seedKeepers=(()=>{
  const item=b=>b?.heirloom?plants.find(p=>p.id===b.id):null;
  const name=b=>item(b)?.name||seeds[b.id].name;
  const packet=id=>log().pouch?.[id]||0;
+ const packets=()=>chapter()>=2&&log().pouch?visible().filter(p=>packet(p.id)>0):[];
+ const any=()=>farm.stock.some(Boolean)||!!packets().length;
  const eligible=p=>unlocked(p)&&!packet(p.id)&&log().packed?.[p.id]!==Math.ceil(farm.day/7);
  const giantDay=b=>b?.wet&&!ready(b)&&b.nursed!==farm.day&&!(b.sizeCare>=2)&&fairgrounds.vegetable(b.id);
  const count=()=>visible().filter(p=>log().picked?.[p.id]).length;
@@ -53,6 +55,12 @@ const seedKeepers=(()=>{
   if(voyage)return;
   closePanel();if(room)leaveRoom();travel(plots[i],true)
  }
+ function findBed(){
+  if(voyage||machinery.active||greenroads.driving||requiredSleep||!openBeds())return;
+  const i=farm.beds.slice(0,openBeds()).findIndex(b=>!b);
+  if(i>=0)option('sprout','Find an empty plot','Walk to plot '+(i+1)+' and choose a seed',()=>walk(i));
+  else option('basket','Check my crops','All beds are planted',()=>growing.garden())
+ }
  function care(i,again){
   const b=farm.beds[i];
   if(chapter()<2||!b||!fairgrounds.vegetable(b.id)||ready(b))return;
@@ -69,8 +77,7 @@ const seedKeepers=(()=>{
   page('Seed keepers','sprout',()=>shelf('farm'),msg);
   note('Grandma’s seed box · '+count()+' / '+visible().length+' rare harvests · '+(log().giants||0)+' giants');
   note('Take one packet of each unlocked seed per season. Plant in an empty garden bed. Pick by hand for a rare sample to sell or show.');
-  const i=farm.beds.slice(0,openBeds()).findIndex(b=>!b);
-  if(i>=0&&plants.some(p=>packet(p.id)))option('sprout','Find an empty plot','Walk to plot '+(i+1),()=>walk(i));
+  if(packets().length)findBed();
   option('heart','Giant club','Two extra care days · Any garden vegetable',()=>club());
   for(const p of visible()){
    const id=p.id,howMany=log().picked?.[id]||0;
@@ -103,5 +110,5 @@ const seedKeepers=(()=>{
   if(kg>(log().champion?.kg||0))data().champion={name,kg}
  }
  valleyBook.add('farm','sprout','Seed keepers',()=>count()+' rare crops · Giant club',()=>book(),()=>chapter()>=2&&!voyage,()=>visible().some(eligible));
- return {item,name,collect,choose,sow,seedsBack,care,book,club,rareStock,remember}
+ return {item,name,collect,choose,sow,seedsBack,care,book,club,rareStock,remember,packets,packet,any,findBed}
 })();

@@ -31,7 +31,7 @@ const guidebook=(()=>{
   if(dryId!==-1)return farm.water?['water','Water plot '+(dryId+1),'Give each dry plant one drink every day.',()=>plot(dryId)]:['water','Fill your can','Walk to the river and wait for the scoop.',()=>goTo('water')];
   if(done.pick&&silos.basket())return ['sell','Sell your harvest','Keep saving for the tractor. You have '+farm.coins+' of 180 coins.',market];
   if(farm.beds.some(Boolean))return ['sleep','Sleep to grow crops','Your plants have water. You can plant more or go to bed. Check them again tomorrow.',()=>homeTrip('bed')];
-  if(!farm.stock.some((n,i)=>n&&availableSeed(i))&&!husbandry.gift())return ['plant','Visit Clover Seeds','Buy seeds for your next harvest.',()=>goTo('seeds')];
+  if(!seedKeepers.any()&&!husbandry.gift())return ['plant','Visit Clover Seeds','Buy seeds for your next harvest.',()=>goTo('seeds')];
   return ['plant','Plant a seed',done.sell?'Grow and sell more crops. You have '+farm.coins+' of 180 coins.':'Choose a seed. A carrot grows in three watered nights.',()=>plot(Math.max(0,empty))]
  }
  function mark(el,key){

@@ -250,6 +250,12 @@ After digging the first three beds, open **Journal → Friends & pets → Hide a
 
 Each find saves separately. There’s no timer and no penalty for trying the wrong place. Find the same pet three times to bring it into your **Paw picture**. Return any time to see everyone you found or play again. Your walking buddy, care hearts and working dog stay the same.
 
+### Grandma’s rare packets
+
+In **Picture bag → Seeds**, look for a purple card with a **★ Rare** label. Tap one to see how many watered nights it needs, then choose **Find an empty plot**. You'll walk to a bed and choose what to plant there. When every plot is busy, **Check my crops** opens the garden instead. Pick a rare vegetable by hand to keep a special sample.
+
+The garden and planting hints count these packets. The drill and greenhouse still use ordinary seeds. Sorting one pocket keeps the other pockets’ pictures in their places.
+
 ## Start small
 
 New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your current farm and choose **Menu → System → Start small → an empty farm → Start small**. You can also find the four farm slots in **Display & saves**. Existing farms keep their progress and access. Sandbox still starts with its full equipment and 50,000 coins.

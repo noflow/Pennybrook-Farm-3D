@@ -170,16 +170,18 @@ const growing=(()=>{
   if(n===5&&varieties()<2&&empty!==-1&&!farm.beds.some(b=>b&&different(b.id))){
    const newSeed=farm.stock.findIndex((q,i)=>q&&different(i));
    if(newSeed>=0)return ['sprout','Try '+seeds[newSeed].name.toLowerCase(),bedAt(empty),'Pick a second kind of crop to open more land.'];
+   const special=seedKeepers.packets().find(p=>different(p.id));
+   if(special)return ['sprout','Try '+special.name,bedAt(empty),'You have a rare seed for a second crop.'];
    if(seeds.some((s,i)=>different(i)&&seedForSale(i)&&farm.coins>=s.cost))return ['sprout','Find new seeds',restock,'Try a crop you haven’t picked yet.']
   }
   if(n===7&&farm.land&&farm.orchard.some(Boolean)){
    const left=Math.min(...farm.orchard.filter(Boolean).map(a=>4-a.age));
    return ['moon','Grow fruit',sleep,'First fruit in '+left+(left===1?' night.':' nights.')+' Sleep or tend your farm.']
   }
-  if(n>=5&&empty!==-1&&farm.beds.filter(Boolean).length<3&&farm.stock.some(Boolean))
+  if(n>=5&&empty!==-1&&farm.beds.filter(Boolean).length<3&&seedKeepers.any())
    return ['sprout','Plant plot '+(empty+1),bedAt(empty),'Grow a few crops together to save up faster.'];
   if(farm.beds.some(Boolean))return ['moon','Go to bed',sleep,'Sleep to grow your watered crops.'];
-  if(!farm.stock.some(Boolean)&&n>=2)return ['sprout','Buy seeds',restock,'Carrots cost just one coin.'];
+  if(n>=2&&!seedKeepers.any())return ['sprout','Buy seeds',restock,'Carrots cost just one coin.'];
   return ['sprout','Plant a seed',bedAt(0),'Walk to the first empty bed.']
  }
  function buildTask(cost,home){
@@ -414,7 +416,8 @@ const growing=(()=>{
   page('My bag','bag');
   option('bag','Picture bag','Sort your things and undo mistakes',()=>valleyBook.bag('All',bag));
   note(farm.coins+' coins · '+farm.water+' of '+capacity()+' pours');
-  const seedsInBag=farm.stock.map((q,i)=>q?q+' × '+seeds[i].name:'').filter(Boolean).join(' · ');
+  const rare=seedKeepers.packets().map(p=>seedKeepers.packet(p.id)+' × ★ '+p.name);
+  const seedsInBag=farm.stock.map((q,i)=>q?q+' × '+seeds[i].name:'').filter(Boolean).concat(rare).join(' · ');
   option('sprout','Seeds',seedsInBag||'No seeds left',()=>garden());
   if(chapter()>=2)option('sprout','Buy seeds','Walk to Clover Seeds',restock);
   if(allowed(doors.produce))option('basket','Harvest Market',items()||'Your basket is empty',market);
@@ -441,7 +444,9 @@ const growing=(()=>{
    note('Your first garden is free. Dig the beds, then tap a bed to plant a carrot.');
    button();return
   }
-  note(openBeds()+' beds · '+farm.water+'/'+capacity()+' pours · '+farm.stock.reduce((a,b)=>a+b,0)+' seeds');
+  const rare=seedKeepers.packets().reduce((n,p)=>n+seedKeepers.packet(p.id),0);
+  const total=farm.stock.reduce((a,b)=>a+b,rare);
+  note(openBeds()+' beds · '+farm.water+'/'+capacity()+' pours · '+total+(total===1?' seed':' seeds')+(rare?' · ★ '+rare+' rare':''));
   for(let first=0;first<openBeds();first+=6){
    if(openBeds()>6)el(content,'strong','rootsField',fields[first/6].name);
    const grid=el(content,'div','rootsBeds');

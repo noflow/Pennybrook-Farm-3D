@@ -320,7 +320,7 @@ function goal(){
  if(n!==-1)return ['weed','Pull weeds',plots[n]];
  if(value())return ['basket','Harvest Market',doors.produce];
  if(farm.beds.some(Boolean))return ['moon','Sleep to grow crops',find('home')];
- return farm.stock.some(Boolean)?['sprout','Plant a seed',plots[0]]:['sprout','Visit seed shop',doors.seeds];
+ return seedKeepers.any()?['sprout','Plant a seed',plots[0]]:['sprout','Visit seed shop',doors.seeds];
 }
 function morning(){
  play.snapshot();

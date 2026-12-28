@@ -9,6 +9,9 @@
 .vbItem{display:grid;grid-template-rows:1fr auto;min-width:0;border-radius:17px;background:#fff9dc;border:2px solid #e5c487;overflow:hidden}
 .vbItem button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:7px 3px;border:0;border-radius:0;color:#533620;box-shadow:none;width:100%;height:100%;background:none;line-height:1.2}
 .vbItem button:focus-visible{outline-offset:-4px}
+.vbItem.vbRare{background:#f6ebff;border-color:#b289ce}
+.vbItem.vbRare strong{color:#693377}
+.vbItem.vbRare .vbGrip{background:#ebd9f6}
 .vbItem .ico{height:38px;width:38px}
 .vbItem strong{font-size:16px;color:#165746}
 .vbItem .vbGrip{touch-action:none;cursor:grab;background:#f7ebc8;min-height:44px;font-size:22px;line-height:1}

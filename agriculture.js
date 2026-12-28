@@ -399,7 +399,7 @@ const husbandry=(()=>{
   });
   if(simple){
    if(!grid.childElementCount){
-    grid.remove();note(gift()?'Out of seeds? Claim your free pack below.':'Out of seeds? Visit Clover Seeds in town.')
+    grid.remove();if(!seedKeepers.packets().length)note(gift()?'Out of seeds? Claim your free pack below.':'Out of seeds? Visit Clover Seeds in town.')
    }
    giftLink(()=>seedChoices(i));soilCare.seedLink(i)
   }

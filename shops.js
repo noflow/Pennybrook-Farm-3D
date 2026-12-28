@@ -137,7 +137,8 @@ const bagSections={
   option('bag','Picture bag','Sort your things and undo mistakes',()=>valleyBook.bag('All',bagPanel));
   if(!simpleUI.on)option('orders','My journal','Pick an adventure',()=>valleyBook.open());
   const inBag=seeds.map((s,i)=>availableSeed(i)&&farm.stock[i]?farm.stock[i]+' '+s.name.toLowerCase():'').filter(Boolean);
-  note('Seeds  ·  '+(simpleUI.on?inBag.join('  ·  ')||'No seeds left. Visit town for more.':stockText()));
+  const rare=seedKeepers.packets().map(p=>seedKeepers.packet(p.id)+' ★ '+p.name);
+  note('Seeds  ·  '+(simpleUI.on?inBag.concat(rare).join('  ·  ')||'No seeds left. Visit town for more.':[stockText(),...rare].filter(Boolean).join('  ·  ')));
   note('Harvest  ·  '+(items()||'Your basket is empty.'));
   note(farm.coins+' coins  ·  '+['Small can','Large can','Irrigation'][farm.level]+(farm.boots?'  ·  Trail boots':''))
   option('cheese','Farm production',production.status(),production.open);
