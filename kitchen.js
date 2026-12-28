@@ -40,8 +40,12 @@ const dishes=[
  ['Honey rolls',{Flour:1,Honey:1},73,'#e8b34e','Bake','honeyJar'],
  ['Picnic potatoes',{Potato:1,Mayonnaise:1},81,'#fbe493','Mix','potato',null,'whisk'],
  ['Bee crunch',{Apple:1,'Honey drops':1},61,'#ffbf52','Toss','apple',null,'nectar'],
- ['Sunset noodles',{Flour:1,'Tomato sauce':1},135,'#f38c49','Stir','tomato',null,'sauce']
-].map(([name,cost,price,color,verb,icon,teacher,station],i)=>{
+ ['Sunset noodles',{Flour:1,'Tomato sauce':1},135,'#f38c49','Stir','tomato',null,'sauce'],
+ ['Bunny cakes',{Carrot:1,Egg:1},38,'#ffba52','Stack','carrot',null,null,0],
+ ['Kitten ice',{Strawberry:1,Milk:1},62,'#ff9ea6','Freeze','berry',null,null,1],
+ ['Owl pie',{Pumpkin:1,Flour:1},102,'#e48238','Slice','pumpkin',null,null,2],
+ ['Bear waffles',{Wheat:1,Milk:1},56,'#e5a650','Stack','wheat',null,null,3]
+].map(([name,cost,price,color,verb,icon,teacher,station,tent],i)=>{
  const key='dish'+i;
  art[key]='<path fill="#469f9b" d="M2 13h28q-1 13-11 15h-6Q3 26 2 13Z"/><ellipse fill="'+color+'" cx="16" cy="13" rx="14" ry="6"/><path stroke="#fff1bd" d="M7 21q8 5 17 0"/><g stroke-width="1.1"><path fill="#fff0ac" d="m7 14 3-4 4 3-3 3Z"/><path fill="#87bc40" d="M16 13Q13 3 22 2q1 7-6 11Zm1 0q6-9 11-4-4 5-11 4Z"/><circle cx="21" cy="15" r="2.4" fill="#ff7047"/></g>';
  const garnish='<g transform="translate(9 3) scale(.49)">'+art[icon]+'</g>';
@@ -53,13 +57,17 @@ const dishes=[
  }else if(verb==='Roast'||verb==='Fold'){
   art[key]='<ellipse fill="#fffbe3" cx="16" cy="19" rx="15" ry="10"/><ellipse fill="'+color+'" cx="16" cy="19" rx="11" ry="6"/><g transform="translate(5 2) scale(.66)">'+art[icon]+'</g>'
  }else art[key]+=garnish;
- extras[name]={icon:key,price:price-3};return {name,cost,price,color,verb,key,teacher,station}
+ if(Number.isInteger(tent)){
+  const ears=['<ellipse cx="10" cy="9" rx="3" ry="8"/><ellipse cx="22" cy="9" rx="3" ry="8"/>','<path d="m4 15 2-12 10 8 10-8 2 12"/>','','<circle cx="7" cy="10" r="6"/><circle cx="25" cy="10" r="6"/>'];
+  art[key]='<g fill="'+color+'">'+ears[tent]+'<ellipse cx="16" cy="18" rx="13" ry="11"/></g>'+(tent===2?'<g fill="#fff0cc"><circle cx="11" cy="16" r="5"/><circle cx="21" cy="16" r="5"/></g>':'')+'<g fill="#4f2722"><circle cx="11" cy="16" r="1.7"/><circle cx="21" cy="16" r="1.7"/><path d="M14 20h4l-2 3Z"/></g>'
+ }
+ extras[name]={icon:key,price:price-3};return {name,cost,price,color,verb,key,teacher,station,tent}
 });
 farm.cooked??={};farm.fullHarvests??=0;
 const foodCount=k=>{const f=foodBins[k];if(f.bin===farm.goods)return soilCare.count(f.key);return ((f.bin||farm.crate)[f.key]||0)+((k==='Milk'||k==='Egg')?ranch.substitutes(k):0)};
 const pantryCount=k=>foodBins[k]?.bin===farm.goods?soilCare.count(foodBins[k].key,true):(farm.pantry[k]||0)+((k==='Milk'||k==='Egg')?ranch.substitutes(k,farm.pantry):0);
 const kitchenCount=k=>foodCount(k)+(pantryOpen()?pantryCount(k):0);
-const recipeKnown=d=>d.station?!!farm.production?.made?.[d.station]:d.cost.Honey?!!farm.apiary?.jars:d.teacher==null||farm.friends[d.teacher]?.chapter===3;
+const recipeKnown=d=>Number.isInteger(d.tent)?[0,1,2].every(i=>farm.waters?.sweets?.[d.tent]?.[i]):d.station?!!farm.production?.made?.[d.station]:d.cost.Honey?!!farm.apiary?.jars:d.teacher==null||farm.friends[d.teacher]?.chapter===3;
 const readyDish=d=>recipeKnown(d)&&Object.entries(d.cost).every(([k,n])=>kitchenCount(k)>=n);
 const cookCount=()=>dishes.filter(readyDish).length;
 const mealCount=()=>dishes.reduce((n,d)=>n+(farm.crate[d.name]||0),0);
@@ -91,6 +99,7 @@ function kitchenPanel(view='cook'){
  }
 }
 function dishPage(d){
+ if(!recipeKnown(d))return kitchenPanel();
  dialog(d.name,d.key,'kit kitchen');
  const row=document.createElement('div');row.className='dishBanner';row.style.setProperty('--food',d.color);
  row.innerHTML=icon(d.key)+'<div><strong>'+d.price+' coins at Harvest Market</strong><p>Or eat it for an extra crop at harvest.</p></div>';content.append(row);

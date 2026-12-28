@@ -30,6 +30,7 @@ const fairFun=(()=>{
    option(arts[i],names[i]+(won(i)?' ✓':''),dayGame(i)?farm.fair===farm.day?'Ribbon won · Play again':'Today · Win a ribbon':seasons[i]+' · Practise',()=>intro(i))
   }
   if(fairDay())option('star','Lantern game',fairName(),()=>goTo('festival'));
+  if(chapter()===9)option('sun','Open Farm','Host visitors and set up a picnic tent',()=>waters.visits());
   option('sun','Village calendar','View your ribbons',villagePanel)
  }
  function intro(i){

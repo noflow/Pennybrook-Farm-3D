@@ -196,6 +196,12 @@ After Poppy’s first breakfast, tap the little cart beside the hay bales in Sun
 
 For the best milk, try the cart before you fill the feeders and troughs. Use free supplies or, once it opens, the **Feed mixer**. Stars over friends show where a blend still has bonus produce waiting. A vet check stays a separate choice. When everyone is healthy, fed, watered and cuddled, **Ring the bell** once for the day. A bronze bell hangs on the cart after one day, silver after three, gold after seven. The days can be apart.
 
+### The picnic tent
+
+After the farm path, try **Journal → Town life → Open Farm**. Open the gates and visit all three stops. When Gus, Bea and Finn arrive, take their orders in **Picnic tent**. Help each guest choose icing, a pattern and a decoration. Tap a picture, press 1–3 or use **Show me** for a hint. Check the finished treat before you serve. Every order stays in the book, even across years. Replays are free.
+
+The guests bring samples. Serve all three to add that season’s recipe to your farmhouse cookbook. In spring, make Bunny cakes with a carrot and an egg. In summer, freeze Kitten ice with a strawberry and milk. In autumn, bake Owl pie with pumpkin and flour. In winter, make Bear waffles with wheat and milk. Cooking at home uses the usual ingredients, pantry, meal bonuses and market prices.
+
 ## Start small
 
 New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your current farm and choose **Menu → System → Start small → an empty farm → Start small**. You can also find the four farm slots in **Display & saves**. Existing farms keep their progress and access. Sandbox still starts with its full equipment and 50,000 coins.

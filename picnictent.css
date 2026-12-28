@@ -1,0 +1,13 @@
+#panel.ftVisit .ptChoices{position:absolute;display:flex;left:50%;bottom:5px;transform:translateX(-50%);justify-content:center;gap:6px;width:min(100%,464px)}
+#panel.ftVisit .ptChoices[hidden]{display:none}
+#panel.ftVisit .ptChoices button{font-weight:850;flex:1;min-width:0;background:#fffbec;color:#502d1c;border-radius:14px;border:2px solid #cca065;box-shadow:0 3px 0 #7b4529;display:flex;align-items:center;justify-content:center;gap:5px;font-size:clamp(15px,2.5vmin,18px);padding:6px 3px;min-height:56px;touch-action:manipulation}
+#panel.ftVisit .ptChoices svg{width:31px;height:31px;flex:none}
+#panel.ftVisit .ptChoices button.ptHelp{background:#ffe48a;border-color:#206b53;box-shadow:0 3px 0 #145c4b}
+#panel.ftVisit .ptChoices button:active{background:#ffca64}
+@media(max-width:460px){
+ #panel.ftVisit .ptChoices button{flex-direction:column;gap:2px}
+}
+@media(max-height:420px){
+ #panel.ftVisit .ptChoices button{min-height:46px;padding:2px}
+ #panel.ftVisit .ptChoices svg{width:26px;height:26px}
+}
