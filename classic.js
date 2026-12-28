@@ -170,6 +170,7 @@ function fishPull(f){
 function stepFish(dt,held){
  const f=S.fish;
  if(!f||f.stage!=='fight'||!(dt>0))return false;
+ if(f.progress>=100)return held&&reel();
  dt=M(dt,.1);
  f.time+=dt*(S.slow?.78:1);
  const pulling=fishPull(f),easy=(S.slow?.8:1)*(f.drag||1),mega=f.id==='meg';
@@ -198,21 +199,24 @@ function reel(){
  const id=f.id,stars=1+Number(!!f.good)+Number(f.quick);
  const xp=(id==='meg'?65:lakeFish[id].legend?24:id==='starfish'?10:lakeFish[id].spot!=null?7:4)+(stars-1)*2+(f.slips===0?1:0);
  const {min:low,range}=lakeFish[id];
- const cm=low+F(Math.random()*range)+(stars-1)*2;
+ // Keep the same length on a failed write, even after a successful pause.
+ const cm=f.pendingLength??=low+F(Math.random()*range)+(stars-1)*2;
  if(catchLimit()<=0)return false;
- const previous=S.fishBest[id]||0,record=cm>previous;
- if(record)S.fishBest[id]=cm;
- if(farm.reelDay!==farm.day){farm.reelDay=farm.day;farm.casts=0}
- const name=goods[id].name;
- farm.casts++;farm.catches[name]=(farm.catches[name]||0)+1;pack(name);
- const rations=farm.casts===1&&trained('fish',2);
- if(rations)waters.d.food+=2;
- const spotBest=angling.record(id,cm,stars,record,f.spot,previous);
- if(id==='starfish')S.starDue=false;
- if(lakeFish[id].legend)S.legendYears[id]=f.year;
- const quest=adventures.caught(f,stars,record,previous);
- const leveled=earnSkill(xp);S.fish=null;save();
- return {id,cm,stars,xp,record,spotBest,quest,rations,leveled,good:!!f.good,quick:f.quick,clean:!f.slips}
+ return estate.saveChange(()=>{
+  const previous=S.fishBest[id]||0,record=cm>previous;
+  if(record)S.fishBest[id]=cm;
+  if(farm.reelDay!==farm.day){farm.reelDay=farm.day;farm.casts=0}
+  const name=goods[id].name;
+  farm.casts++;farm.catches[name]=(farm.catches[name]||0)+1;pack(name);
+  const rations=farm.casts===1&&trained('fish',2);
+  if(rations)waters.d.food+=2;
+  const spotBest=angling.record(id,cm,stars,record,f.spot,previous);
+  if(id==='starfish')S.starDue=false;
+  if(lakeFish[id].legend)S.legendYears[id]=f.year;
+  const quest=adventures.caught(f,stars,record,previous);
+  const leveled=earnSkill(xp);S.fish=null;
+  return {id,cm,stars,xp,record,spotBest,quest,rations,leveled,good:!!f.good,quick:f.quick,clean:!f.slips}
+ })
 }
 
 function newTask(id){
@@ -553,6 +557,12 @@ const lakeGame=(()=>{
    tone=danger||pull?'hot':'leaf';
    o+=dial(f.tension/100,null)
   }
+  if(reeling&&f.progress>=100||aiming&&missed){
+   label=reeling?'Retry save':'Cast again';
+   tone='hot';
+   hint=saveIssue==='changed'?'Newer farm! Reopen in System':canSave?'Ready to save now':'Free storage and try again';
+   if(aiming&&saveIssue!=='changed')hint='Cast not saved · Bait kept'
+  }
   o+=cap(mid,y+27,hint,wide?19:17,tone==='hot'?'#9b2615':ink);
   o+=button(actionBox,label,tone,held||waiting);
   setControls(actionBox,exitBox,label,hint,waiting||!!(lesson&&aiming&&label==='Aim…'));
@@ -619,10 +629,11 @@ const lakeGame=(()=>{
   }
   play.innerHTML='<g font-family="Trebuchet MS, Arial, sans-serif" font-weight="bold">'+view+'</g>'
  }
+ let missed=false;
  function start(i,practice=false){
   if(dialog.open||!Number.isInteger(i)||i<0||i>=lakeSpots.length||!canFishSpot(i))return;
   if(practice&&(farm.line||voyage||i!==0&&i!==3))return;
-  lesson=practice?{time:0,line:null}:null;
+  missed=false;lesson=practice?{time:0,line:null}:null;
   spot=S.fish?.spot??i;local=phase=0;held=false;prize=owner=null;info=mode='';
   calm=S.calm||!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   dialog.setAttribute('aria-label',lesson?'Finn’s fishing lesson':fishingPlace()+' fishing');
@@ -643,12 +654,19 @@ const lakeGame=(()=>{
      const zone=castZone(spot);
      if(aimValue()<zone.centre-zone.half)return;
      S.fish={spot,id:spot===3?'clown':'trout',aim:aimValue(),good:true,stage:'wait',castTime:S.elapsed,at:S.elapsed+2.1}
-    }else cast(spot,aimValue());
-    sound.play("water",.48);save();break;
+    }else{
+     missed=!estate.saveChange(()=>cast(spot,aimValue()));
+     if(missed)break
+    }
+    sound.play("water",.48);break;
    case 'wait':return;
    case 'bite':hookFish();if(S.fish?.id==='meg')sound.play('water',.75);save();break;
    case 'fight':
-    owner=token;held=true;break
+    if(S.fish.progress>=100){
+     prize=reel()||null;
+     if(prize)sound.play('water',.47)
+    }else{owner=token;held=true}
+    break
   }
   paint()
  }
@@ -664,7 +682,7 @@ const lakeGame=(()=>{
    const got=stepFish(dt,held);
    if(got){
     prize=got;held=false;owner=null;sound.play("water",.47)
-   }
+   }else if(S.fish.progress>=100){held=false;owner=null}
   }
   paint()
  }
@@ -919,15 +937,35 @@ const barnGame=(()=>{
   if(tipText!==message){tipText=message;hint.textContent=message}
   if(caption)action.setAttribute('aria-label',caption)
  }
+ const pending=()=>!practice&&!reward&&taskCount(t)===taskTotal(t.id);
+ function pendingCard(){
+  const w=M(356,r-l),h=175,x=c-w/2,y=(u+b-h)/2;
+  primary=[x+16,y+95,w-32,62];
+  const title=saveIssue==='changed'?'A newer farm is open':canSave?'Ready to collect':'Finished · Saving paused';
+  const sub=saveIssue==='changed'?'Reopen it in System':canSave?'Your score is safe':'Free up storage, then try again';
+  tell(title+'. '+sub,'Retry save');
+  return topBar()+card(x,y,w,h)+label(c,y+34,title,21)+label(c,y+69,sub,17,blue)+key(primary,'Retry save')
+ }
+ function collect(){
+  if(!pending()||!dialog.open)return;
+  reward=finishTask(t);
+  if(!reward){
+   // The transaction put the scored round back. Reconnect to that copy.
+   const round=farm.rounds?.[t.key];
+   if(!round){stop();return}
+   t=round
+  }else sound.play(t.id);
+  draw();action.focus({preventScroll:true})
+ }
  function draw(){
   if(!dialog.open)return;
   trailChanged=false;
-  const image=reward?result():topBar()+(t.id==='hen'?eggs():t.id==='cow'?cow():fleece())+lower()+feedback();
+  const image=reward?result():pending()?pendingCard():topBar()+(t.id==='hen'?eggs():t.id==='cow'?cow():fleece())+lower()+feedback();
   sprites.innerHTML='<g font-family="Trebuchet MS,Arial,sans-serif" font-weight="bold">'+image+'</g>';
-  action.hidden=!reward&&t.id!=='cow';exit.hidden=!!reward;targets.hidden=!!reward;
+  action.hidden=!reward&&!pending()&&t.id!=='cow';exit.hidden=!!reward;targets.hidden=!!reward||pending();
   if(!exit.hidden)location(exit,back);
   if(!action.hidden)location(action,primary);
-  if(!reward)buttons.forEach((el,i)=>{
+  if(!reward&&!pending())buttons.forEach((el,i)=>{
     const [x,y,rx,ry]=spots[i];
     location(el,[x-rx,y-ry,2*rx,2*ry]);
     const done=t.done.includes(i),off=done||peek>0;
@@ -964,12 +1002,12 @@ const barnGame=(()=>{
   }
   if(!practice)save();
   dialog.showModal();layoutBoard();lastFrame=0;
-  (id==='cow'?action:exit).focus({preventScroll:true})
+  (pending()||id==='cow'?action:exit).focus({preventScroll:true})
  }
  function stop(){
   if(!dialog.open)return;
   owner=null;trail=[];dialog.close();targets.innerHTML='';stage.innerHTML='';sprites.innerHTML='';
-  lastFrame=0;save();
+  lastFrame=0;if(!practice)save();
   if(firstEggs)return chapter()===5?growing.friends():growing.hen();
   ranch.animal(t.key)
  }
@@ -983,11 +1021,7 @@ const barnGame=(()=>{
    if(practice){
     const stars=taskStars(t);
     reward={id:t.id,item:animals[t.id].item,stars}
-   }else{
-    reward=finishTask(t);
-    if(!reward){stop();return}
-    save()
-   }
+   }else return collect();
    sound.play(t.id);
    draw();action.focus({preventScroll:true});return
   }
@@ -1004,7 +1038,7 @@ const barnGame=(()=>{
   if(commit&&t.id==='cow'&&!reward)tap(n,false);else draw()
  }
  function tick(dt){
-  if(!dialog.open||reward)return;
+  if(!dialog.open||reward||pending())return;
   // Static boards stay mounted. Keep the timing meter at full game speed.
   let repaint=trailChanged&&!calm;
   if(peek>0){peek=X(0,peek-dt);if(!peek)repaint=true}
@@ -1029,7 +1063,7 @@ const barnGame=(()=>{
  }
  dialog.addEventListener('pointermove',swipe);
  action.addEventListener('pointerdown',e=>{
-  if(reward){action._done=e.pointerId;return}
+  if(reward||pending()){action._done=e.pointerId;return}
   if(!e.isPrimary||e.button!==0||t.id!=='cow')return;
   e.preventDefault();action.setPointerCapture?.(e.pointerId);milkStart(e.pointerId)
  });
@@ -1040,11 +1074,17 @@ const barnGame=(()=>{
  action.addEventListener('keydown',e=>{
   if(e.key!=='Enter'&&e.key!==' ')return;
   e.preventDefault();if(e.repeat)return;
-  if(reward)stop();else milkStart('key')
+  if(reward)stop();else if(pending())collect();else milkStart('key')
  });
  action.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();release('key',true)}});
  action.addEventListener('click',e=>{
-  if(reward){if(action._done!=null||e.detail===0){action._done=null;stop()}return}
+  if(reward||pending()){
+   if(action._done!=null||e.detail===0){
+    action._done=null;
+    if(reward)stop();else collect()
+   }
+   return
+  }
   if(e.detail!==0||e.pointerType)return;
   if(owner==='switch')release('switch',true);else milkStart('switch')
  });

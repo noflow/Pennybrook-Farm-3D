@@ -100,6 +100,7 @@ const ranch=(()=>{
  }
  function give(id,stars,save=true){
   if(!fed()||!adult(id)||done(id))return;
+  if(save)return estate.saveChange(()=>give(id,stars,false));
   const p=pals[id],bonus=stars===3?1:0,amount=yieldFor(id)+bonus;
   const item=kind(id).unit,name=gradeNames[grade(id)]+kind(id).goods;
   if(base[name])pals[base[name]].count+=amount;
@@ -108,7 +109,7 @@ const ranch=(()=>{
   p.collected=farm.day;p.bond=Math.min(10,p.bond+1+Number(trained('care',2)));
   farm.barnBest[id]=Math.max(farm.barnBest[id]||0,stars);
   const xp=5+stars*2,leveled=earnSkill(xp);
-  if(farm.rounds)delete farm.rounds[id];if(save)saveFarm();
+  if(farm.rounds)delete farm.rounds[id];
   return {item,name,stars,amount,bonus,xp,leveled,grain}
  }
  function space(){

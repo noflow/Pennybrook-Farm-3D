@@ -164,6 +164,10 @@ After digging your first beds, try **Journal → Collections → Rare friends**.
 
 Choose **Meadow picture** to pose in 3D with the friends you’ve found so far. Tap **Pose** for a wave, a jump or a little bow. All eight unlock the **Wild crown** in Outfit under Hat. Wearing it is optional. Your three saved outfits, host ribbons and prints still work.
 
+## Save a catch or a barn reward
+
+On a full device, a final reel, egg, squeeze or snip keeps your finished round on screen. Free up storage, then tap **Retry save**. The catch keeps its length, and the barn keeps your score. That button can award the result only once. If you see a newer save warning, keep the newer farm and reopen it through System. A failed cast also leaves the bait in your tackle box. Practice stays free.
+
 ## Start small
 
 New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your current farm and choose **Menu → System → Start small → an empty farm → Start small**. You can also find the four farm slots in **Display & saves**. Existing farms keep their progress and access. Sandbox still starts with its full equipment and 50,000 coins.
