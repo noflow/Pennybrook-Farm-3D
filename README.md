@@ -75,6 +75,15 @@ Dig your three beds, then open **Menu → Explore**. You can travel while your c
 
 **Village calendar.** After digging, open **Explore → Friends → Village calendar** for the next birthdays. Check **My day** for an invitation on the day. Visit a friend on their birthday for seeds and a heart, up to five hearts. After Poppy’s breakfast, neighbours also have seasonal requests. On the seventh day of a season, follow the invitation to the fountain. Match four lantern pictures from left to right. **Show me again** restarts the sequence for free. Win 25 coins and a ribbon once per festival day.
 
+## Cloudbell Ridge
+
+Walk to **Fern Falls** and choose **Cloudbell Ridge → Start hike**. You can go as soon as you dig the first three garden beds. For a ride back to the falls, choose the ridge in **Explore → Trails**.
+
+- Tap the ground, drag to steer or use the arrow keys. Tap the star or **Walk to** for a guided walk. **Stop** lets you explore again.
+- Lift the three planks beside the stumps. At the crossing, fit them, tap the pegs and tie the rails. The ranger supplies everything.
+- Cross the bridge and call Pipkin, Mallow and Fig. Bring all three baby goats to the red roof and ring the bell. Tap **My prize → Cloud kids** to try on your new shirt print.
+- Each find, repair and goat saves separately. Closing the hike returns you to Fern Falls. Your farm clock waits, and the hike doesn’t change your crops, chores or the 11 stamps for Grandma’s quilt.
+
 ## Grandma’s memory quilt
 
 After your first crop sale, look in **Farm path → Farm scrapbook → Grandma’s quilt**. Your farm earns five patches as you sell the first crop, finish Poppy’s breakfast, build the workshop, pick orchard fruit and finish Big wheels. For the other four, make your farm sign, earn all five neighbour pins, claim three fishing quests and collect the 11 trail stamps. Tap a lock to find its task or a finished patch for a memory. Older farms without chapters and sandbox farms can join in from **Farm career**, with the five farm patches ready.

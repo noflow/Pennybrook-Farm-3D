@@ -529,6 +529,7 @@ const adventures=(()=>{
    stamp('farm','Home','home');
    for(const [key,name,art] of stops)if(seen(key))stamp(key,name,art)
   }
+  cloudbell.link();
   printGoal('peak',n,stops.length,msg=>show('trails',msg));
   if(!cost()){
    const boots=farm.boots?'Trail boots equipped':n>=5||chapter()>=8?'Trail boots · 35 coins':'Trail boots at 5 stamps · '+n+'/5';

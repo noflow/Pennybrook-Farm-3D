@@ -50,6 +50,7 @@ function visitLandmark(i,passing=false){
  if(!passing){
   dialog(s.title,trailIcons[i],'kit outing');note(s.story);
   outingOptions(i);
+  if(i===0)cloudbell.link();
   ranger.onTrail(i);
   if(chapter()===9){
    option('build','Design farm','Place your '+s.prize.toLowerCase(),()=>designNew(awards[i]));
