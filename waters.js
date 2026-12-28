@@ -298,6 +298,7 @@ const waters=(()=>{
   });
   if(done)option(n===3?'snow':n===0?'flower':'wagon',n===0?'Flower cart':'Ride again',n===0?'Invite a friend for a ride':rideName()+' · Pick a guest',passengers,!d.visitors);
   ribbonRides.link(()=>visits());
+  wreaths.link(()=>visits());
   note(day?d.visitors+' / '+visitorLimit()+' visitors · +'+d.gate+' coins · '+d.seen+' / 3 activities':'Choose admission before opening. Expect '+visitorLimit()+' visitors · Up to '+fee*visitorLimit()+' coins.');
   if(!day){
    const r=row();[2,4,7].forEach(i=>btn(r,i+' coins',()=>{d.fee=i;saveFarm();visits()},fee===i))

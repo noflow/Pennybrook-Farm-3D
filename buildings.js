@@ -160,7 +160,7 @@ function house(){
  }
  cottageFinish(p,f);
  hideable(bake(p),x,z,w+.56,d+.57,4.8);
- housePaint(p);hangDoors(p,'home',f+.29,doorBlue,0x24928a);spot('home',x,z+f+1.02,2.15,1.42);
+ housePaint(p);wreaths.hang(p);hangDoors(p,'home',f+.29,doorBlue,0x24928a);spot('home',x,z+f+1.02,2.15,1.42);
  return {x:x-1.95,z:z-.8}
 }
 // Timber braces, vented loft and side window gardens share the barn batch.

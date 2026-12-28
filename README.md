@@ -235,6 +235,12 @@ After the tour, choose **Flower cart** in spring or **Ride again** in the other 
 
 Tap **Wear** on a ribbon in the gate book or **Menu → Outfit**. See it on your hat, or tap **Take off** to put it away. You keep every award and its original date, including ribbons from older saves.
 
+### Wreath workshop
+
+Earn a visitor ribbon and open **Wreath workshop** at the gates. Earlier ribbons work too, even out of season. Help Gus, Bea and Finn match the left side of a wreath. Pick one decoration at a time for the gold circle on the right. The game remembers each pair, so you can finish later.
+
+Choose a bow, tap **Keep** and **Hang up**. Tap the finished wreath around your round attic window to switch designs or take it down. Use **Remix** to choose all four pairs yourself. Your first design stays until you tap **Replace**. Finish one wreath for each season and tap **Hang porch lights**. The workshop is free and keeps your visitor ribbons.
+
 ### Ribbon rides
 
 Earn the season’s ribbon, or use one from an earlier year. After today’s three stops, tap **Flower cart** or **Ride again** and invite Gus, Bea or Finn. Ride the whole loop. Tap **Photo → Keep photo** to save a picture together and unlock a clothing print. Each first picture unlocks one print. Extra laps do not repeat the tour gift or the ribbon XP.
