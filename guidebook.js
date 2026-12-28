@@ -81,6 +81,7 @@ const guidebook=(()=>{
   note(dateOf(farm.day)+' · '+estate.climate(farm.day)+' · '+farm.coins+' coins');
   if(msg)note(msg);
   if(farm.beginning?.step===9)option('star','Farm scrapbook','Nine stickers from your first farm',growing.scrapbook);
+  if(memoryQuilt.ready())memoryQuilt.link();
   if(farmSign.name())farmSign.link();
   if(enabled()&&!p.graduated)option('talk','Grandma · '+next()[1],'See my next lesson',lesson).classList.add('lessonPick');
   fieldDesk.today();waters.checklist();angling.pinned(()=>planner());let chores=0;

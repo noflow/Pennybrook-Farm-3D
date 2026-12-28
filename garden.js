@@ -398,7 +398,7 @@ function chore(s){
  if(s.kind==='plot')workBed(s);
  if(doors[s.kind])return openDoor(s.kind,s.homeTask);
  if(s.kind==='exit')return leaveRoom(true);
- if(s.kind==='bed')return sleepPanel();
+ if(s.kind==='bed')return s.sewing?memoryQuilt.sew():sleepPanel();
  if(s.kind==='stove')return kitchenPanel();
  if(s.kind==='chest')return pantryPanel();
  if(s.kind==='dining')return mealsPanel();

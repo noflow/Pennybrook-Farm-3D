@@ -41,6 +41,36 @@
  #panel.gatePage #content{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:10px}
  #panel.gatePage .gatePaint{grid-column:2;grid-row:1/4}
 }
+/* The full puzzle stays within one reach on a landscape phone. */
+#panel .quiltArt,.quiltGrid{width:min(100%,340px);align-self:center;height:auto;flex:none;box-shadow:0 4px 0 #693c39;border-radius:14px}
+.quiltMap{width:min(100%,340px);align-self:center;position:relative;flex:none}
+.quiltMap canvas{display:block;width:100%;height:auto;box-shadow:0 4px 0 #693c39;border-radius:14px}
+.quiltHits{position:absolute;inset:3.704%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,1fr)}
+#panel .quiltHits button{padding:0;min-height:44px;min-width:44px;border:none;border-radius:6px;box-shadow:none;background:transparent}
+#panel .quiltHits button:active,#panel .quiltHits button:focus-visible{outline:4px solid #ffe98a;outline-offset:-5px;background:#fff5be24}
+.quiltGrid{box-sizing:border-box;background:#552733;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:5px}
+#panel .quiltGrid button{box-sizing:border-box;display:block;min-height:46px;min-width:46px;width:100%;height:auto;aspect-ratio:1;border-radius:8px;box-shadow:none;border:0;padding:0;overflow:hidden;background:#eabb76}
+#panel .quiltGrid canvas{display:block;width:100%;height:100%}
+#panel .quiltGrid button:focus-visible{outline:4px solid #ffeb85;outline-offset:0;z-index:1}
+#panel .quiltGrid button:active{transform:scale(.96)}
+.quiltStatus{font-weight:900;color:#214c3d;line-height:1.35;text-align:center;overflow-wrap:anywhere}
+.quiltActions,.quiltNote{flex:none;display:grid;gap:8px;line-height:1.35;color:#533826}
+.quiltActions{font-weight:700;font-size:15px}
+#panel .quiltActions .choice{width:100%;margin:0}
+#panel .quiltActions [hidden]{display:none}
+.quiltNote{padding:16px 18px;background:#fffaf0;box-shadow:0 3px 0 #93604d;border-radius:10px;border:3px dashed #b95e48;font-size:16px}
+.quiltNote strong{color:#185442;font:800 1.25em/1.15 Georgia,serif}
+.quiltNote em{font:bold italic 1.16em Georgia,serif;color:#893a30}
+@media(prefers-reduced-motion:no-preference){
+ .quiltOpen{animation:quiltLetter .42s ease-out}
+ @keyframes quiltLetter{from{transform:translateY(8px) rotate(-3deg);opacity:.3}}
+}
+@media(max-height:440px) and (min-width:530px){
+ #panel.quiltPage #content{display:grid;grid-template-columns:minmax(158px, min(46%, 57vh)) 1fr;align-content:start}
+ .quiltGrid{grid-column:1;grid-row:1/3}
+ .quiltStatus{text-align:left}
+ .quiltActions{font-size:14px}
+}
 .rambleMore{flex:none}
 .rambleMore summary{font-size:1rem;font-weight:800;line-height:1.4;padding:13px 12px;color:#194638;border-radius:15px;background:#e1f4d9;border:2px solid #528462;min-height:48px;cursor:pointer}
 .rambleMore .choice{margin-top:9px;width:100%}

@@ -338,6 +338,7 @@ const growing=(()=>{
   }
   if(n)select(n-1);
   else{grid.remove();story.remove()}
+  memoryQuilt.link();
   picnic.link(scrapbook);
   if(n<9)option(chapters[n][0],'Next sticker',chapters[n][1],()=>path());
   else note('Nine stickers! You built this farm from three little beds.')
@@ -676,6 +677,7 @@ const growing=(()=>{
   option('tractor','Visit Broad Acres','Walk to your tractor',()=>greenroads.toGate());
   option('bag','Open farm menu','Host visitors, enter fairs and more',simpleUI.menu);
   option('plow','Shop for attachments','A plow costs 25 coins',()=>machinery.showroom());
+  memoryQuilt.link();
   option('star','Farm scrapbook','See your nine stickers',scrapbook)
  }
  return {hasMill,hasOrchard,mill,dig,expand,syncSite,record,reveal,rollback,invalidate,allowed,build,scenery,goal,next,later,welcome,menu,path,scrapbook,day,morning,map,market,help,bag,garden,bed,seed,fence,raise,workshop,gather,henTrip,hen,barn,friends,orchard,finish}

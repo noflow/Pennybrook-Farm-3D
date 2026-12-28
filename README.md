@@ -62,6 +62,12 @@ Dig your three beds, then open **Menu → Explore**. You can travel while your c
 
 **Village calendar.** After digging, open **Explore → Friends → Village calendar** for the next birthdays. Check **My day** for an invitation on the day. Visit a friend on their birthday for seeds and a heart, up to five hearts. After Poppy’s breakfast, neighbours also have seasonal requests. On the seventh day of a season, follow the invitation to the fountain. Match four lantern pictures from left to right. **Show me again** restarts the sequence for free. Win 25 coins and a ribbon once per festival day.
 
+## Grandma’s memory quilt
+
+After your first crop sale, look in **Farm path → Farm scrapbook → Grandma’s quilt**. Your farm earns five patches as you sell the first crop, finish Poppy’s breakfast, build the workshop, pick orchard fruit and finish Big wheels. For the other four, make your farm sign, earn all five neighbour pins, claim three fishing quests and collect the 11 trail stamps. Tap a lock to find its task or a finished patch for a memory. Older farms without chapters and sandbox farms can join in from **Farm career**, with the five farm patches ready.
+
+At nine patches, tap **Sew at home**. Turn the squares to join one gold thread from the heart to the cottage through every patch. Tap **Help me sew** for one turn at a time. There’s no clock and you can come back later. **Finish my quilt** puts your blanket on the farmhouse bed and opens Grandma’s letter. Revisit it in **My day → Farm scrapbook** or **Farm career** to save a picture with your farm’s name. You can keep playing, sleep normally and use every farm feature even if you skip the quilt.
+
 ## The pattern book
 
 **Pictures with your pup.** On the Postcard trail, put on the requested print and walk to the scene. Tap **Include puppy** before you keep the picture. Your pup must be following you. Once you’ve earned a postcard, choose **Take another picture → Use my outfit** to pose in a different print or a plain shirt. The first picture stays safe until you tap **Replace picture**.

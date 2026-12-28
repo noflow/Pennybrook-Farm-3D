@@ -53,6 +53,7 @@ const horizon=(()=>{
   head('Farm career','star','Level '+r+' · '+ranks[r-1]+' · '+h.xp+' XP',msg);
   option('star','Farm legacy','Valuation, regional titles and trophies',()=>steward.legacy());
   farmSign.link();
+  memoryQuilt.link();
   if(!h.fixed&&farm.journeyMode==='career')option('build','Repair the old fence','Grandma left the farm to you. Fit three missing rails for 12 XP.',()=>repair());
   if(r<6){
    meter(h.xp-thresholds[r-1],thresholds[r]-thresholds[r-1],ranks[r]+' in '+(thresholds[r]-h.xp)+' XP');

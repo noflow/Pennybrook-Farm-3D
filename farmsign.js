@@ -217,5 +217,5 @@ const farmSign=(()=>{
   }).classList.add('rootsAction');
   option('exit','Cancel','Leave everything as it was',projectPage)
  }
- return {name,link,arrive,update,move,tap}
+ return {name,link,projectPage,arrive,update,move,tap}
 })();

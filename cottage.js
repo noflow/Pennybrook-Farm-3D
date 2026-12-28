@@ -55,6 +55,12 @@ function homeTrip(task){
 function beginHomeTask(task){
  if(task.startsWith('room-'))return familyHome.move(task.slice(5));
  if(!room.interior)familyHome.move('home');
+ if(task==='sewing'){
+  const bed=places.find(p=>p.kind==='bed');
+  if(bed)travel({...bed,sewing:true},true);
+  else memoryQuilt.book();
+  return
+ }
  if(task==='furnish')return editCottage();
  if(task.endsWith('Design'))return editCottage(task.slice(0,-6));
  const target=places.find(p=>p.kind===task);
@@ -243,6 +249,7 @@ function showPieces(layer,layout){
   const o=furnitureModel(p.type);o.position.set(p.x,isMat(p.type)?.016:.075,p.z);
   o.rotation.y=p.rot*pi/2;
   o.children[0].userData.piece=i;
+  if(p.type==='bed')memoryQuilt.blanket(o,i);
   layer.add(o)
  })
 }

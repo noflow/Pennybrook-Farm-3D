@@ -28,6 +28,7 @@ function saveFarm(){
   else growing.rollback(previous)
  }
  if(savedBefore&&!canSave)tell('Saving paused · System → Backups & transfer','bag');
+ else if(!savedBefore&&canSave)tell('Farm saved again','bag');
  updateQuestBadge();saveIn=4
 }
 function retireFarmer(model){
@@ -169,7 +170,7 @@ function arrive(){
   tell('Move closer to try again','boot');return
  }
  if(!room&&['fish','pier','woods','beach'].includes(s.kind))adventures.discover(s.kind);
- aim(s);active=s.resident?places.find(o=>o.kind===s.kind):s;
+ aim(s);active=s.resident||s.sewing?places.find(o=>o.kind===s.kind):s;
  if(s.kind==='plot'){
   pitch=Math.max(pitch,.55);
   if(Math.cos(yaw-heading)<-.58||Math.cos(yaw-heading)>.82)autoYaw=heading-pi-1.08

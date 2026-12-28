@@ -70,6 +70,7 @@ function sleepPanel(forced=false){
  }
  const nextDay=option('sun','Sleep until morning','Day '+(farm.day+1)+'  ·  7 AM',morning);
  nextDay.classList.add('nightSleep');guidebook.mark(nextDay,'sleep');
+ if(!forced&&memoryQuilt.ready())memoryQuilt.link();
  if(forced)option(sound.label()==='Off'?'mute':'speaker','Valley sounds  ·  '+sound.label(),'Listen or change volume',sound.show)
 }
 function riverPanel(){
