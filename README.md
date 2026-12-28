@@ -208,6 +208,12 @@ Under **System → Kids & controls → Play with taps**, turn on any combination
 
 These choices save separately on each farm. Existing controls and scores stay the same until you opt in. Try them with Finn’s lesson or an animal’s **Practice** button. Opening System or rotating the screen cancels a squeeze or an unfinished line without scoring it.
 
+### Where should we fish?
+
+Open **Journal → Adventures → Fishing quests → Plan a fishing trip** or use **Fish journal**. Compare the river and lake with Pearl Pier, plus offshore grounds if you own a boat. Try **Now**, the later time or **Tomorrow**. Each card picks out a bite, counts different kinds you have yet to catch and points to unfinished fishing spots. Tap the picture to plan a catch or pin it. Open the forecast to check every spot, see your best lengths and visit the trophy album.
+
+The planner uses the current rod, seasons, skies, catch order and sonar rules. It never casts or advances the clock. Travel uses the trail passport. Sail from the pier for offshore fishing. A hooked fish now asks before release. If a save fails, your line stays available to resume.
+
 ## Start small
 
 New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your current farm and choose **Menu → System → Start small → an empty farm → Start small**. You can also find the four farm slots in **Display & saves**. Existing farms keep their progress and access. Sandbox still starts with its full equipment and 50,000 coins.

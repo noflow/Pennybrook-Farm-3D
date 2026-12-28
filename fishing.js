@@ -108,6 +108,7 @@ function watchFish(id,scrollTop=0,album=null){
 function fishBook(ocean=!!voyage||onOceanPier()){
  dialog('Fish journal','fish');
  adventures.fishLink();
+ angling.tripLink(()=>fishBook(ocean));
  note(fishCount()+'  ·  '+dateOf(farm.day)+'  ·  '+formatTime());
  option(ocean?'fish':'seaRod',ocean?'Freshwater fish':'Ocean fish  ·  '+seaCount()+' / '+Object.keys(oceanFish).length,ocean?'View the river and lake journal':'Pearl Pier  ·  Includes the Megalodon',()=>fishBook(!ocean));
  if(ocean){
@@ -165,7 +166,20 @@ function fishPanel(msg=''){
    else option('compass',spot>=3?'Go to Pearl Pier':'Go to Willow Bend','Your other line is still out',()=>goTo(spot>=3?'pier':'fish'))
   }
   else option('fish','Resume at '+classic.spots[classic.line.spot],'Pick up where you left off',()=>classic.startLake(classic.line.spot));
-  option('exit','Let this fish go','Choose another spot without using a catch',()=>{farm.line=null;saveFarm();fishPanel()})
+  const line=classic.line;
+  function releaseLine(){
+   if(classic.line!==line)return;
+   const ok=estate.saveChange(()=>{farm.line=null;return true});
+   fishPanel(ok?'Fish released. You still have '+catchLimit()+' catches.':estate.retry())
+  }
+  const hooked=line.stage==='fight';
+  option('exit','Let this fish go',hooked?'Check before releasing your fish':'Choose another spot without using a catch',()=>{
+   if(!hooked)return releaseLine();
+   croft.page('Release this fish?','fish',fishPanel);
+   note(classic.spots[spot]+' · '+(line.progress>=100?'This fish is ready. Resume your line to retry saving it.':'You’ve hooked a fish!'));
+   option('fish','Keep my line','Come back to finish this catch',()=>fishPanel());
+   option('exit','Release my fish','Let it swim away. Bait stays used.',releaseLine)
+  })
  }else if(remaining)classic.spots.forEach((spot,i)=>{
   if(!canFishSpot(i))return;
   const id=classic.legend(i);
