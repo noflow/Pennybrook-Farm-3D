@@ -319,6 +319,7 @@ const farmstead=(()=>{
    const p=root.position,t=a.time+z+index*1.6,hen=rig.bird||id==='hen',cow=id==='cow';
    const mood=steward.nature(id),gapToFarmer=dist(p,a.p);
    const recognises=barnBuddies.trained(id);
+   breedShow.decorate(id,index?rig.head:cow?rig.h:hen?rig.neck:rig.face);
    const near=gapToFarmer<(mood==='Shy'&&!recognises?1.35:2.2)&&!a.driving;
    let pace=0;
    // Stagger visits to the racks. Calves, lambs and chicks stay with a parent.

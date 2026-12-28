@@ -92,9 +92,9 @@ const farmlife=(()=>{
   }
   option('barn','My herd',ranch.choreText(),()=>ranch.book())
  }
- function visit(id,msg=''){
-  const p=care(id),again=m=>visit(id,m),pal=farm.pals[id],pen=ranch.yard(id);
-  dialog(pal.name,ranch.breed(id),'farmBook careRounds');simpleUI.returnTo(()=>rounds(pen));
+ function visit(id,msg='',returnShow){
+  const p=care(id),again=m=>visit(id,m,returnShow),pal=farm.pals[id],pen=ranch.yard(id);
+  dialog(pal.name,ranch.breed(id),'farmBook careRounds');simpleUI.returnTo(returnShow||(()=>rounds(pen)));
   const status=document.createElement('div');status.className='careReply';status.setAttribute('role','status');
   const nights=pal.grown-farm.day;
   const goods=!ranch.adult(id)?'Growing · '+nights+(nights===1?' night':' nights')+' left':pal.collected===farm.day?'Collected today':
@@ -108,6 +108,7 @@ const farmlife=(()=>{
    const e=document.createElement('div');e.className='fwStat';e.innerHTML=label+'<b>'+p[k]+'%</b><div><i style="width:'+p[k]+'%;background:'+c+'"></i></div>';stats.append(e)
   }
   note(tip(id)+' · '+progress(ranch.ids()));
+  if(returnShow)option('star','Back to show day','See your score again',returnShow);
   const seed=['hen','duck','pig'].includes(ranch.kind(id).family);
   const feed=()=>option(seed?'wheat':'hay','Feed together',p.food===100?'Already full · Play for fun':'Free '+(seed?'grain':'hay')+' · Fills just this belly',()=>{
    const day=farm.day;
@@ -144,7 +145,8 @@ const farmlife=(()=>{
   if(p.food>=30&&p.food<100)feed();
   const next=ranch.ids().filter(k=>k!==id&&!settled(k)).sort(urgentFirst)[0];
   if(settled(id)&&next)option(ranch.breed(next),'Next · '+farm.pals[next].name,tip(next),()=>visit(next));
-  barnBuddies.link(id,()=>visit(id));
+  barnBuddies.link(id,()=>again());
+  if(!returnShow)breedShow.link(id,()=>again());
   homelands.recipeLink(id);
   ranch.supplies(again,true);
   option('heart','Visit '+pal.name,ranch.adult(id)?'Pet and collect produce':'Visit this little one',()=>ranch.animal(id));
@@ -181,17 +183,7 @@ const farmlife=(()=>{
  function contest(msg=''){
   head('Breed championships','star',seasons[seasonIndex()]+' show · '+d.awards.length+' ribbons',msg);
   note('Each breed gets one entry this season. A full belly, cleanliness, health and friendship help. Winning earns 90 coins.');
-  for(const id of ranch.adults()){
-   const p=care(id),pal=farm.pals[id],breed=ranch.breed(id),key=Math.floor((farm.day-1)/7)+'-'+breed;
-   const score=Math.round((p.health+p.food+p.clean)/4)+pal.bond*2+new Set(pal.traits).size*3;
-   const rival=80+(breed.length*7+seasonIndex()*5)%14;
-   pay(breed,pal.name+' · '+ranch.kind(id).name,0,'Your score '+score+' · Rival '+rival,()=>{
-    const won=score>rival;
-    (d.shows??={})[key]=score;
-    if(won){farm.coins+=90;d.awards.push({day:farm.day,name:pal.name,breed,score})}
-    return pal.name+' scored '+score+' against '+rival+(won?' · Champion! +90 coins':' · Try again next season')
-   },contest,d.shows?.[key]?'Entered · '+d.shows[key]+' points':'')
-  }
+  breedShow.list();
   for(const r of d.awards.slice(-4))note('★ '+r.name+' · '+r.score+' points · '+dateOf(r.day));
   option('heart','Animal health','',()=>herd())
  }
@@ -277,5 +269,5 @@ const farmlife=(()=>{
    }
   }
  }
- return {crop,bonus,healthy,fullness:id=>care(id).food,tip,settled,roundLink,rounds,visit,pastureSide,night,dawn,herd,growing,glass,vineyard,spread,contest}
+ return {crop,bonus,healthy,condition:care,fullness:id=>care(id).food,tip,settled,roundLink,rounds,visit,pastureSide,night,dawn,herd,growing,glass,vineyard,spread,contest}
 })();

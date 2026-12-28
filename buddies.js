@@ -36,6 +36,7 @@ const barnBuddies=(()=>{
  // A trained friend recognises you from farther away. Stay inside the
  // current pen and leave room for a calf or a neighbour at the rail.
  function greet(id,root,face,t,offset){
+  breedShow.decorate(id,face);
   if(id==='cow'||id==='hen')face.rotation.z=0;
   if(!trained(id)||farm.minutes>=1140||room?.id!=='barn'||quietMotion.matches)return;
   const p=root.position,x=pos.x-p.x,z=pos.z-p.z;

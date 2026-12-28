@@ -246,6 +246,14 @@ A visit and the quick personality activity share the same daily half-heart, up t
 
 Feed, water and milk from a barn meal now save together. A failed save leaves the ingredients and the milk where they were. When the pump can’t save on the third stroke, try that stroke again after freeing space.
 
+## Show day
+
+Choose **Animal health → Breed championships** and tap an adult. Trained friends also have **Show day** in **Care check** once the feed mixer opens. You can see the score before you use an entry. If it’s close, choose **Care before the show**, help your animal, then come back for a fresh score.
+
+**Walk the parade** is free. Lead your animal through the flower or snow gate, try a trick, then pose together. You can replay and take a picture even after entering. Tap **Photo → Download postcard** to keep a copy on your device.
+
+**Review entry** works with or without the parade. You get one entry per breed each season. The same care scores decide the winner. Beat the rival for 90 coins. New winners wear a blue rosette in the barn and pasture. Tap **Take off ribbon** or **Wear ribbon** on the animal’s show page. Past ribbons still count on the **Ribbon shelf**. Win with all seven breeds to collect the **Show stars** print. The livestock centre’s separate blue ribbon for breeding keeps its usual rules.
+
 ## Sunny Barn breakfast
 
 Tap the **blue hand pump** beside the middle stall three times. Watch the basin fill and check the water in all three stalls. The last stroke waters the whole herd. You can still use **Fill water troughs** in Care. With the automatic parlour, finishing breakfast and water starts milking from either the herd book or an animal’s page.

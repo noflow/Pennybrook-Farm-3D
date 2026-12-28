@@ -122,6 +122,7 @@ const herdArt=(()=>{
     oval(head,col,0,bird?.17:.334,bird?.163:.243,.21,.16,.231)
    }
   }
+  if(id)breedShow.decorate(id,head);
   return {root,head,body,feet,wings,tail,bird,neck:head.position.y}
  }
  function size(id){return (['hen','duck'].includes(ranch.breed(id))?1.33:1.05)*(ranch.adult(id)?1:.49+.105*(farm.day-farm.pals[id].born))}
