@@ -8,9 +8,10 @@ const petCentre=(()=>{
   pepper:['Pepper','Sheepdog','Chases a red ball. Loves a job.','Ball','Yarn','Woof! Ready for work.'],
   clover:['Clover','Patch bunny','Will hop for a crunchy carrot.','Carrot','Ball','Look at that happy hop!'],
   pebble:['Pebble','Pond turtle','Follows a yellow shell in the shallows.','Shell','Yarn','A shy head pops out.'],
+  thimble:['Thimble','Miniature donkey','A carrot is the perfect treat.','Carrot','Yarn','A joyful little hee-haw!'],
   ink:['Inky','Black rabbit','Finds carrots even in the dark.','Carrot','Shell','Flip! A little moon jump.']
  };
- const keys=Object.keys(pets);
+ const keys=Object.keys(pets),adoptable=keys.filter(id=>id!=='thimble');
  // Loads without this chapter have no extra pets or saved settings.
  for(const k of keys){
   const p=farm.petHouse?.[k];if(!p?.home||typeof p!=='object')continue;
@@ -22,11 +23,12 @@ const petCentre=(()=>{
  const name=k=>pet(k)?.name||pets[k]?.[0]||farm.pals.dog.name;
  const active=()=>pet(book().walk)?book().walk:'';
  const stay=()=>!active()&&!!farm.pals.dog.stay;
- const total=()=>keys.filter(pet).length;
- const inky=()=>!!pet('ink')||keys.some(k=>pet(k)?.bond>=6);
+ const total=()=>adoptable.filter(pet).length;
+ const inky=()=>!!pet('ink')||adoptable.some(k=>pet(k)?.bond>=6);
  const price=k=>!total()||k==='ink'?0:25;
  const cache=new Map();
- function model(k){
+ function model(k,walk=false){
+  if(k==='thimble')return vetClub.donkey(walk);
   const turtle=k==='pebble',rabbit=k==='clover'||k==='ink',cat=k==='marmalade',pup=k==='pepper';
   const body=turtle?0x88bf58:k==='ink'?0x343344:cat?0xf4ab4c:pup?0x343747:0xfff3e0;
   const trim=turtle?0x348363:cat?0xb95b28:k==='ink'?0x514964:pup?0xf8f3e3:0xb7683f;
@@ -123,7 +125,7 @@ const petCentre=(()=>{
    const k=active();
    if(k===id)return;
    root.clear();id=k;
-   chosen=k?model(k):biscuit;
+   chosen=k?model(k,true):biscuit;
    root.add(chosen.root);chosen.animate(0,0,false)
   };
   swap();
@@ -166,7 +168,7 @@ const petCentre=(()=>{
   if(!townVisits.near()||!visit())return;
   page('Adoption centre','pawPrint',()=>kennel(),msg);
   note(farm.coins+' coins · Play before you decide. '+(total()?'Every pet has their own games.':'Your first adoption is free.'));
-  for(const k of keys){
+  for(const k of adoptable){
    const own=pet(k);
    if(k==='ink'&&!inky())continue;
    option(k==='pepper'?'dog':'pawPrint',name(k)+' · '+pets[k][1],own?'At home · '+own.bond/2+' hearts':pets[k][2]+' '+(price(k)?price(k)+' coins':'Free'),()=>own?card(k):meet(k))

@@ -138,6 +138,7 @@ const farmlife=(()=>{
   const vet=()=>pay('heart','Call the vet',15,'Restore full health now',()=>{p.health=100;return pal.name+' feels better!'},again);
   if(p.food<30)hay();
   if(p.clean<30)wash();
+  vetClub.ticket(id,again);
   if(p.health<50){vet();note('Clean, fed and watered friends can also heal overnight for free.')}
   if(pal.petted!==farm.day)pay('heart','Cuddle '+pal.name,0,pal.bond<10?'Daily care · +½ heart':'A hug for your friend',()=>{
    ranch.cuddle(id);return pal.name+' '+reactions[ranch.kind(id).family]

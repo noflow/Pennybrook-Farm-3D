@@ -102,6 +102,14 @@ At two hearts each, you can choose a rare baby directly. A rare parent can pass 
 
 Babies arrive after two sleeps. A family card shows each parent, the trait inherited from each, and the markings they passed on. Turn the animal for a close look. Follow the family links across generations. Rare arrivals stay recorded if a grown animal later finds a new home. The familiar egg, milk and wool chores, quality grades, nursery capacity and growth times stay the same.
 
+## Wildlife clinic
+
+Open **Journal → Friends & pets → Wildlife clinic** after your first crop sale. Meet Pip in town and pick a rescue. Clear wet leaves for a rabbit, mend a robin’s nest, replace lily pads for a frog or light the dusk trail for a fawn. Tap the supplies in the order shown. If you miss, follow the star and try again. The vet looks after the animal while you work.
+
+Watch the return and tap **Sign card**. A new stamp earns 5 XP. Your first completed rescue each day also earns a ticket. Choose **Care check → Use vet ticket** on a farm animal below full health to cover a 15-coin vet visit. The usual paid visits and overnight recovery are still available.
+
+Earn all four stamps to meet Thimble the miniature donkey. Choose **Walk together** from the clinic or **My pets**, and try a carrot hunt in the garden. This friend doesn’t take a stall or use up your first free adoption.
+
 ## Start small
 
 New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your current farm and choose **Menu → System → Start small → an empty farm → Start small**. You can also find the four farm slots in **Display & saves**. Existing farms keep their progress and access. Sandbox still starts with its full equipment and 50,000 coins.
@@ -230,7 +238,7 @@ Try **Prev** and **Next** to compare prints on your farmer. The mirror keeps you
 
 Tap the hanging cloth in the right window of Clover Seeds to try this season's special. Clover bunnies in spring, Melon slices in summer, Maple fox in autumn and Snow crystals in winter each cost **8 coins** in their season and **16 coins** otherwise. No print disappears when the season ends.
 
-There are 45 wearable prints. Two are free, eight are for sale, six come from lost spools, six from the Sewing Circle, five from the Postcard trail, four from Ribbon rides, three from the Fetch trail, four from exploring, meeting neighbours and fishing, and two from wildlife walks. Collect four more on Cloudbell Ridge, in Sky watch, on the Ribbon shelf and on the Valley Railway. Grandma brings one more when she visits.
+There are 46 wearable prints. Two are free, eight are for sale, six come from lost spools, six from the Sewing Circle, five from the Postcard trail, four from Ribbon rides, three from the Fetch trail, four from exploring, meeting neighbours and fishing, and two from wildlife walks. Collect four more on Cloudbell Ridge, in Sky watch, on the Ribbon shelf and on the Valley Railway. Grandma brings one more when she visits. Share recipes with the Supper club for Tiny chefs.
 
 ### Fetch trail
 

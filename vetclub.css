@@ -1,0 +1,10 @@
+.vetList,.vetChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:100%;margin:12px 0}
+.vetList>div,.vetChoices>button{box-sizing:border-box;display:flex;align-items:center;justify-content:center;flex-direction:column;font:800 15px/1.16 system-ui;color:#413220;min-width:0;overflow-wrap:anywhere;gap:4px;text-align:center;min-height:82px;background:#f6e8c8;border:2px solid #d9b88d;border-radius:16px;padding:6px 2px}
+.vetList svg,.vetChoices svg{width:32px;height:32px}
+.vetList b{display:grid;place-items:center;border-radius:50%;height:24px;width:24px;font-weight:900;color:#fff;background:#865031}
+.vetList .packed,.vetChoices button:disabled{background:#d4efc2;color:#154735;border-color:#618654;opacity:1}
+.vetList .nextItem{background:#ffe28c;border-color:#a75a18;box-shadow:0 0 0 2px #fff5d6 inset}
+.vetHint{min-height:36px;font-size:16px;font-weight:800;color:#155649;text-align:center}
+.vetChoices>button{background:#fffaf0;box-shadow:0 3px #a2794a;border-color:#925832;min-height:76px;touch-action:manipulation;cursor:pointer}
+.vetChoices>button:focus-visible{outline:4px solid #146374;outline-offset:1px}
+@media(max-height:490px){.vetList,.vetChoices{margin:6px 0}.vetList>div,.vetChoices>button{flex-direction:row;min-height:56px}.vetHint{min-height:20px}}
