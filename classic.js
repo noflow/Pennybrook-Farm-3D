@@ -5,7 +5,7 @@ const classic=(()=>{
  // The lesson has its own clock and line, never a cast on the farm.
  let lesson=null;
  const ART=valleyArt,save=()=>{if(!lesson)saveFarm()};
- const tapReeling=()=>!!play.prefs.tapReel;
+ const tapReeling=()=>!!play.prefs.tapReel,tapMilk=()=>!!play.prefs.tapMilk,tapWool=()=>!!play.prefs.tapWool;
  const LAKE=[1550,872,'mirror-lake.jpg'],BARNSTAGE='sunny-barn.jpg';
  const F=Math.floor,M=Math.min,X=Math.max;
  const N=x=>Math.round(x*100)/100;
@@ -529,7 +529,8 @@ const lakeGame=(()=>{
     const ready=aimValue()>=zone.centre-zone.half;
     hint=ready?'On the tick! Tap Cast.':'Wait for the arrow to reach green';
     if(!ready){label='Aim…';tone='blue'}
-   }else if(lakeLegend(spot))hint='Cast in green for a legend!'
+   }else if(Math.abs(aimValue()-zone.centre)<=zone.half)hint='On the tick! Tap Cast.';
+   else if(lakeLegend(spot))hint='Cast in green for a legend!'
   }
   if(waiting||bite){
    hint=bite?'A bite! Tap Hook now!':'Watch the float…';
@@ -715,8 +716,8 @@ const lakeGame=(()=>{
  dialog.addEventListener('cancel',e=>{e.preventDefault();stop()});
  window.addEventListener('blur',()=>release());
  document.addEventListener('visibilitychange',()=>{if(document.hidden)release()});
- window.addEventListener('resize',()=>{if(dialog.open)layoutView()});
- return {get active(){return !!dialog.open},start,stop,tick}
+ window.addEventListener('resize',()=>{if(dialog.open){release();layoutView()}});
+ return {get active(){return !!dialog.open},start,stop,tick,release}
 })();
 
 
@@ -729,7 +730,7 @@ const barnGame=(()=>{
  const titles={hen:'Egg hunt',cow:'Milking time',sheep:'Shearing time'};
  const brown='#542a1a',blue='#064a61',ivory='#fff7d9',gold='#ffe298';
  const {sin,cos,PI}=Math;
- let t,practice,reward,calm,peek,charge,owner,trail,trailChanged,fx,tipText,firstEggs;
+ let t,practice,reward,calm,peek,charge,owner,trail,trailChanged,fx,tipText,firstEggs,anchor=null;
  let W,H,l,r,u,b,c,wide,hit,back,primary,spots=[],buttons=[],pen,sill,deck;
  const penLine=(color,n)=>'stroke="'+color+'" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+n+'"';
  const line=(d,color,n)=>path(d,'none',penLine(color,n));
@@ -850,6 +851,11 @@ const barnGame=(()=>{
    o+=ellipse(px,py+3,k*.474,k*.47,'#532810',.46)+ellipse(px,py,k*.464,k*.46,'#ffdb66')+ellipse(px,py,k*.418,k*.416,'#1b937b');
    o+='<g class="barnIdle woolIdle" style="animation-delay:-'+(i/3)+'s">'+artAt('wool',px,py+k*.38,k*.805)+shine(px+k*.266,py-k*.246,5)+'</g>'
   }
+  if(anchor!==null){
+   const [x,y,rx]=spots[anchor];
+   o+=ellipse(x,y,rx*.93,rx*.93,'#12274d',.71);
+   o+=line('M'+(x-11)+' '+y+'l8 9 17 -20','#17433c',9)+line('M'+(x-11)+' '+y+'l8 9 17 -20','white',4)
+  }
   if(!calm&&trail.length>1)o+=line('M'+trail.map(p=>p.join(' ')).join(' L'),'#fffacc',4);
   return o
  }
@@ -883,13 +889,15 @@ const barnGame=(()=>{
   const [x,y,w,h]=deck,{mid,half}=milkZone(t),gx=x+22,gy=y+52,gw=wide?w-250:w-44;
   primary=wide?[x+w-205,y+14,189,60]:[x+16,y+81,w-32,53];
   const value=1-Math.abs(charge%2-1),xx=gx+gw*value;
-  const title=owner!==null?'Release in green!':'Hold, then release in green';
+  const two=tapMilk()||owner==='switch';
+  const now=owner!==null&&Math.abs(value-mid)<=half;
+  const title=two?(owner===null?'Tap to start':now?'Tap now!':'Tap again in green'):now?'Let go now!':owner!==null?'Release in green!':'Hold, then release in green';
   let o=label(gx+gw/2,y+26,title,18)+rect(gx-3,gy-3,gw+6,25,13,brown)+rect(gx,gy,gw,19,10,g('gold'))+
     rect(gx+gw*(mid-half),gy,2*half*gw,19,3,g('mint'),penLine('#056746',1.5))+
     line('M'+(gx+mid*gw-6)+' '+(gy+10)+'l4 4 8 -9','white',3)+
     rect(xx-2,gy-1,4,21,2,'white',penLine(brown,1.5))+group(xx,gy,path('M-9 -9H9L0 6Z','white',penLine(brown,2)));
-  let text=owner===null?'Squeeze':'Let go!';
-  o+=key(primary,text,owner!==null);tell(title,owner===null?'Hold to milk':'Release in green');
+  const text=two?(owner===null?'Start':'Stop'):owner===null?'Squeeze':'Let go!';
+  o+=key(primary,text,owner!==null);tell(title,two?(owner===null?'Tap to start milking':'Tap to stop milking'):owner===null?'Hold to milk':'Release in green');
   return o
  }
  function lower(){
@@ -897,6 +905,10 @@ const barnGame=(()=>{
   if(t.id==='cow')return o+milkDial();
   let title=t.id==='hen'?(peek>0?'Remember the eggs!':'Tap the nests with eggs'):'Swipe across the wool';
   let desc=t.id==='hen'?(peek>0?'The straw will cover them soon':t.misses?'Keep looking. Three are hidden!':'Find all three without a miss'):'Use 3 swipes for a bonus, or tap each puff';
+  if(t.id==='sheep'&&tapWool()){
+   title=anchor===null?'Tap a puff to start':'Tap the other end';
+   desc=anchor===null?'Join two puffs. Try just 3 lines!':'Same puff again for one snip'
+  }
   const spoken=peek>0?' Eggs in nests '+t.order.slice(0,3).map(n=>n+1).join(', ')+'.':
    ' '+taskCount(t)+' of '+taskTotal(t.id)+(t.id==='hen'?' eggs found.':' puffs clipped.');
   tell(title+(peek>0?'':'.')+spoken+' '+desc,'');
@@ -935,7 +947,7 @@ const barnGame=(()=>{
  }
  function tell(message,caption){
   if(tipText!==message){tipText=message;hint.textContent=message}
-  if(caption)action.setAttribute('aria-label',caption)
+  if(caption&&action.getAttribute('aria-label')!==caption)action.setAttribute('aria-label',caption)
  }
  const pending=()=>!practice&&!reward&&taskCount(t)===taskTotal(t.id);
  function pendingCard(){
@@ -969,6 +981,8 @@ const barnGame=(()=>{
     const [x,y,rx,ry]=spots[i];
     location(el,[x-rx,y-ry,2*rx,2*ry]);
     const done=t.done.includes(i),off=done||peek>0;
+    if(t.id==='sheep'&&tapWool())el.setAttribute('aria-pressed',String(anchor===i));
+    else el.removeAttribute('aria-pressed');
     if(el.getAttribute('aria-disabled')!==String(off)){
      el.setAttribute('aria-disabled',String(off));el.tabIndex=off?-1:0
     }
@@ -984,19 +998,19 @@ const barnGame=(()=>{
   practice=trial;
   t=practice?newTask(id):startTask(id,key);if(!t)return;t.key=key;
   calm=S.calm||!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  action._done=null;reward=owner=fx=null;charge=0;trail=[];tipText='';
+  action._done=null;reward=owner=fx=anchor=null;charge=0;trail=[];tipText='';
   peek=id==='hen'&&!t.done.length?(S.slow?4:2.65):0;
   targets.innerHTML='';buttons=[];
   const n=id==='hen'?6:id==='sheep'?7:0;
   for(let i=0;i<n;i++){
    const el=document.createElement('button');el.type='button';
    el.setAttribute('aria-label',(id==='hen'?'Nest ':'Wool puff ')+(i+1));
-   el.addEventListener('click',e=>{if(e.detail===0&&!e.pointerType)tap(i,true)});
+   el.addEventListener('click',e=>{if(e.detail===0&&!e.pointerType)pick(i)});
    el.addEventListener('pointerdown',e=>{
     if(!e.isPrimary||e.button!==0||peek>0||owner!==null||reward||t.done.includes(i))return;
     e.preventDefault();
-    if(id==='sheep'){owner=e.pointerId;trail=[pointerXY(e)];dialog.setPointerCapture?.(owner)}
-    tap(i,true)
+    if(id==='sheep'&&!tapWool()){owner=e.pointerId;trail=[pointerXY(e)];dialog.setPointerCapture?.(owner)}
+    pick(i)
    });
    buttons.push(el);targets.append(el)
   }
@@ -1011,9 +1025,28 @@ const barnGame=(()=>{
   if(firstEggs)return chapter()===5?growing.friends():growing.hen();
   ranch.animal(t.key)
  }
- function tap(n,first){
+ // The first tap marks a start. Both input styles use the same hit radius
+ // and each completed line counts as a single stroke.
+ function crossed([ox,oy],[x,y]){
+  const dx=x-ox,dy=y-oy,ids=[];
+  for(let i=0;i<spots.length;i++){
+   const [px,py,rx]=spots[i],a=clamp(((px-ox)*dx+(py-oy)*dy)/(dx*dx+dy*dy||1),0,1);
+   if(Math.hypot(px-ox-dx*a,py-oy-dy*a)<=X(rx,hit*.5)&&!t.done.includes(i))ids.push(i)
+  }
+  return ids
+ }
+ function pick(i){
+  if(!dialog.open||reward||pending()||peek>0||t.done.includes(i))return;
+  if(t.id!=='sheep'||!tapWool())return tap(i,true);
+  if(anchor===null){anchor=i;draw();return}
+  const from=anchor;anchor=null;
+  const along=from===i?[]:crossed(spots[from],spots[i]).filter(j=>j!==i);
+  tap(i,true,along)
+ }
+ function tap(n,first,along=[]){
   if(!dialog.open||peek>0||reward)return;
   const kind=barnMove(t,n,first);if(!kind)return;
+  for(const id of along)barnMove(t,id,false);
   const point=spots[n]||[c,sill];
   fx={kind,x:point[0],y:point[1],ttl:.63};
   if(taskCount(t)===taskTotal(t.id)){
@@ -1055,17 +1088,18 @@ const barnGame=(()=>{
   const [x,y]=pointerXY(e),[ox,oy]=trail.at(-1)||[x,y];
   if(x===ox&&y===oy)return;
   trail.push([x,y]);trailChanged=true;if(trail.length>8)trail.shift();
-  const dx=x-ox,dy=y-oy;
-  for(let i=0;i<spots.length&&!reward;i++){
-   const [px,py,rx]=spots[i],a=clamp(((px-ox)*dx+(py-oy)*dy)/(dx*dx+dy*dy||1),0,1);
-   if(Math.hypot(px-ox-dx*a,py-oy-dy*a)<=X(rx,hit*.5)&&!t.done.includes(i))tap(i,false)
-  }
+  for(const i of crossed([ox,oy],[x,y]))tap(i,false)
+ }
+ function milkTap(){
+  if(owner==='tap'||owner==='switch')release(owner,true);
+  else milkStart('tap')
  }
  dialog.addEventListener('pointermove',swipe);
  action.addEventListener('pointerdown',e=>{
   if(reward||pending()){action._done=e.pointerId;return}
   if(!e.isPrimary||e.button!==0||t.id!=='cow')return;
-  e.preventDefault();action.setPointerCapture?.(e.pointerId);milkStart(e.pointerId)
+  e.preventDefault();if(tapMilk())return milkTap();
+  action.setPointerCapture?.(e.pointerId);milkStart(e.pointerId)
  });
  // Ignore the release click of the final squeeze. A new press is needed to leave.
 
@@ -1074,7 +1108,7 @@ const barnGame=(()=>{
  action.addEventListener('keydown',e=>{
   if(e.key!=='Enter'&&e.key!==' ')return;
   e.preventDefault();if(e.repeat)return;
-  if(reward)stop();else if(pending())collect();else milkStart('key')
+  if(reward)stop();else if(pending())collect();else if(tapMilk())milkTap();else milkStart('key')
  });
  action.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();release('key',true)}});
  action.addEventListener('click',e=>{
@@ -1086,18 +1120,23 @@ const barnGame=(()=>{
    return
   }
   if(e.detail!==0||e.pointerType)return;
-  if(owner==='switch')release('switch',true);else milkStart('switch')
+  if(tapMilk())milkTap();else if(owner==='switch')release('switch',true);else milkStart('switch')
  });
  action.addEventListener('blur',()=>release(null,false));
  exit.addEventListener('click',stop);
  dialog.addEventListener('cancel',e=>{e.preventDefault();stop()});
  window.addEventListener('blur',()=>release(null,false));
  document.addEventListener('visibilitychange',()=>{if(document.hidden)release(null,false)});
- window.addEventListener('resize',()=>{if(dialog.open){release(null,false);layoutBoard()}});
- return {get active(){return !!dialog.open},open,stop,tick}
+ function pause(){
+  if(!dialog.open)return;
+  anchor=null;release(null,false);draw()
+ }
+ window.addEventListener('resize',()=>{if(dialog.open){pause();layoutBoard()}});
+ return {get active(){return !!dialog.open},open,stop,tick,pause}
 })();
 return {
  get active(){return lakeGame.active||barnGame.active},
+ pauseButtons(){if(lakeGame.active)lakeGame.release();if(barnGame.active)barnGame.pause()},
  get line(){return farm.line},
  fishName:id=>goods[id]?.name||id,ids:speciesIds,fish:lakeFish,spots:lakeSpots,available:fishActive,legend:lakeLegend,bitePool,canHook,
  startLake(i){if(catchLimit()<1||!canFishSpot(S.fish?.spot??i))return;stopMoving();lakeGame.start(i)},

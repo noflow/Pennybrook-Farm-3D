@@ -34,7 +34,7 @@ const play=(()=>{
   if(!sys.open)sys.showModal();return main
  }
  function open(){
-  releaseControls();sound.motor(null);
+  releaseControls();if(classic.active)classic.pauseButtons();sound.motor(null);
   const a=machinery.zone;
   if(a){a.stick=null;$('#acStick i').style.transform=''}
   const main=sheet('System');

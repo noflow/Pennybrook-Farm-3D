@@ -311,6 +311,11 @@ const helpingHands=(()=>{
   const row=el(page,'div','sysRow');
   for(const [i,s] of [.72,1,1.18].entries())button(row,['Gentle','Normal','Brisk'][i],()=>update(()=>{p.walkPace=s}),pace()===s);
   toggle('Smart camera',smart(),()=>{p.autoView=!smart()});
+  el(page,'strong','sysLead','Play with taps');
+  toggle('Tap reeling',!!p.tapReel,()=>{p.tapReel=!p.tapReel});
+  toggle('Tap milking',!!p.tapMilk,()=>{p.tapMilk=!p.tapMilk});
+  toggle('Tap shearing',!!p.tapWool,()=>{p.tapWool=!p.tapWool});
+  el(page,'p','','Reel or squeeze with one tap, then tap again to stop. For wool, tap both ends of a line. Tap the same puff twice for a single snip.');
   toggle('Read together',speech(),()=>{p.readPage=!speech()});
   el(page,'p','','Tap a menu title with a speaker for big writing. Listen uses an English voice on this device.');
   button(page,'Done',play.resume).className='goGreen'

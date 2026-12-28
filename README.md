@@ -202,6 +202,12 @@ After the farm path, try **Journal → Town life → Open Farm**. Open the gates
 
 The guests bring samples. Serve all three to add that season’s recipe to your farmhouse cookbook. In spring, make Bunny cakes with a carrot and an egg. In summer, freeze Kitten ice with a strawberry and milk. In autumn, bake Owl pie with pumpkin and flour. In winter, make Bear waffles with wheat and milk. Cooking at home uses the usual ingredients, pantry, meal bonuses and market prices.
 
+### Taps for fishing and barn games
+
+Under **System → Kids & controls → Play with taps**, turn on any combination. The fishing menu’s **Tap reeling** switch works here too. Tap once to reel and again before red. For **Tap milking**, tap Start, then Stop when the meter says **Tap now!**. For **Tap shearing**, tap a puff at each end of a straight line. Snip one puff by tapping it twice. Try three lines for three stars.
+
+These choices save separately on each farm. Existing controls and scores stay the same until you opt in. Try them with Finn’s lesson or an animal’s **Practice** button. Opening System or rotating the screen cancels a squeeze or an unfinished line without scoring it.
+
 ## Start small
 
 New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your current farm and choose **Menu → System → Start small → an empty farm → Start small**. You can also find the four farm slots in **Display & saves**. Existing farms keep their progress and access. Sandbox still starts with its full equipment and 50,000 coins.
