@@ -5,6 +5,7 @@ const offers={stall:['basket','My stall'],showTent:['star','Fair'],pasture:['bar
 function townOffer(s){
  if(chapter()===3&&s.kind==='barn'||s.kind==='mill'&&!growing.hasMill())return ['build','Build'];
  if(chapter()<9&&s.kind==='keeper')return [roomType(room.id).icon,room.id==='produce'?'Sell':'Shop'];
+ if(s.kind==='picnic')return s.index===2?['atlas','Photo']:['basket','Pack'];
  if(s.kind==='spool')return ['spool','Solve'];
  if(s.delivery)return [deliveries.placesInfo.find(p=>p.id===s.kind).icon,'Orders'];
  if(s.kind==='mill')return ['mill',husbandry.millReady()?'Collect':'Mill'];

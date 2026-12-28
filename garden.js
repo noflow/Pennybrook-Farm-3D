@@ -382,6 +382,7 @@ function chore(s){
  dismount();
  if(s.kind==='farmVisit')return chapter()<9?adventures.visitSign(s.index):farmBoard(s.index);
  if(s.kind==='spool')return textiles.riddle(s);
+ if(s.kind==='picnic')return picnic.visit(s.index);
  if(s.kind==='helpFarm'||s.kind==='jobTable')return farmBoard(s.index,s);
  if(s.kind==='host')return s.away?visitNeighbour(s.index):talk(s.index,true);
  if(s.kind==='mineLift')return minePanel();

@@ -167,6 +167,7 @@ const adventures=(()=>{
   if(chapter()===9||!open())return;
   dialog('Town square','town','picturePage rootsPage');
   note('Follow a friend or visit a shop. Counters stay open while the neighbours are out.');
+  if(fairDay())festivalLink();
   option('axe','Copper Tools',cost()?'Buy your first tools':'Your tool kit',tools);
   option('talk','Meet the neighbours',met()+' of 5 met',()=>show('friends'));
   option('basket','Harvest Market','Sell crops, fish and shells',growing.market);
@@ -367,10 +368,13 @@ const adventures=(()=>{
    if(!canSave){
     friendshipPanel(id,who(id));notice(msg);pinOffer(id);return
    }
-   changeLook();dirty=true;
+   picnic.sync();changeLook();dirty=true;
    dialog(name,art,'picturePage rootsPage rambleBook');
    banner(art,pinCount()+' / 5 trail pins','“'+msg+'” — '+who(id));
-   if(pinCount()===5)notice('You helped everyone in Pennybrook! All five pins are yours.');
+   if(pinCount()===5){
+    notice('You helped everyone in Pennybrook! Pip has a picnic invitation for you.');
+    picnic.link()
+   }
    if(chapter()<9)notice('You can now help at '+friendFarms[id].name+' once a day!');
    jobLink(id);
    if(id===1)seaLink();
@@ -422,10 +426,21 @@ const adventures=(()=>{
   const status=ready?'Pin ready':!f?neighbourStories[id].role:chapter()>=3?storySummary(id):f.hearts+' ♥';
   return option(portraitKey(id),(ready?'Tell ':f?'Find ':'Meet ')+v.name,nowAt(id)+' · '+status,backTo(id))
  }
+ function festivalLink(){
+  if(fairDay())option('star',fairName()+(farm.fair===farm.day?' ✓':''),farm.fair===farm.day?'See your village ribbons':'Play the lantern game at the fountain today',()=>farm.fair===farm.day?villagePanel():goTo('festival'))
+ }
+ function today(){
+  if(!open())return;
+  if(fairDay())festivalLink();
+  const i=birthdays.findIndex((_,k)=>birthday(k));
+  if(i!==-1&&farm.friends[i]?.birthday!==farm.day)option(portraitKey(i),villagers[i].name+'’s birthday','Go say happy birthday today',backTo(i))
+ }
  function friends(back){
   const count=met();
   banner('talk',count+' / 5 neighbours',count===5?'Everyone knows you! Visit your friends for a chat.':'Say hello in person. A friend can be at home, at work or out walking.');
+  today();
   printGoal('hearts',count,5,msg=>show('friends',msg,back));
+  picnic.link();
   const order=i=>canReport(i)?0:!farm.friends[i]?1:2;
   if(count){
    node(content,'div','ramblePrize','Trail pins · '+pinCount()+' / 5 · Tap for a clue');
@@ -433,6 +448,7 @@ const adventures=(()=>{
    if(chapter()<9&&pinCount())note('Tap a pin you’ve earned to help at that farm.')
   }
   for(const i of [1,4,0,2,3].sort((a,b)=>order(a)-order(b)))meetLink(i);
+  option('star','Village calendar',fairDay()?fairName()+' today!':fairName()+' in '+(7-farm.day%7)+' days · Birthdays',villagePanel);
   if(chapter()<3)note('After your first crop sale, visit again to help with their stories.');
   option('atlas','Find them on the map','See where they are now',()=>openValleyMap('all'))
  }
@@ -446,6 +462,7 @@ const adventures=(()=>{
    option(shop.icon,shop.title,room?.id===shop.id?'Visit the counter':'Walk to the shop',()=>room?.id===shop.id?openShop(id):goTo(shop.id))
   }
   option('talk','Small talk','Pick a question or share a story',()=>startChat(id));
+  if(chapter()>=5)weeklyRequest(id);
   if(chapter()>=3&&q){
    const item=q[2];
    if(chapter()<7&&['iron','copper','cooking','Tomato omelette'].includes(item))note('Build your workshop for '+q[0]+'.');
@@ -600,8 +617,9 @@ const adventures=(()=>{
  }
  function shellFound(){book.shell??=farm.day}
  function onMap(key){
+  if(picnic.onMap(key))return true;
   if(!open()||!byKey.has(key))return null;
   return key==='fish'||key==='square'||seen(key)
  }
- return {open,show,link,boatsOpen,seaLink,islandQuests,aquariumOpen,choresOpen,routeMarks,arrowsOn,arrowSetting,wardrobe,visitSign,pinOffer,shellFound,reportLink,fishLink,caught,discover,nearbyStops,atSquare,woods,has,pending,toolTask,counter,needTool,meetLink,hello,onMap,trip}
+ return {open,show,link,today,boatsOpen,seaLink,islandQuests,aquariumOpen,choresOpen,routeMarks,arrowsOn,arrowSetting,wardrobe,visitSign,pinOffer,shellFound,reportLink,fishLink,caught,discover,nearbyStops,atSquare,woods,has,pending,toolTask,counter,needTool,meetLink,hello,onMap,trip}
 })();

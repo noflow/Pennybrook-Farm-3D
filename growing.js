@@ -50,6 +50,7 @@ const growing=(()=>{
  }
  const foraging=new Set(['wood','rock','berryWild','flower','mushroom']);
  function allowed(s){
+  if(s?.kind==='picnic')return picnic.available(s.index);
   const n=chapter();
   if(n===9||!s?.kind)return true;
   if(s.fixture)return n>=7;
@@ -64,6 +65,7 @@ const growing=(()=>{
    case 'friend':case 'host':case 'woods':case 'tools':case 'produce':
    case 'farmVisit':case 'cottage0':case 'cottage1':case 'cottage2':case 'cottage3':case 'cottage4':return openBeds()>0;
    case 'seeds':return n>=2;
+   case 'festival':return openBeds()>0&&fairDay();
    case 'aquarium':case 'exhibit':case 'donate':return adventures.aquariumOpen();
    case 'helpFarm':case 'jobTable':case 'jobGuide':return adventures.choresOpen(s.index);
    case 'keeper':return openBeds()>0&&(room?.id!=='seeds'||n>=2||s.visitId===2);
@@ -302,7 +304,7 @@ const growing=(()=>{
   card();button();
   adventures.link();
   const n=chapter();
-  if(n)option('star','Farm scrapbook',n+' of 9 stickers earned',scrapbook);
+  if(n||picnic.won())option('star','Farm scrapbook',n+' of 9 stickers earned',scrapbook);
   option('orders','My day','Garden and animal chores',()=>day())
  }
  const keepsakes=[
@@ -334,6 +336,8 @@ const growing=(()=>{
    sticker.onclick=()=>select(i)
   }
   if(n)select(n-1);
+  else{grid.remove();story.remove()}
+  picnic.link(scrapbook);
   if(n<9)option(chapters[n][0],'Next sticker',chapters[n][1],()=>path());
   else note('Nine stickers! You built this farm from three little beds.')
  }
@@ -353,6 +357,7 @@ const growing=(()=>{
   const p=farm.beds.filter(ready).length,d=farm.beds.filter(dry).length;
   option('sprout','Garden',p+' ripe · '+d+' dry · '+openBeds()+' plots',()=>garden());
   adventures.link();
+  adventures.today();
   if(waters.d.targetFish)angling.pinned(()=>day());
   if(n>=5)option('hen','Animal care',ranch.choreText()+' done',()=>carePanel(true));
   if(n===7&&farm.land)option('sprout','While the tree grows','Plant vegetables to save for your first tractor',()=>garden());

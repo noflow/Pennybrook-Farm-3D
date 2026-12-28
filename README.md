@@ -50,6 +50,10 @@ Dig your three beds, then open **Menu → Explore**. You can travel while your c
 
 **New prints.** Meet all five neighbours for **Best buds** and discover all 11 stops for **Trail blazer**. Claim six fishing quests for **Bobber dots** and all twelve for **Marlin club**. Tap **Collect** on the matching tab. Try earned prints right away under **Outfit → Patterns**. On a full farm, find the travel book in **Menu → Explore → Trail book** or through **Fishing quests** at the water.
 
+**Pennybrook picnic.** Earn all five pins and look in **Explore → Friends** for Pip’s invitation. Find the baskets at the Woodland shelter and West Cove in either order. Solve three picture clues at each stop. They use their own supplies and remember every correct choice. Then head to the Garden pavilion and take a photo with all five neighbours. Wave, cheer or jump. Include your puppy if it’s following you. Choose **Keep picture** to save the postcard in **Farm scrapbook**, where you can download a copy. A retake won’t replace anything until you tap **Replace picture**.
+
+**Village calendar.** After digging, open **Explore → Friends → Village calendar** for the next birthdays. Check **My day** for an invitation on the day. Visit a friend on their birthday for seeds and a heart, up to five hearts. After Poppy’s breakfast, neighbours also have seasonal requests. On the seventh day of a season, follow the invitation to the fountain. Match four lantern pictures from left to right. **Show me again** restarts the sequence for free. Win 25 coins and a ribbon once per festival day.
+
 ## The pattern book
 
 **Pictures with your pup.** On the Postcard trail, put on the requested print and walk to the scene. Tap **Include puppy** before you keep the picture. Your pup must be following you. Once you’ve earned a postcard, choose **Take another picture → Use my outfit** to pose in a different print or a plain shirt. The first picture stays safe until you tap **Replace picture**.

@@ -1,1 +1,9 @@
-.lanterns{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lanterns p{grid-column:1/-1;text-align:center;color:#155f53;font-size:1.03em}
+.lanterns,.townRibbonShelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex:none}
+.lanterns p,.lanternOrder{grid-column:1/-1;text-align:center;color:#155f53;margin:0;font-size:1.03em}
+.lanternOrder:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.lanternOrder span,.townRibbonShelf span{display:flex;gap:4px;flex-direction:column;align-items:center;justify-content:center;padding:9px 3px;border-radius:12px;border:2px dashed #b8a88e;background:#fffef1;font-size:14px;font-weight:700;color:#354c3f;text-align:center}
+.townRibbonShelf .ribbonWon{background:#ffeda5;border:2px solid #bd7d23;color:#643612}
+.lanternOrder .ico,.townRibbonShelf .ico{width:32px;height:32px;flex:none}
+#panel .lanterns button{height:auto;min-height:60px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:16px;color:#263441;padding:7px 3px}
+#panel .lantern .ico{width:30px;height:30px;flex:none}
+#panel .lantern:focus-visible{outline:3px solid #1259ac;outline-offset:2px}
