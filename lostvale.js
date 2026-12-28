@@ -54,7 +54,7 @@ const lostVale=(()=>{
    if(chapter()>=2)option('cabbage','Crown cabbage','Collect its rare seed from Seed keepers',()=>seedKeepers.book());
    else note('Crown cabbage unlocked! Mend the garden fence to collect its seed.')
   }
-  if(d.stag)keepsake()
+  if(d.stag){moonPool.link(()=>book());keepsake()}
  }
  const gold=0xffbc51,cream=0xffedb3,stone=0x8a918a,rock=0x536763,water=0x36b5c0,moss=0x689649;
  const hereNow=()=>ready()&&here()&&!requiredSleep;
@@ -450,5 +450,5 @@ const lostVale=(()=>{
  }
  valleyBook.add('trails','compass','Lost Valley',state,()=>book(),known,()=>ready()&&!log().stag);
  valleyBook.add('keepsakes','critter1','Star stag','Your legendary field card',card,()=>!!log().stag&&!voyage);
- return {link,book,keepsake}
+ return {link,book,keepsake,landscape}
 })();

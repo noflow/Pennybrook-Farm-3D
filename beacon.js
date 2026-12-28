@@ -88,12 +88,12 @@ const beaconStory=(()=>{
   }
   if(night()||d.boat)option('moon','After dark','Lantern hunt at the harbour',()=>nightBook())
  }
- function sunset(back){
+ function sunset(back,atSpot=site){
   option('moon','Watch the sunset','Wait here until 6 pm',()=>{
    page('Wait until 6 pm?','moon',()=>back());
    note('It is '+formatTime()+'. This moves the clock ahead today. Friends may head home. You can stay here and come back later instead.');
    const yes=option('moon','Yes, wait here','You will still have four hours before bed.',()=>{
-    if(!yes.isConnected||night()||!site())return;
+    if(!yes.isConnected||night()||!atSpot())return;
     const ok=estate.saveChange(()=>{farm.minutes=1080;return true});
     if(ok){syncPeople();light();dirty=true}
     back(ok?'The sky is turning pink.':estate.retry())
@@ -109,6 +109,7 @@ const beaconStory=(()=>{
   else if(!night())sunset(nightBook);
   else option('shell',d.crabs===farm.day?'Crabs home ✓':'Lantern crab walk',d.crabs===farm.day?'Come back tomorrow':'Walk the tide pools · 4 XP',()=>shore('crabs'),d.crabs===farm.day);
   option('seaRod','Evening fishing','Check tonight’s bites at the pier',()=>site()?fishPanel():adventures.trip('pier'));
+  moonPool.link(()=>nightBook());
   if(d.boat)link()
  }
  function repair(progress=0,msg=''){
@@ -382,5 +383,5 @@ const beaconStory=(()=>{
  }
  valleyBook.add('trails','lamp','Forgotten lighthouse',status,()=>book(),active,()=>active()&&!!farm.friends[1]&&stage()<6);
  valleyBook.add('trails','moon','After dark',()=>night()?'Help the lantern crabs':'Evening at Pearl Pier',()=>nightBook(),active,()=>active()&&night()&&record().crabs!==farm.day);
- return {link,meet,book,nightBook}
+ return {link,meet,book,nightBook,sunset}
 })();

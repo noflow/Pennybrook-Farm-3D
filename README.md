@@ -168,6 +168,14 @@ Choose **Meadow picture** to pose in 3D with the friends you’ve found so far. 
 
 On a full device, a final reel, egg, squeeze or snip keeps your finished round on screen. Free up storage, then tap **Retry save**. The catch keeps its length, and the barn keeps your score. That button can award the result only once. If you see a newer save warning, keep the newer farm and reopen it through System. A failed cast also leaves the bait in your tackle box. Practice stays free.
 
+## Finn’s Moon Pool
+
+After meeting the star stag, go to **Journal → Adventures → Moon Pool**, or look under **Lost Valley**. Take the trail to Fern Falls. The Lantern koi appears after 6 pm. **Watch the sunset** offers a choice before changing the clock. Check **Bite forecast** for the best hour and weather at the pool. The fish always comes back, and your farm clock waits during play.
+
+Tap **Cast** as the shadow crosses the gold ring. When the float bobs, choose **Hook**, then tap **Reel** on each calm stretch. There’s no race. Wait through a splash and try again. Use the same big button or press E. Gentle and reduced-motion play give extra time to aim. A careful cast and the forecast’s best hour can earn extra stars.
+
+The koi swims free. Its first visit and best length appear in the **Trophy album** as a bonus record, with the day, stars and season. It leaves your regular fish collection, bait, daily limit, weekly cup and aquarium alone. Catch it once per evening. The first visit earns a keepsake and a little XP.
+
 ## Start small
 
 New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your current farm and choose **Menu → System → Start small → an empty farm → Start small**. You can also find the four farm slots in **Display & saves**. Existing farms keep their progress and access. Sandbox still starts with its full equipment and 50,000 coins.

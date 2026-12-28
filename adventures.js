@@ -251,6 +251,7 @@ const adventures=(()=>{
   }
   printGoal('float',done,6,refresh);
   printGoal('marlin',done,12,refresh);
+  moonPool.link(()=>refresh());
   if(!voyage&&farm.rod<2&&chapter()<8){
    const next=rodNames[farm.rod+1];
    if(rodReady())option('fish',next+' at Copper Tools','Walk to town · '+(farm.rod?145:65)+' coins',tools);

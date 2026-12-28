@@ -124,6 +124,7 @@ const angling=(()=>{
   }
   const ids=list.filter(id=>tab==='All'||!!classic.fish[id].ocean===(tab==='Ocean'));
   note(list.length+' / '+classic.ids.length+' species measured · Longest first');
+  if(tab!=='Ocean')moonPool.trophy(()=>shelf(tab,focus,exit));
   if(!ids.length)note('Land a fish to add its portrait here.');
   const grid=el(content,'catchGrid');
   for(const id of ids){
@@ -246,6 +247,7 @@ const angling=(()=>{
   if(later<1320)btn(r,clockText(later),()=>outlook(exit,1),when===1);
   btn(r,'Tomorrow',()=>outlook(exit,2),when===2);
   el(content,'tripNote',place+' · '+dateOf(day)+' · '+clockText(minute)+' · '+skies[forecast(day)]);
+  if(!shore&&!voyage)moonPool.link(()=>outlook(exit,when),day,minute);
   if(!when&&line)note('Line out at '+classic.spots[line.spot]+'. The forecast is for your next cast.');
   if(!left&&when!==2)note('Daily limit reached. You can fish again tomorrow.');
   if(when)note('Preview with your current rod and catches. Fishing now can change the next bite.');
@@ -580,5 +582,5 @@ const angling=(()=>{
   cam.lookAt(0,wide?.39:.73,wide?2.45:3.3);
   W.draw(scene,cam)
  }
- return {get enabled(){return !d.flat},get photo(){return photo},start,stop,render,club,outlook,plan,pinned,bestNote,record,settle,aimBonus,cast,model}
+ return {get enabled(){return !d.flat},get photo(){return photo},start,stop,render,club,outlook,plan,pinned,bestNote,record,settle,aimBonus,cast,model,segment}
 })();

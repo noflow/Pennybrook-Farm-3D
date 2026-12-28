@@ -125,6 +125,7 @@ const fieldTrip=(()=>{
    if(!valid(a)||e.pointerId!==a.drag?.id)return;
    const d=a.drag;a.drag=null;
    if(d.moved)return;
+   if(a.tap){a.tap();return}
    const pixel=a.pixel;
    let pick=null,miss=45;
    for(const it of a.items)if(!it.noStar&&it.ready?.()!==false){
