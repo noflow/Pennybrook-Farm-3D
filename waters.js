@@ -292,8 +292,12 @@ const waters=(()=>{
   const showPrize=done&&guided()===3&&d.hostRibbons?.[n]===farm.day;
   if(showPrize)ribbons();
   if(canGuide())option('boot','Guide visitors',guided()+' / 3 helped · '+ribbonNames[n]+' ribbon',()=>directions());
-  option('boot',day?'Visit the grounds':'Open the gates',f.slice(1).join(' · '),()=>{
-   if(!day){d.festival=farm.day;d.visitors=0;d.seen=0;d.maze=0;d.gate=0;d.guided=0;saveFarm()}
+  const open=option('boot',day?'Visit the grounds':'Open the gates',f.slice(1).join(' · '),()=>{
+   if(!open.isConnected||day!==(d.festival===farm.day))return;
+   if(!day&&!estate.saveChange(()=>{
+    Object.assign(d,{festival:farm.day,visitors:0,seen:0,maze:0,gate:0,guided:0});
+    return true
+   }))return visits(estate.retry());
    enter('fest')
   });
   if(done)option(n===3?'snow':n===0?'flower':'wagon',n===0?'Flower cart':'Ride again',n===0?'Invite a friend for a ride':rideName()+' · Pick a guest',passengers,!d.visitors);
@@ -301,7 +305,10 @@ const waters=(()=>{
   wreaths.link(()=>visits());
   note(day?d.visitors+' / '+visitorLimit()+' visitors · +'+d.gate+' coins · '+d.seen+' / 3 activities':'Choose admission before opening. Expect '+visitorLimit()+' visitors · Up to '+fee*visitorLimit()+' coins.');
   if(!day){
-   const r=row();[2,4,7].forEach(i=>btn(r,i+' coins',()=>{d.fee=i;saveFarm();visits()},fee===i))
+   const r=row();[2,4,7].forEach(i=>btn(r,i+' coins',()=>{
+    if(!r.isConnected||d.festival===farm.day)return;
+    visits(estate.saveChange(()=>{d.fee=i;return true})?'':estate.retry())
+   },fee===i))
   }
   note(done&&!canGuide()&&guided()<3?'Visit the grounds to welcome more guests.':guided()===3?'All three guests helped today!':'Finish all three stops for a gift. Guide three visitors the same day to win a ribbon.');
   if(!showPrize)ribbons()

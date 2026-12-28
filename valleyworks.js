@@ -465,8 +465,28 @@ const valleyWorks=(()=>{
  }
  const backTo=()=>({land:w.works,pond:w.pond,lot:w.dealer,feed:w.stock,fest:w.visits})[v.k];
  function exit(){const i=v.i;finish(v.escort?()=>w.directions():v.k==='test'?()=>w.inspect(i):backTo())}
+ // A ticket or a completed stop can fail independently. Pause the whole
+ // tour until the player retries so a slow save cannot skip a visitor.
+ function pauseTour(a,pending){
+  park();a.retry=pending;
+  title.textContent=saveIssue==='changed'?'Newer save · Go back':'Storage full · Try again';
+  act.disabled=false;act.textContent='Retry save';auto.hidden=true
+ }
+ function ticket(a){
+  const price=d.fee||4;
+  if(!estate.saveChange(()=>{
+   d.visitors++;d.gate+=price;farm.coins+=price;return true
+  }))pauseTour(a,'ticket')
+ }
  function task(){
-  const a=v;if(!a||a.busy||a.rideTime>0)return;
+  const a=v;if(!a)return;
+  if(a.retry){
+   const pending=a.retry;a.retry='';
+   if(pending==='ticket')ticket(a);else complete();
+   if(!a.retry)tick(0);
+   return
+  }
+  if(a.busy||a.rideTime>0)return;
   if(a.k==='pond'&&w.canScatter())return toss(V(-8,0,-4));
   if(a.done&&a.keepsake)return finish(()=>ribbonRides.review(a.keepsake));
   if(a.done)return exit();
@@ -493,10 +513,23 @@ const valleyWorks=(()=>{
    if(++v.index===4)return finish(()=>w.inspect(i,'Lap complete · '+t.toFixed(1)+' seconds'))
   }else{
    const n=seasonIndex();
-   if(v.maze&&d.maze<maze.length-1){d.maze++;saveFarm();return}
-   d.seen=++v.index;
+   const turn=v.maze&&d.maze<maze.length-1;
+   let gift='';
+   const saved=estate.saveChange(()=>{
+    if(turn){d.maze++;return true}
+    d.seen=index+1;
+    if(!index&&(n===1||n===2)){
+     const id=n===1?4:5;
+     farm.goods[id]=(farm.goods[id]||0)+2
+    }
+    if(d.seen===3)gift=w.present();
+    return true
+   });
+   if(!saved)return pauseTour(v,'stop');
+   if(turn)return;
+   v.index=d.seen;
    if(!index){
-    if(n===1||n===2){farm.goods[n===1?4:5]+=2;v.collect=n===1?'Picked 2 berries':'Picked 2 pumpkins'}
+    if(n===1||n===2)v.collect=n===1?'Picked 2 berries':'Picked 2 pumpkins';
     else v.collect=n===0?'Bouquet picked':'Tree decorated';
     v.picked=2.1;
     for(let j=0;j<8;j++){
@@ -505,7 +538,8 @@ const valleyWorks=(()=>{
     }
    }
    if(v.ride&&(index===1&&n!==2||index===2&&n===2))v.rideTime=rideLength;
-   if(d.seen===3)v.gift=w.present()
+   if(gift)v.gift=gift;
+   return
   }
   saveFarm()
  }
@@ -517,7 +551,7 @@ const valleyWorks=(()=>{
   const b=pad.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,z=e.clientY-b.top-b.height/2,m=Math.max(28,Math.hypot(x,z));
   v.joy.set(x/m,0,z/m);nub.style.transform='translate('+x/m*28+'px,'+z/m*28+'px)';v.auto=false;v.dest=null;v.work=false
  }
- pad.onpointerdown=e=>{if(v&&v.owner==null){pad.setPointerCapture(e.pointerId);v.owner=e.pointerId;stick(e)}};
+ pad.onpointerdown=e=>{if(v&&!v.retry&&v.owner==null){pad.setPointerCapture(e.pointerId);v.owner=e.pointerId;stick(e)}};
  pad.onpointermove=e=>{if(v?.owner===e.pointerId)stick(e)};
  pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{if(v?.owner===e.pointerId)reset()};
  function park(){
@@ -528,7 +562,7 @@ const valleyWorks=(()=>{
  document.addEventListener('visibilitychange',()=>{if(document.hidden)park()});
  back.onclick=exit;act.onclick=task;
  auto.onclick=()=>{
-  if(!v)return;
+  if(!v||v.retry)return;
   if(v.k==='fest'&&v.done){if(!v.rideTime&&w.canGuide())finish(()=>w.directions());return}
   v.auto=!v.auto;v.dest=null;v.work=false
  };
@@ -568,7 +602,7 @@ const valleyWorks=(()=>{
   return low?0:Math.min(1,age*1.25,Math.max(0,3.4-age))
  }
  hud.addEventListener('pointerdown',e=>{
-  if(!v||e.target!==hud||v.busy||v.rideTime>0)return;
+  if(!v||v.retry||e.target!==hud||v.busy||v.rideTime>0)return;
   const ray=new T.Raycaster(),a=V();ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},v.cam);
   if(ray.ray.intersectPlane(new T.Plane(up,0),a)){
    if(v.k==='pond'&&w.canScatter()&&Math.hypot((a.x+8)/5.2,(a.z+5)/4.26)<1)return toss(a);
@@ -613,7 +647,7 @@ const valleyWorks=(()=>{
    }
   }
   a.people.forEach((p,i)=>{
-   if(d.visitors<=i&&a.t>1+i*1.45){d.visitors++;d.gate+=d.fee||4;farm.coins+=d.fee||4;saveFarm()}
+   if(!a.retry&&d.visitors===i&&a.t>1+i*1.45)ticket(a);
    p.root.visible=i<d.visitors;
    if(a.escort&&i===a.escort.step)return followHost(a,p,dt);
    if(a.rideTime>0&&i===(a.i.passenger??0)){
@@ -641,9 +675,12 @@ const valleyWorks=(()=>{
   }
  }
  function tick(dt){
-  const a=v;if(!a||panel.open)return;
+  const a=v;if(!a||a.retry||panel.open)return;
   const {actor,points,k,i,keys,cam,job,person}=a,p=actor.position;a.t+=dt;
-  if(k==='fest')animateVisitors(a,dt);
+  if(k==='fest'){
+   animateVisitors(a,dt);
+   if(a.retry)return
+  }
   if((k==='lot'||k==='land'&&!job)&&!a.work&&!a.busy){
    const dist=([x,z])=>Math.hypot(p.x-x,p.z-z);
    a.index=points.reduce((n,b,i)=>dist(b)<dist(points[n])?i:n,0)

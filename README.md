@@ -433,6 +433,8 @@ Meet each neighbour and complete their fishing challenge in either order. Tap a 
 
 ## Open farm ribbons
 
+Ticket prices, opening the gates, admissions, maze turns and tour gifts now check the save before moving on. If storage fills up on the grounds, free some space and tap **Retry save**. Auto stops so you can start it again when ready. If a newer save is open elsewhere, return to **Backups & transfer** to reopen that farm.
+
 Open **Menu → Farm → Harvest & Waters** and choose **Blossom days**, **Berry days**, **Harvest days** or **Snow days**. Pick an admission price before opening the gates. The preview shows how many visitors to expect and how much you can earn if everyone arrives.
 
 Follow the gold markers, tap **Go here** or use **Auto**. Finish all three stops for the usual crop gift. Tap **Guide guests** on the grounds or **Guide visitors** in the gate book. Match each visitor’s clue to a stop. Mistakes are free and you can finish later that game day. Help all three to earn the season’s ribbon and 10 XP the first time. All four ribbons stay in the gate book across years.
