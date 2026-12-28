@@ -699,7 +699,7 @@ Tap **Menu → Farm → Crop fields** or a **+** on a plot. Claim the free seed 
 
 ## Farm production
 
-Open **Menu → My bag → Farm production** to walk to the windmill. The five stations are available from the start and can all run on the same night. Tap a station, pick a recipe and use **+** or **−** to choose your batch. The recipe shows the exact ingredients and the total sale price before you start.
+Open **Menu → My bag → Farm production** to walk to the windmill. Once you have a windmill, all eight stations can run on the same night. Tap a station, pick a recipe and use **+** or **−** to choose your batch. The recipe shows the exact ingredients and the total sale price before you start.
 
 | Station | Ingredients for one item | Finished item | Coins in town |
 |---|---|---|---:|
@@ -711,11 +711,18 @@ Open **Menu → My bag → Farm production** to walk to the windmill. The five s
 | Preserves kettle | 1 strawberry | Strawberry preserves | 45 |
 | Preserves kettle | 1 wild berry | Wild berry preserves | 26 |
 | Spinning wheel | 1 wool | Yarn | 38 |
+| Egg whisk | 1 hen or duck egg | Mayonnaise | 24 |
+| Honey press | 1 honey | Honey drops | 35 |
+| Sauce pot | 2 tomatoes | Tomato sauce | 82 |
 
-- Bring ingredients in your bag. The press and churn accept cow, Jersey and goat milk. All milk and wool grades work. Regular milk or wool goes first, followed by the least expensive alternatives. Your pantry stays untouched.
+- Bring ingredients in your bag. The cheese press and churn accept cow, Jersey and goat milk. All egg, milk and wool grades work. Regular hen eggs, milk or wool go first, followed by the least expensive alternatives. Your pantry stays untouched.
 - Each station handles one recipe per night, up to three items. Collect six items from a station to raise its batch size to six. Flour and sunflower oil share the grain mill and its existing upgrades.
 - Sleep and return to the windmill. Tap a ready station or **Collect all**. Completed batches wait until you pick them up.
 - Choose **Walk to Harvest Market** to visit the counter in town. **Farm goods** lets you sell one item, a whole stack or only finished goods. This includes flour and sunflower oil. The main counter's **Sell all** still sells your whole harvest basket.
+
+### Supper club
+
+Collect a batch from each new station to learn three farmhouse recipes. Mix mayonnaise with a potato for Picnic potatoes, toss honey drops with an apple for Bee crunch, and stir flour with tomato sauce for Sunset noodles. Visit **Journal → My farm → Supper club** or the Community Hall once you’ve cooked them all. Share your recipe cards at the fountain for 15 XP and the Tiny chefs shirt print. Eat, store or sell your meals freely. You keep the recipe credit.
 
 ## Farm office
 

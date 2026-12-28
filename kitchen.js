@@ -37,26 +37,29 @@ const dishes=[
  ['Garden pea soup',{Peas:1,Carrot:1},55,'#8dc844','Stir','peas'],
  ['Crispy potatoes',{Potato:1,'Sunflower oil':1},104,'#ffc245','Roast','potato'],
  ['Leek chowder',{Leek:1,Milk:1},62,'#cbe79f','Stir','leek'],
- ['Honey rolls',{Flour:1,Honey:1},73,'#e8b34e','Bake','honeyJar']
-].map(([name,cost,price,color,verb,icon,teacher],i)=>{
+ ['Honey rolls',{Flour:1,Honey:1},73,'#e8b34e','Bake','honeyJar'],
+ ['Picnic potatoes',{Potato:1,Mayonnaise:1},81,'#fbe493','Mix','potato',null,'whisk'],
+ ['Bee crunch',{Apple:1,'Honey drops':1},61,'#ffbf52','Toss','apple',null,'nectar'],
+ ['Sunset noodles',{Flour:1,'Tomato sauce':1},135,'#f38c49','Stir','tomato',null,'sauce']
+].map(([name,cost,price,color,verb,icon,teacher,station],i)=>{
  const key='dish'+i;
  art[key]='<path fill="#469f9b" d="M2 13h28q-1 13-11 15h-6Q3 26 2 13Z"/><ellipse fill="'+color+'" cx="16" cy="13" rx="14" ry="6"/><path stroke="#fff1bd" d="M7 21q8 5 17 0"/><g stroke-width="1.1"><path fill="#fff0ac" d="m7 14 3-4 4 3-3 3Z"/><path fill="#87bc40" d="M16 13Q13 3 22 2q1 7-6 11Zm1 0q6-9 11-4-4 5-11 4Z"/><circle cx="21" cy="15" r="2.4" fill="#ff7047"/></g>';
  const garnish='<g transform="translate(9 3) scale(.49)">'+art[icon]+'</g>';
  if(verb==='Bake')art[key]=husbandry.bakedIcon(name);
- else if(['Blend','Mix'].includes(verb)&&icon!=='tomato'){
+ else if(['Blend','Mix'].includes(verb)&&icon!=='tomato'&&!station){
   art[key]='<path d="m18 14 6-12h5" stroke-width="3"/><path fill="#fff7dc" d="M5 8h22l-3 21H8Z"/><path fill="'+color+'" d="M7 13h18l-2 14H9Z"/><path d="m11 16 1 7" stroke="white"/>'+garnish
  }else if(name==='Berry jam'||name==='Apple compote'){
   art[key]='<path fill="'+color+'" d="M7 7h18v4l2 4v11q0 3-3 3H8q-3 0-3-3V15l2-4Z"/><path fill="#ffdf7e" d="M6 3h20v5H6Z"/><rect x="5" y="14" width="22" height="11" rx="2" fill="#fff6df"/><g transform="translate(10 13) scale(.38)">'+art[icon]+'</g>'
  }else if(verb==='Roast'||verb==='Fold'){
   art[key]='<ellipse fill="#fffbe3" cx="16" cy="19" rx="15" ry="10"/><ellipse fill="'+color+'" cx="16" cy="19" rx="11" ry="6"/><g transform="translate(5 2) scale(.66)">'+art[icon]+'</g>'
  }else art[key]+=garnish;
- extras[name]={icon:key,price:price-3};return {name,cost,price,color,verb,key,teacher}
+ extras[name]={icon:key,price:price-3};return {name,cost,price,color,verb,key,teacher,station}
 });
 farm.cooked??={};farm.fullHarvests??=0;
 const foodCount=k=>{const f=foodBins[k];if(f.bin===farm.goods)return soilCare.count(f.key);return ((f.bin||farm.crate)[f.key]||0)+((k==='Milk'||k==='Egg')?ranch.substitutes(k):0)};
 const pantryCount=k=>foodBins[k]?.bin===farm.goods?soilCare.count(foodBins[k].key,true):(farm.pantry[k]||0)+((k==='Milk'||k==='Egg')?ranch.substitutes(k,farm.pantry):0);
 const kitchenCount=k=>foodCount(k)+(pantryOpen()?pantryCount(k):0);
-const recipeKnown=d=>d.cost.Honey?!!farm.apiary?.jars:d.teacher==null||farm.friends[d.teacher]?.chapter===3;
+const recipeKnown=d=>d.station?!!farm.production?.made?.[d.station]:d.cost.Honey?!!farm.apiary?.jars:d.teacher==null||farm.friends[d.teacher]?.chapter===3;
 const readyDish=d=>recipeKnown(d)&&Object.entries(d.cost).every(([k,n])=>kitchenCount(k)>=n);
 const cookCount=()=>dishes.filter(readyDish).length;
 const mealCount=()=>dishes.reduce((n,d)=>n+(farm.crate[d.name]||0),0);
@@ -103,7 +106,7 @@ function dishPage(d){
   const field=seeds.find(s=>s.name===missing);
   if(!pantryOpen()&&pantryCount(missing))option('chest','Place your pantry chest','Use your stored ingredients',()=>homeTrip('chestDesign'));
   if(field)option(field.icon,'Visit crop fields','Grow and harvest '+missing.toLowerCase()+' first',fieldPanel);
-  else if(husbandry.products.some(p=>p.product===missing))option('mill','Walk to the windmill','Make '+missing.toLowerCase()+' from your crops',()=>goTo('mill'));
+  else if(d.station||husbandry.products.some(p=>p.product===missing))option('mill','Walk to the windmill','Make '+missing.toLowerCase()+' at a station',()=>goTo('mill'));
   else if(missing==='Egg'||missing==='Milk')option('barn','Visit the barn','Collect '+missing.toLowerCase()+' from your animals',()=>goTo('barn'));
   else if(missing==='Honey')option('honeyJar','Honey Meadow','Collect honey from the hives',()=>goTo('trail2'));
   else if(foodBins[missing].bin===craft.bag)option(foodBins[missing].icon,'Find '+missing.toLowerCase(),'Gather in the woods',()=>showResource(foodBins[missing].key));
@@ -136,15 +139,20 @@ function prepareDish(d){
   }
   done=true;
   if(!inReach('stove')||!readyDish(d))return kitchenPanel();
-  for(const [id,n] of Object.entries(d.cost)){
-   const take=Math.min(n,foodCount(id));changeFood(id,-take);
-   if(n>take){if(id==='Milk'||id==='Egg')ranch.useFood(id,n-take,true);else if(foodBins[id].bin===farm.goods)soilCare.use(foodBins[id].key,n-take,true);else farm.pantry[id]-=n-take}
-  }
-  pack(d.name);farm.cooked[d.name]=(farm.cooked[d.name]||0)+1;saveFarm();
+  const ok=estate.saveChange(()=>{
+   for(const [id,n] of Object.entries(d.cost)){
+    const take=Math.min(n,foodCount(id));changeFood(id,-take);
+    if(n>take){if(id==='Milk'||id==='Egg')ranch.useFood(id,n-take,true);else if(foodBins[id].bin===farm.goods)soilCare.use(foodBins[id].key,n-take,true);else farm.pantry[id]-=n-take}
+   }
+   pack(d.name);farm.cooked[d.name]=(farm.cooked[d.name]||0)+1;
+   return true
+  });
+  if(!ok){done=false;prompt.textContent=estate.retry();return}
   dialog('Ready to serve!',d.key,'kit kitchen');
   const dish=document.createElement('div');dish.className='dishBanner';dish.style.setProperty('--food',d.color);
   dish.innerHTML=icon(d.key)+'<div><strong>'+d.name+'</strong><p>Packed in your bag  ·  '+d.price+' coins at Harvest Market</p></div>';content.append(dish);
   eatOption(d);
+  if(d.station)option('cookpot','Supper club','Show the neighbours your recipes',()=>production.supper());
   option('cookpot','Cook another meal','See the cookbook',()=>kitchenPanel());
   option('bag','Keep in my bag','Save for later or sell to Rosie',closePanel)
  };
@@ -154,7 +162,9 @@ function eatOption(d){
  const full=farm.fullHarvests>=3;
  const button=option(d.key,'Eat '+d.name.toLowerCase(),full?'Three harvest bonuses saved. Pick a crop first.':'Get one extra crop on your next harvest',()=>{
   if(!button.isConnected||farm.fullHarvests>=3||!(farm.crate[d.name]>0))return;
-  farm.crate[d.name]--;farm.fullHarvests++;saveFarm();closePanel();
+  const ok=estate.saveChange(()=>{farm.crate[d.name]--;farm.fullHarvests++;return true});
+  if(!ok)return note(estate.retry());
+  closePanel();
   tell('Yum!  ·  '+farm.fullHarvests+' bonus harvest'+(farm.fullHarvests>1?'s':'')+' ready',d.key)
  },full)
 }
@@ -194,10 +204,13 @@ function pantryRows(inKitchen){
    b.onclick=()=>{
     if(!b.isConnected||!pantryOpen()||!(put?foodCount(k):pantryCount(k)))return;
     const delta=put?1:-1,scroll=panel.scrollTop;
-    if(k==='Milk'||k==='Egg')ranch.useFood(k,1,!put,true);
-    else if(foodBins[k].bin===farm.goods)soilCare.use(foodBins[k].key,1,!put,true);
-    else{changeFood(k,-delta);farm.pantry[k]=pantryCount(k)+delta}
-    saveFarm();
+    const ok=estate.saveChange(()=>{
+     if(k==='Milk'||k==='Egg')ranch.useFood(k,1,!put,true);
+     else if(foodBins[k].bin===farm.goods)soilCare.use(foodBins[k].key,1,!put,true);
+     else{changeFood(k,-delta);farm.pantry[k]=pantryCount(k)+delta}
+     return true
+    });
+    if(!ok){note(estate.retry());return}
     if(inKitchen)kitchenPanel('pantry');else pantryPanel();panel.scrollTop=scroll
    };row.append(b)
   }

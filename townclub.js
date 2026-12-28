@@ -45,6 +45,7 @@ const townClub=(()=>{
   note(h+' / 4 projects · '+stamps()+' helper stamps. Everyone can help.');
   option('orders','Noticeboard',points()+' / 3 today · Fresh jobs every morning',()=>board());
   option('build',name(),h===4?'See what you helped build':'Choose one thing to give',h===4?tour:()=>projectPage());
+  if(growing.hasMill())option('cookpot','Supper club',production.served()+' / 3 recipes',()=>production.supper());
   if(h<4)option('home','Walk inside','Look around the hall',tour);
   option('basket','Marigold’s cart',marketInfo(),()=>cart());
   option('diamond','Museum','Visit the galleries next door',()=>valleyMuseum.open())
@@ -289,5 +290,6 @@ const townClub=(()=>{
  valleyBook.add('town','town','Community Hall',name,()=>hall(),active);
  valleyBook.add('town','orders','Noticeboard',()=>points()+' / 3 jobs today · '+stamps()+' stamps',()=>board(),active,()=>active()&&points()===0);
  valleyBook.add('town','basket','Marigold’s cart',marketInfo,()=>cart(),active,()=>active()&&visiting(farm.day));
+ valleyBook.add('farm','cookpot','Supper club',()=>production.served()+' / 3 recipes · '+(farm.production.supper?'Tiny chefs ✓':'Share in town'),()=>production.supper(),()=>growing.hasMill()&&!voyage,()=>!farm.production.supper&&production.served()===3);
  return {link,hall,board,cart,delivery}
 })();

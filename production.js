@@ -1,5 +1,5 @@
 'use strict';
-// Four independent workstations sit alongside the original grain hopper.
+// Seven independent workstations sit alongside the original grain hopper.
 // Keep old grain orders and kitchen items in their original save slots.
 const production=(()=>{
  const mill=farm.agriculture;
@@ -9,7 +9,10 @@ const production=(()=>{
   {id:'butter',name:'Butter churn',verb:'Churn',product:'Butter',icon:'butter',input:'Milk',cost:1,price:32,tint:'#ffe8a5'},
   {id:'grain',name:'Grain mill',verb:'Grind',product:'Flour',icon:'flour',input:'Wheat',cost:1,price:32,tint:'#ecddba'},
   {id:'fruit',name:'Preserves kettle',verb:'Simmer',product:'Preserves',icon:'preserves',input:'Fruit',cost:1,tint:'#ffd2bf'},
-  {id:'yarn',name:'Spinning wheel',verb:'Spin',product:'Yarn',icon:'yarn',input:'Wool',cost:1,price:38,tint:'#d6e3f8'}
+  {id:'yarn',name:'Spinning wheel',verb:'Spin',product:'Yarn',icon:'yarn',input:'Wool',cost:1,price:38,tint:'#d6e3f8'},
+  {id:'whisk',name:'Egg whisk',verb:'Whisk',product:'Mayonnaise',icon:'mayoJar',input:'Egg',cost:1,price:24,tint:'#fff2bb'},
+  {id:'nectar',name:'Honey press',verb:'Press',product:'Honey drops',icon:'sweetDrop',input:'Honey',cost:1,price:35,tint:'#ffd580'},
+  {id:'sauce',name:'Sauce pot',verb:'Bubble',product:'Tomato sauce',icon:'sauceJar',input:'Tomato',cost:2,price:82,tint:'#ffcbb2'}
  ];
  const fruit=[
   ...orchardKinds.map(([key,color,price])=>({key,color:'#'+color.toString(16).padStart(6,'0'),price:price+19})),
@@ -20,7 +23,10 @@ const production=(()=>{
   cheese:'<path fill="#ffe17a" d="M2 16 21 4q8 2 9 10v11L2 28Z"/><path fill="#efa133" d="m2 16 28-2v11L2 28Z"/><g fill="#b76b25" stroke="none"><ellipse cx="17" cy="10" rx="3" ry="1.5"/><circle cx="10" cy="22" r="2.6"/><circle cx="18" cy="18" r="1.7"/><circle cx="24" cy="21" r="2.3"/></g><path d="m8 14 6-4" stroke="#fff7bc"/>',
   butter:'<path fill="#9cced3" d="m1 21 10-9 20 4v5l-8 8-19-3Z"/><path fill="#fbc245" d="M5 20v-8l7-6 15 3v8l-6 6Z"/><path fill="#fff39d" d="m5 12 7-6 15 3-6 6Z"/><path d="M21 15v8M15 7l-6 6v7m10-12-6 6v7" stroke-width="1.25"/>',
   yarn:'<path stroke-width="3" d="m5 3 17 23M27 3 11 24"/><circle cx="5" cy="3" r="2" fill="#eb9945"/><circle cx="27" cy="3" r="2" fill="#eb9945"/><circle fill="#6594c9" cx="15" cy="18" r="12"/><path d="M4 15q12 1 18 12M7 10q12 1 18 12M11 8q11 2 15 10M7 26l6-6m-3 8 6-6" stroke="#d0f2fa" stroke-width="1.7"/><path d="M18 29c9-6 9 4 13-3"/>',
-  preserves:jar('#e9434b')
+  preserves:jar('#e9434b'),
+  mayoJar:'<path fill="#fff8d6" d="M7 8h18l3 6v12q0 4-4 4H8q-4 0-4-4V14Z"/><rect fill="#41829a" x="6" y="2" width="20" height="7" rx="2"/><path fill="#fdcc57" d="M4 16h24v9H4Z"/><ellipse cx="16" cy="20" rx="5" ry="6" fill="#fff9df"/>',
+  sweetDrop:'<path fill="#87d7cb" d="m8 16-5-9 9-4 4 7m0 12 6 7 7-5-5-8"/><circle fill="#ffa629" cx="16" cy="16" r="10"/><path stroke="#fff7be" stroke-width="3" d="M11 13q2-4 7-3"/>',
+  sauceJar:'<path fill="#d44b36" d="M10 7h12v5l5 5v10q0 3-4 3H9q-4 0-4-3V17l5-5Z"/><rect fill="#247061" x="9" y="2" width="14" height="7" rx="2"/><path fill="#ffefb3" d="M5 17h22v9H5Z"/><ellipse cx="16" cy="21" rx="6" ry="5" fill="#d6392b"/><path fill="#42924d" d="m16 17 4-3-1 5-7-3Z"/>'
  });
  const goods=new Set(husbandry.products.map(p=>p.product));
  function register(name,id,price){
@@ -31,6 +37,8 @@ const production=(()=>{
   f.product=(f.key==='Berries'?'Wild berry':f.key)+' preserves';
   f.icon='jamJar'+i;art[f.icon]=jar(f.color);register(f.product,f.icon,f.price)
  }
+ const artisan=stations.filter(s=>['whisk','nectar','sauce'].includes(s.id));
+ for(const s of artisan)foodBins[s.product]={icon:s.icon,key:s.product};
  const isGrain=s=>s.id==='grain';
  const job=s=>isGrain(s)?mill.job:data.jobs[s.id];
  const done=s=>job(s)&&job(s).due<=farm.day;
@@ -53,15 +61,15 @@ const production=(()=>{
  function status(){
   const ready=readyCount(),busy=activeCount();
   if(ready)return ready+(ready===1?' batch':' batches')+' ready at the windmill';
-  if(busy)return busy+' of 5 working · Ready tomorrow';
-  return 'Windmill · Cheese, butter, flour, preserves & yarn'
+  if(busy)return busy+' of '+stations.length+' working · Ready tomorrow';
+  return 'Windmill · Eight stations for your harvest'
  }
  // Reference the current bins each time. Selling the whole basket replaces farm.crate.
  // Pantry ingredients stay protected until the player takes them out.
  function stacks(key){
-  if(key==='Milk'||key==='Wool'){
-   const id=key==='Milk'?'cow':'sheep';
-   const choices=key==='Milk'?['Milk','Jersey milk','Goat milk']:['Wool'];
+  if(key==='Milk'||key==='Wool'||key==='Egg'){
+   const id=key==='Milk'?'cow':key==='Egg'?'hen':'sheep';
+   const choices=key==='Milk'?['Milk','Jersey milk','Goat milk']:key==='Egg'?['Egg','Duck egg']:['Wool'];
    const grades=['','Silver ','Gold '].flatMap(g=>choices.map(name=>g+name))
     .filter(name=>name!==key).sort((a,b)=>extras[a].price-extras[b].price);
    return [[farm.pals[id],'count',key],...grades.map(name=>[farm.crate,name,name])]
@@ -131,7 +139,24 @@ const production=(()=>{
    [1,2,3,4].map(i=>'<path stroke="#b56935" stroke-width="2" d="M'+(x+w*i/5)+' '+(y+2)+'v'+(h-4)+'"/>').join('')+
    [y+4,y+h-10].map(t=>'<rect x="'+(x-1)+'" y="'+t+'" width="'+(w+2)+'" height="6" rx="2" fill="'+iron+'"/>').join('');
   let parts='';
-  if(s.id==='cheese'){
+  if(s.id==='whisk'){
+   parts='<rect x="18" y="94" width="82" height="8" rx="4" fill="'+iron+'"/>'+
+    '<path stroke="'+iron+'" stroke-width="9" d="M26 92V24h40"/>'+
+    '<g class="dashPart"><path stroke="#814927" stroke-width="5" d="M66 29v29"/><ellipse cx="66" cy="63" rx="16" ry="19" fill="none" stroke="#74887f" stroke-width="4"/><ellipse cx="66" cy="63" rx="6" ry="19" fill="none" stroke="#9db5b4" stroke-width="4"/></g>'+
+    '<rect x="17" y="12" width="70" height="24" rx="11" fill="#63bea7"/><circle cx="68" cy="24" r="6" fill="#ffd752"/>'+
+    '<ellipse cx="65" cy="66" rx="32" ry="11" fill="'+cream+'"/><path fill="#ea8b47" d="M32 64q32 9 66 0-3 29-32 30Q34 94 32 64Z"/>'
+  }else if(s.id==='nectar'){
+   parts='<path fill="#e7ac4b" d="M23 101V19h8v82Zm62 0V19h8v82Z"/>'+
+    '<g class="pressPart"><path stroke="'+timber+'" stroke-width="8" d="M58 9v48"/><rect x="37" y="5" width="42" height="7" rx="3" fill="'+iron+'"/><path fill="#de8c2b" d="M36 46h44v10H36z"/></g>'+
+    '<rect x="15" y="20" width="86" height="12" rx="5" fill="'+iron+'"/><path fill="#ffd251" d="M37 57h42v17H37z"/>'+
+    '<path fill="#9b542e" d="M18 64h80v8H18Z"/><path fill="#ffb527" d="M59 73q-12 13 0 14 10-2 0-14"/>'+
+    '<path fill="#38827e" d="M38 86h40l-7 15H45Z"/><ellipse cx="58" cy="87" rx="19" ry="4" fill="#ffc244"/>'
+  }else if(s.id==='sauce'){
+   parts='<path fill="#e58030" d="M20 92h76v10H20z"/><path stroke="'+iron+'" stroke-width="9" d="M12 52h92"/>'+
+    '<path fill="#457f8b" d="M21 43h74v31q0 18-15 18H36q-15 0-15-18Z"/><ellipse cx="58" cy="43" rx="37" ry="10" fill="#f7ddad"/><ellipse cx="58" cy="43" rx="32" ry="7" fill="#cc331d"/>'+
+    '<path stroke="'+timber+'" stroke-width="8" d="M67 43 80 13"/><path class="steamPart" fill="none" stroke="#fff" stroke-width="6" d="M42 30q4-4 0-10t0-9m14 20q4-4 0-8t1-10"/>'+
+    '<ellipse cx="58" cy="71" rx="12" ry="10" fill="#fa614b"/><path fill="#75ac42" d="m58 63-8-7 9 3 7-6-3 11Z"/>'
+  }else if(s.id==='cheese'){
    parts='<path stroke="'+timber+'" stroke-width="9" d="M25 97V26h68v71"/>'+
     '<rect x="14" y="92" width="91" height="10" rx="3" fill="'+timber+'"/>'+
     '<g class="pressPart"><path stroke="'+iron+'" stroke-width="8" d="M58 10v48"/><rect x="36" y="7" width="44" height="7" rx="3" fill="#dd863e"/>'+
@@ -167,10 +192,10 @@ const production=(()=>{
   if(!here())return open();
   dialog('Farm production','mill','farmBook prodBook');
   const ready=readyCount(),active=activeCount();
-  add(content,'div','prodIntro','<b>Windmill</b><span>'+active+' of 5 stations in use</span>');
+  add(content,'div','prodIntro','<b>Windmill</b><span>'+active+' of '+stations.length+' stations in use</span>');
   say(msg);
   if(ready)button(content,'grainBtn gold',icon('bag')+'Collect all · '+ready+(ready===1?' batch':' batches'),()=>collect(stations));
-  else if(!msg)note('Choose a station and start a batch. All five can work while you sleep.');
+  else if(!msg)note('Choose a station and start a batch. All eight can work while you sleep.');
   if(justPacked)townLink();
   const grid=add(content,'div','prodGrid','');
   for(const s of stations){
@@ -184,7 +209,8 @@ const production=(()=>{
   }
   const total=worth(),link=button(grid,'prodStation prodTown','<div class="prodPic">'+icon('basket')+'</div><strong>Harvest Market</strong><span>'+(total?total+' coins in goods':'Sell in town')+'</span><b>Walk there</b>',visitMarket);
   link.style.setProperty('--tint','#a7e6cb');
-  if(foodCount('Flour')||foodCount('Sunflower oil'))option('cookpot','Go to the kitchen','Bake or cook with your milled ingredients',()=>homeTrip('stove'));
+  option('cookpot','Supper club',served()+' / 3 new recipes · A print to earn',()=>supper());
+  if(foodCount('Flour')||foodCount('Sunflower oil')||artisan.some(s=>foodCount(s.product)))option('cookpot','Go to the kitchen','Bake or cook with your milled ingredients',()=>homeTrip('stove'));
   option('sprout','Crop fields','Plant, check crops or buy land',fieldPanel)
  }
  function detail(s,r=null,n=1){
@@ -228,13 +254,18 @@ const production=(()=>{
    }else{
     note('You need '+(s.cost-have)+' more '+(r.key==='Berries'?'wild berry':input.toLowerCase())+'.'+(pantryCount(r.key)?' Check your pantry.':''));
     if(pantryCount(r.key))option('chest',pantryOpen()?'Open pantry':'Place pantry chest','Take ingredients out before starting a batch',()=>homeTrip(pantryOpen()?'chest':'chestDesign'));
-    if(['Milk','Wool'].includes(r.key))option('cow','My herd',r.key==='Milk'?'Milk a cow or goat':'Shear a sheep',()=>ranch.book());
+    if(r.key==='Egg')option('hen','Gather eggs','Collect from hens or ducks',()=>goTo('barn'));
+    else if(r.key==='Honey')option('honeyJar','Honey Meadow','Visit the beehives',()=>goTo('trail2'));
+    else if(r.key==='Tomato')option('tomato','Visit the garden','Grow two tomatoes',()=>goTo('garden'));
+    else if(['Milk','Wool'].includes(r.key))option('cow','My herd',r.key==='Milk'?'Milk a cow or goat':'Shear a sheep',()=>ranch.book());
     else if(isGrain(s)||r.key==='Strawberry')option('sprout','Clover Seeds','Buy seeds in town',()=>goTo('seeds'));
     else if(r.key==='Berries')option('berryWild','Cedar Woods','Look for wild berries',()=>findMaterial('berryWild'));
     else option('apple','West Orchard','Plant trees or pick fruit',()=>goTo('orchard'))
    }
    if(list.length>1)button(content,'prodBack','Choose another '+(isGrain(s)?'crop':'fruit'),()=>detail(s))
   }
+  const meal=tasting().find(d=>d.station===s.id);
+  if(meal)note((made(s)?'Your new recipe · ':'Collect a batch to learn ')+meal.name);
   const progress=Math.min(6,made(s));
   const label=progress===6?'Large batches unlocked · 6 per night':'Collect 6 here to double batch size';
   const bar=add(content,'div','grainProgress','<span>'+label+'</span><b>'+progress+' / 6</b>');
@@ -265,6 +296,7 @@ const production=(()=>{
    for(const [key,n] of lines)pack(key,n);
    return counter('Couldn’t save. You still have your goods.')
   }
+  valleyBook.sold(lines.map(([key,n])=>[farm.crate,key,-n]),total);
   counter('Earned '+total+' coins!')
  }
  function counter(msg=''){
@@ -282,7 +314,8 @@ const production=(()=>{
     button(row,'prodBack','Sell 1',()=>sell(k)).setAttribute('aria-label','Sell 1 '+k);
     if(n>1)button(row,'prodBack','All '+n,()=>sell(k,true)).setAttribute('aria-label','Sell '+n+' '+k)
    }
-  }else note('Bring cheese, butter, flour, preserves, yarn or sunflower oil from the windmill.');
+  }else note('Bring a batch of finished goods from the windmill.');
+  valleyBook.undoLinks(()=>counter(),'sale');
   option('mill','Farm production',status(),open);
   option('basket','Harvest Market','Sell raw goods or your whole basket',()=>marketPanel())
  }
@@ -314,5 +347,34 @@ const production=(()=>{
    for(let i=-1;i<=1;i++)oval(g,0xffefd5,x+.036*i,y,z,.029,.287,.297).rotation.z=-.526
   }
  }
- return {book,open,stacks,activeCount,readyCount,status,marketLink,display,counter}
+ // A community kitchen tasting. Recipes count even if already eaten or sold.
+ const tasting=()=>dishes.filter(d=>d.station);
+ const served=()=>tasting().filter(d=>farm.cooked[d.name]).length;
+ function supper(msg=''){
+  if(!growing.hasMill())return;
+  valleyBook.page('Supper club','cookpot',()=>valleyBook.shelf('farm'),msg);
+  note('Make a jar in each new station, then cook its dish at home. The neighbours want your recipes. You keep all three meals!');
+  const design=textiles.design('chef');
+  if(data.supper){
+   option('hat','Tiny chefs','Try on your new print',()=>textiles.preview(design,0,'',undefined,()=>supper(),()=>supper()));
+   note('Supper club complete · Day '+data.supper)
+  }else if(served()===3){
+   if(!townVisits.near())option('town','Share your recipes','Walk to the fountain',()=>townVisits.go('Supper club','cookpot',()=>supper()));
+   else{
+    const b=option('hat','Give out recipe cards','Get the Tiny chefs print and 15 XP',()=>{
+     if(!b.isConnected||data.supper||!townVisits.near()||served()<3)return;
+     const ok=estate.saveChange(()=>{data.supper=farm.day;textiles.learn(design);earnSkill(15);return true});
+     supper(ok?'Rosie stitched a tiny chef’s hat for every cook in town!':estate.retry())
+    })
+   }
+  }
+  for(const dish of tasting()){
+   const s=stations.find(v=>v.id===dish.station);
+   const eaten=!!farm.cooked[dish.name],can=recipeKnown(dish);
+   option(dish.key,dish.name+(eaten?' ✓':''),can?Object.keys(dish.cost).join(' + '):s.name+' · Collect '+s.product,()=>can?inReach('stove')?dishPage(dish):homeTrip('stove'):open())
+  }
+  option('mill','Walk to the windmill',status(),open);
+  option('home','Cook at home',served()+' / 3 recipes',()=>homeTrip('stove'))
+ }
+ return {book,open,stacks,activeCount,readyCount,status,marketLink,display,counter,supper,served}
 })();

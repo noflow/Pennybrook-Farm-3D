@@ -59,6 +59,7 @@ const textiles=(()=>{
   {id:'marlin',trail:true,name:'Marlin club',note:'Golden fish on deep ocean blue. All twelve fishing quests!',col:['#103767','#ffbf44','#fcf5bd']},
   {id:'bearhug',trail:true,name:'Bear hugs',note:'Round ears and honey noses on forest green.',col:['#16504b','#cf7443','#ffdf90']},
   {id:'owlet',trail:true,name:'Night owl',note:'Moonlit owls and tiny golden stars.',col:['#2c225c','#bea3fc','#ffe17e']},
+  {id:'chef',trail:true,name:'Tiny chefs',note:'Little white hats and gold buttons from the supper club.',col:['#1b6562','#fff4db','#ffbc43']},
   {id:'volley',fetch:true,name:'Beach balls',note:'Bright beach balls and sea spray.',col:['#39bdca','#f23e4c','#ffcf39']}
  ];
  const design=id=>designs.find(d=>d.id===id);
@@ -78,7 +79,11 @@ const textiles=(()=>{
   const rect=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
   const dot=(col,x,y,w,h=w,a=0)=>{g.fillStyle=col;g.beginPath();g.ellipse(x,y,w,h,a,0,tau);g.fill()};
   function motif(){
-   if(d.id==='pinwheel'){
+   if(d.id==='chef'){
+    for(const x of [-9,0,9])dot(ink,x,x?-5:-9,7,8);
+    rect(ink,-11,-6,22,15);rect('#c8dfda',-11,3,22,2);
+    rect(ink,-11,5,22,5);dot(light,0,14,2.5);dot(light,19,-15,2.5)
+   }else if(d.id==='pinwheel'){
     for(let j=0;j<6;j++){
      g.save();g.rotate(j*pi/3);
      g.fillStyle='#'+villagePost.paint(j).toString(16).padStart(6,'0');
