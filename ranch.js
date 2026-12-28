@@ -375,41 +375,67 @@ const ranch=(()=>{
   classic.startBarn({milk:'cow',egg:'hen',wool:'sheep'}[k.unit],practice,id)
  }
  // Snout trails. Each turn narrows the search to neighbouring patches.
+ function trailPrize(dug){return dug.length<=3?3:dug.length<=5?2:1}
  function hunt(id,trial){
   title('Truffle trail','pig');
   if(!trial&&farm.choreDay!==farm.day){farm.choreDay=farm.day;farm.rounds={}}
   const fresh=()=>({target:Math.floor(Math.random()*12),dug:[]});
-  const t=trial?fresh():((farm.rounds??={})[id]??=fresh());
-  let ended=false;
-  const rows=['north','middle','south'];
+  let t=trial?fresh():((farm.rounds??={})[id]??=fresh());
+  // Older saves can already contain the winning dig after a failed write.
+  let ended=t.dug.includes(t.target),paid=false;
+  const rows=['top','middle','bottom'];
   const x=n=>n%4,y=n=>Math.floor(n/4);
   banner('pig',pals[id].name+' is sniffing…','Start on the '+rows[y(t.target)]+' row. '+(trial?'Practice':'Find it in 3 digs for a bonus!'));
   const clue=document.createElement('p');clue.className='snoutClue';content.append(clue);
+  clue.setAttribute('role','status');
   const grid=document.createElement('div');grid.className='snoutGrid';content.append(grid);
   const cells=[];
   function redraw(){
    const last=t.dug.at(-1);
-   clue.textContent=last==null?'Tap a patch of grass to dig.':ended?'Found it!':(x(last)===x(t.target)?'Same column':x(last)<x(t.target)?'Go right →':'← Go left')+' · '+(y(last)===y(t.target)?'Same row':y(last)<y(t.target)?'Go down ↓':'Go up ↑');
-   cells.forEach((b,n)=>{
-    const dug=t.dug.includes(n);b.disabled=dug||ended;
-    b.innerHTML=icon(dug?n===t.target?'truffle':'pawPrint':'sprout');
-    b.classList.toggle('dug',dug)
+   const next=last==null?'Tap a patch of grass.':(x(last)===x(t.target)?'Same column':x(last)<x(t.target)?'Go right →':'← Go left')+' · '+(y(last)===y(t.target)?'Same row':y(last)<y(t.target)?'Go down ↓':'Go up ↑');
+   const n=t.dug.length;
+   clue.textContent=ended?'Found it!':next+' · '+(n<3?3-n+' bonus '+(n===2?'try':'tries')+' left':'Keep sniffing!');
+   cells.forEach((b,i)=>{
+    const dug=t.dug.includes(i),here=i===last;
+    b.disabled=dug||ended;
+    b.innerHTML=icon(dug?i===t.target?'truffle':'pawPrint':'sprout');
+    b.setAttribute('aria-label',rows[y(i)]+' patch '+(x(i)+1)+(dug?i===t.target?' · Truffle':here?' · Last dig':' · Dug':''));
+    b.classList.toggle('dug',dug);b.classList.toggle('lastDig',here);
+    b.classList.toggle('sniff',last==null&&y(i)===y(t.target))
    })
   }
+  function collect(){
+   if(!ended||paid||!retry.isConnected)return;
+   if(!trial&&farm.rounds?.[id]!==t)return animal(id);
+   const stars=trailPrize(t.dug);
+   const prize=trial?null:give(id,stars);
+   if(!trial&&!prize){
+    t=farm.rounds?.[id];
+    if(!t)return animal(id);
+    retry.hidden=false;clue.textContent=estate.retry();
+    retry.focus();return
+   }
+   paid=true;retry.hidden=true;clue.textContent='Found it in '+t.dug.length+(t.dug.length===1?' dig!':' digs!');
+   back.querySelector('span').textContent='★'.repeat(stars)+(prize?'  +'+prize.amount+' '+prize.name+' · +'+prize.xp+' XP':'  Practice complete');
+   back.focus()
+  }
   for(let i=0;i<12;i++){
-   const b=document.createElement('button');b.setAttribute('aria-label',rows[y(i)]+' patch '+(x(i)+1));
+   const b=document.createElement('button');b.type='button';
    cells.push(b);grid.append(b);
    b.onclick=()=>{
     if(ended||t.dug.includes(i)||!b.isConnected)return;
     t.dug.push(i);ended=i===t.target;redraw();
-    if(!ended){if(!trial)saveFarm();return}
-    const stars=t.dug.length<=3?3:t.dug.length<=5?2:1;
-    const reward=trial?null:give(id,stars);
-    back.querySelector('span').textContent='★'.repeat(stars)+(reward?'  +'+reward.amount+' '+reward.name+' · +'+reward.xp+' XP':'  Practice complete')
+    if(ended)return collect();
+    if(!trial){
+     saveFarm();
+     if(!canSave)clue.textContent+=' · Saving paused'
+    }
    }
   }
-  redraw();
-  const back=option('pig','Back to '+pals[id].name,trial?'Practice only':'Continue this trail later',()=>animal(id))
+  const retry=option('truffle','Retry save','Collect your truffle without another dig',collect);
+  retry.hidden=!ended;
+  const back=option('pig','Back to '+pals[id].name,trial?'Practice only':'Continue this trail later',()=>animal(id));
+  redraw()
  }
  function pen(id){
   const group=pens()[id];if(group.length===1)return petPanel(id);
@@ -418,6 +444,6 @@ const ranch=(()=>{
   option('drop','Feed & water',watered()?'Troughs full':'Fill troughs',()=>book('care'));
   option('barn','My herd',space(),()=>book())
  }
- return {ids,breed,kind,adult,cuddle,fillSupply,supplies,pens,yard,grade,yieldFor,morning,link,market,visit,book,animal,pen,
+ return {ids,breed,kind,adult,trailPrize,cuddle,fillSupply,supplies,pens,yard,grade,yieldFor,morning,link,market,visit,book,animal,pen,
   arrive,free,waiting,hasYoung,checkup,careLink,watered,mood,choreText,space,give,substitutes,useFood,adults,quality}
 })();

@@ -42,6 +42,58 @@ const twilight=(()=>{
   if(friends)events.push(count(friends,'animal petted','animals petted'));
   if(events.length)note('★ Today · '+events.join(' · '))
  }
+ // A complete but unpaid score is different from a paused game. At night
+ // we may retry the original award, never play another cast or another turn.
+ function paused(){
+  const jobs=[],line=classic.line;
+  if(line&&classic.spots[line.spot]){
+   const port=line.spot<3?'fish':'pier';
+   const complete=classic.waitingCatch(line);
+   jobs.push({art:'fish',what:classic.spots[line.spot],complete,
+    open:()=>adventures.trip(port),detail:'Your line · Go to '+(port==='fish'?'Willow Bend':'Pearl Pier'),
+    award:()=>classic.collectCatch(line)})
+  }
+  if(farm.choreDay===farm.day&&farm.feed===farm.day)for(const id of ranch.adults()){
+   const t=farm.rounds?.[id],p=farm.pals[id];
+   if(!t||p.collected===farm.day||!(t.dug?.length||t.done?.length))continue;
+   const pig=ranch.kind(id).family==='pig';
+   const complete=pig?!!t.dug?.includes(t.target):classic.waitingRound(id,t);
+   jobs.push({art:ranch.breed(id),what:safeName(p.name)||ranch.kind(id).name,complete,
+    open:()=>ranch.animal(id),detail:'Your barn game · Continue today',
+    award:()=>farm.rounds?.[id]===t&&(pig?ranch.give(id,ranch.trailPrize(t.dug)):classic.collectRound(id,t))})
+  }
+  return jobs
+ }
+ function checkGames(forced){
+  const jobs=paused(),ready=jobs.filter(j=>j.complete);
+  if(!jobs.length)return;
+  if(!forced||ready.length){
+   const n=ready.length||jobs.length;
+   option('star',ready.length?'Collect before bed':'Paused games',ready.length?count(n,'reward')+' left to save':count(n,'game')+' · Finish before sleep',()=>games(forced))
+  }else note('Your paused games will reset in the morning.')
+ }
+ function games(forced,msg=''){
+  dialog('Before bed','moon','nightBook');
+  const back=()=>sleepPanel(forced);
+  simpleUI.returnTo(back);
+  const jobs=paused();
+  if(msg)croft.el(content,'cfNotice',msg).setAttribute('role','status');
+  if(jobs.length)note('Sleep starts a new day. Unfinished rounds and fishing lines reset.');
+  for(const j of jobs){
+   if(!j.complete){
+    if(!forced)option(j.art,'Finish · '+j.what,j.detail,j.open);
+    continue
+   }
+   const take=option(j.art,'Collect · '+j.what,'Your game is finished. Save your reward.',()=>{
+    if(!take.isConnected)return;
+    const prize=j.award();
+    if(!prize)return games(forced,canSave?'Check your game again.':estate.retry());
+    const label=prize.cm?classic.fishName(prize.id)+' · '+prize.cm+' cm':'+'+prize.amount+' '+prize.name;
+    games(forced,'★'.repeat(prize.stars)+' · '+label+' · +'+prize.xp+' XP')
+   })
+  }
+  option('moon','Back to bedtime','',back)
+ }
  function journal(forced){
   const {el}=croft,day=farm.day+1,{thirsty,wet,ripe,byCrop}=tonight();
   const card=el(content,'nightCard');card.innerHTML=moon;
@@ -50,6 +102,7 @@ const twilight=(()=>{
   el(info,'',(forced?'10 PM · ':'')+'Tomorrow','small');
   el(info,'',dateOf(day)+' · '+estate.climate(day),'strong');
   highlights();
+  checkGames(forced);
   if(ripe){
    const p=el(content,'nightList','','details');
    const s=el(p,'','','summary');

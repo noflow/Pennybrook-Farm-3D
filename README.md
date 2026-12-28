@@ -234,6 +234,16 @@ Under **Display & saves**, choose **Battery**. The main valley draws up to 30 ti
 
 If the device runs out of storage or another tab has a newer farm, **System** keeps your current difficulty, clock speed and steering choice. The **Manual** and **Auto** buttons also keep the current pass going until a change can be saved. Reopen a newer save in **Backups & transfer**.
 
+### Sniff out a truffle
+
+After feeding an adult pig, open its animal card and choose **Hunt for truffles**. The golden row is your first clue. A paw marks your dig. Follow the directions from the last paw and find the truffle in three digs for the bonus. Every finished trail earns goods unless you chose **Practice**.
+
+If saving pauses after the winning dig, tap **Retry save**. You keep your score and the winning patch, including on older farms with the truffle already uncovered. Reopening a finished hunt cannot pay twice.
+
+### One last check before sleep
+
+If a fishing line or barn game is still out, **Paused games** at bedtime can take you back before 10 PM. Sleep resets unfinished games. **Collect before bed** appears if you finished but a save failed. Free storage, then collect the same catch or animal prize, even at the 10 PM bedtime screen. It won’t play an extra round or change your score.
+
 ## Start small
 
 New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your current farm and choose **Menu → System → Start small → an empty farm → Start small**. You can also find the four farm slots in **Display & saves**. Existing farms keep their progress and access. Sandbox still starts with its full equipment and 50,000 coins.

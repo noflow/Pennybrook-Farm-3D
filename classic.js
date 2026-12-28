@@ -259,6 +259,15 @@ function finishTask(t){
  if(farm.choreDay!==farm.day||farm.rounds[key]!==t||taskCount(t)!==taskTotal(t.id))return false;
  return ranch.give(key,taskStars(t))
 }
+// Bedtime can settle a finished score after a failed write, but can’t
+// advance a paused game or change the stars or length.
+function waitingCatch(f){
+ return !lesson&&f===farm.line&&f?.stage==='fight'&&f.progress>=100&&f.pendingLength>0&&catchLimit()>0
+}
+function waitingRound(key,t){
+ return t&&farm.choreDay===farm.day&&t===farm.rounds?.[key]&&(t.key||t.id)===key&&
+  Array.isArray(t.done)&&['hen','sheep','cow'].includes(t.id)&&taskCount(t)===taskTotal(t.id)
+}
 const lakeGame=(()=>{
  const dialog=$('#angler'),pond=$('#pond'),scene=$('#fishScene'),play=$('#fishPlay'),
   press=$('#fishPress'),leave=$('#fishLeave'),live=$('#fishLive');
@@ -1138,6 +1147,9 @@ return {
  get active(){return lakeGame.active||barnGame.active},
  pauseButtons(){if(lakeGame.active)lakeGame.release();if(barnGame.active)barnGame.pause()},
  get line(){return farm.line},
+ waitingCatch,waitingRound,
+ collectCatch(f){return !this.active&&waitingCatch(f)&&reel()},
+ collectRound(key,t){return !this.active&&waitingRound(key,t)&&finishTask(t)},
  fishName:id=>goods[id]?.name||id,ids:speciesIds,fish:lakeFish,spots:lakeSpots,available:fishActive,legend:lakeLegend,bitePool,canHook,
  startLake(i){if(catchLimit()<1||!canFishSpot(S.fish?.spot??i))return;stopMoving();lakeGame.start(i)},
  practiceCast(){
