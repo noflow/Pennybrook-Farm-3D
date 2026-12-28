@@ -791,6 +791,22 @@ function update(dt){
  if((saveIn-=dt)<=0)saveFarm()
 }
 let lastFrame=0,dirty=true;
+// Only the main valley draw is paced. Clock, collisions, input, HUD and
+// watering/tool timers continue to tick every frame, even on 120 Hz screens.
+let nextValleyDraw=0,busyUntil=0;
+function paintValley(now){
+ if(horizon.h.quality===0){
+  const active=moveSpeed>.01||work||doorMotion||destination||voyage||touches.size||
+   keys.size||axisX||axisY||lift||rise||autoYaw!==null||greenroads.driving;
+  const waking=active&&now>=busyUntil;
+  if(active)busyUntil=now+750;
+  if(!dirty&&!waking&&now+.5<nextValleyDraw)return;
+  const interval=1000/(now<busyUntil?30:15);
+  const lag=clamp(now-nextValleyDraw,0,interval/2);
+  nextValleyDraw=now+interval-(dirty||waking?0:lag)
+ }else nextValleyDraw=busyUntil=0;
+ renderer.render(scene,camera);dirty=false
+}
 function frame(now){
  const dt=clamp((now-(lastFrame||now-16))/1000,.001,.09);lastFrame=now;
  if(!document.hidden&&!play.paused){
@@ -805,7 +821,7 @@ function frame(now){
   if(panel.open&&room?.id==='aquarium')aquarium.animate(dt);
   if(classic.active)classic.tick(dt);
   else if(!panel.open)update(dt);
-  if(!machinery.active&&!interiorEdit&&!classic.active&&(!panel.open||dirty)){renderer.render(scene,camera);dirty=false}
+  if(!machinery.active&&!interiorEdit&&!classic.active&&(!panel.open||dirty))paintValley(now)
  }
  requestAnimationFrame(frame)
 }

@@ -100,9 +100,10 @@ const horizon=(()=>{
   option('bag','Backups & transfer','Save a file or import a farm',()=>play.backups());
   simpleUI.setting(settings);easyTap.setting(settings);
   farmworks.tabs(['Battery','Balanced','Detail'].map((s,i)=>[s,()=>{
-   h.quality=i;saveFarm();quality();resize();dirty=true;settings('Display updated')
+   if(!estate.saveChange(()=>{h.quality=i;return true}))return settings(estate.retry());
+   quality();resize();dirty=true;settings('Display updated')
   },i===h.quality]));
-  note('Battery lowers resolution and turns off dynamic shadows. Detail sharpens textures and reflections.');
+  note('Battery redraws less often, lowers resolution and skips dynamic shadows. Detail sharpens textures and reflections.');
   option('hat','Change outfit','Hats, overalls and hair',()=>{if(machinery.active)machinery.leave();dressPanel()});
   option('build','Farm slots','Start small in an empty slot and keep this farm',()=>slots());
   if(sandbox())option('coin','Refill sandbox supplies','Add 50,000 coins and 200 of each seed',()=>{

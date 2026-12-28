@@ -586,6 +586,12 @@ const angling=(()=>{
  }
  function render({stage,f,spot,prize,t,elapsed,pull,held,calm,aim}){
   const v=view;if(!v)return;
+  // Keep the SVG meter responsive. Slow only the separate 3D scene,
+  // and draw immediately when input, bite stage or orientation changes.
+  if(horizon.h.quality===0&&!prize){
+   if(v.frameStage===stage&&v.frameHeld===held&&v.frameW===innerWidth&&v.frameH===innerHeight&&t-v.time<1/30-.0005)return;
+   v.frameStage=stage;v.frameHeld=held;v.frameW=innerWidth;v.frameH=innerHeight
+  }
   const {person,scene,cam,ice}=v,id=f?.id||prize?.id;
   if(id&&v.id!==id){
    if(v.catcher)scene.remove(v.catcher.root);

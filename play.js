@@ -38,15 +38,25 @@ const play=(()=>{
   const a=machinery.zone;
   if(a){a.stick=null;$('#acStick i').style.transform=''}
   const main=sheet('System');
+  function change(apply,after){
+   // Save the new steering choice before handing over a live pass.
+   const ok=estate.saveChange(()=>{apply();return true});
+   if(ok)after?.();
+   open();
+   if(!ok){
+    const out=make(sys.querySelector('.sysPage'),'p','',estate.retry());
+    out.setAttribute('role','status');sys.querySelector('.sysPage').prepend(out)
+   }
+  }
   make(main,'strong','sysLead','Choose your difficulty');
   names.forEach((name,i)=>{
    const b=btn(main,'',()=>{
     if(i===mode())return;
-    prefs.mode=i;
-    // Hand over the current pass using the regular steering logic.
-    if(i!==1)machinery.assist(i===0);
-    if(i===0){estate.d.fuel=100;estate.d.wear=0;estate.d.dirt=0}
-    saveFarm();open()
+    change(()=>{
+     prefs.mode=i;
+     if(i!==1)farm.machinery.autoPass=i===0;
+     if(i===0){estate.d.fuel=100;estate.d.wear=0;estate.d.dirt=0}
+    },()=>{if(i!==1)machinery.assist(i===0)})
    },'sysMode');
    b.setAttribute('aria-pressed',String(i===mode()));
    b.innerHTML=icon(['sprout','home','tractor'][i]);
@@ -55,12 +65,12 @@ const play=(()=>{
   make(main,'strong','sysLead','Farm clock');
   const row=make(main,'div','sysRow');
   for(const n of [.5,1,2]){
-   const b=btn(row,['Relaxed ½×','Normal 1×','Quick 2×'][[.5,1,2].indexOf(n)],()=>{prefs.rate=n;saveFarm();open()});
+   const b=btn(row,['Relaxed ½×','Normal 1×','Quick 2×'][[.5,1,2].indexOf(n)],()=>change(()=>{prefs.rate=n}));
    b.setAttribute('aria-pressed',String((prefs.rate||1)===n))
   }
   for(const [key,name] of [['left','Left-handed controls'],['plan','Morning checklist']]){
    const b=btn(main,name+' · '+(prefs[key]!==false&&(key==='plan'||prefs[key])?'On':'Off'),()=>{
-    estate.saveChange(()=>{prefs[key]=!(prefs[key]??(key==='plan'))});sync();helpingHands.apply();open();if(!canSave)make(sys.querySelector('.sysPage'),'p','',estate.retry())
+    change(()=>{prefs[key]=!(prefs[key]??(key==='plan'))},()=>{sync();helpingHands.apply()})
    });b.setAttribute('aria-pressed',String(prefs[key]??(key==='plan')))
   }
   btn(main,'Kids & controls',helpingHands.settings);

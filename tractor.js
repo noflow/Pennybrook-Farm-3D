@@ -1219,13 +1219,12 @@ const machinery=(()=>{
  function setPassMode(auto){
   const a=area;
   if(!a||panel.open||button('Mode').hidden||auto===!!kit.autoPass)return;
-  kit.autoPass=auto;
+  if(!estate.saveChange(()=>{kit.autoPass=auto;return true}))return notice(estate.retry(),5);
   if(a.job)startPass(a,a.job);
   else{
    paint();
    notice(auto?'Auto · Start a pass and the tractor will steer.':'Manual · Start a pass, then steer over the markers.')
   }
-  saveFarm()
  }
  function assist(auto){
   kit.autoPass=auto;

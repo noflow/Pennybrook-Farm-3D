@@ -226,6 +226,14 @@ After digging, try **Journal → My farm → Harvest days**. See which home plot
 
 Pick a day, then tap a crop. Turn it around or compare **Now** with **Ripe**. The action button walks you to the actual bed to water, weed, tend or pick. You can do a whole row with **Garden rounds** after the fence. Previewing uses no seeds, water or time.
 
+### Battery mode on phones and tablets
+
+Under **Display & saves**, choose **Battery**. The main valley draws up to 30 times per second during movement and eases down to 15 at rest. The 3D fishing scene also draws less often. Movement, touch response, the farm clock and the fishing meter still update each frame. Balanced and Detail keep their existing pace. If a display change can’t be saved, the previous setting stays on.
+
+### Saved controls
+
+If the device runs out of storage or another tab has a newer farm, **System** keeps your current difficulty, clock speed and steering choice. The **Manual** and **Auto** buttons also keep the current pass going until a change can be saved. Reopen a newer save in **Backups & transfer**.
+
 ## Start small
 
 New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your current farm and choose **Menu → System → Start small → an empty farm → Start small**. You can also find the four farm slots in **Display & saves**. Existing farms keep their progress and access. Sandbox still starts with its full equipment and 50,000 coins.
