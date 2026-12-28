@@ -92,6 +92,20 @@ After the goat rescue, choose **Sky watch** at the lookout or tap the farm clock
 
 Each season adds two imaginary star pictures. Connect the stars in number order and name the picture for a story. **Hint** points to the next star. Every step saves. Started pictures stay open after the season changes and missed ones return next year. All eight earn the **Stargazer** clothing print and a gold star above the lookout bell.
 
+## Valley Railway
+
+Finish Big wheels, then open the clock, **Copper Tools** or **Farm career → Valley Railway**. Older full farms and Sandbox can start right away. Gus can help build one part per farm day. Tap **Preview in 3D** and **View** to look around. Only **Review → Build now** spends supplies.
+
+| Project | Supplies |
+| --- | --- |
+| Four platforms | 4 wood, 2 stone, 55 coins |
+| Tracks and trestles | 3 wood, 3 stone, 45 coins |
+| Steam engine and wagon | 90 coins |
+
+Choose **Drive the train** and tap **Go**. Change the view as you cross the water. Brake in the last six metres for a star, or the train will stop for you. An early stop is fine. Tap **Go** again. **Skip** and reduced motion take you to the platform right away.
+
+Help Finn, Hazel, Rosie and Gus by matching each clue to a parcel. Your bag stays untouched. You can leave and pick up at your last delivery. Finish one loop to earn **Little engines** for your outfit. Finish a loop in each of the four seasons to turn your engine gold. Use the depot to switch colours for free.
+
 ## Grandma’s memory quilt
 
 After your first crop sale, look in **Farm path → Farm scrapbook → Grandma’s quilt**. Your farm earns five patches as you sell the first crop, finish Poppy’s breakfast, build the workshop, pick orchard fruit and finish Big wheels. For the other four, make your farm sign, earn all five neighbour pins, claim three fishing quests and collect the 11 trail stamps. Tap a lock to find its task or a finished patch for a memory. Older farms without chapters and sandbox farms can join in from **Farm career**, with the five farm patches ready.
@@ -112,7 +126,7 @@ Try **Prev** and **Next** to compare prints on your farmer. The mirror keeps you
 
 Tap the hanging cloth in the right window of Clover Seeds to try this season's special. Clover bunnies in spring, Melon slices in summer, Maple fox in autumn and Snow crystals in winter each cost **8 coins** in their season and **16 coins** otherwise. No print disappears when the season ends.
 
-There are 40 wearable prints. Two are free, eight are for sale, six come from lost spools, six from the Sewing Circle, five from the Postcard trail, four from Ribbon rides, three from the Fetch trail, four from exploring, meeting neighbours and fishing, and two from wildlife walks. No purchases are needed to finish the clothing quests.
+There are 44 wearable prints. Two are free, eight are for sale, six come from lost spools, six from the Sewing Circle, five from the Postcard trail, four from Ribbon rides, three from the Fetch trail, four from exploring, meeting neighbours and fishing, and two from wildlife walks. Collect four more on Cloudbell Ridge, in Sky watch, on the Ribbon shelf and on the Valley Railway.
 
 ### Fetch trail
 

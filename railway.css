@@ -1,0 +1,6 @@
+.railTickets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.railTickets>div{padding:9px 1px;display:flex;align-items:center;flex-direction:column;gap:6px;font-size:clamp(13px,3vw,17px);font-weight:700;background:#f6e5bb;color:#674021;border-radius:9px;border:2px dashed #a0713d}
+.railTickets .punched{background:#11635c;color:white;border-color:#ffd677}
+.railTickets strong{color:inherit;font-size:inherit}
+#panel.railVisit .showText{font-size:15px}
+@media(max-width:360px){#panel.railVisit .showText{font-size:14px}#panel.railVisit .showText strong{font-size:16px}}

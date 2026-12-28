@@ -84,6 +84,7 @@ const guidebook=(()=>{
   if(memoryQuilt.ready())memoryQuilt.link();
   villagePost.link(()=>planner(),true);
   skyWatch.entry(()=>planner());
+  valleyRail.link(()=>planner());
   if(farmSign.name())farmSign.link();
   if(enabled()&&!p.graduated)option('talk','Grandma · '+next()[1],'See my next lesson',lesson).classList.add('lessonPick');
   fieldDesk.today();waters.checklist();angling.pinned(()=>planner());let chores=0;
