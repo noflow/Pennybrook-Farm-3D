@@ -199,6 +199,7 @@ function travel(s,guide=false){
  }
 }
 function useNearby(){
+ if(adventures.stopTrip())return;
  if(greenroads.driving)return greenroads.onFoot();
  if(work?.type==='gather')return bonusStrike();
  if(active)travel(active);else travel(goal()[2],true)
@@ -516,7 +517,8 @@ function walk(dt){
  if(moveSpeed>.01||!active||!nearby(active)){
   let best=Infinity;active=null;
   for(let s of places){
-   if(!growing.allowed(s))continue;
+   // Most of the valley is well beyond the farmer's reach.
+   if(Math.abs(pos.x-s.x)>s.r||Math.abs(pos.z-s.z)>s.r||!growing.allowed(s))continue;
    if(s.fixture&&room?.interior&&s.kind!=='hall')continue;
    if((s.kind==='friend'||s.kind==='host')&&s.away)continue;
    if(s.kind==='shell'&&!s.model.visible)continue;
@@ -676,17 +678,14 @@ function markers(){
  easyTap.begin();
  const focus=goal()[2],used=[],hive=room?null:nearestHive();
  for(let s of places){
-  // Distant resources cannot be touched or listed. Avoid projecting
-  // hundreds of faraway trees and creating hidden buttons for them.
-  if(s.kind==='gather'&&(Math.abs(pos.x-s.x)>8||Math.abs(pos.z-s.z)>8||
-    chapter()<3&&adventures.pending(s.mat))||!growing.allowed(s)){
+  // Discard faraway pins before projection. Lost spools still need
+  // their 3D models updated beyond the interaction radius.
+  const limit=s.kind==='gather'?8:s.kind==='spool'?22:15;
+  if(Math.abs(pos.x-s.x)>=limit||Math.abs(pos.z-s.z)>=limit||
+    s.kind==='gather'&&chapter()<3&&adventures.pending(s.mat)||!growing.allowed(s)){
    if(s.pin&&!s.pin.hidden)s.pin.hidden=true;
    if(s.kind==='spool')s.model.visible=false;
    continue
-  }
-  if(!s.pin){
-   const pin=document.createElement('button');
-   pin.className='marker';inspections.bind(pin,s);$('#markers').append(pin);s.pin=pin
   }
   const a=project((s.anchor||s).x,s.h+(s.kind==='spool'?1.08:.42)+(easyTap.on?0:.047*Math.sin(clock*2)),(s.anchor||s).z);
   const d=dist(pos,s),plot=s.kind==='plot';
@@ -733,6 +732,11 @@ function markers(){
    if(!room&&travelBounds&&a.y<travelBounds.bottom+22&&a.x>travelBounds.left-21)visible=false;
    if((easyTap.on||simpleUI.on)&&easyTap.blocked(a))visible=false;
    if(used.some(pt=>Math.hypot(pt.x-a.x,pt.y-a.y)<(easyTap.on?58:40)))visible=false
+  }
+  if(!s.pin){
+   if(!visible)continue;
+   const marker=document.createElement('button');
+   marker.className='marker';inspections.bind(marker,s);$('#markers').append(marker);s.pin=marker
   }
   if(visible)used.push({...a,s,d});
   const pin=s.pin;

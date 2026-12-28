@@ -267,6 +267,12 @@ function offer(s){
 function updateText(sel,html){
  const el=$(sel);if(el._text!==html){el.innerHTML=html;el._text=html}
 }
+// Reuse the action button while following a path. The circle fills as
+// the distance left to walk falls, including with route arrows hidden.
+const stopTripButton='<svg class="ico" viewBox="0 0 40 40" aria-hidden="true">'+
+ '<circle cx="20" cy="20" r="17" fill="#174e46" stroke="#104036" stroke-width="4"/>'+
+ '<circle class="walkProgress" cx="20" cy="20" r="17" fill="none" stroke="#fff398" stroke-width="4" pathLength="100" stroke-dasharray="100" transform="rotate(-90 20 20)"/>'+
+ '<rect x="13" y="13" width="14" height="14" rx="2" fill="white"/></svg><span>Stop</span>';
 function refresh(active,t){
  const striking=work?.type==='gather'&&work.tool;
  if(!striking)strikeMeter.hidden=true;
@@ -276,11 +282,16 @@ function refresh(active,t){
  updateText('#can',icon('can')+(farm.level===2?'Auto':'<span style="--fill:'+Math.round(100*farm.water/capacity())+'%">'+farm.water+'/'+capacity()+'</span>'));
  updateText('#wallet',icon('coin')+(farm.coins>=10000&&innerWidth<551?Math.floor(farm.coins/1000)+'k':farm.coins));
  updateText('#goal',icon(type)+'<span>'+task+'</span>'+icon('next'));
- if(simpleUI.on)simpleUI.refresh(active,striking,id,name,type,task,next);
- else updateText('#action',icon(active||striking?id:type)+(active||striking?name:'Guide'));
+ const guiding=adventures.guiding();
+ if(simpleUI.on)simpleUI.refresh(active,striking,id,name,type,task,next,guiding);
+ if(guiding){
+  updateText('#action',stopTripButton);
+  const circle=$('#action .walkProgress'),left=100-adventures.progress;
+  if(circle.left!==left){circle.left=left;circle.setAttribute('stroke-dashoffset',left)}
+ }else if(!simpleUI.on)updateText('#action',icon(active||striking?id:type)+(active||striking?name:'Guide'));
  updateText('#hint',t<helpUntil?(mobile?'Tap to walk  ·  Drag to look':'WASD to walk  ·  Drag to look'):'');
  if(greenroads.driving)updateText('#action',icon('boot')+'<span>Get off</span>');
- $('#action').classList.toggle('near',!!active||greenroads.driving)
+ $('#action').classList.toggle('near',!!active||greenroads.driving||guiding)
 }
 $('#close').onclick=closePanel;
 panel.oncancel=e=>{e.preventDefault();if(!requiredSleep)closePanel()};

@@ -138,7 +138,7 @@ const adventures=(()=>{
  }
  function trip(key){
   if(!open())return growing.later('fish');
-  if(!seen(key))return walkTo(key);
+  if(key!=='farm'&&!seen(key))return walkTo(key);
   ride(key)
  }
  function ride(key){
@@ -450,7 +450,7 @@ const adventures=(()=>{
   for(const i of [1,4,0,2,3].sort((a,b)=>order(a)-order(b)))meetLink(i);
   option('star','Village calendar',fairDay()?fairName()+' today!':fairName()+' in '+(7-farm.day%7)+' days · Birthdays',villagePanel);
   if(chapter()<3)note('After your first crop sale, visit again to help with their stories.');
-  option('atlas','Find them on the map','See where they are now',()=>openValleyMap('all'))
+  option('atlas','Find them on the map','See where they are now',()=>openValleyMap('all','people'))
  }
  function hello(id){
   const f=farm.friends[id],q=storyOf(id);
@@ -505,7 +505,7 @@ const adventures=(()=>{
    if(!seen(key))clue(byKey.get(key))
   }
   if(cost())option('axe','Copper Tools',Object.keys(gear).filter(k=>!has(k)).map(k=>'Buy '+k+' for '+gear[k][0]).join(' · ')+' · '+farm.coins+' coins left',tools);
-  if(n){
+  if(n||room||dist(pos,{x:farmX,z:4.95})>5){
    const grid=node(content,'div','rambleGrid');
    const stamp=(key,name,art)=>{
     const b=node(grid,'button','');
@@ -521,7 +521,7 @@ const adventures=(()=>{
   for(const [key,name,,,before,id] of stops)if(id!=null&&!seen(key)&&seen(before)&&!farm.friends[id]){
    option(portraitKey(id),'Ask '+villagers[id].name,'Get a clue for '+name,()=>visitNeighbour(id))
   }
-  option('atlas','Valley map','Walk to a shop, a stamp or a friend',()=>openValleyMap());
+  option('atlas','Valley map','Choose Places, Friends or Trails for free rides',()=>openValleyMap());
   if(chapter()<9)option('boot','Walk to…','Your garden, shops and farm projects',growing.map)
  }
  function show(tab='trails',msg='',back){
@@ -552,7 +552,13 @@ const adventures=(()=>{
  }
  // One small mesh for the next few turns. Sample the walkable route once
  // when it changes. The marks stay planted in the world as the farmer moves.
- let ribbon,walked,marks,segment,lastFirst=-1;
+ let ribbon,walked,marks,segment,lastFirst=-1,percent=0;
+ // Rotating the camera releases autoYaw, but the walk can still be stopped.
+ const guiding=()=>!!(walked===route&&destination&&route.length&&!room&&!voyage&&!greenroads.driving&&!doorMotion);
+ function stopTrip(){
+  if(!guiding())return false;
+  stopMoving();routeMarks();tell('Stopped here','boot');return true
+ }
  const arrowsOn=()=>book.arrows??simpleUI.on;
  function arrowSetting(refresh){
   const on=arrowsOn();
@@ -575,7 +581,7 @@ const adventures=(()=>{
  }
  const arrowShape=[[0,.465],[.454,-.098],[.366,-.39],[0,-.033],[-.366,-.39],[-.454,-.098]];
  function routeMarks(){
-  if(!destination||room||voyage||!route.length||!followRoute||!arrowsOn()){
+  if(!destination||room||voyage||greenroads.driving||!route.length||!followRoute&&walked!==route){
    if(ribbon)ribbon.visible=false;
    walked=null;return
   }
@@ -595,9 +601,10 @@ const adventures=(()=>{
    }
    if(marks.length&&length-marks[marks.length-1].at<.96)marks.pop()
   }
-  if(!marks.length){if(ribbon)ribbon.visible=false;return}
-  if(!ribbon)buildRibbon();
   const here=segment[segment.length-route.length]-dist(pos,route[0]);
+  percent=clamp(Math.round(100*here/Math.max(.001,segment.at(-1))),0,100);
+  if(!arrowsOn()||!marks.length){if(ribbon)ribbon.visible=false;return}
+  if(!ribbon)buildRibbon();
   let first=0;
   while(first<marks.length&&marks[first].at<here+.94)first++;
   ribbon.visible=first<marks.length;
@@ -616,10 +623,27 @@ const adventures=(()=>{
   p.needsUpdate=true;g.setDrawRange(0,n*2)
  }
  function shellFound(){book.shell??=farm.day}
+ // Both the stamp book and the map use the same discovery and ride rules.
+ function travelPins(){
+  if(!open()||voyage)return [];
+  const rows=[];
+  function add(key,name,art,place,rideBack){
+   if(!place)return;
+   rows.push({key:'stamp-'+key,name,art,x:place.x,z:place.z,rank:0,
+    action:rideBack?'Ride to ':'Find ',group:rideBack?'Free rides':'Follow a clue',
+    detail:rideBack?'Free ride':'Walk to find it',go:()=>trip(key)})
+  }
+  add('farm','Home','home',{x:farmX,z:4.95},true);
+  for(const row of stops){
+   const [key,name,art]=row,found=seen(key);
+   if(found||ready(row))add(key,name,art,point(key),found)
+  }
+  return rows
+ }
  function onMap(key){
   if(picnic.onMap(key))return true;
   if(!open()||!byKey.has(key))return null;
   return key==='fish'||key==='square'||seen(key)
  }
- return {open,show,link,today,boatsOpen,seaLink,islandQuests,aquariumOpen,choresOpen,routeMarks,arrowsOn,arrowSetting,wardrobe,visitSign,pinOffer,shellFound,reportLink,fishLink,caught,discover,nearbyStops,atSquare,woods,has,pending,toolTask,counter,needTool,meetLink,hello,onMap,trip}
+ return {open,show,link,today,boatsOpen,seaLink,islandQuests,aquariumOpen,choresOpen,routeMarks,guiding,stopTrip,get progress(){return percent},arrowsOn,arrowSetting,wardrobe,visitSign,pinOffer,shellFound,reportLink,fishLink,caught,discover,nearbyStops,atSquare,woods,has,pending,toolTask,counter,needTool,meetLink,hello,onMap,trip,travelPins}
 })();

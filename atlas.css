@@ -109,6 +109,15 @@
 }
 .atlasRow small{font-size:12px;line-height:1.25;color:#756046;margin-top:4px;letter-spacing:0}
 .atlasRow .ico{width:29px;height:29px}
+.atlasPin[data-trip=ride],.atlasRow[data-trip=ride]{background:#e3f8da;border-color:#39845c}
+.atlasPin[data-trip=find],.atlasRow[data-trip=find]{background:#ffedb5;border-color:#bd7024}
+.atlasPin[data-trip]::after{content:'?';position:absolute;top:-4px;right:-4px;background:#984513;color:#fff;
+ border-radius:50%;font:900 14px / 18px system-ui;width:18px;height:18px;border:1px solid #fff9df}
+.atlasPin[data-trip=ride]::after{content:'✓';background:#116147}
+.atlasRow[data-trip=ride] small{color:#216044}
+.atlasRow[data-trip=find] small{color:#81420f}
+.atlasTabs [data-tab]{min-height:44px;padding-inline:2px}
+.atlasTabs [data-tab=people]{flex-grow:1.12}
 .atlasRow[data-go^="pal"] .ico:first-child{width:40px;height:40px;background:#f5b773;border-radius:50%;border:1.5px solid #b94b2b}
 .atlasRow .ico:last-child{margin-left:auto;width:13px;color:#317565}
 .atlasGroup{margin:4px 6px 1px;color:#246858;font-size:15px}
@@ -142,7 +151,7 @@
  .atlasRow[data-go^="pal"] .ico:first-child{width:28px;height:28px}
 }
 @media(max-height:589px){
- #panel.atlas #content{grid-template-columns:minmax(0,1fr) clamp(151px,26vw,203px)}
+ #panel.atlas #content{grid-template-columns:minmax(0,1fr) clamp(184px,30vw,220px)}
 }
 @media(max-width:665px){
  .atlasBar button{padding:0 5px;font-size:11.5px}

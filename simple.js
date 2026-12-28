@@ -118,7 +118,7 @@ const simpleUI=(()=>{
  }
  // A steady action button names the next step when no closer object needs it.
  let movingUntil=-1;
- function refresh(s,striking,id,name,type,task,next){
+ function refresh(s,striking,id,name,type,task,next,guiding){
   const moving=moveSpeed>.18||joyId!==-1||!!route.length;
   if(moving)movingUntil=clock+1.4;
   hud.classList.toggle('isInside',!!room);
@@ -127,6 +127,7 @@ const simpleUI=(()=>{
    (s?.kind==='water'||s?.kind==='plot'&&!!farm.beds[s.index]||work?.type==='water'||work?.type==='refill'||
     next?.kind==='water'||next?.kind==='plot'&&dry(farm.beds[next.index])&&dist(pos,next)<8));
   hud.classList.toggle('horseHere',!!riding||!!stableStop&&dist(pos,stableStop)<5);
+  if(guiding)return;
   const action=striking?'Strike':s?(s.kind==='plot'&&farm.beds[s.index]?.stress?'Care':name):task;
   updateText('#action',icon(s||striking?id:type)+'<span>'+action+'</span>');
  }

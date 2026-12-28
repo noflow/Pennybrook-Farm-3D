@@ -195,7 +195,7 @@ function button(parent,cls,label,html,go){
 const locateIcon='<svg viewBox="0 0 24 24" class="ico" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/></svg>';
 let dispose;
 leaveValleyMap=()=>{dispose?.();dispose=null};
-openValleyMap=(region='all')=>{
+openValleyMap=(region='all',firstTab)=>{
  if(doorMotion||requiredSleep||classic.active||studio||interiorEdit)return;
  const learning=chapter()<9;
  if(learning&&region==='all'&&!openBeds())region='farm';
@@ -203,7 +203,8 @@ openValleyMap=(region='all')=>{
  const way=riding?'Ride to ':'Walk to ';
  const here=room?doors[room.id]:pos;
  const location=room?roomTitle(room.id):districts.at(pos.x,pos.z).name;
- const stops=directory(),friends=learning&&!openBeds()?[]:neighbours(),items=[...friends,...stops];
+ const stops=directory(),friends=learning&&!openBeds()?[]:neighbours(),trips=adventures.travelPins();
+ const items=[...friends,...stops,...trips];
  dialog('Valley map','atlas','atlas');
  make($('#title'),'small','atlasTime',formatTime());
  const left=make(content,'div','atlasLeft');
@@ -228,7 +229,7 @@ openValleyMap=(region='all')=>{
  }
  function walk(it){
   if(!it){hint.textContent='Keep building your farm to open this place.';return}
-  if(learning)closePanel();
+  if(learning||it.action)closePanel();
   it.go();
   if(destination&&!panel.open)tell((riding?'Riding to ':'Walking to ')+it.name,it.art)
  }
@@ -238,21 +239,25 @@ openValleyMap=(region='all')=>{
   listing=group;
   rows.replaceChildren();rows.scrollTop=0;
   for(const b of tabs.children)b.setAttribute('aria-pressed',b.dataset.tab===group);
-  const groups=group==='people'?['Neighbours']:['Farm','Town','Trails','Farms'];
+  hint.textContent=group==='trips'?'? Walk to find it. ✓ Ride for free.':defaultHint;
+  const groups=group==='trips'?['Free rides','Follow a clue']:group==='people'?['Neighbours']:['Farm','Town','Trails','Farms'];
   if(group==='places'&&localGroup[selected])groups.unshift(...groups.splice(groups.indexOf(localGroup[selected]),1));
   for(const g of groups){
-   if(learning&&!items.some(it=>it.group===g))continue;
+   if(!items.some(it=>it.group===g))continue;
    if(group!=='people')make(rows,'div','atlasGroup',g);
    for(const item of items.filter(p=>p.group===g)){
     const sub=item.detail?'<small>'+item.detail+'</small>':'';
-    const b=button(rows,'atlasRow',way+item.name+(item.detail?' · '+item.detail:''),icon(item.art)+'<span>'+item.name+sub+'</span>'+icon('next'),()=>walk(item));
+    const b=button(rows,'atlasRow',(item.action||way)+item.name+(item.detail?' · '+item.detail:''),icon(item.art)+'<span>'+item.name+sub+'</span>'+icon('next'),()=>walk(item));
     b.dataset.go=item.key;
+    if(item.action)b.dataset.trip=g==='Free rides'?'ride':'find';
     b.onpointerenter=()=>item.pin.classList.add('lit');
     b.onpointerleave=()=>item.pin.classList.remove('lit')
    }
   }
  }
- for(const [id,title] of [['people','Neighbours'],['places','Places']]){
+ const sections=[['people','Friends'],['places','Places']];
+ if(trips.length)sections.push(['trips','Trails']);
+ for(const [id,title] of sections){
   if(learning&&!openBeds()){
    if(id==='places')button(tabs,'','Farm path','Farm path',()=>{closePanel();growing.path()});
    continue
@@ -260,15 +265,16 @@ openValleyMap=(region='all')=>{
   button(tabs,'',title,title,()=>{
    showList(id);
    // A neighbour may be far outside the current region.
-   if((simple||learning)&&id==='people')jumpTo('all');else draw()
+   if(id==='trips'||(simple||learning)&&id==='people')jumpTo('all');else draw()
   }).dataset.tab=id
  }
  for(const item of items){
-  const pin=item.pin=button(pins,'atlasPin'+(item.person?' atlasPortrait':''),way+item.name+(item.detail?' · '+item.detail:''),icon(item.art)+'<span>'+item.name+'</span>',e=>{if(e.detail===0)walk(item)});
+  const pin=item.pin=button(pins,'atlasPin'+(item.person?' atlasPortrait':''),(item.action||way)+item.name+(item.detail?' · '+item.detail:''),icon(item.art)+'<span>'+item.name+'</span>',e=>{if(e.detail===0)walk(item)});
+  if(item.action)pin.dataset.trip=item.group==='Free rides'?'ride':'find';
   pin.dataset.point=item.key;pin.tabIndex=-1
  }
  const simple=simpleUI.on;
- showList(learning||simple?'places':'people');
+ showList(firstTab==='trips'&&trips.length?'trips':firstTab==='people'&&friends.length?'people':learning||simple?'places':'people');
  const views={all:['Valley',-16.5,13,191,116],west:['Woods',-68,-3,88,77],farm:['Farm',-11,-2,50,70],town:['Town',29,-4,43,36],east:['Farms',44,-4,65,76],coast:['Coast',-24,46,65,40]};
  let W,H,sx,sy,zoom=1,cx,cz,baseX,baseZ;
  selected=views[region]?region:'all';
@@ -333,6 +339,7 @@ openValleyMap=(region='all')=>{
   let lines='';
   const ordered=[...items].sort((a,b)=>priority(a)-priority(b));
   function priority(it){
+   if(it.action)return it.group==='Follow a clue'?-3:it.key==='stamp-farm'?-2:0;
    if(compact&&zoom<1.25&&['farm','square'].includes(it.key))return -2;
    if(it.person)return listing==='places'?6:selected==='town'||selected==='east'?1:-1;
    if(selected==='town'&&it.group==='Town'||selected==='farm'&&it.group==='Farm'||selected==='east'&&it.group==='Farms')return 0;
@@ -343,14 +350,15 @@ openValleyMap=(region='all')=>{
    el.hidden=true;
    if(p.x<0||p.x>W||p.y<0||p.y>H)continue;
    // Match the visible pins to the chosen tab. The list still offers every stop.
-   if(simple&&!it.person&&selected==='town'&&it.group!=='Town')continue;
+   if(!!it.action!==(listing==='trips'))continue;
+   if(simple&&!it.action&&!it.person&&selected==='town'&&it.group!=='Town')continue;
    if(simple&&selected==='town'&&compact&&H<260&&['square','orderBoard','showTent','stall','garden'].includes(it.key))continue;
    if(simple&&!!it.person!==(listing==='people'))continue;
-   if(simple&&!it.person&&zoom<1.25&&!['square','farm','beach','mine','fish','trail0','trail1'].includes(it.key))continue;
+   if(simple&&!it.action&&!it.person&&zoom<1.25&&!['square','farm','beach','mine','fish','trail0','trail1'].includes(it.key))continue;
    // At phone scale leave room for regional landmarks and all five portraits.
    if(!it.person&&compact&&zoom<1.25&&it.rank>0&&listing==='people'&&it.key!=='mine')continue;
    if(!it.person&&it.rank===2&&zoom<1.45&&listing==='people')continue;
-   const d=easyTap.on||learning?(compact?44:50):compact?(it.person?33:30):(it.person?40:35);
+   const d=easyTap.on||learning||it.action?(compact?44:50):compact?(it.person?33:30):(it.person?40:35);
    // Leaders keep crowded friends and shops separate while marking exact positions.
    let nearest=null,best=Infinity;
    const max=it.person?d*3.4:it.rank===0||priority(it)===0?d*1.64:it.rank===1?d*1.1:d*.72;
@@ -372,7 +380,7 @@ openValleyMap=(region='all')=>{
    it.screen={x,y,r:d/2};
    anchor(el,x,y);el.style.width=el.style.height=d+'px';el.hidden=false;
    busy.push({x,y,w:d,h:d});
-   const short=compact&&zoom<1.25?({square:'Town',farm:'Farm'})[it.key]:null;
+   const short=compact&&zoom<1.25?({square:'Town',farm:'Farm','stamp-square':'Town'})[it.key]:null;
    shown.push({x,y,r:d/2,tag:el.lastChild,label:short||it.name})
   }
   links.innerHTML=lines;
@@ -399,6 +407,9 @@ openValleyMap=(region='all')=>{
     if(d<miss){best=item;miss=d}
    }
    if(best)return walk(best)
+  }
+  if(listing==='trips'){
+   hint.textContent='Choose a pin, or open Places to walk on a path.';return
   }
   // The illustrated roofs stay tappable even if their labels don't fit.
   const roof=[

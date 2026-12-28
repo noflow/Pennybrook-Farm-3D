@@ -394,7 +394,7 @@ const growing=(()=>{
   note('Tap a bed to plant. Tap the sprout to water it each day. Rain helps! Tap the bed again to check it or pick the crop.');
   note('Open Menu for your next job. The clock shows your day. The little map helps you get around.');
   if(openBeds()){
-   note('Menu → Explore has fishing, friends and trails. Follow the arrows or walk on your own. Tap a stamp to ride back for free.');
+   note('Menu → Explore has fishing, friends and trails. Follow the arrows or explore on your own. Tap the boot to run or Stop to end a walk. For a free ride, tap a stamp or use Map → Trails.');
    adventures.link()
   }
   note('On a keyboard, move with WASD or arrows. E acts, Space jumps, B opens your bag and M shows places.');
