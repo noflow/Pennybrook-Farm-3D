@@ -89,6 +89,7 @@ const skillTree=(()=>{
    b.onclick=()=>{if(b.isConnected&&open)ask(k,i)}
   }
   if(s.ready)note(s.done===0?'Choose either skill now. The other stays here for level 10.':s.done===1?'Pick up your second skill!':'Choose your specialty!');
+  if(k==='trail')lostVale.link();
   option('star','All skill trees',label(),()=>book())
  }
  function allowed(k,i){

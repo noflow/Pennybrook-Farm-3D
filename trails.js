@@ -51,7 +51,7 @@ function visitLandmark(i,passing=false){
   dialog(s.title,trailIcons[i],'kit outing');note(s.story);
   outingOptions(i);
   leafTrail.link(i);farmDogs.link(i);
-  if(i===0)cloudbell.link();
+  if(i===0){cloudbell.link();lostVale.link()}
   ranger.onTrail(i);
   if(chapter()===9){
    option('build','Design farm','Place your '+s.prize.toLowerCase(),()=>designNew(awards[i]));

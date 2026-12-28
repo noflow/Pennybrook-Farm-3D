@@ -82,7 +82,10 @@ const beaconStory=(()=>{
   if(d.kit)note('✓ Amber key · Repair kit');
   if(green())note('✓ Green key · The silver fox');
   if(d.lit)note('✓ Lantern lit · Tender ready');
-  if(d.garden)note('✓ Garden restored · Find your island compass in the museum');
+  if(d.garden){
+   note('✓ Garden restored · The brass compass points past Fern Falls.');
+   lostVale.link()
+  }
   if(night()||d.boat)option('moon','After dark','Lantern hunt at the harbour',()=>nightBook())
  }
  function sunset(back){

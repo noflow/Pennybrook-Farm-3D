@@ -377,7 +377,7 @@ function wildJournal(msg=''){
  dialog('Wildlife journal','pawPrint','picturePage rootsPage');
  simpleUI.returnTo(()=>adventures.show('friends'));
  note(sightCount()+' of '+wildNotes.length+' species spotted. Tap an animal outdoors or choose a walk. Tap a tick to see a field card.');
- ranger.badges(msg);
+ ranger.badges(msg);lostVale.keepsake();
  for(const [id,[name,area,,home]] of wildNotes.entries()){
   const day=farm.sightings[id],print=id<6&&farm.tracks.seen.includes(id);
   const row=option('critter'+id,name+(day?'  ✓':''),area+([4,8].includes(id)?'  ·  Look in the trees':'')+(day?'  ·  Seen day '+day:'')+(print?'  ·  Tracks matched':''),()=>day?ranger.card(id):ranger.seek(id));

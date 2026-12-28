@@ -134,6 +134,16 @@ Once the garden is dug, open **Journal → Collections → Skill trees**. Pick o
 
 The card explains when each perk works. Daily bonuses reset after sleep. Heirlooms keep their own seed rules. Earlier saves use existing records including mine-floor progress and best animal chores. Digs, bar output and completed chores now have lifetime counts. Existing smelting jobs keep their finish time.
 
+## Beyond Fern Falls
+
+**Journal → Adventures → Lost Valley** appears at Exploration level 5 or when you restore the garden on Mystery Island. Find 10 different places, animals or tiny friends to reach level 10. Grandma’s brass compass from the island now points to Fern Falls. You can still display it at the museum.
+
+- Walk to Fern Falls and choose **Lost Valley**. Turn the three stone rings until the top symbols match. Each seal saves separately.
+- Clear three springs to wake the old pear tree. Take three Ember pears each season and grow Crown cabbage at home through **My farm → Seed keepers** after mending the fence.
+- Visit Starlight Glade. Call the three lights, then bow to the star stag. Turn its 3D field card in **Collections** or the wildlife journal. This bonus legend leaves the original ten-species challenge intact.
+
+The glade has its own twilight. Visiting never skips the farm clock, changes your ship’s position or uses your day’s fishing allowance.
+
 ## Start small
 
 New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your current farm and choose **Menu → System → Start small → an empty farm → Start small**. You can also find the four farm slots in **Display & saves**. Existing farms keep their progress and access. Sandbox still starts with its full equipment and 50,000 coins.

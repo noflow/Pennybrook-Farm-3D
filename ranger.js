@@ -168,8 +168,8 @@ const ranger=(()=>{
   return {out,bottom}
  }
  function paint(c,id,model){
-  const season=seasonIndex(),winter=season===3,night=id===4,water=id===2||id===7,perch=night||id===8;
-  const rand=brushSeed(1055+id),y=model.bottom;
+  const season=seasonIndex(),winter=season===3,night=id===4||id==='stag',water=id===2||id===7,perch=id===4||id===8;
+  const rand=brushSeed(id==='stag'?2310:1055+id),y=model.bottom;
   const dot=(color,x,y,rx,ry=rx,r=0)=>{
    c.fillStyle=color;c.beginPath();c.ellipse(x,y,rx,ry,r,0,tau);c.fill()
   };
@@ -219,10 +219,10 @@ const ranger=(()=>{
     if(model){paint(pic.getContext('2d'),id,model);return}
    }catch{}
    // A low-memory device can still play using the existing species art.
-   view.outerHTML='<div class="wildFallback">'+icon('critter'+id)+'</div>'
+   view.outerHTML='<div class="wildFallback">'+icon('critter'+(id==='stag'?1:id))+'</div>'
   }
   view.onclick=()=>{angle=(angle+1)%4;draw()};
   draw()
  }
- return {link,onTrail,arrive,badges,seek,card,eligible}
+ return {link,onTrail,arrive,badges,seek,card,eligible,picture}
 })();

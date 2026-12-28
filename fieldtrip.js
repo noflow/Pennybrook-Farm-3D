@@ -200,7 +200,7 @@ const fieldTrip=(()=>{
   cam.position.set(c.x,a.view?.up??(portrait?7.18:6.2),c.z+(a.view?.away??(portrait?7.32:6.86)));
   cam.lookAt(c.x,a.view?.look??.86,c.z-.88);cam.updateProjectionMatrix();cam.updateMatrixWorld();
   if(!aim.hidden&&a.focus){
-   const it=a.focus,pix=a.pixel.set(it.x,it.height||1.35,it.z).project(cam),box=a.pad.getBoundingClientRect();
+   const it=a.focus,pix=a.pixel.set(it.x,it.badgeHeight??(it.height||1.35),it.z).project(cam),box=a.pad.getBoundingClientRect();
    const x=(1+pix.x)*innerWidth/2-box.left,y=(1-pix.y)*innerHeight/2-box.top;
    const tx=clamp(x+42,25,box.width-25),ty=clamp(y-14,25,box.height-25);
    aim.style.transform='translate('+Math.round(tx-24)+'px,'+Math.round(ty-24)+'px)';
