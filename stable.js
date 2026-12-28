@@ -75,7 +75,7 @@ function syncStable(){
  Object.assign(stableStop,{x:at.x,z:stableDoor(at).z,anchor:at});
  Object.assign(stallCover,{x:at.x,z:at.z});
  stallRoot.visible=true;stallRoot.position.set(at.x,0,at.z);
- if(myHorse()&&!horseRig)horseRig=makeHorse(myHorse());
+ if(myHorse()&&!horseRig)rideSchool.mount();
  if(horseRig&&!riding)restHorse()
 }
 function stableLink(){
@@ -114,7 +114,10 @@ function horseSale(m){
  else if(farm.coins<horsePrice)option('basket','Earn '+(horsePrice-farm.coins)+' more coins','Sell your goods at Harvest Market',()=>goTo('produce'));
  else option('coin','Buy '+m.name+' for '+horsePrice+' coins','You’ll have '+(farm.coins-horsePrice)+' coins left',()=>{
   if(room?.id!=='tools'||!stableSite()||myHorse()||farm.coins<horsePrice)return;
-  farm.coins-=horsePrice;farm.horse=m.name;syncStable();saveFarm();
+  if(!estate.saveChange(()=>{farm.coins-=horsePrice;farm.horse=m.name;return true})){
+   horseSale(m);note(estate.retry());return
+  }
+  syncStable();
   dialog('Welcome, '+m.name+'!',m.name,'kit outing');
   fieldBanner(m.name,'Ready to ride!','Your new horse');
   note('Use the horse button outside to hop on or off. Your horse rests at the stable while you work.');
@@ -136,6 +139,18 @@ function makeHorse(m,parent=world){
  if(pinto){
   oval(chest,cream,0,1.15,-.695,.972,.822,.637,14);
   oval(chest,cream,0,1.1,.416,.9,.851,.553,12)
+ }
+ if(m.dapple){
+  // Small irregular spots over the rump, withers and neck.
+  for(const s of [-1,1]){
+   for(let i=0;i<7;i++){
+    const t=(i-3)*.42,sz=.114+.06*((i+1)%3);
+    oval(chest,i%3?mane:0xbc794e,s*.428*Math.cos(t),1.16+.38*Math.sin(t),-.609+.115*Math.sin(5.1*i+s),.159,.164,sz,10)
+   }
+   for(let j=0;j<4;j++)oval(chest,mane,s*.382,1.012+j*.118,.57+.1*Math.sin(j*3.88+s),.156,.129,.174)
+  }
+  oval(chest,mane,.178,1.279,-.928,.183,.184,.178);
+  oval(chest,0xac633b,-.142,1.083,-.962,.221,.205,.133)
  }
  // Blanket, cantle, saddle horn and stirrups.
  oval(chest,rug,0,1.381,-.088,1.008,.374,1.016,14);
@@ -206,7 +221,7 @@ function rideButton(){
  const label=riding?'Hop off':'Ride';
  rideKey.innerHTML=icon(m.name)+'<span>'+label+'</span>';
  rideKey.setAttribute('aria-pressed',String(riding));
- rideKey.setAttribute('aria-label',label+' '+horseName());rideKey.title=label+' '+horseName()+' (H)'
+ rideKey.setAttribute('aria-label',label+' '+rideSchool.rideName());rideKey.title=label+' '+rideSchool.rideName()+' (H)'
 }
 function dismount(){
  if(!riding)return;
@@ -217,10 +232,10 @@ function toggleRide(){
  if(!horseRig||room||doorMotion||panel.open||studio||classic.active)return;
  if(lift||rise)return tell('Wait until you land.',farm.horse);
  if(work||fetchGame)return tell('Finish your activity before riding.',farm.horse);
- if(riding){dismount();tell(horseName()+' is resting at the stable.','stable')}
+ if(riding){dismount();tell(rideSchool.rideName()+' is resting at the stable.','stable')}
  else{
   riding=true;helpUntil=0;rideButton();
-  tell('Riding '+horseName()+'  ·  Tap the boot to gallop',farm.horse)
+  tell('Riding '+rideSchool.rideName()+'  ·  Tap the boot to gallop',farm.horse)
  }
 }
 rideKey.onclick=toggleRide;

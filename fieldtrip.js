@@ -89,7 +89,7 @@ const fieldTrip=(()=>{
   say(a.label,a.labelText?.()||'Look around');
   say(a.hint,a.message||(a.to?(a.walkWord?'On the way':'Follow the trail'):close?(typeof t.hint==='function'?t.hint():t.hint)||'You found it!':a.clue?.()||'Tap the star to walk'));
   say(a.action,a.won?a.finishLabel:a.to?'Stop':close?what:t?(a.walkWord||'Walk to')+' '+(t.name||'clue'):'Look around');
-  a.aim.hidden=!t||!!a.to||!!a.won;
+  a.aim.hidden=!t||!!a.to||!!a.won||!!a.locked;
   if(t){
    a.aim.classList.toggle('ready',close);a.aim.setAttribute('aria-label',a.action.textContent);
    a.mark.position.set(t.x,.074,t.z)
@@ -98,7 +98,7 @@ const fieldTrip=(()=>{
   a.close=close
  }
  function use(a){
-  if(!valid(a))return;
+  if(!valid(a)||a.locked)return;
   if(a.won)return a.won();
   if(a.to){a.to=null;return refresh(a)}
   a.keys.clear();a.message='';
@@ -110,7 +110,7 @@ const fieldTrip=(()=>{
   const {pad,cam}=a;
   a.aim.onclick=a.action.onclick=()=>use(a);
   pad.onpointerdown=e=>{
-   if(!valid(a)||e.target!==pad||e.button!==0||!e.isPrimary||a.won)return;
+   if(!valid(a)||a.locked||e.target!==pad||e.button!==0||!e.isPrimary||a.won)return;
    a.to=null;a.message='';a.keys.clear();pad.focus({preventScroll:true});pad.setPointerCapture(e.pointerId);
    a.drag={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dz:0};refresh(a)
   };
@@ -141,7 +141,7 @@ const fieldTrip=(()=>{
   }
  }
  addEventListener('keydown',e=>{
-  const a=current;if(!valid(a)||e.ctrlKey||e.metaKey||e.altKey)return;
+  const a=current;if(!valid(a)||a.locked||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.toLowerCase();
   if(['w','a','s','d','arrowup','arrowleft','arrowright','arrowdown'].includes(k)){
    e.preventDefault();a.keys.add(k);a.to=null;a.message='';refresh(a)
@@ -152,7 +152,7 @@ const fieldTrip=(()=>{
  function move(a,dt){
   const {to,p,drag,keys:k}=a;
   let dx=0,dz=0;
-  if(a.won)return 0;
+  if(a.won||a.locked)return 0;
   if(k.size){
    const down=(x,y)=>+(k.has(x)||k.has(y));
    dx=down('d','arrowright')-down('a','arrowleft');dz=down('s','arrowdown')-down('w','arrowup')
@@ -184,7 +184,9 @@ const fieldTrip=(()=>{
  }
  function render(a,dt,speed){
   const {p,cam,farmer,aim}=a,still=quietMotion.matches,t=still?0:a.time;
-  farmer.root.position.copy(p);farmer.animate(dt,t,still||a.riding?0:speed,!a.riding&&speed>4,{wave:still?0:clamp(1-a.time+a.fx,0,1)});
+  farmer.root.position.copy(p);
+  const pose=a.mountPose?.(t,dt,speed);
+  farmer.animate(dt,t,still||a.riding?0:speed,!a.riding&&speed>4,pose||{wave:still?0:clamp(1-a.time+a.fx,0,1)});
   a.shadow.position.set(p.x,.052,p.z);
   if(a.puppy)follow(a,dt,t);
   a.animate?.(t,dt,speed);

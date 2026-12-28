@@ -3,13 +3,14 @@ Object.assign(art,{
  raceFlag:'<path stroke-width="3" d="M5 30V3"/><path fill="#fffbdb" d="M6 5q5-4 12-1t12 0v16q-5 3-12 0t-12 1Z"/><path fill="#35364b" stroke="none" d="M6 5q3-2 6-2v6L6 11zm6 4 6 1v5l-6-1zm6-5 6 1v6l-6-1zm6 7 6-1v5l-6 1zM6 16l6-2v5l-6 2zm12-1 6 1v5l-6-1z"/>',
  curry:'<path fill="#ffc769" d="m4 18 5 10 20-9-5-10Z"/><path fill="#36a794" d="M2 18q0-5 6-6-3-7 5-8 6-2 6 3l5-2q5 1 4 6L6 21Z"/><path d="m11 21 2 4m3-6 2 4m3-6 2 4"/>'
 });
-const raceBoosts=()=>2+Number(pony.bond>=4)+Number(pony.bond>=10);
+const raceBoosts=()=>2+Number(pony.bond>=4)+Number(pony.bond>=10)+Number(rideSchool.mastered());
 function horseCare(m,status){
  const name=horseName(),here=!room&&nearby(stableStop);
  fieldBanner(m.name,name,m.coat+'  ·  '+raceBoosts()+' sprints');
  bondBar(pony);
  note(status||'Feed and brush once a day. Earn an extra sprint at two hearts and another at five!');
- if(!room)option(m.name,riding?'Hop off':'Ride '+name,riding?'Return to the stable':'Use the boot to gallop',()=>{closePanel();toggleRide()});
+ rideSchool.link();
+ if(!room)option(m.name,riding?'Hop off':'Ride '+rideSchool.rideName(),riding?'Return to the stable':'Use the boot to gallop',()=>{closePanel();toggleRide()});
  if(here){
   const fed=pony.fed===farm.day,clean=pony.brushed===farm.day;
   option('corn',fed?'Fed today ✓':'Feed '+name,fed?'More hay tomorrow':'Hay is free at the stable',()=>careHorse('fed'),fed);
@@ -26,7 +27,8 @@ function nameHorse(){
  input.maxLength=14;input.value=horseName();input.autocomplete='off';input.setAttribute('aria-label','Horse name');content.append(input);
  const save=option('heart','Save name','Up to 14 letters',()=>{
   const n=safeName(input.value);if(!n)return;
-  pony.name=n;saveFarm();rideButton();stablePanel('Hello, '+n+'!')
+  if(!estate.saveChange(()=>{pony.name=n;return true}))return stablePanel(estate.retry());
+  rideButton();stablePanel('Hello, '+n+'!')
  });
  input.oninput=()=>save.disabled=!safeName(input.value);
  input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save.click()}};
@@ -61,9 +63,13 @@ function careHorse(job){
  content.append(stage,hint);
  function done(treat=false){
   if(!stage.isConnected||pony[job]===farm.day||room||!nearby(stableStop))return;
-  if(treat&&!soilCare.use(0))return
-  const before=pony.bond;pony.bond=Math.min(10,before+(treat?2:1));pony[job]=farm.day;
-  saveFarm();celebrate(stableStop.anchor,2.47,'heart');
+  const before=pony.bond;
+  if(!estate.saveChange(()=>{
+   if(treat&&!soilCare.use(0))return false;
+   pony.bond=Math.min(10,before+(treat?2:1));pony[job]=farm.day;
+   return true
+  }))return stablePanel(canSave?'Save a carrot for your horse.':estate.retry());
+  celebrate(stableStop.anchor,2.47,'heart');
   stablePanel(horseName()+(feed?treat?' crunches the carrot!':' munches happily!':' has a shiny coat!')+
    (pony.bond===10?' Best friends!':pony.bond-before===2?' +1 heart':' +½ heart'))
  }
@@ -112,6 +118,7 @@ function raceBooth(){
 function derbyPanel(){
  dialog('Pennybrook Derby','raceFlag','kit outing');
  fieldBanner('raceFlag','Hurdle sprint','Town square  ·  180 metres');
+ rideSchool.link();
  if(!myHorse()){
   note('You need a horse to enter. Build a stable and visit Copper Tools in town.');stableLink();return
  }
@@ -267,11 +274,20 @@ function raceFrame(step){
 function finishRace(place){
  const r=race,t=r.racers[0].finished,record=!pony.best||pony.best>t;
  const won=place===1,paid=won&&pony.paid!==farm.day;
- if(record)pony.best=t;
- if(won)pony.wins=(pony.wins||0)+1;
- if(paid){pony.paid=farm.day;farm.coins+=25}
- endRace();saveFarm();
+ endRace();
+ const saved=estate.saveChange(()=>{
+  if(record)pony.best=t;
+  if(won)pony.wins=(pony.wins||0)+1;
+  if(paid){pony.paid=farm.day;farm.coins+=25}
+  return true
+ });
  dialog(['','First place!','Second place','Third place'][place],'raceFlag','kit outing');
+ if(!saved){
+  note('Finished in '+t.toFixed(2)+' seconds. '+estate.retry());
+  option('raceFlag','Race again','No Derby results were saved',startRace);
+  option('town','Back to town','',closePanel);
+  return
+ }
  fieldBanner(farm.horse,horseName(),t.toFixed(2)+' seconds'+(record?'  ·  New best!':''),won);
  note(r.cleared+' of '+hurdles.length+' fences cleared. '+(paid?'You won 25 coins!':won?'You won today’s prize already. Come back tomorrow!':'Watch for the green Jump cue and use your sprints.'));
  option('raceFlag','Race again','Best  ·  '+pony.best.toFixed(2)+' s',startRace);

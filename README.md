@@ -80,6 +80,14 @@ The first adoption is free. Other pets cost 25 coins each. Rename a friend, **Wa
 
 Choose one walking buddy at a time. **Call Biscuit** on the pet card brings your original puppy back for fetch, photos, bandanas and puppy games. Your pets, names and hearts stay with the farm when you switch.
 
+## Riding school
+
+After your first sale, choose **Journal → Friends & pets → Riding school**. Walk to the fountain, or start at your own stable. Borrow Maple for free while you save up for a horse. Steer to the gold circles or tap **Ride to**. Stop and use **Jump**, **Trot through**, **Leap brook** or **Big jump**. Take a bow at the chequered flags.
+
+Each new course earns one rosette and 5 XP. Finish Meadow rails, Ribbon weave and Brook cup for an extra sprint in every Pennybrook Derby and lessons with Dapple the spotted pony. No timer or missed-jump penalty. You can retry lessons as often as you like.
+
+When you have your own horse, choose **Riding partners** to ride Dapple around the valley. Return there to switch back. Your original horse always keeps their name, feeding, brushing, friendships and Derby results. If a save fails, purchases, care, training and race prizes roll back.
+
 ## Start small
 
 New careers follow a nine-chapter **Farm path**. **Already playing?** Keep your current farm and choose **Menu → System → Start small → an empty farm → Start small**. You can also find the four farm slots in **Display & saves**. Existing farms keep their progress and access. Sandbox still starts with its full equipment and 50,000 coins.
