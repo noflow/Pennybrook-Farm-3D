@@ -62,6 +62,7 @@ function beginHomeTask(task){
   else memoryQuilt.book();
   return
  }
+ if(task==='bedroomTour')return porchClub.decorate();
  if(task==='restoreRoom')return life.restoreRoom();
  if(task==='furnish')return editCottage();
  if(task.endsWith('Design'))return editCottage(task.slice(0,-6));

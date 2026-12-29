@@ -193,6 +193,6 @@ function pickFruit(i,byHand=false){
  if(!canSave)return orchardPanel(estate.retry());
  refreshOrchard();
  const msg='+2 '+(name==='Cherry'?'cherries':name.toLowerCase()+(name==='Peach'?'es':'s'))+' in your bag'+extra;
- if(byHand){const tree=grove[i];perform(tree.s.anchor,'harvestFruit');celebrate(tree.s.anchor,1.94,'apple');tell(msg,'apple')}
+ if(byHand){const tree=grove[i];perform(tree.s.anchor,'harvestFruit');daylight.pick(tree,a.id);celebrate(tree.s.anchor,1.94,'apple');tell(msg,'apple')}
  else orchardPanel(msg)
 }

@@ -180,6 +180,7 @@ function gatherMotion(w,u,pose){
  renderer.shadowMap.needsUpdate=true;
  if(!next)next=chapter()>=6&&!craft.built&&canMake(workshopCost)?'  ·  Workshop ready to build!':'  ·  '+owned(k)+' in bag';
  tell('+'+n+' '+resources[k][0].toLowerCase()+extra+next,k);
+ if(k==='wood')daylight.carry('logs',4);
  celebrate(s.anchor,1.1,k)
 }
 function gatherTarget(list=places){

@@ -18,7 +18,7 @@ function setSceneryFade(b,value){
   }
   // A crown contains dozens of overlapping leaf meshes. Fade the whole
   // crown faster so stacked transparent leaves cannot hide the farmer.
-  const opacity=b.tree?(1-amount)**4+.006*amount:1-amount*(b.sign?.68:.968);
+  const opacity=b.tree?1-.917*amount:1-amount*(b.sign?.64:.88);
   pair.ghost.opacity=pair.original.opacity*opacity;
   mesh.material=amount?pair.ghost:pair.original
  }
@@ -49,7 +49,7 @@ function fadeScenery(dt){
   }
   if(!amount&&!b.fade)continue;
   const entering=amount>(b.fade||0);
-  const speed=entering?(b.tree?36:25):10;
+  const speed=entering?17:6.5;
   setSceneryFade(b,quietMotion.matches?amount:mix(b.fade||0,amount,1-Math.exp(-dt*speed)))
  }
 }

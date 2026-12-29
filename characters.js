@@ -243,7 +243,14 @@ function farmer(look){
   const shade=clamp((p.y-.118)*3.1,0,.4)+clamp((-.138-p.y)*1.94,0,.36);
   c.multiplyScalar(1-shade)
  });
- const iris=[0x68412b,0x337167,0x493647,0x724738][look.hair];
+ const iris=[null,0x4798ce,0x48994c,0x9f6331,0x695097][look.iris]||[0x68412b,0x337167,0x493647,0x724738][look.hair];
+ if(!npc&&look.fit===1)head.scale.set(1.06,1.04,1.06);
+ if(!npc&&look.fit===2)head.scale.set(.91,.94,.91);
+ if(!npc&&look.badge){
+  const c=[0,0xfee776,0x94f0eb,0xff6d92][look.badge];
+  for(let j=0;j<5;j++)oval(chest,c,.142+.034*Math.cos(j*tau/5),.368+.034*Math.sin(j*tau/5),.252,.049,.052,.021,6);
+  oval(chest,white,.142,.368,.269,.04,.04,.02,7)
+ }
  const line=0x291c26;
  for(const s of [-1,1]){
   oval(face,skin,s*.379,.012,.021,.118,.161,.121,12);
@@ -350,6 +357,15 @@ function farmer(look){
    }
    oval(bun,hair,s*.066,.009,-.156,.218,.211,.19,10)
   }
+ }
+ if(!npc&&look.style===5){
+  for(let i=0;i<=14;i++){
+   const t=(i-7)*.28,x=.391*Math.sin(t),z=-.39*Math.cos(t)-.044;
+   const lock=oval(face,i%3?hair:glint,x,-.054,z,.184,.589+.076*Math.cos(t),.179);
+   lock.rotation.z=x*.33;lock.rotation.x=-z*.25
+  }
+  for(const s of [-1,1])for(const j of [0,1])
+   softBox(face,j?brass:scarf,.41*s,.089-.056*j,.205,.103,.039,.113,.016).rotation.z=.24*s
  }
  const hat=group(face,0,.347,-.012);
  if(gran){
@@ -559,6 +575,14 @@ function farmer(look){
      elbow.rotation.x=mix(elbow.rotation.x,-.31+.16*dip-.22*pour,hold)
     }
    }
+  }
+  if(pose.carry){
+   const f=pose.carry;
+   for(const {a,elbow,s} of arms){
+    a.rotation.x=mix(a.rotation.x,-.64,f);a.rotation.z=mix(a.rotation.z,-.04*s,f);
+    elbow.rotation.x=mix(elbow.rotation.x,-1.13,f)
+   }
+   head.rotation.x+=.098*f
   }
   if(pose.helm){
    body.rotation.x=.095;head.rotation.y*=.37;

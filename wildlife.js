@@ -151,7 +151,7 @@ function wildModel(id){
 // Loops have a home range, resting spots and a speed in world units per second.
 // Route around solid scenery once at load, then check the next step for moved farm props.
 function buildWildlife(){
- function add(id,way,speed,mode='walk',scale=1){
+ function add(id,way,speed,mode='walk',scale=1,seasons=15){
   const a=wildModel(id),legs=[];
   const points=way.map(([x,z])=>({x,z})).filter(p=>mode!=='walk'||canWalk(p.x,p.z));
   if(points.length<2){a.root.removeFromParent();return}
@@ -172,7 +172,7 @@ function buildWildlife(){
   if(!legs.length||dist(cur,first)>.016){a.root.removeFromParent();return}
   const phase=animalsWild.length*1.573;
   a.root.scale.multiplyScalar(scale);
-  Object.assign(a,{id,mode,legs,speed,phase,x:first.x,z:first.z,h:[.84,1.99,.88,1,1.12,1.37,.68,.434,.64,.936][id]*scale,
+  Object.assign(a,{id,seasons,mode,legs,speed,phase,x:first.x,z:first.z,h:[.84,1.99,.88,1,1.12,1.37,.68,.434,.64,.936][id]*scale,
    progress:0,stage:0,step:phase,wait:0,stride:0,turn:legs[0].angle,stops:points,hop:0});
   a.root.visible=false;animalsWild.push(a)
  }
@@ -199,6 +199,13 @@ function buildWildlife(){
  add(2,[[10.8,5.78],[11.43,10.5],[10.4,14.85],[9.61,12.6],[10.8,9.15]],.835,'swim');
  add(0,[[23.63,-24.12],[26.35,-23.43],[28,-26],[24.89,-26.36]],.87);
  perch(8,59,16);
+ // Ducklings follow the warm river in spring and summer, then move to Lily Lake.
+ for(let i=0;i<3;i++){
+  const t=.36*i;
+  add(2,[[10.8,6.12+t],[11.43,10.83+t],[10.4,15.2+t],[9.61,12.94+t],[10.8,9.52+t]],.835,'swim',.53,3);
+  add(2,[[-70,-22.5-t],[-74,-25.3-t],[-68,-28.3-t],[-64,-26.2-t],[-65,-22.3-t]],.95,'swim',.79,12)
+ }
+ add(1,[[5.35,1.7],[9.67,2.16],[9.49,2.53],[4.47,.35]],.61,'walk',.65,7);
  perch(8,5,5);
  add(0,[[-9.4,5.6],[-11.7,5.4],[-9.3,6.72],[-7.2,5.35]],.72);
  add(1,[[5.6,1.7],[9.94,2.23],[9.72,2.53],[4.71,.35]],.61);
@@ -275,7 +282,7 @@ function roamWildlife(dt){
   const near=dist(a,pos);
   if(mode==='perch'){onBranch(a,near);continue}
   // Wildlife outside the fog stays in its home range without updating joints.
-  root.visible=near<32;
+  root.visible=near<32&&!!(a.seasons&(1<<seasonIndex()));
   if(!root.visible)continue;
   const t=clock+a.phase,leg=a.legs[a.stage];
   a.wait-=dt;
@@ -312,6 +319,12 @@ function roamWildlife(dt){
   rig.position.y=a.hop*(id===7?.48:.289)+.014*Math.sin(t*2.61)+.041*Math.abs(swing);
   rig.rotation.z=(id===2?.099:.046)*swing;
   rig.rotation.x=hop?-.15*Math.cos(a.step)*a.hop:.022*Math.sin(t*2);
+  // Dabbling ducks tip forward to forage along the banks.
+  if(swim&&id===2&&!quietMotion.matches){
+   const dip=Math.max(0,Math.cos(.91*t))**8;
+   rig.rotation.x+=dip*.86;
+   rig.position.y-=dip*.133
+  }
   const turn=Math.atan2(pos.x-a.x,pos.z-a.z)-a.turn;
   if(units.head){
    units.head.rotation.y=near<3.65?clamp(Math.atan2(Math.sin(turn),Math.cos(turn)),-.93,.93):.32*Math.sin(1.51*t);

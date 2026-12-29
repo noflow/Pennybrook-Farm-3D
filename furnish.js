@@ -133,7 +133,7 @@ function pieceProblem(draft,item,index){
  const b=furnishingBox(item);
  if(Math.abs(b.x)+b.w>4.97||b.z-b.d< -3.91||b.z+b.d>4.06)return 'Keep the whole piece inside the walls.';
  const overlap=o=>Math.abs(o.x-b.x)<o.w+b.w+.025&&Math.abs(o.z-b.z)<o.d+b.d+.025;
- if(room.interior.fixed.some(overlap))return 'Leave the stove, fireplace and wardrobe clear.';
+ if(room.interior.fixed.some(overlap))return 'Leave space around fixed furniture and the stove.';
  if(overlap({x:0,z:3.78,w:1,d:.73}))return 'Keep the doormat clear.';
  if(!isMat(item.type)&&overlap({x:0,z:-2.98,w:1.1,d:.754}))return 'Leave the fireplace clear.';
  if(!isMat(item.type)&&overlap({x:0,z:2.88,w:.59,d:.91}))return 'Leave space to come inside.';
@@ -234,7 +234,7 @@ function finishCottage(save){
   if(!estate.saveChange(()=>{farm.cottage=e.draft;return true})){roomHint(estate.retry(),true);return}
   life.moved('cottage',oldRoom);
   disposeFinish(data.wall);data.wall=e.finish;
-  installPieces(data,e.draft);$('#markers').replaceChildren();
+  installPieces(data,e.draft);porchClub.redraw('home');$('#markers').replaceChildren();
   for(let s of places)s.pin=null;
   areas.get('home')?.map.dispose();areas.delete('home');selectSurface('home',blockers);
   warp(0,2.348,pi,0);saveFarm()

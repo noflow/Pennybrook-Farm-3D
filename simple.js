@@ -107,6 +107,7 @@ const simpleUI=(()=>{
   if(!helpingHands.active()){setting(settings);easyTap.setting(settings)}
   adventures.arrowSetting(settings);
   option(sound.label()==='Off'?'mute':'speaker','Sounds',sound.label(),sound.show);
+  option('bag','Backups & transfer','Last seven nights and cloud folders',()=>play.backups());
   option('hat','Display & saves','Graphics and farm slots',()=>horizon.settings());
   if(chapter()===9)option('sprout','Start small','Choose an empty slot for a new three-bed career',()=>horizon.slots());
   option('compass','How to play','Tips, controls and help',helpPanel);

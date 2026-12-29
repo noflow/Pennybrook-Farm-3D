@@ -75,7 +75,7 @@ function previewLook(thumb,badge=false,angle=-.22,sample=null,close=false){
 }
 let lift=0,rise=0,grounded=null,followRoute=false;
 function jump(){
- if(greenroads.driving)return;
+ if(greenroads.driving||faraway.hauling())return;
  if(doorMotion||panel.open||lift>0||rise>0)return;
  rise=riding?8.5:farm.boots?8.95:7.82;work=null;helpUntil=0
 }
@@ -214,6 +214,7 @@ function useNearby(){
  if(helpingHands.cancel()||gardenRounds.cancel()||adventures.stopTrip())return;
  if(greenroads.driving)return greenroads.onFoot();
  if(work?.type==='gather')return bonusStrike();
+ if(active?.hoe)return smallholding.book();
  if(active)travel(active);else travel(goal()[2],true)
 }
 function centerView(){
@@ -445,7 +446,7 @@ function animateFarmer(dt,fast){
   pose.kneel=span(u,0,.36,.509,.94);
   pose.pick=type==='harvest'?span(u,.396,.696,.792,1):span(u,0,.22,.225,.451)
  }
- horseMotion(dt,pose,fast);cycleClub.move(dt,pose);
+ horseMotion(dt,pose,fast);cycleClub.move(dt,pose);daylight.pose(pose,dt);
  hero.animate(dt,clock,moveSpeed,fast,pose);
  drops.visible=pour&&u>.295&&u<.834||scoop&&u>.375&&u<.849;
  ripples.visible=scoop&&u>.328&&u<.91;
@@ -533,7 +534,7 @@ function walk(dt){
  animateFarmer(dt,fast);
  if(!greenroads.driving)walkPuppy(dt);else greenroads.driveHome(dt);
  hoofprints.tick(dt);
- if(moveSpeed>.01||!active||!nearby(active)||!work&&life.reconsider(active)){
+ if(moveSpeed>.01||!active||active.hoe||!nearby(active)||!work&&life.reconsider(active)){
   let best=Infinity;active=null;
   for(let s of places){
    // Most of the valley is well beyond the farmer's reach.
@@ -551,11 +552,12 @@ function walk(dt){
    const weight=score-assist+life.priority(s);
    if(weight<best){best=weight;active=s}
   }
+  if(!active)active=smallholding.suggest();
  }
 }
 function resize(){
  const a=innerWidth/innerHeight;
- renderer.setPixelRatio(horizon.pixelRatio());
+ renderer.setPixelRatio(horizon.pixelRatio()*daylight.resolution());
  renderer.setSize(innerWidth,innerHeight,false);
  camera.fov=room?(a<1?56:50):(a<1?62:a>1.95?52:55);camera.aspect=a;camera.updateProjectionMatrix()
 }
@@ -571,15 +573,16 @@ function view(dt){
  const follow=1-Math.exp(-dt*(touches.size?25:10));
  const swinging=work?.type==='gather'&&work.tool&&!quietMotion.matches;
  const assist=helpingHands.view(active);
- const length=riding?Math.max(6.4,zoom)*(camera.aspect<.75?1.32:1.18):swinging?(camera.aspect<.75?5.75:5.08):(assist?.[1]??zoom)*(camera.aspect<.75?1.15:1.08-.08*clamp((pos.x-7)/6,0,1));
+ const length=riding||faraway.hauling()?Math.max(6.4,zoom)*(camera.aspect<.75?1.32:1.18):swinging?(camera.aspect<.75?5.75:5.08):(assist?.[1]??zoom)*(camera.aspect<.75?1.15:1.08-.08*clamp((pos.x-7)/6,0,1));
  const dip=work?.type==='refill'&&!quietMotion.matches?span(work.elapsed,.05,.79,1.725,2.32):0;
  const approach=doorMotion&&!quietMotion.matches?easeInto(0,.63,doorMotion.elapsed):0;
  viewTilt=mix(viewTilt??pitch,mix(swinging?.195:assist?.[0]??pitch,.385,dip),follow);
  viewLength=mix(viewLength??length,mix(length,(camera.aspect<.75?5.8:4.65),dip*.99+approach*.396),follow);
  toolFocus=mix(toolFocus,swinging?1:0,follow);
  const targetY=pos.y-lift*.82+(riding?.69:0)+mix(mix(2.17,.75,clamp((viewTilt-.34)/.8,0,1)),.805,dip)-approach*.633-.815*toolFocus;
- const horizontal=viewLength*Math.cos(viewTilt);
- camera.position.set(pos.x+Math.sin(yaw)*horizontal,targetY+Math.sin(viewTilt)*viewLength,pos.z+Math.cos(yaw)*horizontal);
+ const slope=viewTilt;
+ const horizontal=viewLength*Math.cos(slope);
+ camera.position.set(pos.x+Math.sin(yaw)*horizontal,targetY+Math.sin(slope)*viewLength,pos.z+Math.cos(yaw)*horizontal);
  const offset=(work?.s?.falls?-.385:.386)*dip;
  camera.position.x+=offset;
  camera.lookAt(pos.x+offset+.54*toolFocus*Math.sin(heading),targetY,pos.z+.54*toolFocus*Math.cos(heading));camera.updateMatrixWorld();sky.position.copy(camera.position);townMotion();
@@ -790,6 +793,7 @@ function update(dt){
  walk(dt);
  if(machinery.active)return;
   windThings[0].rotation.z=-clock*.32;acresPlus.river();
+ daylight.tick(dt);smallholding.tick(dt);faraway.tick(dt);
  if(room)room.tick?.(clock);
  else{
   life.tick(dt);ownWorld.tick(dt,!!(axisX||axisY||keys.size));greenroads.stream();county.village();villagePost.tick();roamWildlife(dt);westernMotion(clock);breeze(clock);trailMotion(clock);adventures.nearbyStops();apiaryMotion(clock);shoreMotion(clock);farmLife(clock);
@@ -803,6 +807,7 @@ let lastFrame=0,dirty=true;
 // watering/tool timers continue to tick every frame, even on 120 Hz screens.
 let nextValleyDraw=0,busyUntil=0;
 function paintValley(now){
+ daylight.frame(now);
  if(horizon.h.quality===0){
   const active=moveSpeed>.01||work||doorMotion||destination||voyage||touches.size||
    keys.size||axisX||axisY||lift||rise||autoYaw!==null||greenroads.driving;
@@ -843,7 +848,7 @@ scene.onAfterRender=()=>{surface.walker.value=noWalkerShadow};
 const persistent=new Set([world,sun,sun.target,ambient,hero.root,dog.root,footShade,pawShade,drops,targetRing]);
 for(const o of [...scene.children])if(!persistent.has(o)&&!o.userData.debris)world.add(o);
 exteriorPaint.restore();installYard();buildWildlife();county.buildVillage();horizon.quality();greenroads.divide(world);planToday();
-textiles.build();growing.build();picnic.build();farmSign.update();homeDays.update();villagePost.sync();ownWorld.build();life.build();
+textiles.build();growing.build();picnic.build();farmSign.update();homeDays.update();villagePost.sync();ownWorld.build();life.build();daylight.build();smallholding.build();porchClub.build();faraway.build();ownWorld.sync();
 if(doors[farm.room])selectRoom(farm.room,farm.homeSection);else selectSurface(null,blockers);
 districts.migrate(farm);
 const valid=canWalk(farm.x,farm.z);

@@ -1,0 +1,13 @@
+.postMast{padding:13px;text-align:center;color:#fff7dc;background:#215653;border-radius:13px;font:700 18px Georgia,serif;letter-spacing:.35px}
+.stickerTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.stickerTabs button,.stickerSheet button{border:2px solid #c8a56e;border-radius:15px;background:#ffedc6;color:#553c29;padding:7px;min-height:48px;font-weight:800}
+.stickerTabs button[aria-pressed=true]{background:#256957;color:white;border-color:#154939}
+.stickerSheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(101px,1fr));gap:9px;padding:7px 3px 14px}
+.stickerSheet button{display:flex;align-items:center;flex-direction:column;justify-content:center;gap:4px;min-height:111px;line-height:1.19;overflow-wrap:anywhere}
+.stickerSheet button.stuck{background:#d4f0c4;border-color:#659763}
+.stickerSheet button.outline{background:#fff8eb;border-style:dashed}
+.stickerSheet .ico{width:40px;height:40px;filter:drop-shadow(1px 3px 0 #613a231c)}
+.stickerSheet .outline .ico{filter:grayscale(1);opacity:.61}
+.stickerSheet small{font-size:12px}
+.nightCopies{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(154px,1fr))}
+#content .visitCode{font:14px monospace;background:#fff7e0;color:#1b5147;border:2px solid #2f8070;padding:10px;border-radius:10px;width:95%;height:90px;user-select:text;-webkit-user-select:text;touch-action:auto}

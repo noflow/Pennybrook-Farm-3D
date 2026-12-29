@@ -17,6 +17,8 @@ const brook=(()=>{
   page('Where shall we go?','compass',life.menu,msg);
   const tile=simpleUI.grid();
   tile('atlas','Map',openValleyMap);
+  tile('compass','Faraway trails',()=>faraway.book());
+  tile('town','Village life',()=>porchClub.menu());
   tile('fish','Fishing',()=>goTo('fish'));
   tile('town','Town',()=>goTo('square'));
   tile('orders','Adventures',()=>adventures.show());
@@ -28,6 +30,8 @@ const brook=(()=>{
   tile('compass','All trails',()=>ownWorld.menu())
  }
  function remember(id){
+  const arc=read().arcs?.[id];
+  if(arc&&arc.day>=farm.day-1)return arc.stage===3?'We did it! Let’s put our adventure in the paper.':arc.day===farm.day?'Meet me tomorrow for the next part of our plan!':'Time for our adventure! Look under Village life, then Our friends.';
   if(read().chest&&read().chest>=farm.day-2)return ['That old seed tin! Grandma always tucked one under the oak.','I drew the island on that map!','Will you plant one of those seeds for me?','That shiny tin used to hold my biscuits.','I made the latch for that box.'][id];
   if(read().customerDay===farm.day&&id===3)return 'The smell from your little shop reached my kitchen!';
   if(farm.beginning?.dates?.[3]>=farm.day-1&&id===4)return 'The new barn looks sturdy. Has Poppy tried the nest?';

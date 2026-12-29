@@ -66,5 +66,12 @@ function walkPuppy(dt){
  const floor=ground(dogPos.x,dogPos.z);
  dogPos.y=mix(dogPos.y,floor,1-Math.exp(-dt*18));
  pawShade.position.set(dogPos.x,floor+.026,dogPos.z);
+ if(!room&&!fetchGame&&!petCentre.active()&&!petCentre.stay()&&!riding){
+  const pal=activePeople.find(n=>!n.s.away&&dist(n.s,dogPos)<2.7);
+  if(pal&&speed<.34){
+   dog.root.rotation.y=nearAngle(dog.root.rotation.y,Math.atan2(pal.s.x-dogPos.x,pal.s.z-dogPos.z),1-Math.exp(-dt*10));
+   petUntil=clock+.35
+  }
+ }
  dog.animate(clock,speed,clock<petUntil)
 }

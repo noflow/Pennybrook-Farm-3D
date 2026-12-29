@@ -4,7 +4,7 @@
 const petCentre=(()=>{
  const {page,shelf}=valleyBook;
  const pets={
-  marmalade:['Marmalade','Tabby cat','Loves yarn and sunny windows.','Yarn','Shell','Prrrr! A sunny little loaf.'],
+  marmalade:['Marmalade','Tabby kitten','Chases butterflies and climbs on the bed.','Yarn','Shell','Prrrr! A sunny little loaf.'],
   pepper:['Pepper','Sheepdog','Chases a red ball. Loves a job.','Ball','Yarn','Woof! Ready for work.'],
   clover:['Clover','Patch bunny','Will hop for a crunchy carrot.','Carrot','Ball','Look at that happy hop!'],
   pebble:['Pebble','Pond turtle','Follows a yellow shell in the shallows.','Shell','Yarn','A shy head pops out.'],

@@ -128,6 +128,41 @@ const sound=(()=>{
   audition.button.setAttribute('aria-pressed','false');audition.node.stop();audition=null
  }
  panel.addEventListener('close',stopPreview);
+ // Filtered noise for footfalls and quiet vowel-like chatter. Use the
+ // existing master bus, including Quiet, mute and page visibility.
+ let stepDistance=0,voicesAt=0,noise;
+ function foley(dt){
+  if(!active||!enabled||!ctx||ctx.state!=='running'||document.hidden||voyage)return;
+  const t=ctx.currentTime;
+  if(!room&&inTown()&&farm.minutes<1200&&t>voicesAt){
+   voicesAt=t+4+Math.random()*7;
+   const strength=.012*(1-easeInto(3,14,Math.hypot(pos.x-townX,pos.z-townZ)));
+   if(strength)for(let j=0;j<7;j++){
+    const tone=ctx.createOscillator(),volume=ctx.createGain(),start=t+j*.14+(j>3?.24:0);
+    tone.type='triangle';tone.frequency.setValueAtTime((j<4?167:238)+Math.random()*42,start);
+    tone.frequency.linearRampToValueAtTime(j%2?155:222,start+.125);
+    volume.gain.setValueAtTime(0,start);volume.gain.linearRampToValueAtTime(strength,start+.045);volume.gain.linearRampToValueAtTime(0,start+.147);
+    tone.connect(volume);volume.connect(master);tone.start(start);tone.stop(start+.15)
+   }
+  }
+  if(greenroads.driving||cycleClub.on()||lift||!moveSpeed)return;
+  stepDistance+=Math.min(moveSpeed,10)*dt;
+  if(stepDistance<(riding?1.07:.93))return;
+  stepDistance=0;
+  const boards=room?room.id!=='mine':bridgeHeight(pos.x,pos.z)>0;
+  const hard=room?.id==='mine'||inTown(),wet=!room&&rains(farm.day);
+  if(!noise){
+   noise=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.19),ctx.sampleRate);
+   const s=noise.getChannelData(0);for(let i=0;i<s.length;i++)s[i]=2*Math.random()-1
+  }
+  const tap=ctx.createBufferSource(),f=ctx.createBiquadFilter(),v=ctx.createGain();
+  const hz=riding?280:boards?395:hard?1080:wet?2100:1540;
+  tap.buffer=noise;f.type='bandpass';f.Q.value=boards?5:.9;
+  f.frequency.setValueAtTime(hz*(.94+.12*Math.random()),t);f.frequency.exponentialRampToValueAtTime(hz*.33,t+.11);
+  v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(boards||riding?.18:hard?.091:.049,t+.012);
+  v.gain.exponentialRampToValueAtTime(.0001,t+(wet?.18:.124));
+  tap.connect(f);f.connect(v);v.connect(master);tap.start()
+ }
  function update(dt){
   if(!active||!enabled||document.hidden||ctx.state!=='running'||(checkIn-=dt)>0)return;
   checkIn=.117;
@@ -236,5 +271,5 @@ const sound=(()=>{
   engine.node.playbackRate.setTargetAtTime(1.02-voice*.085+load-(speed>9?.17:speed>5?.1:0),ctx.currentTime,.14);
   engine.gain.gain.setTargetAtTime(.18+load*.21,ctx.currentTime,.1)
  }
- return {update,play,label,show,motor}
+ return {update,play,label,show,motor,foley}
 })();

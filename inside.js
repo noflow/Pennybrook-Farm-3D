@@ -236,6 +236,7 @@ function buildRoom(id,section='home'){
  else if(id==='aquarium')tick=aquarium.inside(g,root);
  else if(cottageAt(id))tick=insideNeighbour(g,root,people,cottageAt(id));
  else insideShop(g,root,people,d);
+ porchClub.inside(g,root,id,section,interior);
  bake(g,false);g.children[0].receiveShadow=false;
  if(id==='home'&&section==='home')housePaint(g);
  root.visible=false;

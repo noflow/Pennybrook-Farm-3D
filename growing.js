@@ -52,6 +52,7 @@ const growing=(()=>{
  function allowed(s){
   if(s?.kind==='picnic')return picnic.available(s.index);
   const n=chapter();
+  if(s?.insideStop)return true;
   if(s?.kind==='valleyStop')return ownWorld.enabled(s);
   if(n===9||!s?.kind)return true;
   if(s.fixture)return n>=7;
@@ -450,6 +451,7 @@ const growing=(()=>{
    note('Your first garden is free. Dig the beds, then tap a bed to plant a carrot.');
    button();return
   }
+  if(n>=1)option('flower','Hoe a bed here','Extra crops and flowers on the south lawn',()=>smallholding.book());
   const rare=seedKeepers.packets().reduce((n,p)=>n+seedKeepers.packet(p.id),0);
   const total=farm.stock.reduce((a,b)=>a+b,rare);
   note(openBeds()+' beds · '+farm.water+'/'+capacity()+' pours · '+total+(total===1?' seed':' seeds')+(rare?' · ★ '+rare+' rare':''));

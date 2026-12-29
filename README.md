@@ -4,6 +4,32 @@
 
 A third-person farm for touch screens and desktop browsers. Grandma left you a cottage, three carrot seeds, a full watering can and Biscuit the puppy. The rest is grass. Dig a garden and turn it into a working farm.
 
+## Village life
+
+Dig Grandma’s three beds first. Then tap **Menu → Village life**, or look for the news board beside the path, the bright umbrella in town and the blue delivery flag at Finn’s farm. The board has the weather, prices, a weekly seed parcel and a clue about where to go next.
+
+- **A little garden.** Water your first carrot, then step onto open grass south of the garden. Tap **Hoe here** to make a bed. Make up to twelve across the home lawn and west field. Plant a seed from your bag or start with free poppies and daisies. You can undo the planting that day. Let the flowers grow for two watered nights. Cross one of each at the flower bench, grow the Sunrise lilies and tie a bouquet. You can also buy a grazing meadow and an apple row.
+- **At the barn.** Take a bundle or a bucket from the supply rack to the trough. Sweep the stalls for compost and carry Poppy to her nest. Watch the herd graze, drink and come home. Find a tabby kitten at the pet centre. Take a tractor or horse cart to Finn’s blue flag with a crop, timber, a hen or a passenger. Open **Cart rides** to get directions or put everything back.
+- **A day in town.** Try the shelves at Clover Seeds, then walk to the counter to pay. Share free berry tea with a neighbour or order a hot meal. Make a three-day plan with someone you know. The square hosts a seed swap, picnic, lantern walk or winter parcel hunt depending on the week. Practise the ribbon dash and race for a prize on fair day.
+- **Out on the trails.** Walk to a marker, then tap **Go inside** for a short 3D adventure. Ride the Snowbell lift, light Saltwind’s lighthouse, open Bramble castle, explore the Crystal railway or climb High oak. Tap the star for a guided walk. Each badge pays once. Try Grandma’s seasonal clue after that. Pack the tent, lantern and marshmallows for an overnight backyard camp with a friend.
+- **Make it yours.** Check the sticker book, catch butterflies, earn garden stars and visit **My rooms** inside the farmhouse. Change the rug and curtains, choose a corner for toys and a chair, and hang a picture. Try town benches, watch for fireflies and look for ducklings on the spring river.
+
+### Keeping a farm safe
+
+Use the gear button and choose **Backups & transfer**. Where browser storage is available, the seven latest bedtime copies stay on that device. Restoring one lets you choose a different slot. Use an empty slot to keep all your other farms.
+
+For another device, save a file to a private cloud folder, then choose **Import** on the other device. On iPad, use the share sheet or download the file to Files. Browsers that allow folder access can write a separate copy after each night for the current session. The game has no account service or automatic merging. Close the earlier game before continuing on a new device.
+
+### Family visits
+
+With an adult, open **Village life → Family visits**. For a live visit, use two devices on the same home network. The host makes an invitation. The guest pastes it, makes a reply and sends it back privately. The host pastes the reply and taps **Start visit**. Connection codes contain network details. Keep them between trusted family members. Invitations time out in five minutes.
+
+Both players can walk and wave in a copy of up to twelve garden beds. No public lobby, chat or access to inventory. Live visits use a WebRTC data channel with no relay. Some networks block local connections. **Garden postcard** works offline and uses only crop types and growth stages. Tap **See mine** for a preview.
+
+### Checking Village life
+
+Run `node tests/porch.cjs` with the same setup as the opening walkthrough below. This separate test uses a later farm chapter to check the new activities, save recovery and two browser peers. The test routes the peers’ local names to loopback on the test computer. Device discovery on a home network still depends on the browser and Wi-Fi setup.
+
 ## Life in Pennybrook
 
 **Starting out** — Dig Grandma’s garden, plant a carrot and give it a drink. The big green button favours nearby thirsty plants and ripe vegetables. Tap the small green quest at the top for help. Finish as much as you like before sleeping. You only need one watered carrot for the first night.

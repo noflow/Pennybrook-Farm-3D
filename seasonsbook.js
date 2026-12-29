@@ -83,6 +83,7 @@ const seasonsBook=(()=>{
   page('My farmhouse','home',life.menu,msg);
   const tile=simpleUI.grid();
   tile('home','House rooms',familyHome.menu);
+  tile('sofa','Decorate',()=>porchClub.decorate());
   tile('hat','Wardrobe',()=>homemade.wardrobe());
   tile('flower','Exterior',paintPanel);
   tile('star','Trophies',()=>heirlooms.cups());

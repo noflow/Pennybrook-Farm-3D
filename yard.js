@@ -60,6 +60,7 @@ function yardError(yard,thing){
  if(craftPieces.includes(thing.type)&&!craft.made[thing.type])return 'Make this design at your workshop first.';
  const {type,x,z}=thing,move=!!sites[type],path=pathTile(type);
  const b=move?buildingBox(type,thing):itemBox(thing),limit=plotLimits;
+ if(Object.values(farm.life?.lawn?.beds||{}).some(p=>overlap(b,rectAt(p.x,p.z,1.45,1.45),.1)))return 'Leave room for the hand-dug beds.';
  if(b.x-b.w<limit.left||b.x+b.w>limit.right||b.z-b.d<limit.top||b.z+b.d>limit.bottom)return 'Stay inside the gold border.';
  if(!path&&extraSites.some(site=>site.active()&&(overlap(b,site.box,.05)||move&&type!=='mill'&&overlap(doorway(thing),site.box,.15)||type==='stable'&&overlap(stableDoor(thing),site.box,.15))))return 'Give your garden, stand and animal pen some room.';
  if(protectedGround.some(p=>overlap(p,b,.066)))return 'Leave room for the crops, trees and paths.';

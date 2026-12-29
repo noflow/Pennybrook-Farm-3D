@@ -104,6 +104,7 @@ const life=(()=>{
  function today(msg=''){
   page('Play or sleep','sun',menu,msg);
   invite();
+  option('orders','The Pennybrook Post','Read today’s paper',()=>porchClub.paper());
   option('moon','Bedtime','Walk home and grow your watered plants',()=>homeTrip('bed'));
   option('star','My first week',count()+' of 7 stickers',week);
   option('compass','Choose a quest','Pin one job or hide the pin',pins);
@@ -135,6 +136,7 @@ const life=(()=>{
   tile('sun','My day',today,'Play or sleep');
   tile('compass','Explore',()=>brook.outings(),'Walk there');
   tile('bag','My bag',()=>valleyBook.bag('All',menu));
+  tile('orders','Village life',()=>porchClub.menu(),'News & play');
   tile('orders','Journal',valleyBook.open);
   tile('heart','Friends',()=>adventures.show('friends'));
   tile('moon','Bedtime',()=>homeTrip('bed'));

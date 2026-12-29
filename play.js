@@ -95,7 +95,9 @@ const play=(()=>{
  const yesterday=saveKey+'.yesterday';
  function snapshot(){
   if(!canSave||!slotReady())return;
-  try{localStorage.setItem(yesterday,JSON.stringify(farm))}catch{tell('No room for a daily backup.','bag')}
+  const raw=JSON.stringify(farm);
+  keepSafe.night(raw);
+  try{localStorage.setItem(yesterday,raw)}catch{tell('No room for a daily backup.','bag')}
  }
  function download(data=farm){
   downloadText(JSON.stringify({game:'Pennybrook 3D',version:1,farm:data}),'Pennybrook-Farm-'+(activeSlot+1)+'-Day-'+data.day+'.json')
@@ -165,6 +167,12 @@ const play=(()=>{
   if(farmSign.name())make(main,'strong','sysLead',farmSign.name()+' Farm');
   if(msg)make(main,'p','',msg).setAttribute('role','status');
   if(!canSave)recovery(main);
+  btn(main,'Last seven nights',()=>{
+   const book=sheet('Last seven nights',()=>backups());
+   make(book,'p','','Choose a night to copy into another slot. Your current farm stays here.');
+   keepSafe.list(book,btn,make,read,chooseSlot)
+  });
+  if(canSave)btn(main,'Cloud folder & iCloud',()=>keepSafe.cloud(sheet('Cloud copies',()=>backups()),btn,make,backups));
   try{
    const raw=localStorage.getItem(yesterday);
    if(raw){const d=read(raw);btn(main,'Restore bedtime · Day '+d.day,()=>chooseSlot(d),'goGreen')}

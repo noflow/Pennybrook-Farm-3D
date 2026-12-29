@@ -11,14 +11,24 @@ const helpingHands=(()=>{
  }
  const active=()=>!!p.kids,smart=()=>p.autoView??(active()||simpleUI.on),speech=()=>p.readPage??active();
  const pace=()=>[.72,1,1.18].includes(p.walkPace)?p.walkPace:active()?.72:1;
- let heldUntil=-1;
+ let heldUntil=-1,clearAt=0,raised=0;
  function manualView(){heldUntil=clock+6}
  // Keep camera changes gentle. Let the player override them with a drag or pinch.
  function view(target){
   if(!smart()||clock<heldUntil||quietMotion.matches||greenroads.driving||riding||touches.size||lift||doorMotion)return;
   if(work&&['water','plant','harvest','pet','feed'].includes(work.type))return [.55,5.45];
   if(work)return;
-  if(occluders.some(o=>o.fade>.24&&!o.sign))return [Math.max(.77,pitch),Math.min(zoom,6.5)];
+  // Hold through a gap between two crowns. Otherwise lifting the camera
+  // clears the obstruction and immediately sends it back into the leaves.
+  if(occluders.some(o=>o.fade>.19&&!o.sign)){
+   clearAt=clock+1.15;raised=Math.max(raised,.77)
+  }
+  if(clock<clearAt)return [Math.max(raised,pitch),Math.min(zoom,6.5)];
+  if(raised>0){
+   raised=Math.max(0,raised-.005);
+   if(raised>pitch)return [raised,Math.min(zoom,6.5)];
+   raised=0
+  }
   if(moveSpeed<.24&&target){
    if(target.livestock||['hen','cow','sheep','friend','host'].includes(target.kind))return [.39,5.65];
    if(target.kind==='plot')return [.57,6.12];

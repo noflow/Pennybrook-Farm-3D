@@ -154,12 +154,12 @@ function dressPanel(turn=0,message='',tab=0,close=false){
  };
  const hats=['Straw','Cap','Knit','Trail','Beret','Daisies'];
  if(rareFriends.complete()||farm.look.cap===6)hats.push('Wild crown');
- const styles=['Short','Braids','Curls','Ponytail','Twin buns'];
+ const styles=['Short','Braids','Curls','Ponytail','Twin buns','Bob & clips'];
  const frames=['No glasses','Cocoa','Rose','Sea glass'];
  const groups=[
-  [['cut','Clothes',cuts],['cap','Hat',hats]],
+  [['cut','Clothes',cuts],['cap','Hat',hats],['badge','Flower pin',['None','Sun','Sea','Rose']],['fit','Face shape',['Classic','Round','Slim']]],
   [['shirt','Top',clothColors],['denim','Trousers',trouserColors],['scarf','Scarf',neckColors],['shoes','Boots',bootColors]],
-  [['style','Hairstyle',styles],['specs','Glasses',frames],['hair','Hair',hairColors],['skin','Skin',skins]]
+  [['style','Hairstyle',styles],['iris','Eyes',['Natural','Blue','Green','Hazel','Violet']],['specs','Glasses',frames],['hair','Hair',hairColors],['skin','Skin',skins]]
  ];
  // A hanger stores only clothing and styling. Hair colour, complexion,
  // earned ribbons and all farming equipment belong to the current farmer.
@@ -262,7 +262,7 @@ function formatTime(){
  return (h%12||12)+':'+String(m%60).padStart(2,'0')+(h>=12?' PM':' AM')
 }
 function offer(s){
- if(s?.kind==='valleyStop')return [s.art,s.title];
+ if(s?.insideStop||s?.kind==='valleyStop')return [s.art,s.title];
  if(!s)return ['compass','Guide'];
  if(s.kind!=='plot')return townOffer(s);
  const b=farm.beds[s.index];
