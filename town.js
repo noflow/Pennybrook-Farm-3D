@@ -93,9 +93,10 @@ function storeFront(data,i){
  }
  box(p,timber,0,1.328,2.22,1.732,2.662,.23);
  entryTrim(p,2.344,1.45,2.48,paint);
- shopDetails(p,i,paint,light);
+ shopDetails(p,i,paint,light);gables.shop(p,i,paint,light,top);
  if(data.id==='seeds')textiles.display(house,p);
  awning(p,5.507,3.012,2.65,paint);
+ rainfall.eave(house,0,2.72,3.36,5.51,0);
  box(p,cream,0,top,0,5.93,.24,4.59);
  // Sloped tile roofs with a narrow ridge and overhanging eaves.
  for(let s of [-1,1]){
@@ -132,7 +133,7 @@ function storeFront(data,i){
   if(i===1)crate(p,1.83*s,.614,2.6,s===1?1:0);
   if(i===2)toolDisplay(p,1.79*s,.638,2.603)
  }
- bake(p);hangDoors(house,data.id,2.419,paint,light);board(house,data.name.toUpperCase(),0,3.653,2.462,3.28,.863,paint);
+ bake(p,true,solid,1.16);hangDoors(house,data.id,2.419,paint,light);board(house,data.name.toUpperCase(),0,3.653,2.462,3.28,.863,paint);
  hideable(house,pt.x,pt.z,4.51,5.9,top+1.32);block(pt.x,pt.z,4.57,5.82);
  const door=townPoint(x,-7.91);
  doors[data.id]=spot(data.id,door.x,door.z,1.57,1.45)
@@ -201,7 +202,7 @@ function town(){
    tube(g,0x27544f,s*x,1.421,4.61,.074,.126,2.87);
    tube(g,0x27544f,s*x,.296,4.61,.175,.25,.582);
    box(g,0x364a48,s*x,2.937,4.61,.483,.169,.483);
-   box(g,0xffe496,s*x,3.315,4.61,.358,.628,.358);
+   box(g,0xffe496,s*x,3.315,4.61,.358,.628,.358).userData.lightCore=true;
    tube(g,0x30444d,s*x,3.756,4.61,.064,.454,.309,4).rotation.y=pi/4;
    for(let a of [-1,1])for(let b of [-1,1])box(g,0x324348,s*x+a*.186,3.322,4.61+b*.186,.038,.692,.038);
    block(pt.x,pt.z,.22,.22);streetLights.push(pt)
@@ -232,7 +233,7 @@ function town(){
   const [u,y,z]=strand(x+.205);
   tube(g,[0xe4613f,0xffcd36,0x269b88,0xfff2c4][i%4],u,y-.213,z,.195,.003,.413,4)
  }
- bake(g);
+ bake(g,true,solid,1.14);
  // Move the orchard tree behind the shops and preserve its regrowth timer.
  tree(42.16,-10.33,1.31);
  const oak=forest.find(t=>t.anchor.x===42.16&&t.anchor.z===-10.33);

@@ -12,7 +12,7 @@ const daylight=(()=>{
   const next=clamp(scale+(average>35?-.1:average<21?.05:0),.7,1);
   if(Math.abs(next-scale)>.01){scale=next;resize();check=now+5000}
  }
- const goods=new Map(),shoal=[],flies=[],leaves=[];
+ const goods=new Map(),shoal=[],leaves=[];
  let hoe,item,until=0,seat,shaking,fruit,traffic,horse;
  function boxLoad(g,kind){
   if(kind==='logs'){
@@ -137,19 +137,8 @@ const daylight=(()=>{
    }
    bake(g,false);leaves.push(g)
   }
-  for(let i=0;i<8;i++){
-   const body=group(world),fin=group(body,0,0,-.232);
-   gem(fin,0xf59e48,0,0,-.08,.202,.091,.207);bake(fin,false);
-   const part=group(body);oval(part,i%2?0xe39939:0x176171,0,0,0,.187,.073,.51);
-   for(const s of [-1,1])oval(part,ink,.057*s,.022,.134,.04);
-   bake(part,false);
-   const wake=ring(world,0xcfffee,0,.055,0,.27,.012);wake.rotation.x=-pi/2;
-   shoal.push({body,fin,wake})
-  }
-  const lamp=new T.SpriteMaterial({color:0xffed65,map:soft,blending:T.AdditiveBlending,transparent:true,depthWrite:false});
-  for(let j=0;j<26;j++){
-   const star=new T.Sprite(lamp);world.add(star);flies.push(star)
-  }
+  for(let i=0;i<19;i++)shoal.push(shallows.trout(world,i));
+
  }
  function build(){
   fruit=group(world);
@@ -171,7 +160,6 @@ const daylight=(()=>{
    if(u===1){fruit.visible=false;shaking=null}
   }
   if(room)return;
-  const daylight=farm.minutes<1110;
   const m=farm.minutes-420,i=Math.floor(m/33)%3,u=m%33/33;
   const v=(i===1?1:-1),z=-3.8+v*(u-.5)*28;
   traffic.visible=!!t&&daylight&&Math.abs(pos.x-29)<30&&Math.abs(z+3.8)<10.9;
@@ -182,22 +170,8 @@ const daylight=(()=>{
    if(i===2)animateMount(horse,dt,t,.61,0,false,false)
   }
   for(const [i,g] of leaves.entries())g.position.x=t?.072*horizon.wind(farm.day)*Math.sin(2.4*t+i):0;
-  for(const [j,{body,fin,wake}] of shoal.entries()){
-   const phase=.41*t+j*8.7,z=(j<4?4:-14)+j%4*1.47+2.13*Math.sin(phase);
-   body.visible=Math.abs(pos.x-10)<18&&Math.abs(pos.z-z)<18;
-   wake.visible=body.visible&&!!t;
-   if(!body.visible)continue;
-   body.position.set(riverX(z)+.94*Math.cos(phase),.039,z);
-   body.rotation.y=Math.atan2(-.94*Math.sin(phase),2.13*Math.cos(phase));
-   fin.rotation.y=.51*Math.sin(12*t+j);wake.position.set(body.position.x,.057,z);
-   wake.scale.setScalar(.36+.38*((t+j*.63)%2))
-  }
-  for(const [j,star] of flies.entries()){
-   star.visible=!daylight&&!rains(farm.day)&&seasonIndex()!==3;
-   if(!star.visible)continue;
-   star.position.set((j%2?7:-7)+3.5*Math.sin(j*13+.47*t),.74+Math.cos(j+.77*t)*.38,1+5*Math.cos(j*7+.29*t));
-   star.scale.setScalar(.12+.097*Math.sin(j+t*2.41))
-  }
+  shallows.swim(shoal,t);
+
  }
  return {carry,pose,boxLoad,build,pick,tick,frame,resolution:()=>scale}
 })();

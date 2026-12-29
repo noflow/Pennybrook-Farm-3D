@@ -381,9 +381,9 @@ const farmstead=(()=>{
    const nibble=near?0:rest?.86:eating?.76+.089*Math.sin(t*5):playful?.12:(1-pace)*(.5+.5*Math.sin(t*2.86));
    shade.position.set(p.x,.051,p.z);
    if(index){herdArt.animate(rig,t,animal.phase,pace,nibble);continue}
-   for(const [leg,s] of rig.legs||[])leg.rotation.x=s*Math.sin(animal.phase)*.369*pace;
+   for(const [leg,s] of rig.legs||[])pasture.step(leg,animal.phase,pace,s,false);
    if(cow){
-    rig.tail.rotation.z=.75*Math.sin(t*2.31);
+    rig.tail.rotation.z=pasture.swish(t);pasture.flick(rig.h,t,0);
     rig.h.rotation.x=.11+.86*nibble;rig.h.position.y=1.34-.524*nibble;
     rig.h.rotation.y=.18*Math.sin(t*1.83)
    }else if(hen){

@@ -392,22 +392,22 @@ const porchClub=(()=>{
  }
  function build(){
   const {point,layer}=ownWorld;
-  point('post','Morning paper','orders',-4,6.78,()=>paper());
-  layer(-4,6.78,()=>!!openBeds(),g=>{
+  const news=point('post','Morning paper','orders',-4,6.78,()=>paper());
+  news.root=layer(-4,6.78,()=>!!openBeds(),g=>{
    box(g,timber,0,.631,0,.14,1.25,.14);box(g,0x28625a,0,1.27,0,1.24,.87,.17);
    box(g,cream,0,1.27,.105,1.04,.71,.06);
    for(let i=0;i<4;i++)box(g,ink,0,1.42-.109*i,.146,i?.74:.95,i?.025:.085,.04)
-  });
+  },[1.24,.34,1.71,0,0,true]);
   point('chores','Barn jobs','barn',-2,-4.2,()=>smallholding.supplies(),()=>chapter()>=4).local=true;
-  point('tea','Tea room','basket',28.7,1.6,()=>dinner());
-  layer(28.7,1.6,()=>!!openBeds(),g=>{
+  const tea=point('tea','Tea room','basket',28.7,1.6,()=>dinner());
+  tea.root=layer(28.7,1.6,()=>!!openBeds(),g=>{
    const table=group(g,-.74,0,.19);
    tube(table,timber,0,.51,0,.105,.13,1.02);
    tube(table,cream,0,1.04,0,.769,.769,.095);
    for(const x of [-.281,.281])tube(table,0xe46248,x,1.16,0,.121,.102,.18);
    tube(table,0xde6255,0,2.32,0,.17,1.23,.653,10);
    rod(table,timber,[0,1,0],[0,2.52,0],.044)
-  });
+  },[2.44,2.44,2.64,-.74,.19]);
   point('festLane','Town gathering','star',28.7,-10,fair);
   layer(28.7,-10,()=>openBeds()?seasonIndex()+1:0,(g,n)=>{
    for(const s of [-1,1]){

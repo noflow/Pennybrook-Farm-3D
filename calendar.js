@@ -81,9 +81,10 @@ const weatherFX=(()=>{
    const k=(storm?.86:snow?.58:.65)*(1-late*.8);
    sky.material.uniforms.top.value.lerp(overcast,k);sky.material.uniforms.low.value.lerp(climateTint,k);
    sun.intensity*=1-k*.56;ambient.color.lerp(climateTint,k*.47);
-   if(storm&&!quietMotion.matches)ambient.intensity+=.51*Math.exp(-(((t%10)-1)**2)*13);
+
    env.stars.visible=false
   }
+  rainfall.tick(t,w);
   if(!rain.visible&&!flakes.visible)return;
   const n=Math.ceil((wet?(storm?225:147):snow?208:44)*(horizon.h.quality===0?.54:1));
   mat.size=snow?.078:.099;mat.color.setHex(snow?0xf6fbff:0xffa23e);mat.opacity=.8;
@@ -92,9 +93,9 @@ const weatherFX=(()=>{
    const a=i*3,k=wet?a*2:a;
    const y=10*(1-((src[a+1]+t*(wet?1.29:snow?.114:.085))%1));
    pts[k]=pos.x+src[a]*19-9.5+(wet?-.17*y:.69*Math.sin(t+i));
-   pts[k+1]=y;pts[k+2]=pos.z+src[a+2]*19-9.5;
+   pts[k+1]=y+pos.y;pts[k+2]=pos.z+src[a+2]*19-9.5;
    if(!wet&&Math.abs(pts[k]-camera.position.x)<1.735&&Math.abs(pts[k+2]-camera.position.z)<1.735)pts[k+1]=-3;
-   if(wet){pts[k+3]=pts[k]-.062;pts[k+4]=y+.37;pts[k+5]=pts[k+2]}
+   if(wet){pts[k+3]=pts[k]-.062;pts[k+4]=pts[k+1]+.37;pts[k+5]=pts[k+2]}
   }
   attr.needsUpdate=true
  }

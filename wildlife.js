@@ -95,8 +95,13 @@ function wildModel(id){
    oval(body,fur,0,height,0,width,bear?.811:deer?.586:.463,2*span+.447,12);
    oval(body,bear?0xb76435:ivory,0,height-.039,chest+.105,width*.811,bear?.572:.394,2*span+.007,9);
    if(deer){
-    rod(body,fur,[0,height,.277],[0,1.244,.473],.242,9,.145);
-    oval(body,ivory,0,1.024,.534,.245,.436,.124,9).rotation.x=.32;
+    const neck=part('neck',0,height,.277);
+    rod(neck,fur,[0,0,0],[0,.54,.196],.222,10,.146);
+    oval(neck,ivory,0,.318,.257,.241,.423,.122,9).rotation.x=.32;
+    for(const s of [-1,1]){
+     oval(body,fur,s*.127,height+.016,-.264,.304,.493,.466,9);
+     gem(neck,0xf9cf8e,s*.109,.177,.202,.133,.268,.105).rotation.z=s*-.29
+    }
     for(let s of [-1,1])for(let j=0;j<5;j++)oval(body,0xffedba,s*.225,.858+.045*(j%2),-.287+j*.093,.069,.072,.064,6)
    }
    oval(head,fur,0,0,0,fox?.691:deer?.512:.617,fox?.497:.544,.552,12);
@@ -122,6 +127,13 @@ function wildModel(id){
    eyes(fox||coon?.18:.157,.039,coon?.276:.223,.086);
    oval(head,tan,0,-.075,.243,deer?.32:.337,.242,deer||fox?.321:.244,9);
    oval(head,rabbit?0xdb7968:dark,0,-.038,deer||fox?.398:.362,.128,.081,.082,8);
+   if(rabbit||deer||fox||coon){
+    oval(head,0xffe2be,-.021,-.017,deer||fox?.429:.394,.047,.017,.022,6);
+    for(const s of [-1,1]){
+     oval(head,0xb66037,s*.158,.027,.261,.054,.037,.018,7);
+     if(rabbit||coon)for(const k of [-1,1])rod(head,0xffefce,[s*.079,-.056+.017*k,.334],[s*.329,-.083+.062*k,.321],.006,4,.003)
+    }
+   }
    if(fox||coon){
     for(let k=0;k<6;k++){
      const y=.04*k,z=-.083-.137*k;
@@ -133,8 +145,10 @@ function wildModel(id){
     oval(tail,0xffcf81,0,.48,.095,.245,.183,.201,8)
    }else oval(tail,bear?fur:white,0,.04,-.146,.189,.198,.235,8)
   }
-  bake(body,false);body.name='body';base=group(null);base.add(body);
-  for(const g of parts)if(g.children.length)base.add(bake(g,false));
+  const skin=frog?solid:coatPaint;
+  bake(body,false,skin);body.name='body';base=group(null);base.add(body);
+  for(const g of parts)if(g.children.length)base.add(bake(g,false,skin));
+  if(deer||rabbit)pasture.ears(head,deer?.24:.156);
   wildModels.set(id,base)
  }
  const root=group(wildLayer),rig=base.clone();
@@ -205,10 +219,12 @@ function buildWildlife(){
   add(2,[[10.8,6.12+t],[11.43,10.83+t],[10.4,15.2+t],[9.61,12.94+t],[10.8,9.52+t]],.835,'swim',.53,3);
   add(2,[[-70,-22.5-t],[-74,-25.3-t],[-68,-28.3-t],[-64,-26.2-t],[-65,-22.3-t]],.95,'swim',.79,12)
  }
- add(1,[[5.35,1.7],[9.67,2.16],[9.49,2.53],[4.47,.35]],.61,'walk',.65,7);
+ // Drink on the shore just south of the landing. Keep the dock free
+ // for fishing and refills while the fawn grazes alongside its parent.
+ add(1,[[5.34,4.1],[7.34,4.15],[riverX(4.15)-2.14,4.15],[7.69,4.817],[4.99,4.45]],.61,'walk',.65,7);
  perch(8,5,5);
  add(0,[[-9.4,5.6],[-11.7,5.4],[-9.3,6.72],[-7.2,5.35]],.72);
- add(1,[[5.6,1.7],[9.94,2.23],[9.72,2.53],[4.71,.35]],.61);
+ add(1,[[5.6,5.86],[7.78,5.75],[riverX(5.75)-2.18,5.75],[7.816,6.74],[5.24,6.31]],.61);
  add(1,[[-60.34,-32.4],[-66,-33.4],[-69,-35.08],[-64.4,-36.6]],.915);
  add(6,[[20,-1.25],[20,-5.84],[18,-4.05],[19,-2]],1.06)
 }
@@ -242,9 +258,9 @@ function seatBirds(){
   const reach=(s.pine?1.6:2.15)*s.size+.28,y=1.65+s.size*.52;
   const angle=Math.atan2(a.home.x-x,a.home.z-z);
   a.x=x+Math.sin(angle)*reach;a.z=z+Math.cos(angle)*reach;a.turn=angle;
-  a.root.position.set(a.x,y+.067,a.z);a.root.rotation.y=angle;
+  a.root.position.set(a.x,y+.067+s.root.position.y,a.z);a.root.rotation.y=angle;
   if(g.children.length){g.children[0].geometry.dispose();g.clear()}
-  g.position.set(x,0,z);g.rotation.y=angle;
+  g.position.set(x,s.root.position.y,z);g.rotation.y=angle;
   if(a.id===8){
    oval(g,0x875333,0,y+.011,reach,.72,.19,.57);
    for(let j=0;j<3;j++)oval(g,0xaddfe8,j*.133-.133,y+.11,reach,.12,.17,.12)
@@ -286,7 +302,7 @@ function roamWildlife(dt){
   if(!root.visible)continue;
   const t=clock+a.phase,leg=a.legs[a.stage];
   a.wait-=dt;
-  const drinking=id===1&&a.x>9.2&&a.x<10.4&&a.z>2;
+  const drinking=id===1&&Math.abs(a.x-riverX(a.z))<2.29&&a.z>3&&a.wait>0;
   const walking=a.wait<=0,rest=walking?0:Math.sin(pi*clamp(a.wait/a.pause,0,1));
   a.stride=mix(a.stride,walking?1:0,1-Math.exp(-dt*10));
   a.step+=dt*a.speed*(hop?9.6:id===1?5.02:7.96)*a.stride;
@@ -304,18 +320,24 @@ function roamWildlife(dt){
     a.x=x;a.z=z;
     if(u>=1){
      a.stage=(a.stage+1)%a.legs.length;a.progress=0;
-     if(a.stops.includes(leg.to))a.pause=a.wait=1.68+.765*Math.sin(t*.84)
+     if(a.stops.includes(leg.to))a.pause=a.wait=id===1&&Math.abs(a.x-riverX(a.z))<2.29?3.8:1.68+.765*Math.sin(t*.84)
     }
    }
   }
   const y=swim?(a.x>0?-.109:-.022)+.024*Math.cos(t*3.43):ground(a.x,a.z);
   root.position.set(a.x,y,a.z);
-  a.turn=nearAngle(a.turn,leg.angle,dt?1-Math.exp(-dt*6):1);
+  a.turn=nearAngle(a.turn,drinking?pi/2:leg.angle,dt?1-Math.exp(-dt*6):1);
   root.rotation.y=a.turn;
   a.shade.visible=!swim;a.shade.position.y=.047/root.scale.x;
   a.shade.scale.setScalar(1.52);
   if(near>21)continue;
   const swing=Math.sin(a.step)*a.stride;
+  if(!swim){
+   const acrossX=uplands.height(a.x+.23,a.z)-uplands.height(a.x-.23,a.z);
+   const acrossZ=uplands.height(a.x,a.z+.23)-uplands.height(a.x,a.z-.23);
+   const c=Math.cos(a.turn),s=Math.sin(a.turn);
+   a.shade.quaternion.setFromUnitVectors(localFront,floorNormal.set(acrossZ*s-acrossX*c,.46,-acrossX*s-acrossZ*c).normalize());
+  }
   rig.position.y=a.hop*(id===7?.48:.289)+.014*Math.sin(t*2.61)+.041*Math.abs(swing);
   rig.rotation.z=(id===2?.099:.046)*swing;
   rig.rotation.x=hop?-.15*Math.cos(a.step)*a.hop:.022*Math.sin(t*2);
@@ -328,7 +350,15 @@ function roamWildlife(dt){
   const turn=Math.atan2(pos.x-a.x,pos.z-a.z)-a.turn;
   if(units.head){
    units.head.rotation.y=near<3.65?clamp(Math.atan2(Math.sin(turn),Math.cos(turn)),-.93,.93):.32*Math.sin(1.51*t);
-   units.head.rotation.x=.042*Math.sin(3.12*t)+(drinking?.93:rest*(id===1?.77:.43))+.07*swing
+   if(id===0||id===1)pasture.flick(units.head,t,a.phase);
+   const lower=drinking?easeInto(0,.71,rest):0;
+   if(id===1){
+    const a=lower*1.93+(drinking?0:rest*.876);
+    units.neck.rotation.x=a;
+    units.head.position.set(0,.706+.524*Math.cos(a)-.184*Math.sin(a),.277+.184*Math.cos(a)+.524*Math.sin(a));
+    units.head.rotation.y*=1-lower
+   }
+   units.head.rotation.x=.042*Math.sin(3.12*t)+(drinking?lower*1.21:rest*(id===1?.77:.43))+.07*swing
   }
   if(units.tail){
    units.tail.rotation.y=(id===3||id===9?.41:.16)*Math.sin(t*4.63);

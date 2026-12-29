@@ -13,19 +13,32 @@ const helpingHands=(()=>{
  const pace=()=>[.72,1,1.18].includes(p.walkPace)?p.walkPace:active()?.72:1;
  let heldUntil=-1,clearAt=0,raised=0;
  function manualView(){heldUntil=clock+6}
+ // The first three beds are a single tap target area. Keep the whole row in
+ // view while changing tools, even when the nearest bed changes.
+ function firstRow(s){
+  return s?.kind==='plot'&&s.index<3&&openBeds()===3&&smart()&&
+   clock>=heldUntil&&!riding&&!greenroads.driving&&dist(pos,plots[1])<3.05
+ }
  // Keep camera changes gentle. Let the player override them with a drag or pinch.
- function view(target){
-  if(!smart()||clock<heldUntil||quietMotion.matches||greenroads.driving||riding||touches.size||lift||doorMotion)return;
+ function view(target,dt=.016){
+  if(!smart()||clock<heldUntil||greenroads.driving||riding||lift||doorMotion)return;
+  const tending=destination?gardenFocus>.5:moveSpeed<.24||gardenFocus>.5&&(panel.open||work);
+  if(tending&&firstRow(destination||work?.s||target))return [.59,clamp(3.79/camera.aspect,6.15,11),true];
+  if(touches.size||quietMotion.matches)return;
   if(work&&['water','plant','harvest','pet','feed'].includes(work.type))return [.55,5.45];
   if(work)return;
   // Hold through a gap between two crowns. Otherwise lifting the camera
   // clears the obstruction and immediately sends it back into the leaves.
-  if(occluders.some(o=>o.fade>.19&&!o.sign)){
+  // Test the unassisted angle so a stationary camera cannot get stuck
+  // in a loop of lifting over a tree then falling back into it.
+  const span=zoom*Math.cos(pitch),dx=span*Math.sin(yaw),dz=span*Math.cos(yaw);
+  const dy=1.196+zoom*Math.sin(pitch);
+  if(occluders.some(o=>!o.sign&&coverAmount(o,dx,dy,dz)>.24)){
    clearAt=clock+1.15;raised=Math.max(raised,.77)
   }
   if(clock<clearAt)return [Math.max(raised,pitch),Math.min(zoom,6.5)];
   if(raised>0){
-   raised=Math.max(0,raised-.005);
+   raised=Math.max(0,raised-dt*.51);
    if(raised>pitch)return [raised,Math.min(zoom,6.5)];
    raised=0
   }
@@ -386,5 +399,5 @@ const helpingHands=(()=>{
   const speed=(cycleClub.on()?(running?8.64:5.82):riding?(running?10.7:6.65):running?(farm.boots?7.38:5.85):3.18)*pace();
   return tag+'<b>'+Math.max(1,Math.ceil(adventures.remaining))+' m · ~'+Math.max(1,Math.ceil(adventures.remaining/speed))+'s</b>'
  }
- return {active,smart,manualView,view,pace,axis,rehearsal,apply,settings,refill,pour,valid,cancel,routeHint}
+ return {active,smart,manualView,firstRow,view,pace,axis,rehearsal,apply,settings,refill,pour,valid,cancel,routeHint}
 })();

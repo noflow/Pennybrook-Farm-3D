@@ -76,15 +76,15 @@ function farmCottage(f){
  box(g,timber,0,.096,2.373,1.72,.178,.66);
  for(let a of [-1,1])lantern(g,a*.868,2.032,2.136);
  tube(g,paint,0,3.36,2.018,.519,.519,.136,18).rotation.x=pi/2;
- tube(g,0x84d3e8,0,3.36,2.127,.419,.419,.073,18).rotation.x=pi/2;
+ const attic=tube(g,0x84d3e8,0,3.36,2.127,.419,.419,.073,18);attic.rotation.x=pi/2;attic.userData.pane=true;
  ring(g,cream,0,3.36,2.178,.408,.058);
  if(id===1){
   ring(g,0xff653e,0,3.36,2.241,.432,.117);
   for(let j=0;j<4;j++)box(g,cream,.432*Math.sin(j*pi/2),3.36+.432*Math.cos(j*pi/2),2.238,.158,.244,.249,-j*pi/2)
  }else for(let a of [0,1])box(g,cream,0,3.36,2.19,.84,.064,.061,pi*a/2);
  box(g,0x9c5841,1.855,3.68,-.792,.608,1.967,.65);
- box(g,cream,1.855,4.628,-.792,.806,.222,.827);
- bake(g);
+ box(g,cream,1.855,4.628,-.792,.806,.222,.827);gables.cottage(g,c,f);
+ bake(g,true,solid,1.16);
  contact(c,0,0,7.43,5.743);
  block(x,z-4.67*dir,5.62,4.323);
  hideable(c,x,z-4.67*dir,5.94,4.58,4.65);

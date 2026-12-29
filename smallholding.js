@@ -233,6 +233,27 @@ const smallholding=(()=>{
    Object.assign(a.s,{local:true,animalWalk:true,r:1.89})
   }
  }
+ // Give each animal its own place to emerge, graze and drink. Look for
+ // nearby open ground if the farmer has moved the barn or put up a fence.
+ const exits=[[0,0],[-1.47,1.68],[1.85,.58],[.43,2.24],[3.4,1.96]];
+ const drinks=[[-2.05,.12],[-1.11,1.52],[1.09,1.52],[0,-1.69],[2.12,.1]];
+ function openSpot(x,z){
+  if(canWalk(x,z))return {x,z};
+  for(let n=1;n<=5;n++)for(let i=0;i<10;i++){
+   const u=x+n*.61*Math.sin(tau*i/10),v=z+n*.61*Math.cos(tau*i/10);
+   if(canWalk(u,v))return {x:u,z:v}
+  }
+  return {x:barnSite.x,z:barnSite.z+3.5}
+ }
+ function yardGate(j){
+  return openSpot(barnSite.x+exits[j][0],barnSite.z+3.5+exits[j][1])
+ }
+ function pastureStop(j,turn,drink){
+  if(drink)return openSpot(2.1+drinks[j][0],-1.86+drinks[j][1]);
+  const grazing=read().meadow,angle=[3.51,2.11,.44,4.79,5.86][j]+.312*Math.sin(turn+farm.day);
+  const r=grazing?3.12:2.53;
+  return openSpot((grazing?1.52:.85)+r*Math.cos(angle),(grazing?4.85:.41)+1.69*Math.sin(angle))
+ }
  let check=-1,cat;
  function tick(dt){
   if(petCentre.pet('marmalade')){
@@ -260,37 +281,62 @@ const smallholding=(()=>{
     if(a.id!==id){
      a.rig?.root.removeFromParent();a.id=id;a.rig=null;
      if(!id)continue;
-     a.rig=herdArt.make(ranch.breed(id),world,id);a.s.title='Say hello';a.s.art=ranch.breed(id);
-     a.rig.root.position.set(barnSite.x,0,barnSite.z+3.5);a.path=[];a.goal=''
+     const rig=a.rig=herdArt.make(ranch.breed(id),world,id);
+     a.s.title='Say hello';a.s.art=ranch.breed(id);
+     const gate=yardGate(j);
+     rig.root.position.set(gate.x,ground(gate.x,gate.z),gate.z);
+     contact(rig.root,0,0,rig.bird?1.18:2.27,rig.bird?1.19:2.51,.069);
+     a.path=[];a.goal='';a.stride=rig.offset
     }
     if(!id)continue;
     const p=a.rig.root.position,minute=farm.minutes;
-    const home=minute>1110+j*3,drink=minute>610&&minute<658,rest=minute>775&&minute<845;
-    const k=Math.floor(minute/65)+j;
-    const x=home?barnSite.x:drink?1.25+j*.39:(read().meadow?2:.67)+1.9*Math.cos(1.27*k);
-    const z=home?barnSite.z+3.5:drink?-.97:(read().meadow?5.14:-.49)+j*.62+.77*Math.sin(k*2);
-    const visible=minute<1140&&minute>=420+j*3&&(!home||Math.hypot(x-p.x,z-p.z)>.35);
-    a.rig.root.visible=visible&&dist(pos,p)<39;
-    a.rest=rest;a.drink=drink;
-    const goal=x+'/'+z;
-    if(visible&&goal!==a.goal&&canWalk(x,z)){
-     const q={x,z};a.goal=goal;a.path=clearPath(p,q)?[q]:walkingLeg(p,q,.24,true)
+    const home=minute>1110+j*3||minute<420+j*3;
+    a.rest=!home&&minute>775&&minute<845;
+    a.drink=!home&&minute>610&&minute<658;
+    const turn=Math.floor((minute+j*4)/65);
+    const goal=home?'barn/'+barnSite.x+'/'+barnSite.z:a.drink?'water':farm.day+'/'+turn+'/'+!!read().meadow;
+    if(goal!==a.goal){
+     const q=home?yardGate(j):pastureStop(j,turn,a.drink);
+     a.goal=goal;a.path=clearPath(p,q)?[q]:walkingLeg(p,q,.24,true)
     }
+    a.rig.root.visible=minute<1140&&minute>=420+j*3&&(!home||a.path.length>0)&&dist(pos,p)<39
    }
   }
   for(const a of herd){
    if(!a.rig)continue;
    const r=a.rig.root,p=r.position,q=a.path[0],moving=q&&!a.rest&&destination!==a.s;
+   const size=.89*herdArt.size(a.id);
    if(moving){
-    const d=dist(p,q),v=Math.min(1,dt*1.36/Math.max(.001,d)),x=mix(p.x,q.x,v),z=mix(p.z,q.z,v);
-    if(canWalk(x,z)){r.rotation.y=nearAngle(r.rotation.y,Math.atan2(q.x-p.x,q.z-p.z),Math.min(1,dt*6));p.set(x,ground(x,z),z)}
-    else{a.path=[];a.goal=''}
+    const d=dist(p,q),v=Math.min(1,dt*(a.rig.bird?1.51:1.28)/Math.max(.001,d));
+    let x=mix(p.x,q.x,v),z=mix(p.z,q.z,v);
+    // Give a passing animal room. Step around it, keeping the path intact.
+    if(d>1.14&&r.visible)for(const b of herd){
+     if(b===a||!b.rig?.root.visible)continue;
+     const other=b.rig.root.position,dx=x-other.x,dz=z-other.z,gap=Math.hypot(dx,dz);
+     const space=(a.rig.bird?.44:.84)+(b.rig.bird?.44:.84);
+     if(gap>=space||gap<.001)continue;
+     const slide=Math.min(1.24*dt,(space-gap)*.49)/gap;
+     const u=x+slide*(dx+.51*dz),w=z+slide*(dz-.51*dx);
+     if(canWalk(u,w)){x=u;z=w}
+    }
+    if(canWalk(x,z)){
+     const dx=x-p.x,dz=z-p.z;
+     a.stride+=Math.hypot(dx,dz)*(a.rig.bird?9.5:5.07);
+     if(dx*dx+dz*dz>.00001)r.rotation.y=nearAngle(r.rotation.y,Math.atan2(dx,dz),Math.min(1,dt*6));
+     p.set(x,ground(x,z),z)
+    }else{a.path=[];a.goal=''}
     if(v===1)a.path.shift()
    }
    a.s.x=p.x;a.s.z=p.z;
    if(!r.visible)continue;
-   const size=.89*herdArt.size(a.id);r.scale.set(size,a.rest?.63*size:size,size);
-   herdArt.animate(a.rig,t,t*6,moving&&t?.7:0,moving?0:a.drink?1:.43+.43*Math.sin(t*2.1))
+   const looking=!moving&&!a.drink&&!a.rest&&dist(p,pos)<2.35;
+   if(!moving&&(looking||a.drink)){
+    const angle=a.drink?Math.atan2(2.1-p.x,-1.86-p.z):Math.atan2(pos.x-p.x,pos.z-p.z);
+    r.rotation.y=nearAngle(r.rotation.y,angle,Math.min(1,dt*3.24))
+   }
+   r.scale.set(size,a.rest?.63*size:size,size);
+   const meal=moving||looking?0:a.drink?1:.43+.43*Math.sin(t*2.1+a.rig.offset);
+   herdArt.animate(a.rig,t,a.stride,moving&&t?.7:0,meal)
   }
  }
  return {book,suggest,land,flowers,supplies,build,tick,dawn,beds}

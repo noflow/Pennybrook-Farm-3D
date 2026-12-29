@@ -66,7 +66,8 @@ function roomShell(g,id,color){
   box(g,color,s*3.124,.34,4.289,4.073,.68,.211);
   box(g,timber,s*3.124,.715,4.289,4.185,.139,.293);
   box(g,cream,s*1.166,.515,4.263,.239,1.03,.251);
-  windowBox(g,s*4.977,2.454,-2.334,1.73,1.55,false).rotation.y=-s*pi*.5
+  const sconce=group(g,s*4.967,2.43,-.753);sconce.rotation.y=-s*pi/2;
+  lantern(sconce,0,0,0);windowBox(g,s*4.977,2.454,-2.334,1.73,1.55,false).rotation.y=-s*pi*.5
  }
  for(let y of [1.036,4.237])box(g,timber,0,y,-4.01,10.589,.216,.245);
  rug(g,0,3.61,1.84,1.014,color);

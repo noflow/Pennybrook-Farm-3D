@@ -1,10 +1,12 @@
 'use strict';
-// One program for river, lake and open sea. No extra camera or reflection pass.
+// One program for river, lake and sea. Detail also samples nearby silhouettes.
 const lakeMat=waterMat.clone(),seaMat=waterMat.clone(),poolMat=waterMat.clone(),riverWidth={value:1.72};
 function movingWater(){
+ for(const m of [waterMat,lakeMat]){m.transparent=true;m.forceSinglePass=true}
  waterMat.onBeforeCompile=lakeMat.onBeforeCompile=seaMat.onBeforeCompile=poolMat.onBeforeCompile=function(shader){
   const skyU=sky.material.uniforms;
-  Object.assign(shader.uniforms,surface,{
+  Object.assign(shader.uniforms,surface,reflections.uniforms,{
+   bankCrowns:{value:shallows.crowns},swimmer:{value:shallows.swimmer},
    lake:{value:+(this===lakeMat||this===poolMat)},fallsPool:{value:+(this===poolMat)},coast:{value:+(this===seaMat)},riverWidth,
    orb:skyU.orb,waterTime:skyU.clockSky,skyLow:skyU.low,skyHigh:skyU.top,
    northern:skyU.northern,cloudTile:skyU.haze,cover:skyU.cloudCover,sunlight:skyU.clearSky,moon:skyU.moon
@@ -13,10 +15,19 @@ function movingWater(){
    'place=(modelMatrix*vec4(transformed,1.)).xz;\n#include <project_vertex>');
   shader.fragmentShader=`
    varying vec2 place;
-   uniform sampler2D grain,cloudTile;
+   uniform sampler2D grain,cloudTile,reflected;
+   uniform mat4 glassView;uniform float poolLevel;
    uniform float waterTime,dusk,lake,coast,wetSky,detailLevel,cover,moon,sunlight,riverWidth,fallsPool;
    uniform vec3 orb,skyLow,skyHigh;
    uniform float northern;
+   uniform vec4 bankCrowns[6],swimmer;
+   float reach(vec4 proxy,vec3 p,vec3 ray,float height){
+    vec3 d=proxy.xyz-p;
+    d.y/=height;ray.y/=height;
+    float along=max(0.,dot(d,ray)/dot(ray,ray));
+    vec3 miss=d-ray*along;
+    return 1.-smoothstep(.31,1.,dot(miss,miss)/(.00001+proxy.w*proxy.w));
+   }
    ${polarLight}
    `+shader.fragmentShader.replace('#include <opaque_fragment>',`
    vec2 p=place;
@@ -59,6 +70,24 @@ function movingWater(){
     refl=mix(refl,skyLow,.22*wetSky);
    }
    refl=mix(refl,vec3(.023,.123,.078)*(1.-.8*dusk),(1.-coast)*(1.-smoothstep(canopy-.024,canopy+.047,h)));
+   float clearStream=1.-coast-fallsPool;
+   vec3 source=vec3(p.x,.031+.087*lake,p.y);
+   float realMirror=0.;
+   if(nearWater>.0&&clearStream>.5&&poolLevel>.0&&abs(poolLevel-source.y)<.023){
+    vec4 clip=glassView*vec4(p.x,poolLevel,p.y,1.);
+    vec2 sampleUV=clip.xy/max(.001,clip.w)*.5+.5;
+    sampleUV+=n.xz*vec2(.116,.168);
+    if(clip.w>0.&&all(greaterThan(sampleUV,vec2(.0)))&&all(lessThan(sampleUV,vec2(1.)))){
+     vec4 actual=texture2D(reflected,sampleUV);
+     realMirror=actual.a*nearWater;
+     refl=mix(refl,actual.rgb*(1.-.71*dusk),realMirror);
+    }
+   }else if(nearWater>.0&&clearStream>.5&&detailLevel>.5){
+    float silhouette=0.;
+    for(int j=0;j<6;j++)silhouette=max(silhouette,reach(bankCrowns[j],source,mirrored,1.21));
+    refl=mix(refl,vec3(.024,.112,.079)*(1.-.76*dusk),silhouette);
+    refl=mix(refl,vec3(.29,.083,.037)*(1.-.8*dusk),reach(swimmer,source,mirrored,2.16));
+   }
    vec3 deep=mix(vec3(.012,.234,.371),vec3(.009,.147,.253),lake);
    deep=mix(deep,mix(vec3(.008,.261,.411),vec3(.007,.074,.219),smoothstep(4.,49.,depth)),coast);
    vec3 water=mix(deep,vec3(.136,.744,.569),shore);
@@ -86,14 +115,20 @@ function movingWater(){
     float spread=length((p+vec2(21.,35.58))*vec2(.58,1.))+.46*(a.r+b.r-1.);
     lip+=.62*(1.-smoothstep(.32,1.13,spread))+.21*smoothstep(.52,.93,sin(spread*26.-t*3.))*(1.-smoothstep(1.,2.18,spread));
    }
-   water+=vec3(.74,.83,.77)*(lip+.28*rings);
+   // Long flecks drift south with the channel, faster in the middle.
+   vec2 drift=vec2(x*1.9+.097*wave,p.y*.21-t*.23);
+   float thread=texture2D(grain,drift).b;
+   float flow=inland*nearWater*smoothstep(.13,.84,thread)*(1.-shore);
+   water+=vec3(.74,.83,.77)*(lip+.28*rings+.61*flow);
    water*=1.-inland*.28*(1.-smoothstep(1.13,1.8,abs(p.y+3.9)));
    vec3 lit=water*(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse+vec3(.015));
    float facing=clamp(dot(mirrored,orb),0.,1.);
    float gleam=.33*pow(facing,32.)+1.46*pow(facing,256.);
    float flecks=(a.b*.54+b.b*.58)*smoothstep(-.2,.82,wave+chop*.43);
-   outgoingLight=mix(lit,refl,.126+.54*fresnel+.076*shore*(1.-wetSky));
+   outgoingLight=mix(lit,refl,.126+.49*fresnel+.076*shore*(1.-wetSky)+.261*realMirror);
    outgoingLight+=mix(vec3(1.,.806,.481),vec3(.427,.685,.978),moon)*sunlight*(gleam+.72*flecks)*(1.-.68*moon);
+   float glass=.478-.167*shore+.134*realMirror+.268*fresnel+.23*lip+.24*flow+.3*rings+.19*gleam+.1*wetSky;
+   diffuseColor.a*=mix(1.,min(1.,glass),clearStream*nearWater);
    #include <opaque_fragment>
   `)
  }
@@ -134,14 +169,18 @@ function lightSprite(parent,x,y,z,w,h,col){
  glow.position.set(x,y,z);glow.scale.set(w,h,1);parent.add(glow);return glow
 }
 function indoorLights(root,id){
- const sunlit=[];
+ const sunlit=[],sconces=[];
+ if(id!=='barn')for(const s of [-1,1])sconces.push(lightSprite(root,4.58*s,2.43,-.753,2.43,2.77,0xffb54d));
  if(id==='barn')for(let j=-1;j<=1;j++)sunlit.push(lightSprite(root,j*5.2,3.42,-6.07,2.32,2.49,0xffe299));
  else for(let s of [-1,1])sunlit.push(lightSprite(root,s*4.828,2.43,-2.328,2.87,3.033,0xffd082));
  const fire=id==='home'?lightSprite(root,0,.51,-3.039,2.81,2.98,0xff9f38):null;
  return (t,minutes)=>{
   const amount=clamp(1-(minutes-978)/243,.18,1);
   for(let g of sunlit)g.material.opacity=amount*.417;
-  if(fire)fire.material.opacity=familyHome.h.fire?.72+.103*Math.sin(t*8.31)+.061*Math.cos(t*17):0
+  for(const s of sconces){
+   s.material.opacity=(quietMotion.matches?.343:.343+.039*Math.sin(t*3.2))*(1-amount*.83)*(id==='home'&&!familyHome.on()?.18:1)
+  }
+  if(fire)fire.material.opacity=familyHome.h.fire?(quietMotion.matches?.72:.72+.103*Math.sin(t*8.31)+.061*Math.cos(t*17)):0
  }
 }
 function streetGlow(){

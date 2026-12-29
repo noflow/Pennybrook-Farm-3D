@@ -9,9 +9,10 @@ const brook=(()=>{
  function register(id,name,ic,x,z,open,paint,ready=()=>true){
   const s=point(id,name,ic,x,z,open,ready);
   places.push(s);
-  layer(x,z,()=>openBeds()&&ready()?(id==='playpark'?1+townLife.repairs():id==='islet'?1+(read().island||0):1):0,(g,n)=>{
-   const base=group(g,0,ground(x,z),0);paint(base,n)
-  })
+  const cover={dairy:[2.49,1.3,2.11,0,-.72],jun:[2.89,1.52,2.38,0,-.64],forest:[3.85,3.73,5.62,0,-1.7]};
+  s.root=layer(x,z,()=>openBeds()&&ready()?(id==='playpark'?1+townLife.repairs():id==='islet'?1+(read().island||0):1):0,(g,n)=>{
+   const base=group(g,0,outdoorGround(x,z)-g.position.y,0);paint(base,n)
+  },cover[id])
  }
  function outings(msg=''){
   page('Where shall we go?','compass',life.menu,msg);
@@ -94,22 +95,21 @@ const brook=(()=>{
   }
   weather();ownWorld.sync()
  }
- let rainbow,puddles,snow,leaves;
+ let rainbow,puddles,snow;
  function weather(){
   rainbow=group(world,12,1,-17);
   [0xff786c,0xffaa47,0xffeb74,0x76dc9b,0x6bcaf1,0xb9a0f7].forEach((c,i)=>{
    const m=new T.Mesh(new T.TorusGeometry(12-i*.35,.19,6,48,pi),new T.MeshBasicMaterial({color:c,transparent:true,opacity:.64,depthWrite:false}));
    rainbow.add(m)
   });
-  puddles=group(world);snow=group(world);leaves=group(world);
+  puddles=group(world);snow=group(world);
   for(let j=0;j<23;j++){
    const x=1+24*Math.sin(j*9.72),z=10*Math.cos(j*4.15);
    oval(puddles,0x8cc2d2,x,.045,z,1.6,.045,.76);
    oval(snow,0xeaf7ff,x,0,z,2.43,.8,1.58);
-   gem(leaves,j%2?0xe28f37:0x9eca5e,0,0,0,.16,.07,.22)
   }
   bake(puddles,false);bake(snow,false);
-  rainbow.visible=snow.visible=puddles.visible=leaves.visible=false
+  rainbow.visible=snow.visible=puddles.visible=false
  }
  function mist(){
   if(!room&&farm.minutes<525&&(farm.day%2===0||rains(farm.day)))scene.fog.density+=.017*clamp((525-farm.minutes)/77,0,1)
@@ -118,11 +118,8 @@ const brook=(()=>{
   const t=clock,wet=rains(farm.day),later=farm.day>1&&rains(farm.day-1),frost=seasonIndex()===3;
   rainbow.visible=!frost&&!wet&&later&&farm.minutes<755;
   puddles.visible=!frost&&(wet||later&&farm.minutes<690);
-  snow.visible=frost;snow.scale.y=.21+.105*((farm.day-1)%7);
-  leaves.visible=!quietMotion.matches&&farm.day%4===2&&!frost;
-  if(leaves.visible)leaves.children.forEach((o,i)=>{
-   o.position.set(pos.x+(i*3.3+t*3)%16-8,1.4+Math.sin(i+t*2),pos.z+5*Math.sin(i*7+t*.4));o.rotation.y=i+t*5
-  });
+  snow.visible=frost;snow.scale.y=.092+.761*surface.snowPack.value;
+  groves.tick();
   children.forEach(({s,rig,root,bike},i)=>{
    root.visible=!!openBeds()&&s.ready();
    if(!root.visible)return;

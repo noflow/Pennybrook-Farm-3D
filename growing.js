@@ -149,7 +149,12 @@ const growing=(()=>{
   for(const p of plots)p.art.visible=p.index<openBeds();
   dugAt=quietMotion.matches?null:clock;
   villagePost.sync();syncSite();gardenShade();active=plots[0];perform(active,'plant');
-  pitch=.6;autoYaw=-.48;zoom=8.8;
+  if(helpingHands.firstRow(active)){
+   // See the farmer's face behind the row, with the first bed on the left.
+   pitch=.59;zoom=8.8;
+   if(quietMotion.matches){yaw=3.04;autoYaw=null;gardenFocus=1;viewTilt=viewLength=null}
+   else autoYaw=3.04
+  }else if(!quietMotion.matches){pitch=.6;autoYaw=-.48;zoom=8.8}
   celebrate(active,.6,'sprout');tell('Three beds ready! Tap Plant.','sprout')
  }
  const material=k=>()=>{

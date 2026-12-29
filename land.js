@@ -29,7 +29,7 @@ function terrain(){
   let x=(xi-58)*.7-58.8,z=zi*.7-49.7;
   const idx=zi*(cols+23)+xi+22;
   const y=Math.min(1,Math.max(0,Math.max(-x-107.6,x-73,-z-40,x> -54&&x<6?0:z-33)/9))*(1.4+Math.sin(x*.4)*.8+Math.sin(z*.36));
-  pos.push(x,y,z);
+  pos.push(x,y+uplands.height(x,z)+shallows.hollow(x,z),z);
   const c=new T.Color(0x5eac6a).lerp(new T.Color(0xa2d15f),clamp(.5+.21*Math.sin(x*1.2+z*.75)+.12*Math.sin(z*2.4)+(xi>=58&&xi<=214?between(-.18,.19):.17*Math.sin(71*x+33*z)),0,1));
   if(Math.hypot(x-farmX,z)<10)c.lerp(new T.Color(0xbed770),.25);
   rgb.push(c.r,c.g,c.b);
@@ -65,7 +65,7 @@ function stageGround(ready,draw){
  draw();
  const layer=group(scene);
  for(const part of staticLayer.children.slice(start))layer.add(part);
- bake(layer,false);
+ rainfall.bakeLane(layer,false);uplands.drape(layer,.018);
  farmLayers.push({layer,ready});
  for(const r of valleyRoads.slice(road))r.ready=ready;
  for(const b of blockers.slice(first))b.ready=ready
@@ -73,7 +73,7 @@ function stageGround(ready,draw){
 function trail(points,width,y=.01){
  valleyRoads.push({points,width});
  const curve=new T.CatmullRomCurve3(points.map(p=>V(p[0],0,p[1]))),len=Math.ceil(curve.getLength()*2.4);
- const arr=[],ix=[],rgb=[];
+ const arr=[],ix=[],rgb=[],lane=[];
  const edge=new T.Color(0x98734b),dust=new T.Color(0xd4a472),sand=new T.Color(0xe3b883);
  // A warm worn centre grades into two darker, irregular verges. Keep
  // the old random samples and the same centreline for saves and routing.
@@ -99,7 +99,7 @@ function trail(points,width,y=.01){
   }
   for(let j=0;j<row.length;j++){
    const u=row[j],k=arr.length/3,n=row.length;
-   arr.push(p.x-t.z*u,y,p.z+t.x*u);
+   arr.push(p.x-t.z*u,y,p.z+t.x*u);lane.push(2+u/(width*.5));
    const pigment=shades[j],light=.927+.114*grain()+.041*Math.cos(i*.94+j*.13);
    rgb.push(pigment.r*light,pigment.g*light,pigment.b*light);
    if(i&&j)ix.push(k-n-1,k-n,k-1,k-n,k,k-1)
@@ -113,7 +113,8 @@ function trail(points,width,y=.01){
    }
   }
  }
- shape(staticLayer,geometry(arr,ix,rgb),0xe5b77e,0,0,0).userData.centre=curve.getPoint(.5);
+ const groundStrip=shape(staticLayer,geometry(arr,ix,rgb),0xe5b77e,0,0,0);
+ groundStrip.userData.centre=curve.getPoint(.5);groundStrip.userData.lane=lane;
  for(const i of [0,1]){
   let v=curve.getPoint(i);tube(staticLayer,0xe5b77e,v.x,y-.01,v.z,width*.5,width*.5,.02,16)
  }
@@ -139,7 +140,8 @@ function stream(){
   }
   return shape(parent,geometry(pts,idx),color,0,0,0)
  };
- strip(1.99,.014,0xe5bf78,staticLayer);strip(1.85,.024,0x90efe1,staticLayer);const water=strip(1.72,.031,waterMat,scene);
+ const gravel=group(scene);shallows.bed(gravel,false);bake(gravel,false);
+ const water=strip(1.72,.031,waterMat,scene);
  for(let i=0;i<205*5;i++)rnd(); // Ripple discs once took five samples each.
  for(let i=0;i<146;i++){
   let z=between(-38,31),s=rnd()<.5?-1:1,x=riverX(z)+s*between(1.64,2);
@@ -158,24 +160,25 @@ function stream(){
    for(let j=0;j<5;j++)oval(staticLayer,0xffb4d5,q+.085*Math.cos(j*tau/5),.155,z+.085*Math.sin(j*tau/5),.105,.17,.11,6)
   }
  }
- const bx=riverX(bridgeZ);
+ const bx=riverX(bridgeZ),timbers=group(scene);
  for(let i=-8;i<=8;i++){
   const x=bx+.291*i,h=.097+.23*Math.cos(i*pi/16);
-  box(staticLayer,i%2?honey:0xeaaf67,x,h-.072,bridgeZ,.284,.12,2.54);
+  box(timbers,i%2?honey:0xeaaf67,x,h-.072,bridgeZ,.284,.12,2.54);
   if(i%4===0)for(const s of [-1,1]){
    const z=bridgeZ+s*1.18;
-   box(staticLayer,timber,x,h+.43,z,.15,1,.15);box(staticLayer,0xfed78b,x,h+.987,z,.19,.135,.19);
-   if(i<8)rod(staticLayer,0xb76636,[x,h+.74,z],[x+1.164,.837+.23*Math.cos((i+4)*pi/16),z],.077)
+   box(timbers,timber,x,h+.43,z,.15,1,.15);box(timbers,0xfed78b,x,h+.987,z,.19,.135,.19);
+   if(i<8)rod(timbers,0xb76636,[x,h+.74,z],[x+1.164,.837+.23*Math.cos((i+4)*pi/16),z],.077)
   }
  }
  const x=riverX(2.2)-1.52;
- for(let i=-3;i<=3;i++)box(staticLayer,i%2?0xcf8649:0xe4a860,x,.082,2.2+i*.265,2.27,.15,.254);
+ for(let i=-3;i<=3;i++)box(timbers,i%2?0xcf8649:0xe4a860,x,.082,2.2+i*.265,2.27,.15,.254);
  for(let s of [-1,1]){
-  tube(staticLayer,timber,x+.95,.25,2.2+s*.85,.106,.11,.6,9);
-  tube(staticLayer,cream,x+.95,.506,2.2+s*.85,.12,.12,.06)
+  tube(timbers,timber,x+.95,.25,2.2+s*.85,.106,.11,.6,9);
+  tube(timbers,cream,x+.95,.506,2.2+s*.85,.12,.12,.06)
  }
  spot('water',x+.735,2.2,.36,.85);
- return {water}
+ bake(timbers);
+ return {water,bridge:timbers.children[0]}
 }
 function bridgeHeight(x,z){
  if(Math.abs(z-bridgeZ)<1.27&&Math.abs(x-riverX(bridgeZ))<2.49)return .097+.23*Math.cos((x-riverX(bridgeZ))*pi/4.66);
@@ -210,9 +213,11 @@ function horizonPine(parent,x,z,scale,seed,trunk=true){
   }
   return geometry(ps,ix,rgb)
  });
- shape(g,crown,solid,0,0,0)
+ shape(g,crown,solid,0,0,0);
+ return g
 }
 function tree(x,z,s,pine=false,details=true){
+ const species=details?groves.species(x,z,pine):0;
  let p=group(details?scene:farLayer,x,0,z);p.scale.setScalar(s);p.rotation.y=rnd()*tau;
  if(!details&&pine){horizonPine(p,0,0,.785,x+z);return}
  tube(p,0x825033,0,1.07,0,.152,.276,2.22,8);
@@ -229,7 +234,8 @@ function tree(x,z,s,pine=false,details=true){
   gem(p,c[2],-.27,3.94,.19,1.91,1.44,1.98,1);
   if(details)for(let j=0;j<12;j++){
    let a=j*tau/12;
-   apple(p,pick([0xff4733,0xef3022,0xff6d2c]),Math.cos(a)*1.736,between(2.23,3.12),Math.sin(a)*1.736)
+   const shade=pick([0xff4733,0xef3022,0xff6d2c]),h=between(2.23,3.12);
+   if(species===1)apple(p,shade,Math.cos(a)*1.736,h,Math.sin(a)*1.736)
   }
  }
  if(details){
@@ -240,7 +246,8 @@ function tree(x,z,s,pine=false,details=true){
     branch.position.y=1.06+.85*(branch.position.y-.55);branch.scale.y*=.85
    }
   }
-  registerTimber(bake(p,true,foliage),x,z,s,!!pine)
+  groves.detail(p,species);
+  registerTimber(groves.finish(p,species),x,z,s,!!pine)
  }
 }
 function blooms(p,x,y,z,size,color){
@@ -293,7 +300,12 @@ function grassFringe(){
   if(r()<.38+.34*Math.sin(x*3+z*2))clump(x,z,.092+r()*.138)
  }
  const blades=paintMaterial(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),'grass');
- shape(scene,geometry(ps,idx,rgb),blades,0,0,0)
+ const mesh=geometry(ps,idx,rgb);
+ const lengths=new Float32Array(ps.length/3);
+ for(let i=0;i<lengths.length;i++)lengths[i]=ps[i*3+1];
+ mesh.setAttribute('blade',new T.BufferAttribute(lengths,1));
+ shape(scene,mesh,blades,0,0,0);
+ sward.plant(blades)
 }
 // A low flowering verge frames the lawn without limiting the space for yard designs.
 function meadowVerge(){
@@ -337,7 +349,8 @@ function meadow(){
   wildTrails();
   farmRoads();
   westernLandscape();grassFringe();meadowVerge();
- bake(farLayer,false,backdrop);bake(plants,false,foliage)
+ bake(farLayer,false,backdrop,1);bake(plants,false,foliage,1.45);
+ uplands.drape(farLayer);uplands.drape(plants)
 }
 function landscape(){
  trail([[-5,21],[-5.34,6.8],[-5.15,3.3],[-5.34,-3.68],[-7.16,-5.62],[-10.35,-5.8]],1.7);

@@ -98,14 +98,14 @@ function clearOfObjects(objects,x,z,vault){
  for(const o of objects)if(!(vault&&o.low)&&Math.abs(x-o.x)<o.w+.29&&Math.abs(z-o.z)<o.d+.29)return false;
  return true
 }
-function ground(x,z){
- if(room)return .069;
+function ground(x,z){return room?.069:outdoorGround(x,z)}
+function outdoorGround(x,z){
  if(z>31.9)return coastHeight(x,z);
  if(Math.abs(x+68)<1.22&&z>=-20.1&&z<=-16.5)return .216;
  if(Math.abs(x-31.263)<.765&&z>friendFarms[1].z-2.29&&z<friendFarms[1].z-.48)return .315;
  if(x>=20.85&&x<31.1&&Math.abs(z-townZ)<9.01)return .062;
  for(let p of plots)if(p.art.visible&&Math.abs(p.x-x)<.69&&Math.abs(p.z-z)<.7)return .171;
- return bridgeHeight(x,z)
+ return bridgeHeight(x,z)+uplands.height(x,z)
 }
 function releaseControls(){
  axisX=axisY=0;joyId=-1;$('#thumb').style.transform='';keys.clear();touches.clear();
@@ -117,13 +117,13 @@ function stopMoving(){
  if(work?.fillFor)delete work.fillFor;
  releaseControls();destination=null;route=[];autoYaw=null;moveSpeed=0;followRoute=false
 }
-let viewTilt,viewLength,toolFocus=0;
+let viewTilt,viewLength,toolFocus=0,gardenFocus=0;
 function warp(x,z,turn,view){
  hoofprints.clear();
  greenroads.onFoot();
  dismount();rideButton();
  chips.clear();settleResource(null);
- ripples.visible=drops.visible=false;landedAt=-2;viewTilt=viewLength=null;toolFocus=0;reward=null;gesture.hidden=true;cancelFetch();
+ ripples.visible=drops.visible=false;landedAt=-2;viewTilt=viewLength=null;toolFocus=gardenFocus=0;reward=null;gesture.hidden=true;cancelFetch();
  stopMoving();work=null;lift=rise=0;grounded={x,z};active=null;heading=turn;yaw=view;pitch=.30;zoom=7.6;
  pos.set(x,ground(x,z),z);hero.root.position.copy(pos);hero.root.rotation.y=turn;
  resetPuppy();if(!room&&districts.ready)greenroads.stream(true)
@@ -179,7 +179,7 @@ function arrive(){
  aim(s);active=s.roundStop?.target||(s.resident||s.sewing?places.find(o=>o.kind===s.kind):s);
  if(s.kind==='plot'){
   pitch=Math.max(pitch,.55);
-  if(Math.cos(yaw-heading)<-.58||Math.cos(yaw-heading)>.82)autoYaw=heading-pi-1.08
+  if(!helpingHands.firstRow(s)&&(Math.cos(yaw-heading)<-.58||Math.cos(yaw-heading)>.82))autoYaw=heading-pi-1.08
  }
  if(s.pourFor&&(!farm.water||!helpingHands.valid(s.pourFor)))return;
  if(s.fillFor&&!helpingHands.valid(s.fillFor))return;
@@ -204,7 +204,7 @@ function travel(s,guide=false){
  if(s.kind&&nearby(s)&&(s.kind!=='gather'||dist(pos,s)<.29)){arrive();return}
  route=findPath(s,s.kind==='gather'?.17:s.kind==='hive'?.41:s.kind?(s.kind==='plot'?1.28:s.kind==='friend'?1.15:1.02):.24);
  if(!route.length){arrive();return}
- if(guide&&!room){
+ if(guide&&!room&&!(gardenFocus>.5&&helpingHands.firstRow(s))&&!(s.digGarden&&quietMotion.matches)){
   followRoute=true;autoYaw=Math.atan2(pos.x-s.x,pos.z-s.z);
   // A shallow camera hides the first few turns behind the farmer's hat.
   pitch=s.kind==='plot'?.52:adventures.arrowsOn()&&dist(pos,s)>6?.54:.297
@@ -234,7 +234,7 @@ function showGesture(){
  if(!reward)return;
  const {at,h,start}=reward,u=(clock-start)/1.08;
  if(u>1){gesture.hidden=true;reward=null;return}
- const a=project(at.x,h+.62*(1-(1-u)**2),at.z);
+ const a=project(at.x,(room?0:uplands.height(at.x,at.z))+h+.62*(1-(1-u)**2),at.z);
  gesture.hidden=!a.visible;
  const size=Math.min(1,u*6)*(1+.16*Math.sin(u*12)*Math.exp(-u*2));
  gesture.style.opacity=clamp((1-u)*3.5,0,1);
@@ -248,7 +248,7 @@ function perform(s,type){
   heading=s.falls?pi:pi/2;hero.root.rotation.y=heading;
   if(!quietMotion.matches)autoYaw=s.falls?-1.08:-pi+.035
  }
- if(type==='water'){autoYaw=heading-pi-1.1;pitch=Math.max(.47,pitch)}
+ if(type==='water'){if(!helpingHands.firstRow(s))autoYaw=heading-pi-1.1;pitch=Math.max(.47,pitch)}
 }
 function tapWorld(x,y){
  if(voyage)return seaTap(x,y);
@@ -285,7 +285,8 @@ function tapWorld(x,y){
   let best=null,score=Infinity;
   for(const {s} of activePeople){
    if(s.away||!growing.allowed(s)||pinObscured(s))continue;
-   const top=project(s.x,1.96,s.z),foot=project(s.x,.08,s.z);
+   const floor=room?0:uplands.height(s.x,s.z);
+   const top=project(s.x,floor+1.96,s.z),foot=project(s.x,floor+.08,s.z);
    const w=Math.max(easyTap.on?29:18,Math.abs(top.y-foot.y)*.264),dx=Math.abs(top.x-x);
    const pad=easyTap.on?14:0;
    if(!top.visible||dx>w||y<top.y-6-pad||y>foot.y+4+pad)continue;
@@ -338,7 +339,8 @@ function tapWorld(x,y){
    const top=rayToGround(x,y,.86);
    if(top&&Math.abs(top.x)<2.02&&Math.abs(top.z+1.33)<1.04){travel(s,true);return}
   }
-  let a=project(s.x,s.h,s.z),b=project(s.x,0,s.z);
+  const floor=room?0:uplands.height(s.x,s.z);
+  let a=project(s.x,s.h+floor,s.z),b=project(s.x,floor,s.z);
   if(a.visible&&Math.abs(x-a.x)<Math.max(easyTap.on?29:23,Math.abs(b.y-a.y)*.63)&&y>=a.y-25&&y<=b.y+10){travel(s,true);return}
  }
  p=rayToGround(x,y);
@@ -447,6 +449,14 @@ function animateFarmer(dt,fast){
   pose.pick=type==='harvest'?span(u,.396,.696,.792,1):span(u,0,.22,.225,.451)
  }
  horseMotion(dt,pose,fast);cycleClub.move(dt,pose);daylight.pose(pose,dt);
+ const interest=work?.s||active;
+ if(interest&&!room?.interior&&moveSpeed<.48&&dist(pos,interest)<2.7&&dist(pos,interest)>.07){
+  const a=Math.atan2(interest.x-pos.x,interest.z-pos.z)-heading;
+  if(Math.cos(a)>.01){
+   pose.interest=work?0:.72;pose.gaze=.37*Math.sin(a)
+  }
+ }
+ if(reward)pose.cheer=clamp((1.31-clock+reward.start)*3.2,0,1);
  hero.animate(dt,clock,moveSpeed,fast,pose);
  drops.visible=pour&&u>.295&&u<.834||scoop&&u>.375&&u<.849;
  ripples.visible=scoop&&u>.328&&u<.91;
@@ -572,22 +582,25 @@ function view(dt){
  // Ease into the garden close-up and the wide view as the path meets the square.
  const follow=1-Math.exp(-dt*(touches.size?25:10));
  const swinging=work?.type==='gather'&&work.tool&&!quietMotion.matches;
- const assist=helpingHands.view(active);
+ const assist=helpingHands.view(active,dt),snap=viewLength==null;
  const length=riding||faraway.hauling()?Math.max(6.4,zoom)*(camera.aspect<.75?1.32:1.18):swinging?(camera.aspect<.75?5.75:5.08):(assist?.[1]??zoom)*(camera.aspect<.75?1.15:1.08-.08*clamp((pos.x-7)/6,0,1));
  const dip=work?.type==='refill'&&!quietMotion.matches?span(work.elapsed,.05,.79,1.725,2.32):0;
  const approach=doorMotion&&!quietMotion.matches?easeInto(0,.63,doorMotion.elapsed):0;
  viewTilt=mix(viewTilt??pitch,mix(swinging?.195:assist?.[0]??pitch,.385,dip),follow);
  viewLength=mix(viewLength??length,mix(length,(camera.aspect<.75?5.8:4.65),dip*.99+approach*.396),follow);
  toolFocus=mix(toolFocus,swinging?1:0,follow);
- const targetY=pos.y-lift*.82+(riding?.69:0)+mix(mix(2.17,.75,clamp((viewTilt-.34)/.8,0,1)),.805,dip)-approach*.633-.815*toolFocus;
+ gardenFocus=mix(gardenFocus,assist?.[2]?1:0,follow);
+ const centerX=mix(pos.x,plots[1].x,gardenFocus),centerZ=mix(pos.z,plots[1].z+.25,gardenFocus);
+ const targetY=mix(pos.y-lift*.82+(riding?.69:0)+mix(mix(2.17,.75,clamp((viewTilt-.34)/.8,0,1)),.805,dip)-approach*.633-.815*toolFocus,.63,gardenFocus);
  const slope=viewTilt;
  const horizontal=viewLength*Math.cos(slope);
- camera.position.set(pos.x+Math.sin(yaw)*horizontal,targetY+Math.sin(slope)*viewLength,pos.z+Math.cos(yaw)*horizontal);
+ camera.position.set(centerX+Math.sin(yaw)*horizontal,targetY+Math.sin(slope)*viewLength,centerZ+Math.cos(yaw)*horizontal);
+  camera.position.y=Math.max(camera.position.y,uplands.height(camera.position.x,camera.position.z)+1.02);
  const offset=(work?.s?.falls?-.385:.386)*dip;
  camera.position.x+=offset;
- camera.lookAt(pos.x+offset+.54*toolFocus*Math.sin(heading),targetY,pos.z+.54*toolFocus*Math.cos(heading));camera.updateMatrixWorld();sky.position.copy(camera.position);townMotion();
+ camera.lookAt(centerX+offset+.54*toolFocus*Math.sin(heading),targetY,centerZ+.54*toolFocus*Math.cos(heading));camera.updateMatrixWorld();sky.position.copy(camera.position);townMotion();
  backdropFocus.value.set(pos.x,pos.y+1.25,pos.z);
- fadeScenery(dt);
+ fadeScenery(dt,snap);
  showUpgrades();
  targetRing.visible=!!destination;
  if(destination)targetRing.position.set(destination.x,.066+ground(destination.x,destination.z),destination.z)
@@ -611,7 +624,7 @@ function breeze(t){
   puff.visible=!calm;
   if(calm)return;
   const u=(t*.223+i*.2)%1;
-  puff.position.set(homeSite.x-1.95+1.46*u*u,5.22+2.53*u,homeSite.z-.8+.16*Math.sin(u*9));
+  puff.position.set(homeSite.x-1.95+1.46*u*u,5.637+2.53*u,homeSite.z-.8+.16*Math.sin(u*9));
   puff.scale.setScalar(.82+u*.98);puff.material.opacity=.46*(1-u)
  });
  butterfly.visible=!calm&&farm.minutes<1090;
@@ -620,7 +633,7 @@ function breeze(t){
  butterfly.rotation.y=t*.52;
  butterfly.children.forEach((wing,i)=>wing.rotation.z=(i?1:-1)*(.51+.71*Math.sin(t*20)))
 }
-for(let [x,y,z] of [...streetLights.map(p=>[p.x,3.315,p.z]),...shops.flatMap(shop=>[1,-1].map(s=>[doors[shop.id].x+.52,1.545,doors[shop.id].z+s*1.81]))]){
+for(let [x,y,z] of streetLights.map(p=>[p.x,3.315,p.z])){
  const glow=new T.Sprite(new T.SpriteMaterial({map:soft,color:0xffb545,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));
  glow.position.set(x,y,z);glow.scale.set(2.9,2.7,1);scene.add(glow);windows.push(glow)
 }
@@ -629,9 +642,33 @@ for(const side of [-1,1]){
  glowAtSite('home',side*1.79,1.71,2.55,2.9,2.7);
  glowAtSite('barn',side*1.9,1.72,2.65,2.9,2.7)
 }
+// Project the animated joints onto the receiving surface. No extra depth
+// pass is needed for footsteps, waves and jumps, even with shadows on Low.
+const jointAt=V(),floorNormal=V(),localFront=V(0,0,1);
+function followSun(){
+ const targets=surface.puppet.value;
+ function mark(i,node,y=0,z=0){
+  node.localToWorld(jointAt.set(0,y,z));
+  const d=(jointAt.y-walkerShadow.y)*castLine.z;
+  targets[i].set(jointAt.x+d*castLine.x,jointAt.z+d*castLine.y)
+ }
+ mark(0,hero.body);mark(1,hero.head,.18);
+ for(let i=0;i<2;i++){
+  mark(2+i,hero.legs[i].foot,-.298,.068);mark(4+i,hero.arms[i].elbow,-.213,.047)
+ }
+ if(dog.root.visible&&pawShade.visible){
+  mark(6,dog.root,.38,-.216);mark(7,dog.root,.59,.256)
+ }else{targets[6].set(1e3,1e3);targets[7].copy(targets[6])}
+}
+function restShade(o){
+ if(room)o.rotation.set(-pi/2,0,0);
+ else uplands.align(o,o.position.x,o.position.z)
+}
 function light(){
  surface.time.value=clock;surface.dusk.value=0;
+ surface.houseLight.value=clamp((farm.minutes-998)/147,0,1);
  const shade=walkerShadow;
+ restShade(footShade);restShade(pawShade);
  if(room)shadeAround(0,0);
  shade.set(pos.x,footShade.position.y,pos.z,0);
  if(!room&&!voyage&&footShade.visible&&!riding)shade.w=clamp(1-lift*.46,0,1)*(forecast(farm.day)===2?.12:forecast(farm.day)?.31:1);
@@ -651,6 +688,7 @@ function light(){
   return
  }
  shadeAround(pos.x,pos.z,farm.minutes);
+ if(shade.w)followSun();
  textiles.refreshWindow();
  pollen.material.uniforms.scale.value=canvas.height;
  const k=clamp((farm.minutes-1000)/205,0,1),late=clamp((farm.minutes-1100)/129,0,1);
@@ -684,7 +722,7 @@ function light(){
  env.stars.material.opacity=late;env.stars.visible=late>0;
  weatherFX(clock,late);scene.fog.color.copy(uniforms.low.value);
  scene.fog.density=forecast(farm.day)?.025:.016+.0037*dawn+.0026*gold;brook.mist();
- for(let o of windows){o.visible=k>0;o.material.opacity=.76*k}
+ nightfall.tick(clock,late);
 }
 // Skip pins on the far side of a building or tree. Leave room for the door itself.
 function pinObscured(s){
@@ -695,7 +733,7 @@ function pinObscured(s){
   const tx=(b.x-a.x)/dx,tz=(b.z-a.z)/dz;
   const wx=(b.w-.17)/Math.abs(dx),wz=(b.d-.17)/Math.abs(dz);
   const t=Math.max(.059,tx-wx,tz-wz);
-  if(t<Math.min(.996,tx+wx,tz+wz)&&mix(s.h+.42,cam.y,t)<b.height-.26)return true
+  if(t<Math.min(.996,tx+wx,tz+wz)&&mix(s.h+.42+uplands.height(a.x,a.z),cam.y,t)<b.height+uplands.height(b.x,b.z)-.26)return true
  }
  return false
 }
@@ -718,7 +756,8 @@ function markers(){
    if(s.kind==='spool')s.model.visible=false;
    continue
   }
-  const a=project(s.badgeX??(s.anchor||s).x,s.h+(s.kind==='spool'?1.08:.42)+(easyTap.on?0:.047*Math.sin(clock*2)),(s.anchor||s).z);
+  const anchor=s.anchor||s;
+  const a=project(s.badgeX??anchor.x,(room?0:uplands.height(anchor.x,anchor.z))+s.h+(s.kind==='spool'?1.08:.42)+(easyTap.on?0:.047*Math.sin(clock*2)),(s.anchor||s).z);
   const d=dist(pos,s),plot=s.kind==='plot';
   // Use the same eligibility rules for the shortcut, even behind the camera.
   const onScreen=a.visible&&a.y>innerHeight*.145&&a.y<innerHeight*.79&&d>.72;
@@ -794,6 +833,7 @@ function update(dt){
  if(machinery.active)return;
   windThings[0].rotation.z=-clock*.32;acresPlus.river();
  daylight.tick(dt);smallholding.tick(dt);faraway.tick(dt);
+ if(!room)sward.tick(dt);
  if(room)room.tick?.(clock);
  else{
   life.tick(dt);ownWorld.tick(dt,!!(axisX||axisY||keys.size));greenroads.stream();county.village();villagePost.tick();roamWildlife(dt);westernMotion(clock);breeze(clock);trailMotion(clock);adventures.nearbyStops();apiaryMotion(clock);shoreMotion(clock);farmLife(clock);
@@ -818,7 +858,7 @@ function paintValley(now){
   const lag=clamp(now-nextValleyDraw,0,interval/2);
   nextValleyDraw=now+interval-(dirty||waking?0:lag)
  }else nextValleyDraw=busyUntil=0;
- renderer.render(scene,camera);dirty=false
+ reflections.draw(now);renderer.render(scene,camera);dirty=false
 }
 function frame(now){
  const dt=clamp((now-(lastFrame||now-16))/1000,.001,.09);lastFrame=now;
@@ -848,11 +888,12 @@ scene.onAfterRender=()=>{surface.walker.value=noWalkerShadow};
 const persistent=new Set([world,sun,sun.target,ambient,hero.root,dog.root,footShade,pawShade,drops,targetRing]);
 for(const o of [...scene.children])if(!persistent.has(o)&&!o.userData.debris)world.add(o);
 exteriorPaint.restore();installYard();buildWildlife();county.buildVillage();horizon.quality();greenroads.divide(world);planToday();
-textiles.build();growing.build();picnic.build();farmSign.update();homeDays.update();villagePost.sync();ownWorld.build();life.build();daylight.build();smallholding.build();porchClub.build();faraway.build();ownWorld.sync();
+textiles.build();growing.build();picnic.build();farmSign.update();homeDays.update();villagePost.sync();ownWorld.build();life.build();daylight.build();smallholding.build();porchClub.build();faraway.build();ownWorld.sync();uplands.skyline();groves.build();rainfall.build();nightfall.build();
 if(doors[farm.room])selectRoom(farm.room,farm.homeSection);else selectSurface(null,blockers);
 districts.migrate(farm);
 const valid=canWalk(farm.x,farm.z);
 warp(valid?farm.x:room?0:farmX,valid?farm.z:room?2.348:5.65,farm.angle,room?0:farm.yaw);
+if(!room)sward.tick(0);
 if(!room)roamWildlife(0);greenroads.showMachine();
 rideButton();
 syncPeople();updateQuestBadge();resize();

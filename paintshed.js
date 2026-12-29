@@ -28,7 +28,7 @@ const exteriorPaint=(()=>{
    if(part)spans.push({part,offset,end});
    offset=end
   });
-  bake(root,casts);
+  bake(root,casts,solid,1.16);
   const mesh=root.children[0];
   if(!mesh)return root;
   parts.push({key,root,tier,role,mesh,spans});

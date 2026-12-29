@@ -85,7 +85,7 @@ function windowBox(p,x,y,z,w=1,h=1.12,flower=true){
 }
 function lantern(p,x,y,z){
  box(p,ink,x,y+.28,z,.07,.09,.37);box(p,ink,x,y,z+.125,.28,.44,.26);
- box(p,0xffdf83,x,y,z+.17,.22,.316,.255);
+ box(p,0xffdf83,x,y,z+.17,.22,.316,.255).userData.lightCore=true;
  for(const s of [-1,1])box(p,0x513225,x+s*.093,y,z+.299,.024,.339,.023);
  box(p,honey,x,y-.18,z+.147,.293,.052,.304);
  oval(p,0xfcb75c,x,y-.244,z+.143,.089,.118,.088,7);
@@ -119,6 +119,8 @@ function house(){
   for(let j=0;j<3;j++)box(p,0xe8b67c,k*(w/2+.02),.51+j*.27,1.94,.194,.164,.54)
  }
  roof(p,w+.77,d+.76,2.68,4.58);
+ for(const side of [-1,1])rainfall.eave(p,side*3.36,2.62,0,0,d+.65);
+ rainfall.eave(p,0,2.47,f+.981,2.36,0,true);
  box(p,timber,0,1.19,f+.106,1.5,2.46,.22);
  entryTrim(p,f+.221,1.25,2.288,doorBlue);
  for(let i=0;i<2;i++)box(p,i?0xbc7950:0xd49c66,0,.079+i*.13,f+.602-i*.26,2.17-i*.12,.16,1.02-i*.27);
@@ -139,7 +141,7 @@ function house(){
  }
  ring(p,timber,0,3.555,f+.125,.512,.087);
  ring(p,cream,0,3.555,f+.174,.561,.033);
- oval(p,0x376879,0,3.555,f+.053,1.02,1.02,.096);
+ oval(p,0x376879,0,3.555,f+.053,1.02,1.02,.096).userData.pane=true;
  for(let t of [0,pi/2])box(p,cream,0,3.555,f+.16,.87,.067,.084,t);
  for(let k=0;k<2;k++)box(p,k?0x79b8c0:0xa5d4dd,-.177-.099*k,3.728,f+.107,.166-.046*k,.03,.029,.851);
  box(p,0xbe6241,-1.95,4.013,-.8,.684,2.43,.72);
@@ -158,7 +160,7 @@ function house(){
    oval(p,j%2?0xf14d42:0xffcd35,ax,.653+.054*Math.cos(j*3),az,.148,.134,.16,6)
   }
  }
- cottageFinish(p,f);
+ cottageFinish(p,f);gables.home(p,f);
  hideable(exteriorPaint.bakePart('home',p),x,z,w+.56,d+.57,4.8);
  housePaint(p);wreaths.hang(p);hangDoors(p,'home',f+.29,doorBlue,0x24928a);spot('home',x,z+f+1.02,2.15,1.42);
  return {x:x-1.95,z:z-.8}
@@ -235,6 +237,7 @@ function barn(){
   const a=group(p,k*w/2,1.75,0);a.rotation.y=k*pi/2;windowBox(a,0,0,0,1.06,.99,false)
  }
  roof(p,w+.54,f*2+.76,2.91,5.35,true);
+ for(const side of [-1,1])rainfall.eave(p,side*3.06,2.85,0,0,f*2+.74);
  box(p,ink,0,1.34,f+.12,2.724,2.72,.106);
  for(let k of [-1,1]){
   box(p,cream,k*1.375,1.38,f+.29,.176,2.76,.153);
@@ -254,7 +257,7 @@ function barn(){
   for(const side of [-1,1])box(p,i===1?cream:0xffb630,.055+i*.065,7.002+side*(.092+depth/2),-.41+.067*Math.sin(i*.47),.073,.19-depth,.044)
  }
  oval(p,0xffcf5e,0,7.245,-.41,.16);
- loftTrim(p,f,w);barnFinish(p,f);
+ loftTrim(p,f,w);barnFinish(p,f);gables.barn(p,f);
  hideable(exteriorPaint.bakePart('barn',p),x,z,w+.51,f*2+.5,6.36);
  hangDoors(p,'barn',f+.265,barnRed,0xb5231d);
  spot('barn',x,z+f+.69,2.25,1.55);

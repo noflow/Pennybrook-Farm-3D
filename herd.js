@@ -22,6 +22,10 @@ const herdArt=(()=>{
   if(bird){
    oval(body,coat,0,.389,0,.665,.62,duck?.946:.74);
    for(let j=-1;j<=1;j++)oval(body,sun?0xff961a:hen?0xd87c37:cream,j*.118,.526,-.365,.194,.437,.24).rotation.x=-.88;
+   for(const s of [-1,1])for(let k=0;k<3;k++){
+    const tint=duck?(k===0?0x694128:0x965d3c):sun?0xffe85b:k===1?0xe99648:0xf4c97c;
+    oval(body,tint,s*(.086+.046*k),.528-k*.074,.301-k*.012,.118,.189,.102,7).rotation.z=s*.53
+   }
    if(sun){
     for(let j=-2;j<=2;j++){
      const plume=oval(body,j%2?0xff9822:0xffdd43,j*.091,.682,-.438,.155,.541,.165);
@@ -57,7 +61,10 @@ const herdArt=(()=>{
    }
   }else{
    const w=cow?1.16:goat?.834:1.055,d=cow?1.96:pig?1.48:1.41;
-   oval(body,coat,0,height,0,w,cow||wool?1.09:pig?.923:.86,d,14);
+   if(wool)oval(body,coat,0,height,0,w,1.09,d,14);
+   else pasture.flank(body,coat,goat?cream:trim,height,w,cow?1.09:pig?.923:.86,d,!pig&&!highland);
+   if(pig)for(const s of [-1,1])for(let k=0;k<3;k++)
+    oval(body,0xe97876,s*(.447-.013*k),.658+.079*k,-.324+.058*k,.14,.103,.119,7)
    if(wool)for(let j=0;j<3;j++)for(let i=0;i<8;i++){
     const a=tau*(i+j*.35)/8;
     oval(body,prism?rainbow[(i+2*j)%7]:coat,Math.sin(a)*.373,height+Math.cos(a)*.376,(j-1)*.411,.453,.464,.405,8)
@@ -69,7 +76,7 @@ const herdArt=(()=>{
       oval(body,j%2?0xcc6c37:0xac4d25,x,1+.055*Math.cos(3*j),z,.289,.922+.139*Math.cos(j),.344).rotation.x=.104*Math.cos(j);
       gem(body,0xc45f29,x,.638,z,.225,.534,.239,1)
      }
-    }else for(let s of [-1,1])oval(body,goat?cream:trim,s*w*.31,height+.059,s*.195,w*.571,cow?.886:.662,d*.43);
+    }
     tube(body,jersey?0xa03f36:0x117564,0,height+.174,d*.345,.395,.353,.128);
     tube(body,0xffb827,0,height-.017,d*.513,.076,.134,.18);
     tube(body,0x9e5329,0,height-.105,d*.513,.135,.14,.031,10);
@@ -81,10 +88,7 @@ const herdArt=(()=>{
    for(let a of [-1,1])for(let b of [-1,1]){
     const y=height*.741;
     const foot=group(root,a*w*.268,y,b*d*.264);feet.push(foot);
-    tube(foot,wool?trim:coat,0,-y*.467,0,w*.122,w*.091,y*.951,8);
-    oval(foot,trim,0,-y+.086,0,w*.245,.179,.273,8);
-    tube(foot,trim,0,-y+.053,.009,w*.1,w*.122,.084,8);
-    rod(foot,ink,[0,-y+.016,.146],[0,-y+.12,.132],.008,4);
+    pasture.shin(foot,wool?trim:coat,trim,w,y,b);
     bake(foot,false,coatPaint)
    }
    head.position.set(0,height+(cow?.345:goat?.371:pig?.105:.239),d*.441);
@@ -126,6 +130,7 @@ const herdArt=(()=>{
     oval(head,pig?0x952d43:trim,s*(cow?.191:.128),-.141,.602,pig?.096:.082,pig?.162:.088,.066,8).rotation.z=s*.19;
     if(!pig)oval(head,0xffc8ab,s*.089,-.082,.587,.057,.018,.014,6)
    }
+   if(cow)pasture.muzzle(head,0xce705c,.581);
    const smile=pig?-.242:-.214;
    threadLine(head,pig?0x9c3d4a:0x7c3f3c,[[-.103,smile,.59],[0,smile-.031,.581],[.103,smile,.59]],.011,5);
   }
@@ -134,6 +139,7 @@ const herdArt=(()=>{
   else if(cow){rod(tail,coat,[0,0,0],[0,-.498,-.221],.051);oval(tail,trim,0,-.549,-.225,.145,.251,.161)}
   else oval(tail,coat,0,.052,0,.248,.293,.253);
   for(const node of [body,head,tail])bake(node,false,wool&&node===body?fleecePaint:coatPaint);
+  if(!bird)pasture.ears(head);
   return root
  }
  function make(type,parent,id,preview=''){
@@ -154,12 +160,15 @@ const herdArt=(()=>{
    familyAlbum.markings(id,body,head,bird);
    breedShow.decorate(id,head)
   }
-  return {root,head,body,feet,wings,tail,bird,neck:head.position.y}
+  let offset=0;for(const c of String(id||type))offset=(offset*31+c.charCodeAt(0))%443;
+  return {root,head,body,feet,wings,tail,bird,neck:head.position.y,offset:offset*.071}
  }
  function size(id){return (['hen','duck'].includes(ranch.breed(id))?1.33:1.05)*(ranch.adult(id)?1:.49+.105*(farm.day-farm.pals[id].born))}
  function animate(rig,t,phase=0,pace=0,nibble=0){
   const {feet,wings,head,tail,bird,neck}=rig;
-  feet.forEach((part,i)=>part.rotation.x=Math.sin(phase)*pace*(bird?.57:.428)*(i===0||i===3?1:-1));
+  feet.forEach((part,i)=>pasture.step(part,phase,pace,i===0||i===3?1:-1,bird));
+  const pulse=quietMotion.matches?0:t+rig.offset;
+  if(!bird)pasture.flick(head,t,rig.offset);
   wings.forEach((wing,i)=>wing.rotation.z=(i?1:-1)*(.165+pace*(.298+Math.sin(t*8)*.243)));
   head.rotation.x=(bird?1.33:.762)*nibble;
   head.position.y=neck-nibble*neck*(bird?.198:.285);
@@ -167,8 +176,12 @@ const herdArt=(()=>{
   rig.body.scale.y=1+.008*breath;
   head.position.y+=breath*(bird?.007:.011)*(1.-nibble);
   head.rotation.z=.055*breath*(1.-nibble);
-  head.rotation.y=.148*Math.sin(1.53*t);
-  tail.rotation.z=.556*Math.sin(t*2.56)
+  head.rotation.y=.148*Math.sin(1.53*pulse)+.209*Math.sin(.83*pulse)*(1-pace)*(1-nibble);
+  if(!quietMotion.matches){
+   head.position.y+=nibble*.021*Math.sin(pulse*7)+pace*.022*Math.cos(phase*2);
+   if(bird)head.rotation.z+=.16*Math.sin(pulse*2.1)*Math.max(0,Math.cos(pulse*1.74))**4
+  }
+  tail.rotation.z=pasture.swish(pulse)
  }
  function preview(type){
   const pic=document.createElement('canvas');pic.width=720;pic.height=322;pic.className='herdPortrait';

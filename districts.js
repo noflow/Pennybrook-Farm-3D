@@ -75,7 +75,7 @@ const districts=(()=>{
    const {x,z}=node.userData.centre||node.position;
    rootFor(layer,at(x,z)).add(node)
   }
-  for(const part of layer.children)bake(part)
+  for(const part of layer.children){rainfall.bakeLane(part);uplands.drape(part,.018)}
  }
  // Only move fixed pieces, never people, livestock, vehicles, or the
  // player's movable structures. Leave all collisions and schedules live.

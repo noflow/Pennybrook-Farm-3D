@@ -57,7 +57,7 @@ const ownWorld=(()=>{
   let pick,r=Infinity;
   for(const s of placesById.values()){
    if(!enabled(s)||dist(s,pos)>14||pinObscured(s))continue;
-   const centre=project(s.x,s.h*.67,s.z);
+   const centre=project(s.x,uplands.height(s.x,s.z)+s.h*.67,s.z);
    if(!centre.visible)continue;
    const gap=Math.hypot(x-centre.x,y-centre.y);
    if(gap<r&&gap<clamp(innerHeight/Math.max(1,dist(camera.position,s))*.68,25,61)){r=gap;pick=s}
@@ -65,9 +65,11 @@ const ownWorld=(()=>{
   if(!pick)return false;
   go(pick.id);return true
  }
- function layer(x,z,key,draw){
-  const root=group(world,x,0,z);
-  layers.push({root,key,draw});return root
+ function layer(x,z,key,draw,cover){
+  const root=group(world,x,uplands.height(x,z),z);
+  const b=cover&&hideable(root,x+(cover[3]||0),z+(cover[4]||0),cover[0],cover[1],cover[2]);
+  if(b&&cover[5])b.sign=true;
+  layers.push({root,key,draw,cover:b});return root
  }
  let refreshAt=0;
  function sync(){
@@ -75,6 +77,11 @@ const ownWorld=(()=>{
    const k=l.key();
    if(l.last===k)continue;
    l.last=k;
+   if(l.cover?.ghosts){
+    setSceneryFade(l.cover,0);
+    for(const pair of l.cover.ghosts.values())pair.ghost.dispose();
+    l.cover.ghosts.clear()
+   }
    for(const child of l.root.children)child.geometry?.dispose();
    l.root.clear();l.root.visible=!!k;
    if(k){l.draw(l.root,k);bake(l.root,false)}

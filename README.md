@@ -4,6 +4,19 @@
 
 A third-person farm for touch screens and desktop browsers. Grandma left you a cottage, three carrot seeds, a full watering can and Biscuit the puppy. The rest is grass. Dig a garden and turn it into a working farm.
 
+## Sunrise in Pennybrook
+
+Start in the garden. With the smart camera on, the farmer faces you across Grandma’s three beds. Tap the plus signs from left to right, or use **Plant** and **Water**. Drag or pinch to frame your own view.
+
+- **Morning on the farm.** Walk through the grass with Biscuit. Blades bend as you pass, shadows turn with the sun, and the animals leave the barn to graze. Stand still near one and watch it turn to look at you. Visit the feeder in the late morning to see the herd drink.
+- **Across the valley.** Follow the west trails over the hills. Look for different kinds of trees, branches moving in the breeze and leaves changing with the seasons. Walk down to the river or Lily Lake to see the shallows and fish. Look along the banks for wildlife.
+- **Rain and snow.** Watch the water drip from the eaves and look for wet wheel tracks on the road. During a storm you may see lightning. Snow builds through the day and holds boot and paw prints until they fade.
+- **After supper.** Look for flowers and glowing windows along the shopfronts, then cross the lantern bridge. On a clear night, tilt the camera towards the sky and watch for a shooting star.
+
+Under **Display & saves**, choose **Detail** for moving reflections of the bridge and trees near the water. **Balanced** and **Battery** use a lighter water effect. Reflections can also step down when the game reduces resolution on a slower device. The device’s reduced motion setting turns off lightning, shooting stars and animated drips.
+
+Run `node tests/sunrise.cjs` with Playwright and Chromium to check the opening garden on a portrait phone, landscape and tablet views, three graphics settings, the changing weather, the herd’s daily trip and the camera near roofs and trees. The test uses a separate browser profile and generated local saves.
+
 ## Village life
 
 Dig Grandma’s three beds first. Then tap **Menu → Village life**, or look for the news board beside the path, the bright umbrella in town and the blue delivery flag at Finn’s farm. The board has the weather, prices, a weekly seed parcel and a clue about where to go next.

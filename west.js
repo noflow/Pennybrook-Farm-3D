@@ -90,9 +90,7 @@ let fireCloud,groveLight;
 const glenWheels=[];
 function lilyLake(){
  const g=group(scene,-68,0,-25);
- for(const [r,y,c] of [[1.095,.043,0xddbd77],[1.045,.065,0x66c4ac],[1,.085,0x5ac4d7],[.876,.098,0x369bbf]]){
-  const o=tube(g,c,0,y,0,5.5*r,5.51*r,.035,64);o.scale.x*=1.61
- }
+  shallows.bed(g,true);
  const pool=shape(scene,new T.CircleGeometry(1,72),lakeMat,-68,.118,-25,8.855,5.5,1);
  pool.rotation.x=-pi/2;
  for(let k=0;k<95*3;k++)rnd(); // Keep the shoreline and woodland seed stable.
@@ -207,7 +205,7 @@ function westernLandscape(){
   else if(j%6===2)tuft(verges,x,0,z,between(.23,.52));
   else gem(verges,pick([0x8bc558,0x70ac44,0x9cd557]),x,.043,z,.135,.255,.096)
  }
- bake(verges,false,foliage);randomSeed=saved
+ bake(verges,false,foliage);uplands.drape(verges);randomSeed=saved
 }
 function westernMotion(t){
  for(const g of glenWheels)g.rotation.z=t*1.41;

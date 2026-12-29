@@ -335,7 +335,7 @@ const faraway=(()=>{
   stops.forEach(([id,n,ic,x,z],i)=>{
    ownWorld.point(id,n,ic,x,z,()=>gate(i));
    ownWorld.layer(x,z,()=>!!openBeds(),g=>{
-    const m=group(g,0,ground(x,z),-.96);m.scale.setScalar(.43);
+    const m=group(g,0,0,-.96);m.scale.setScalar(.43);
     if(i===1)beacon(m,0,0);
     else if(i===2)tower(m,0,0,0x534c75);
     else if(i===3)for(const j of [-1,0,1])gem(m,0x835cba,j*.86,1,0,1,j?2.62:4,1);
@@ -344,14 +344,14 @@ const faraway=(()=>{
     trophy(g,.96,0,0xffd54b)
    })
   });
-  ownWorld.point('campYard','Backyard camp','tent',-10,9,camp);
-  ownWorld.layer(-10,9,()=>!!openBeds(),g=>makeOrnament(g,'tent',0,0));
-  ownWorld.point('cartShed','Cart shed','tractor',3.5,-5.6,shed);
-  ownWorld.layer(3.5,-5.6,()=>!!openBeds(),g=>{
+  const tent=ownWorld.point('campYard','Backyard camp','tent',-10,9,camp);
+  tent.root=ownWorld.layer(-10,9,()=>!!openBeds(),g=>makeOrnament(g,'tent',0,0),[1.42,1.96,1.5]);
+  const garage=ownWorld.point('cartShed','Cart shed','tractor',3.5,-5.6,shed);
+  garage.root=ownWorld.layer(3.5,-5.6,()=>!!openBeds(),g=>{
    box(g,timber,0,1.92,-.91,2.85,.2,1.87);
    for(const s of [-1,1])box(g,timber,1.25*s,.944,-.81,.157,1.89,.172);
    daylight.boxLoad(group(g,.524,.19,-1.14),'logs')
-  });
+  },[2.85,1.87,2.04,0,-.91]);
   gateLeaf=group(world,2.25,0,-6.41);gateLeaf.visible=!!openBeds();
   for(const y of [.38,.82])box(gateLeaf,honey,1.19,y,0,2.39,.14,.097);
   box(gateLeaf,cream,1.25,.61,0,2.31,.089,.09,.19);bake(gateLeaf,false);

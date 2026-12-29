@@ -26,17 +26,19 @@ let sunStep=-1;
 const sunOffset=V(-28,27,10),castLine=V(.94,-.342,1);
 function shadeAround(x,z,minutes=null){
  const center=sun.target.position;
- const step=minutes==null?-1:Math.floor(Math.min(1176,minutes)/16);
+ const step=minutes==null?-1:Math.floor(minutes/(mobile?8:4));
  const moved=Math.abs(x-center.x)>=12||Math.abs(z-center.z)>=12;
  if(moved)center.set(Math.round(x/8)*8,0,Math.round(z/8)*8);
  if(minutes==null)sunOffset.set(-28,27,10);
  else{
   const a=clamp((minutes-390)/786,0,1)*pi;
-  sunOffset.set(Math.cos(a),.66+.94*Math.sin(a),.44+.17*Math.sin(a)).setLength(41)
+  // Trade the sun for the rising moon through the last half hour of dusk.
+  const night=clamp((minutes-1150)/49,0,1);
+  sunOffset.set(mix(Math.cos(a),.82,night),.54+1.12*Math.sin(a)+night*(.12+.00128*(minutes-1176)),mix(.44+.17*Math.sin(a),-.59,night)).setLength(41)
  }
  sun.position.copy(center).add(sunOffset);
  const across=Math.hypot(sunOffset.x,sunOffset.z);
- castLine.set(-sunOffset.x/across,-sunOffset.z/across,clamp(across/sunOffset.y,.44,1.39));
+ castLine.set(-sunOffset.x/across,-sunOffset.z/across,clamp(across/sunOffset.y,.33,1.84));
  if(moved||step!==sunStep){sunStep=step;renderer.shadowMap.needsUpdate=true}
 }
 scene.fog=new T.FogExp2(0xb4e7fa,.022);
@@ -95,7 +97,7 @@ const sky=new T.Mesh(new T.SphereGeometry(104,32,16),new T.ShaderMaterial({
  side:T.BackSide,depthWrite:false,uniforms:{
   haze:{value:cloudTile()},clockSky:{value:0},top:{value:new T.Color(0x279ff0)},low:{value:new T.Color(0xb3edff)},
   cloudCover:{value:.5},stormLight:{value:0},skyDetail:{value:1},
-  lunarPhase:{value:0},rainbow:{value:0},northern:{value:0},
+  meteor:{value:new T.Vector4()},bolt:{value:V()},lunarPhase:{value:0},rainbow:{value:0},northern:{value:0},
   orb:{value:V()},twilight:{value:0},moon:{value:0},clearSky:{value:1}
  },
  vertexShader:`varying vec3 ray;
@@ -104,6 +106,7 @@ const sky=new T.Mesh(new T.SphereGeometry(104,32,16),new T.ShaderMaterial({
  uniform sampler2D haze;uniform float clockSky;
  uniform float twilight,moon,clearSky,cloudCover,stormLight,skyDetail;
  uniform float northern,rainbow,lunarPhase;
+ uniform vec3 bolt;uniform vec4 meteor;
  ${polarLight}
  varying vec3 ray;
  void main(){
@@ -162,6 +165,29 @@ const sky=new T.Mesh(new T.SphereGeometry(104,32,16),new T.ShaderMaterial({
   float lightEdge=smoothstep(-.064,.023,disc.x*sin(lunarPhase)+sqrt(max(0.,1.-dot(disc,disc)))*cos(lunarPhase));
   vec3 lunar=mix(vec3(.056,.084,.146),vec3(.916,.973,1.),lightEdge)*(1.-.145*marks);
   sky=mix(sky,mix(vec3(1.,.95,.7),lunar,moon),clearSky*(1.-veil*.82)*(1.-smoothstep(.028,.032,r)));
+  // A short, moving streak and a warm bead leading a blue, fading tail.
+  if(meteor.w>0.&&dot(dir.xz,meteor.xy)>.48&&h>.01){
+   vec2 p=vec2(dot(dir.xz,vec2(meteor.y,-meteor.x)),dir.y);
+   vec2 stepStar=vec2(.694,-.234);
+   vec2 head=vec2(-.36,.297)+stepStar*meteor.z;
+   vec2 d=head-p;
+   float trail=clamp(dot(d,stepStar)/dot(stepStar,stepStar),0.,.365);
+   float off=length(d-stepStar*trail);
+   float fade=meteor.w*(1.-.91*veil);
+   sky+=fade*(vec3(.71,.826,1.)*exp(-473.*off-9.*trail)+vec3(.97,.75,.42)*exp(-126.*length(d)));
+  }
+  // One short fork at a fixed bearing, behind the treeline.
+  if(bolt.z>.003&&dot(dir.xz,bolt.xy)>.692&&dir.y>.0){
+   float y=dir.y;
+   float crossSky=dot(dir.xz,vec2(bolt.y,-bolt.x));
+   float err=.027*sin(y*72.)+.009*sin(y*273.)+.004*sin(y*519.);
+   float path=crossSky-.17*y-err;
+   float d=abs(path);
+   float fork=abs(crossSky+.226*y-.084-.65*err);
+   if(y<.214)d=min(d,fork*1.72);
+   float edge=1.-smoothstep(.28,.46,y);
+   sky+=bolt.z*edge*vec3(.65,.81,1.)*(.14*exp(-9.*abs(path))+.31*exp(-94.*d)+.88*(1.-smoothstep(.0004,.0031,d)));
+  }
   gl_FragColor=vec4(sky,1.);
   #include <colorspace_fragment>
  }`
@@ -210,9 +236,35 @@ function geometry(pos,idx,colors){
 }
 const solid=new T.MeshLambertMaterial({vertexColors:true});
 const flatLamp=new T.MeshBasicMaterial({color:0xffdf8c});
+// Keep the same silhouette and vertex order for paint, glass, clothing,
+// skin and animation. Sort only triangle indices so distant cameras can
+// omit small trim and stitches without swapping models or allocating copies.
+const rangeCentre=V();
+function rangeDetail(renderer,scene,camera,g){
+ const s=g.boundingSphere,lod=g.userData.detail;
+ if(!lod||!s)return;
+ const scale=this.matrixWorld.getMaxScaleOnAxis();
+ const depth=rangeCentre.copy(s.center).applyMatrix4(this.matrixWorld).distanceTo(camera.position);
+ const distance=(depth-s.radius*scale)/Math.max(.04,scale);
+ const q=surface.detailLevel.value;
+ const near=(q===0?12:q===1?19:29)*lod.scale,far=near*1.83;
+ const level=g.userData.detailLevel;
+ const next=distance<near+(level===0?1.9:0)?0:distance<far+(level===1?2.8:0)?1:2;
+ if(level!==next){
+  g.userData.detailLevel=next;
+  g.setDrawRange(0,next===0?g.index.count:next===1?lod.mid:lod.base)
+ }
+}
+function applyRange(mesh,base,mid,scale){
+ const g=mesh.geometry;
+ if(!base||mid<base||g.index.count<=base)return;
+ g.userData.detail={base,mid,scale};mesh.onBeforeRender=rangeDetail
+}
 // Batch rigid parts using indexed, vertex-coloured geometry in the parent's frame.
-function bake(root,casts=true,material=solid){
+function bake(root,casts=true,material=solid,detail=material.userData.range||0){
  const ps=[],ns=[],rgb=[],indices=[];
+ let lamps=null;
+ const middle=detail?[]:null,fine=detail?[]:null;
  root.updateWorldMatrix(true,true);
  const inv=root.matrixWorld.clone().invert(),m=new T.Matrix4(),norm=new T.Matrix3(),v=V(),temp=V();
  root.traverse(o=>{
@@ -220,6 +272,9 @@ function bake(root,casts=true,material=solid){
   const g=o.geometry,attrs=g.attributes,a=attrs.position,b=attrs.normal,col=o.material.color;
   m.multiplyMatrices(inv,o.matrixWorld);norm.getNormalMatrix(m);
   const start=ps.length/3;
+  if(material===solid&&(o.userData.pane||o.userData.lightCore)){
+   (lamps??=[]).push([start,a.count,o.userData.pane?1:2])
+  }
   for(let i=0;i<a.count;i++){
    v.fromBufferAttribute(a,i).applyMatrix4(m);ps.push(v.x,v.y,v.z);
    temp.fromBufferAttribute(b,i).applyNormalMatrix(norm);ns.push(temp.x,temp.y,temp.z);
@@ -227,15 +282,32 @@ function bake(root,casts=true,material=solid){
    if(attrs.color)rgb.push(attrs.color.getX(i),attrs.color.getY(i),attrs.color.getZ(i));
    else rgb.push(col.r*shade,col.g*shade,col.b*shade)
   }
-  if(g.index)for(let i of g.index.array)indices.push(i+start);
-  else for(let i=0;i<a.count;i++)indices.push(i+start)
+  let dest=indices;
+  if(detail&&!o.userData.pane&&!o.userData.lightCore){
+   if(!g.boundingSphere)g.computeBoundingSphere();
+   const span=g.boundingSphere.radius*m.getMaxScaleOnAxis();
+   if(span<.171*detail)dest=fine;
+   else if(span<.336*detail)dest=middle
+  }
+  if(g.index)for(let i of g.index.array)dest.push(i+start);
+  else for(let i=0;i<a.count;i++)dest.push(i+start)
  });
  root.clear();
  if(!ps.length)return root;
  const buffer=new T.BufferGeometry();
  for(const [key,arr] of [['position',ps],['normal',ns],['color',rgb]])buffer.setAttribute(key,new T.Float32BufferAttribute(arr,3));
+ if(lamps){
+  const glass=new Uint8Array(ps.length/3);
+  for(const [i,count,code] of lamps)glass.fill(code,i,i+count);
+  buffer.setAttribute('glass',new T.BufferAttribute(glass,1));material=lamplight
+ }
+ const base=indices.length;
+ if(middle)for(const index of middle)indices.push(index);
+ const mid=indices.length;
+ if(fine)for(const index of fine)indices.push(index);
  buffer.setIndex(indices);buffer.computeBoundingSphere();
  const mesh=shape(root,buffer,material,0,0,0);mesh.castShadow=casts;
+ if(detail)applyRange(mesh,base,mid,detail===.46?.84:1);
  return root
 }
 function radial(){
@@ -260,7 +332,11 @@ function rayToGround(x,y,plane=0){
  const ray=new T.Raycaster();
  ray.setFromCamera({x:x/innerWidth*2-1,y:1-y/innerHeight*2},camera);
  if(ray.ray.direction.y>-.025)return null;
- return ray.ray.intersectPlane(new T.Plane(up,-plane),V())
+ if(!room&&!voyage&&plane<=.4){
+   const point=uplands.tap(ray.ray,plane);
+   if(point)return point
+  }
+  return ray.ray.intersectPlane(new T.Plane(up,-plane),V())
 }
 function project(x,y,z){
  const v=V(x,y,z).project(camera);

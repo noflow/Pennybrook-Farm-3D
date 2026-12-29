@@ -53,18 +53,20 @@ const hoofprints=(()=>{
   const beach=z>33.6&&!onPier(x,z),snow=seasonIndex()===3,wet=rains(farm.day);
   if(!beach&&!wet&&!snow)return;
   const y=ground(x,z);
-  if(y>.05||beach&&z>tideLine(x)-.22)return;
+  if(y-uplands.height(x,z)>.092||beach&&z>tideLine(x)-.22)return;
   if(!mesh)init();
   const s=steps[next],base=next*4;
   next=(next+1)%limit;
   const h=shoe?.24:pad?.164:.241,w=shoe?.217:pad?.153:.166;
   const color=beach?sand:snow?ice:mud;
-  s.end=clock+(beach?15:snow?12:5);
-  s.opacity=(beach?.63:snow?.61:.48)*(pad?1:.93);
+  const cover=surface.snowPack.value;
+  s.end=clock+(beach?15:snow?12+cover*8:7);
+  s.opacity=(beach?.63:snow?.58+.23*cover:.73)*(pad?1:.93);
   for(let j=0;j<4;j++){
    const u=Number(j>1),v=Number(j===1||j===2);
    const a=(u*2-1)*w,b=(v*2-1)*h;
-   points.setXYZ(base+j,x+a*dz+b*dx,y+.023,z-a*dx+b*dz);
+   const px=x+a*dz+b*dx,pz=z-a*dx+b*dz;
+   points.setXYZ(base+j,px,y+.049+uplands.height(px,pz)-uplands.height(x,z),pz);
    ink.setXYZW(base+j,color.r,color.g,color.b,s.opacity);
    uv.setXY(base+j,(type+u)/parts,v)
   }
@@ -96,7 +98,7 @@ const hoofprints=(()=>{
  }
  function tick(dt){
   if(day!==farm.day)clear();
-  if(room||greenroads.driving||voyage||horizon.h.quality===0){
+  if(room||greenroads.driving||voyage){
    if(mesh?.visible||feet[0].x!=null||feet[1].x!=null)clear();
    return
   }

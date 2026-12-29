@@ -18,7 +18,8 @@ function setSceneryFade(b,value){
   }
   // A crown contains dozens of overlapping leaf meshes. Fade the whole
   // crown faster so stacked transparent leaves cannot hide the farmer.
-  const opacity=b.tree?1-.917*amount:1-amount*(b.sign?.64:.88);
+  const opacity=b.tree?(1-amount)**2:b.sign?1-amount*.7:(1-.97*amount)**2;
+  pair.ghost.visible=opacity>.0012;
   pair.ghost.opacity=pair.original.opacity*opacity;
   mesh.material=amount?pair.ghost:pair.original
  }
@@ -28,29 +29,36 @@ function setSceneryFade(b,value){
  }else for(const [mesh,pair] of b.ghosts)mesh.material=pair.original
 }
 function clearSceneryFade(){for(const b of occluders)setSceneryFade(b,0)}
-function fadeScenery(dt){
+// Test where the view first crosses a facade. Testing only the centre
+// would miss the eaves when the automatic view rises over the ridge.
+function coverAmount(b,dx,dy,dz){
+ if(!b.o.visible)return 0;
+ const x=b.x-pos.x,z=b.z-pos.z;
+ if(Math.abs(x)>Math.abs(dx)+b.w+1||Math.abs(z)>Math.abs(dz)+b.d+1)return 0;
+ const padding=camera.aspect<.85?.66:.45,w=b.w+padding,d=b.d+padding;
+ const t=clamp((x*dx/(w*w)+z*dz/(d*d))/(dx*dx/(w*w)+dz*dz/(d*d)+.00001),.02,1);
+ const across=Math.max(Math.abs(t*dx-x)/w,Math.abs(t*dz-z)/d);
+ if(across>1.2)return 0;
+ const forward=(x*dx+z*dz)/Math.max(.1,Math.hypot(dx,dz));
+ const nearX=(Math.abs(x)-w)/Math.max(.001,Math.abs(dx));
+ const nearZ=(Math.abs(z)-d)/Math.max(.001,Math.abs(dz));
+ const entry=clamp(Math.max(nearX,nearZ),0,t);
+ if(b.sign&&forward>0&&Math.abs(x)<b.w+.12&&Math.abs(z)<b.d+.28)return 1;
+ const sample=b.tree?mix(entry,t,.57):entry;
+ const tip=b.height+uplands.height(b.x,b.z)-(pos.y+.974)-sample*dy;
+ return b.tree?(1-easeInto(.78,1.19,across))*easeInto(-1.56,-.12,tip)*
+  Math.max(easeInto(-.27,.61,forward),1-easeInto(.42,.78,Math.hypot(x/w,z/d))):
+  (1-easeInto(.77,1.13,across))*easeInto(-.65,.31,tip)*easeInto(.04,.84,forward)
+}
+function fadeScenery(dt,snap=false){
  const dx=camera.position.x-pos.x,dz=camera.position.z-pos.z;
- const y=pos.y+1.23,dy=camera.position.y-y;
+ const dy=camera.position.y-pos.y-.974;
  for(const b of occluders){
-  const x=b.x-pos.x,z=b.z-pos.z;
-  let amount=0;
-  if(work?.s?.cover!==b&&Math.abs(x)<Math.abs(dx)+b.w+1&&Math.abs(z)<Math.abs(dz)+b.d+1){
-   // Keep a wider sightline on upright screens, including during a turn.
-   const padding=camera.aspect<.85?.69:.44;
-   const w=b.w+padding,d=b.d+padding;
-   const t=clamp((x*dx/(w*w)+z*dz/(d*d))/(dx*dx/(w*w)+dz*dz/(d*d)+.00001),.02,1);
-   const across=Math.max(Math.abs(t*dx-x)/w,Math.abs(t*dz-z)/d);
-   const tip=b.height-y-t*dy;
-   const forward=(x*dx+z*dz)/Math.max(.1,Math.hypot(dx,dz));
-   amount=b.tree?
-    (1-easeInto(.78,1.19,across))*easeInto(-1.56,-.12,tip)*
-     Math.max(easeInto(-.27,.61,forward),1-easeInto(.42,.78,Math.hypot(x/w,z/d))):
-    (1-easeInto(.65,1.09,across))*easeInto(-.7,.45,tip)*easeInto(.04,.84,forward)
-  }
+  const amount=work?.s?.cover===b?0:coverAmount(b,dx,dy,dz);
   if(!amount&&!b.fade)continue;
   const entering=amount>(b.fade||0);
-  const speed=entering?17:6.5;
-  setSceneryFade(b,quietMotion.matches?amount:mix(b.fade||0,amount,1-Math.exp(-dt*speed)))
+  const speed=entering?26:7.5;
+  setSceneryFade(b,quietMotion.matches||snap?amount:mix(b.fade||0,amount,1-Math.exp(-dt*speed)))
  }
 }
 const forest=[],timberNights=4;
@@ -62,13 +70,14 @@ function registerTimber(p,x,z,size,pine){
  if(forest.some(t=>dist(t.anchor,{x,z})<1.06)){
   p.removeFromParent();p.children[0].geometry.dispose();return
  }
- const root=group(scene,x,0,z);
+ const root=group(scene,x,uplands.height(x,z),z);
  p.position.set(0,0,0);root.add(p);
  block(x,z,.43*size,.43*size);
  const s=spot('gather',x,z+1.29,1.16,1.54,forest.length);
  const key='tree:'+x.toFixed(3)+','+z.toFixed(3);
  Object.assign(s,{key,mat:'wood',pine,root,model:p,anchor:{x,z},size});
- s.cover=hideable(root,x,z,2.83*size,2.98*size,4.54*size);
+ const birch=p.userData.species===2,spread=birch?.76:1;
+ s.cover=hideable(root,x,z,2.83*size*spread,2.98*size*spread,(birch?5.51:4.54)*size);
  forest.push(s)
 }
 function stumpModel(parent){
@@ -99,6 +108,7 @@ function treeYouth(parent,pine){
 function prepareTimber(s){
  s.timber=true;s.cover.tree=true;s.size??=1;
  s.shadow=contact(s.root,0,0,3,2.9,.033);
+ uplands.align(s.shadow,s.anchor.x,s.anchor.z);
  s.stump=stumpModel(s.root);s.stump.visible=false;
  s.sprout=treeYouth(s.root,s.pine);s.sprout.visible=false;
  s.fullCover=[s.cover.w,s.cover.d,s.cover.height];

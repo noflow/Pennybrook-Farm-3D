@@ -39,11 +39,11 @@ const chips=(()=>{
  function tick(dt){
   if(!items.length){chips.visible=stones.visible=false;return}
   chips.count=stones.count=0;
-  const floor=room?.12:.061;
   for(let i=items.length-1;i>=0;i--){
    const p=items[i];p.t+=dt;
    if(p.t>p.life){items.splice(i,1);continue}
    p.x+=dt*p.vx;p.z+=dt*p.vz;p.y+=dt*(p.vy-8*dt);p.vy-=16*dt;
+   const floor=room?.12:.061+uplands.height(p.x,p.z);
    if(p.y<floor){
     p.y=floor;p.vy*=-.28;p.vx*=.59;p.vz*=.59;p.spin*=.71
    }

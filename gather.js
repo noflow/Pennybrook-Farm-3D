@@ -3,13 +3,16 @@
 // through regrowth, so saved farmers never wake up inside a new tree.
 function drawResource(parent,k,index,x,z,level){
  const wood=k==='wood',vein=level!=null,hard=wood||k==='rock'||vein;
- const base=group(parent,x,0,z),model=group(base),foot=group(base);
+ const base=group(parent,x,vein?0:uplands.height(x,z),z),model=group(base),foot=group(base);
  const s=spot('gather',x,z+(wood?1.19:hard?1.438:.77),hard?1.16:1.34,wood?1.92:hard?1.1:.68,index);
  Object.assign(s,{key:k+index,mat:k,model,anchor:{x,z},root:base});
  if(vein){s.level=level;s.key=veinKey(level,index)}
  else gathered.push(s);
  if(hard)block(x,z,wood?.58:1.18,wood?.58:1.08);
- if(!wood)contact(base,0,0,1.94,1.61,.081);
+ if(!wood){
+  const pad=contact(base,0,0,1.94,1.61,.081);
+  if(!vein)uplands.align(pad,x,z)
+ }
  if(wood){
   tube(model,0x945535,0,1.241,0,.136,.297,2.482,9);
   const crown=group(model,0,.58,0);crown.scale.set(.76,1,.76);
@@ -61,7 +64,7 @@ function drawResource(parent,k,index,x,z,level){
    }
   }
  }
- bake(foot,!vein);if(!vein)bake(model,true,wood?foliage:solid);
+ bake(foot,!vein);if(!vein)bake(model,true,wood?groves.paint(4):solid);
  if(wood)prepareTimber(s);
  model.visible=!picked(s);
  return s
@@ -227,8 +230,9 @@ function tapGather(x,y){
    if(hit&&hit.distance<closest){target=s;closest=hit.distance}
    if(hit)continue
   }
-  const a=project(u,s.h+.176,v),b=project(u,.04,v);
-  const d=Math.hypot(camera.position.x-u,camera.position.z-v,camera.position.y-s.h*.5);
+  const floor=s.root.position.y;
+  const a=project(u,s.h+.176+floor,v),b=project(u,.04+floor,v);
+  const d=Math.hypot(camera.position.x-u,camera.position.z-v,camera.position.y-floor-s.h*.5);
   if(distant&&s.timber)continue;
   const width=distant?19:Math.max(easyTap.on?28:0,s.timber?19:Math.max(22,Math.abs(b.y-a.y)*.45));
   if(d<closest&&a.visible&&Math.abs(x-a.x)<width&&y>=a.y-(easyTap.on?19:12)&&y<=b.y+(easyTap.on?17:9)){
