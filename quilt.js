@@ -37,7 +37,7 @@ const memoryQuilt=(()=>{
    goal('fishing','fish','Claim fishing quests',m.fishing,3),
    [n>=8,'apple','Pick an orchard fruit',farmTask],
    [n>=7,'workshop','Build the workshop',farmTask],
-   [n>=5,'hen','Finish Poppy’s breakfast',farmTask],
+   [n>=5,'hen','Gather your first eggs',farmTask],
    [n>=9,'tractor','Finish Big wheels',farmTask],
    goal('trails','compass','Collect trail stamps',m.stamps,11),
    [!!farmSign.name(),'home','Make a farm sign',farmSign.projectPage]
@@ -208,7 +208,7 @@ const memoryQuilt=(()=>{
   const frame=wardrobeElement(content,'quiltMap'),image=board(list);
   image.setAttribute('aria-hidden','true');frame.append(image);
   const grid=wardrobeElement(frame,'quiltHits');
-  const memories=['Five friends saved you a place at the picnic.','Your first basket made it to town.','Finn kept a page in his logbook for you.','A little sapling grew into an orchard.','Now you have a place to build.','Poppy had a hearty breakfast!','The fields are waiting for your wheels.','You know all eleven stops by heart.','Your sign says “'+title()+'”.'];
+  const memories=['Five friends saved you a place at the picnic.','Your first basket made it to town.','Finn kept a page in his logbook for you.','A little sapling grew into an orchard.','Now you have a place to build.',farm.pals.hen.name+' had a hearty breakfast!','The fields are waiting for your wheels.','You know all eleven stops by heart.','Your sign says “'+title()+'”.'];
   list.forEach(([got,,task,go],i)=>{
    const b=wardrobeElement(grid,'','','button');
    b.setAttribute('aria-label',names[i]+(got?' patch earned. Read memory.':' patch. '+task));

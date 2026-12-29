@@ -157,7 +157,7 @@ const homemade=(()=>{
  function glass(msg=''){
   page('Tropical benches','sun',shop,msg);
   if(!underGlass.cap()){
-   if(chapter()<5)return option('hen','Meet Poppy first','Open the greenhouse after gathering eggs',()=>growing.path());
+   if(chapter()<5)return option('hen','Raise a hen first','Open the greenhouse after gathering eggs',()=>growing.path());
    option('build','Build a greenhouse','Open the original greenhouse first',()=>underGlass.house());return
   }
   option('boot','Walk the tropical aisle','Tend the beds in person',aisle);

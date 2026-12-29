@@ -43,10 +43,30 @@ const pasture=(()=>{
  }
  // Keep the ears in a single draw with the head. Cues are
  // independent per animal. Clones share mesh data but have their own weights.
- function ears(p,origin=.37){
+ // Select whole eye components before the meshes are merged. The eyes, glints
+ // and pupils close together, leaving the coat and eyebrows in place.
+ function face(p,eyeX,eyeY,origin=.37){
+  const eyes=[];
+  let count=0;
+  p.traverse(o=>{
+   if(!o.isMesh)return;
+   const {x,y,z}=o.position,n=o.geometry.attributes.position.count;
+   if(z>.23&&Math.abs(Math.abs(x)-eyeX)<.033&&Math.abs(y-eyeY)<.048)
+    eyes.push([count,count+n]);
+   count+=n
+  });
+  bake(p,false,coatPaint);
+  const v=p.children[0].geometry.attributes.position,delta=new Float32Array(3*v.count);
+  for(const [first,end] of eyes)for(let i=first;i<end;i++){
+   delta[3*i+1]=.92*(eyeY-v.getY(i));
+   delta[3*i+2]=-.008
+  }
+  ears(p,origin,new T.BufferAttribute(delta,3))
+ }
+ function ears(p,origin=.37,blink=null){
   const mesh=p.children[0],g=mesh.geometry,v=g.attributes.position;
   g.morphTargetsRelative=true;
-  g.morphAttributes.position=[-1,1].map(sign=>{
+  g.morphAttributes.position=(origin?[-1,1]:[]).map(sign=>{
    const a=[];
    for(let i=0;i<v.count;i++){
     const x=v.getX(i),y=v.getY(i),z=v.getZ(i);
@@ -55,11 +75,17 @@ const pasture=(()=>{
    }
    return new T.Float32BufferAttribute(a,3)
   });
+  if(blink)g.morphAttributes.position.push(blink);
   mesh.updateMorphTargets()
  }
  function flick(p,t,seed){
   const weights=p.children[0]?.morphTargetInfluences;
   if(!weights)return;
+  if(weights.length!==2){
+   const phase=(t*(1.52+.17*Math.sin(seed))+seed*3.61);
+   weights[weights.length-1]=quietMotion.matches?0:clamp((Math.cos(phase)-.978)*66,0,1);
+   if(weights.length===1)return
+  }
   for(let i=0;i<2;i++){
    const t1=t*(i?1.16:1)+seed+3.64*i;
    weights[i]=quietMotion.matches?0:Math.max(0,Math.cos(t1))**24*(.56+.4*Math.cos(t1*19))
@@ -74,5 +100,5 @@ const pasture=(()=>{
   if(part.userData.atRest===undefined)part.userData.atRest=part.position.y;
   part.position.y=part.userData.atRest+pace*(raise*(bird?.074:.112)-.034*stride*stride)
  }
- return {flank,shin,muzzle,ears,flick,swish,step}
+ return {flank,shin,muzzle,face,ears,flick,swish,step}
 })();

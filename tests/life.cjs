@@ -91,12 +91,23 @@ async function main(){
      if(await run('panel.open&&document.querySelector("#title").innerText.includes("Raise Sunny Barn")'))await tap('Raise Sunny Barn')
     }
     assert.equal(await run('chapter()'),4);
+    assert.deepEqual(await run('ranch.ids()'),[]);
+    await go("goInside('barn')");
+    assert.ok(await run("!places.some(s=>s.livestock&&growing.allowed(s))&&!ranch.give('hen',2)"));
+    await counter('produce');
+    const priceBefore=await run('farm.coins');
+    await tap('Livestock market');
+    await run("document.querySelector('[data-animal=hen]').click()");
+    assert.deepEqual(await run('ranch.ids()'),[]);
+    await tap('Buy for 35');
+    assert.deepEqual(await run('[farm.coins,ranch.ids()]'),[priceBefore-35,['hen']]);
     await go("goInside('barn');useAt(places.find(s=>s.kind==='hen'))");
     await tap('Feed Poppy');await tap('Fill the trough');await tap('Gather eggs');
     await run(`for(let i=0;i<66;i++)classic.tick(.08);
      for(let b of document.querySelectorAll('#barnTargets button'))b.click();
      document.querySelector('#barnAction').click();document.querySelector('#barnAction').click()`);
     assert.equal(await run('chapter()'),5);
+    assert.deepEqual(await run('ranch.ids()'),['hen']);
     assert.ok(await run('Number.isFinite(silos.basket())&&farm.pals.hen.count>=3'))
    }
    if(day===6||day===9||day===12){
@@ -125,6 +136,7 @@ async function main(){
   const previous=await run('JSON.stringify([farm.day,farm.coins,farm.goods,farm.stock,chapter()])');
   await page.reload({timeout:90000});
   assert.equal(await run('farm.day'),15);
+  assert.deepEqual(await run('ranch.ids()'),['hen']);
   assert.equal(await run('JSON.stringify([farm.day,farm.coins,farm.goods,farm.stock,chapter()])'),previous);
   assert.deepEqual(errors,[]);
   console.log('14 days, market, first eggs, two trails and reload passed.')

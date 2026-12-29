@@ -108,6 +108,7 @@ function stepHeight(p,from,floor,blend){
 }
 function outdoorGround(x,z){
  if(z>31.9)return coastHeight(x,z);
+ if(Math.hypot(x+96,z+7.5)<2.15||Math.hypot(x-42.62,z-6.51)<2.15)return .119;
  if(Math.abs(x+68)<1.22&&z>=-20.1&&z<=-16.5)return .216;
  if(Math.abs(x-31.263)<.765&&z>friendFarms[1].z-2.29&&z<friendFarms[1].z-.48)return .315;
  if(x>=20.85&&x<31.1&&Math.abs(z-townZ)<9.01)return .062;

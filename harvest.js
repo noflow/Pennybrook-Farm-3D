@@ -153,24 +153,7 @@ const harvest=(()=>{
  }
  function mount(a,m){
   if(!kit.tractor)return;
-  if(kit.wagon===4){
-   const g=a.truck=group(m.root),steel=0xb4cad2,dark=0x2a3744,c=0x167a77;
-   box(g,c,0,.99,.2,2.51,.9,3.73);
-   box(g,c,0,1.65,-1.14,2.58,2.49,.93);
-   box(g,c,0,2.96,-.22,2.71,.25,2.94);
-   for(const s of [-1,1]){
-    for(const z of [-1.15,1.12]){
-     box(g,c,1.2*s,2,z,.14,1.98,.16);
-     rod(g,dark,[s*.85,.614,z],[s*1.39,.614,z],.618,14);
-     rod(g,steel,[s*1.35,.614,z],[s*1.42,.614,z],.346,12)
-    }
-    box(g,0xffef94,s*.95,1.12,2.11,.46,.28,.124);
-    rod(g,steel,[s*1.36,1,-1.4],[s*1.36,3.35,-1.4],.104,10)
-   }
-   box(g,steel,0,.64,2.19,2.61,.219,.24);
-   for(let j=0;j<6;j++)box(g,dark,0,.87+j*.1,2.08,1.31,.068,.093);
-   bake(g,false);a.batched.push(g)
-  }
+  // The largest grain wagon uses the player's usual tractor, like the other tiers.
   a.lift=Array.from({length:8},()=>box(a.scene,0xffcd43,-45.18,0,-30.51,.48,.28,.317));
   if(!m?.combine)return;
   const g=a.pipe=group(m.combine.root,1.776,3.009,-.48);
@@ -184,10 +167,6 @@ const harvest=(()=>{
   a.extension=0;a.portion=0
  }
  function sync(a,m,fleet,locked){
-  if(a.truck){
-   a.truck.visible=!!(a.tow||a.unloading?.grain||a.trip?.grain);
-   if(a.truck.visible){m.frame.visible=false;a.gear.visible=false}
-  }
   if(!a.pipe||a.utility)return;
   if(a.operator){
    if(a.ranch.racks.header)a.ranch.racks.header.visible=false;
@@ -255,7 +234,7 @@ const harvest=(()=>{
  function clear(a,m){
   if(a.operator)stop(a,m);
   if(m?.combine)m.combine.harvest.visible=false;
-  for(const g of [a.pipe,a.driver,a.truck])g?.removeFromParent()
+  for(const g of [a.pipe,a.driver])g?.removeFromParent()
  }
  return {store,fits,desk,mount,sync,clear,tick,before,status,count,size}
 })();

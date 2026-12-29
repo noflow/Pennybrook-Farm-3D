@@ -15,7 +15,7 @@ function createFleet(kit){
    ['Brook grain trailer',160,'18 grain · One axle',18],
    ['Valley grain trailer',390,'48 grain · Twin axles',48],
    ['Bison grain cart',690,'96 grain · Three axles',96],
-   ['Highway semi-truck',1150,'160 grain · Road cab and four axles',160]]
+   ['Prairie grain wagon',1150,'160 grain · Four axles',160]]
  };
  const categories={tractor:'Tractors',header:'Combines',wagon:'Grain trailers'};
  const keys={tractor:'tractorTier',header:'headerTier',wagon:'wagon'};

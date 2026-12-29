@@ -65,7 +65,7 @@ const porchClub=(()=>{
   if(chapter()===9)option('build','Farm designer','Decorate outside',()=>{closePanel();if(room)leaveRoom();$('#design').click()});
   else option('build','Farm designer','Finish the farm path to decorate',()=>growing.path())
  }
- const moths=[['Marigold',-8,7.5,0xffa632],['Blue leaf',7,5.55,0x39b7ea],['Rosewing',24,-1.9,0xff6ca3],['Mint tip',-41,2,0x68e5a7]];
+ const moths=[['Marigold',-8,7.5,0xffa632],['Blue leaf',5.36,5.76,0x39b7ea],['Rosewing',24,-1.9,0xff6ca3],['Mint tip',-41,2,0x68e5a7]];
  function album(tab=0){
   const sets=[
    ['Wildlife','critter0',wildNotes.map(([n],i)=>[n,'critter'+i,!!farm.sightings[i],wildNotes[i][1]])],
@@ -404,7 +404,7 @@ const porchClub=(()=>{
    box(g,cream,0,1.27,.105,1.04,.71,.06);
    for(let i=0;i<4;i++)box(g,ink,0,1.42-.109*i,.146,i?.74:.95,i?.025:.085,.04)
   },[1.24,.34,1.71,0,0,true]);
-  point('chores','Barn jobs','barn',-2,-4.2,()=>smallholding.supplies(),()=>chapter()>=4).local=true;
+  point('chores','Barn jobs','barn',-.92,-4.2,()=>smallholding.supplies(),()=>chapter()>=4).local=true;
   const tea=point('tea','Tea room','basket',28.7,1.6,()=>dinner());
   tea.root=layer(28.7,1.6,()=>!!openBeds(),g=>{
    const table=group(g,-.74,0,.19);
@@ -415,7 +415,7 @@ const porchClub=(()=>{
    rod(table,timber,[0,1,0],[0,2.52,0],.044)
   },[2.44,2.44,2.64,-.74,.19]);
   point('festLane','Town gathering','star',28.7,-10,fair);
-  layer(28.7,-10,()=>openBeds()?seasonIndex()+1:0,(g,n)=>{
+  layer(28.7,-10,()=>openBeds()&&fairDay()?seasonIndex()+1:0,(g,n)=>{
    for(const s of [-1,1]){
     const x=s*1.61;
     if(n===1)for(let i=0;i<6;i++)flower(g,x+.26*Math.sin(i),.53*Math.cos(i),0xffaacb,1+.33*Math.sin(i));

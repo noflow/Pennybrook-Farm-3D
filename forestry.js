@@ -64,7 +64,23 @@ function fadeScenery(dt,snap=false){
 const forest=[],timberNights=4;
 let treeRevision=0;
 const timberStages=['Stump','New shoot','Sapling','Young tree','Mature tree'];
+// Preserve the old regrowth ID when a tree moves away from a path or door.
+const replanted=new Map([
+ ['6.9,8.09',[3.4,8.09]],['6.88,-16.91',[2.99,-20.8]],
+ ['-7.27,22.74',[-6.31,25.05]],['-19,31',[-25.13,29.63]],
+ ['-45.579,17.91',[-48.05,20.38]],['-44,20',[-42,20]],
+ ['-87.796,-13.577',[-86.65,-16.35]],['-87.28,12.39',[-87.28,13.89]],
+ ['34.45,-22.6',[35.98,-26.3]],
+ ['-96,-2',[-104.54,-3.73]],['40.9,9.25',[37.65,9.38]],
+ ['18.88,3.6',[17.78,4.17]],['23.1,-12.79',[24.13,-17.9]],
+ ['23.37,4.85',[28.2,9.35]],['32.7,-17.3',[33.6,-18]],
+ ['-26.9,-24.9',[-24.1,-22.2]],['-33,-23',[-35.1,-22.86]],
+ ['-48,-10',[-50.8,-5.38]],['15,4.3',[14.48,2.52]]
+]);
 function registerTimber(p,x,z,size,pine){
+ const original='tree:'+x.toFixed(3)+','+z.toFixed(3);
+ const shifted=replanted.get(+x.toFixed(3)+','+(+z.toFixed(3)));
+ if(shifted)[x,z]=shifted;
  // The backdrop beyond the playable fence is baked separately. Avoid planting
  // two wild trunks on the same spot where a hand-placed grove meets the trail.
  if(forest.some(t=>dist(t.anchor,{x,z})<1.06)){
@@ -74,7 +90,7 @@ function registerTimber(p,x,z,size,pine){
  p.position.set(0,0,0);root.add(p);
  block(x,z,.43*size,.43*size);
  const s=spot('gather',x,z+1.29,1.16,1.54,forest.length);
- const key='tree:'+x.toFixed(3)+','+z.toFixed(3);
+ const key=original;
  Object.assign(s,{key,mat:'wood',pine,root,model:p,anchor:{x,z},size});
  const birch=p.userData.species===2,spread=birch?.76:1;
  s.cover=hideable(root,x,z,2.83*size*spread,2.98*size*spread,(birch?5.51:4.54)*size);

@@ -50,7 +50,7 @@ const highStreet=(()=>{
   for(const id of ids.slice(0,3-sold())){
    // Enter from the lane, out of view of the till, with a little space between families.
    const n=line.length,r=routine(id);
-   const entry=!r.inside&&!r.home&&dist(r,stall)<12?r:{x:-5.24+n*1.35,z:-4.28};
+   const entry=!r.inside&&!r.home&&dist(r,stall)<8?r:{x:26.05+n*.54,z:-10.65+n*.63};
    line.push({id,x:entry.x,z:entry.z,delay:n*.75,face:0,key:'stall',label:'Farm shop',activity:'Coming to shop',walking:true,speed:2.65})
   }
   temporaryStop=id=>line.find(c=>c.id===id)||leaving.find(c=>c.id===id);
@@ -58,7 +58,7 @@ const highStreet=(()=>{
  }
  function walkTo(c,p){
   c.path=walkingLeg(c,p,.21,true,valleyWalkable);c.walking=!!c.path.length;c.pose=null;
-  c.activity=c.out?'Heading back to town':'Walking to the shelf'
+  c.activity=c.out?'Heading to the square':'Walking to the shelf'
  }
  function tick(dt){
   if(day<0)return;
@@ -68,7 +68,7 @@ const highStreet=(()=>{
    const n=line.indexOf(c);
    if(c.place!==n){
     c.place=n;c.wait=0;
-    walkTo(c,c.out?{x:1,z:-4.2}:{x:stall.x+.86+1.21*n,z:stall.z+1+n*.6})
+    walkTo(c,c.out?{x:26,z:-9.35}:{x:stall.x+.46+.88*n,z:stall.z+.84+n*.67})
    }
    if(c.walking){
     const p=c.path[0],d=dist(c,p),t=Math.min(1,c.speed*dt/(d||1));

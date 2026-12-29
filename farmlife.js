@@ -39,7 +39,7 @@ const farmlife=(()=>{
   option('pawPrint','Working dog','Herd, practise or bring animals indoors',()=>farmPlay.dogMenu());
   option('hay','Rotate pasture',names[d.paddock]+' · '+d.yards[d.paddock]+'% grass · '+(winter()?'Winter rest':graze()?'Grazing':'Needs rest'),()=>pasture());
   option('star','Breed championships',d.awards.length+' wins · Show one adult per breed per season',()=>contest());
-  option('wagon','Milk collections','Arrange a pickup or drive your own truck',()=>farmroutes.dairy());
+  option('wagon','Milk collections','Arrange a pickup or use your dairy tractor',()=>farmroutes.dairy());
   option('manure','Manure & slurry',farm.soil.manure+' manure · '+d.slurry+' slurry',()=>spread());
   if(d.bedding!==farm.day)pay('hay','Lay fresh bedding',0,'Use 1 straw · Clean every stall and collect manure',()=>{
    d.strawStock--;d.bedding=farm.day;farm.soil.manure+=ranch.ids().length;

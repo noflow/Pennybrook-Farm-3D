@@ -291,6 +291,7 @@ const farmstead=(()=>{
   a.scene.add(herdGroup);herdGroup.visible=farm.minutes<1140;
   const result={},groups=ranch.pens(),offsets=[[0,1.88],[-.64,.13],[.66,-.08],[-.48,-.68],[.44,-.74]];
   for(const [id,rig] of Object.entries(stock)){
+   rig.root.visible=rig.shade.visible=ranch.owns(id);
    if(!farm.pals[id]){rig.root.removeFromParent();rig.shade.removeFromParent();delete stock[id]}
   }
   for(const [pen,group] of Object.entries(groups)){
@@ -300,9 +301,9 @@ const farmstead=(()=>{
      const r=stock[id]=herdArt.make(ranch.breed(id),herdGroup,id);
      r.shade=contact(herdGroup,0,0,2,2,.057)
     }
-    const rig=stock[id],s=j?herdArt.size(id):1;
+    const rig=stock[id],s=rig.head?herdArt.size(id):1;
     if(j&&rig.body&&!rig.bird)rig.body.scale.x=ranch.waiting(id)?1.17:1;
-    if(j){rig.root.scale.setScalar(s);rig.shade.scale.set(s*(rig.bird?1.1:2.2),s*(rig.bird?1.18:2.5),1)}
+    if(rig.head){rig.root.scale.setScalar(s);rig.shade.scale.set(s*(rig.bird?1.1:2.2),s*(rig.bird?1.18:2.5),1)}
     const [dx,dz]=offsets[j];
     rig.root.position.set(x+w*dx,.035,z+(j?dz*d:dz));
     rig.root.rotation.y=-dx*.65;
@@ -319,7 +320,7 @@ const farmstead=(()=>{
    const p=root.position,t=a.time+z+index*1.6,hen=rig.bird||id==='hen',cow=id==='cow';
    const mood=steward.nature(id),gapToFarmer=dist(p,a.p);
    const recognises=barnBuddies.trained(id);
-   breedShow.decorate(id,index?rig.head:cow?rig.h:hen?rig.neck:rig.face);
+   breedShow.decorate(id,rig.head||(cow?rig.h:hen?rig.neck:rig.face));
    const near=gapToFarmer<(mood==='Shy'&&!recognises?1.35:2.2)&&!a.driving;
    let pace=0;
    // Stagger visits to the racks. Calves, lambs and chicks stay with a parent.
@@ -380,16 +381,14 @@ const farmstead=(()=>{
    root.scale.y=mix(root.scale.y,root.scale.x*(rest?.71+.021*Math.sin(t*2):1),1-Math.exp(-dt*3));
    const nibble=near?0:rest?.86:eating?.76+.089*Math.sin(t*5):playful?.12:(1-pace)*(.5+.5*Math.sin(t*2.86));
    shade.position.set(p.x,.051,p.z);
-   if(index){herdArt.animate(rig,t,animal.phase,pace,nibble);continue}
+   if(rig.head){herdArt.animate(rig,t,animal.phase,pace,nibble);continue}
    for(const [leg,s] of rig.legs||[])pasture.step(leg,animal.phase,pace,s,false);
    if(cow){
     rig.tail.rotation.z=pasture.swish(t);pasture.flick(rig.h,t,0);
     rig.h.rotation.x=.11+.86*nibble;rig.h.position.y=1.34-.524*nibble;
     rig.h.rotation.y=.18*Math.sin(t*1.83)
-   }else if(hen){
-    rig.neck.rotation.x=.051+1.59*nibble;
-    for(const [wing,s] of rig.wings)wing.rotation.z=s*(.212+pace*(.24+Math.sin(t*14)*.22))
    }else{
+    pasture.flick(rig.face,t,1.13);
     rig.face.rotation.x=.12+nibble;rig.face.position.y=1.05-.45*nibble;
     rig.face.rotation.z=.101*Math.sin(t*2)
    }

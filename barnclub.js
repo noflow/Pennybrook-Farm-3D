@@ -11,6 +11,7 @@ const barnClub=(()=>{
  function book(msg=''){
   page('Animal club','pawPrint',menu,msg);
   option('pawPrint','Pet school','Tricks, jumps and medals',()=>training());
+  if(chapter()>=4&&!ranch.owns('hen'))return ranch.link();
   if(chapter()<4)return option('barn','Build Sunny Barn','More animal games open here',()=>growing.path());
   option('hen','Chick incubator',hasEgg()?'Keep the nest warm':'Hatch an egg from your hen',()=>eggs());
   if(chapter()>=5){

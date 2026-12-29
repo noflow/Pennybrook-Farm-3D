@@ -66,7 +66,7 @@ async function main(){
   await verify('farm.beginning.barn&&craft.built&&growing.hasMill()');
   console.log('Construction and tool receipts passed.');
 
-  await go("farm.beginning.step=9;farm.coins=400;farm.friends[1]={hearts:1};growing.syncSite();enterRoom('home')");
+  await go("farm.beginning.step=9;farm.ranch.residents=produce.slice();farm.coins=400;farm.friends[1]={hearts:1};growing.syncSite();enterRoom('home')");
   await go("useAt(places.find(s=>s.passage==='den'))");
   await verify("room.section==='den'");
   await go("useAt(places.find(s=>s.kind==='sofaRest'))");await tap("Sit down");await frames(12);

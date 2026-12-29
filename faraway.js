@@ -3,9 +3,9 @@ const faraway=(()=>{
  const {page,cabin,person,meadow}=living;
  const {read,data,change}=life;
  const stops=[
-  ['summit','Snowbell lodge','home',-27,-27,'Look east of Snowbell for the red chair.'],
+  ['summit','Snowbell lodge','home',-25.6,-26.86,'Look east of Snowbell for the red chair.'],
   ['harbour','Saltwind village','fish',-31,37,'Follow the beach west from the pier.'],
-  ['keep','Bramble castle','orders',-48,-12,'Take the path north of Pine camp.'],
+  ['keep','Bramble castle','orders',-46.22,-12.51,'Take the path north of Pine camp.'],
   ['ruins','Crystal railway','diamond',-26,-24,'Look between Echo grotto and the mine.'],
   ['canopy','High oak','wood',-38,1,'Watch for a rope ladder in Pine Hollow.']
  ];
@@ -185,7 +185,7 @@ const faraway=(()=>{
   }})
  }
  function camp(msg=''){
-  page('Backyard camp','tent',book,msg);
+  page('Woodland camp','tent',book,msg);
   const kit=read().pack||0;
   const names=['Tent','Lantern','Marshmallows'];
   for(const [j,n] of names.entries())option(['tent','sun','basket'][j],n,kit&1<<j?'Packed ✓':'Put in your backpack',()=>change(d=>{d.pack=kit|1<<j},camp,camp),!!(kit&1<<j));
@@ -272,7 +272,7 @@ const faraway=(()=>{
    const i=farm.goods.findIndex(v=>v>0);
    if(i>=0)option(seeds[i].icon,'Load '+seeds[i].name,'Deliver one crop to Finn',()=>accept(seeds[i].name,'basket',i));
    if(owned('wood'))option('wood','Load one log','Deliver wood to Finn',()=>accept('Log','logs',0));
-   if(ranch.ids().includes('hen'))option('hen','A hen’s day out','Give Poppy a ride. She’ll come back.',()=>accept('Hen','hen',0));
+   if(ranch.ids().includes('hen'))option('hen','A hen’s day out','Give '+farm.pals.hen.name+' a ride. She’ll come back.',()=>accept('Hen','hen',0));
    option('heart','Ride with Pip','Drop a passenger at Finn’s farm',()=>accept('Pip','guest',0))
   }
   option('home',read().shut?'Open gate':'Close gate','Swing the gate at the shed',()=>change(d=>{d.shut=!d.shut},shed))
@@ -344,15 +344,15 @@ const faraway=(()=>{
     trophy(g,.96,0,0xffd54b)
    })
   });
-  const tent=ownWorld.point('campYard','Backyard camp','tent',-10,9,camp);
-  tent.root=ownWorld.layer(-10,9,()=>!!openBeds(),g=>makeOrnament(g,'tent',0,0),[1.42,1.96,1.5]);
-  const garage=ownWorld.point('cartShed','Cart shed','tractor',3.5,-5.6,shed);
-  garage.root=ownWorld.layer(3.5,-5.6,()=>!!openBeds(),g=>{
+  const tent=ownWorld.point('campYard','Woodland camp','tent',-39.8,-4.7,camp);
+  tent.root=ownWorld.layer(-39.8,-4.7,()=>!!openBeds(),g=>makeOrnament(g,'tent',0,0),[1.42,1.96,1.5]);
+  const garage=ownWorld.point('cartShed','Cart shed','tractor',3.5,-11.6,shed);
+  garage.root=ownWorld.layer(3.5,-11.6,()=>!!openBeds(),g=>{
    box(g,timber,0,1.92,-.91,2.85,.2,1.87);
    for(const s of [-1,1])box(g,timber,1.25*s,.944,-.81,.157,1.89,.172);
    daylight.boxLoad(group(g,.524,.19,-1.14),'logs')
   },[2.85,1.87,2.04,0,-.91]);
-  gateLeaf=group(world,2.25,0,-6.41);gateLeaf.visible=!!openBeds();
+  gateLeaf=group(world,2.25,0,-12.41);gateLeaf.visible=!!openBeds();
   for(const y of [.38,.82])box(gateLeaf,honey,1.19,y,0,2.39,.14,.097);
   box(gateLeaf,cream,1.25,.61,0,2.31,.089,.09,.19);bake(gateLeaf,false);
   ownWorld.point('unload','Blue flag','tractor',26,17.25,deliver,hauling);

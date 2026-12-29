@@ -48,7 +48,8 @@ const ownWorld=(()=>{
   if(!openBeds()||voyage)return [];
   return [...placesById.values()].filter(s=>enabled(s)&&!s.local).map(s=>({
    name:s.title,key:'valley-'+s.id,art:s.art,x:s.x,z:s.z,rank:3,valleyStop:true,
-   group:s.id==='bikes'?'Town':['pastureClub','patch','stand'].includes(s.id)?'Farm':'Trails',
+   group:['bikes','tea','dairy','stand','playpark','board','fairlife','festLane','streetShow','jun'].includes(s.id)?'Town':
+    ['pastureClub','patch','post','cartShed','hayStack','hayDrop'].includes(s.id)?'Farm':'Trails',
    detail:get().visits?.[s.id]?'Visit again':'Explore',go:()=>go(s.id)
   }))
  }
@@ -182,14 +183,14 @@ const ownWorld=(()=>{
    })
   }
   layer(townCentre.x,townCentre.z,()=>1+seasonIndex(),(g,n)=>{
-   for(const s of [-1,1])for(const z of [-4,4]){
-    const p=group(g,2.89*s,0,z);
+   for(const z of [-4,4]){
+    const p=group(g,-1.92,0,z);
     if(n===1)for(let j=0;j<7;j++)living.flower(p,.59*Math.cos(j),.42*Math.sin(j),j%2?0xff9fbd:0xffdf92);
     if(n===2)makeOrnament(p,'parasol',0,0,.8);
     if(n===3)for(let j=0;j<3;j++){oval(p,0xec7d1b,j*.47,.26,0,.61,.58,.55);tube(p,0x517239,j*.47,.59,0,.041,.069,.19)}
     if(n===4){valleyWorks.pine(p,0,0,.88,true);for(let j=0;j<15;j++)oval(p,[0xff503b,0xffd941,0x3cc5dd][j%3],.64*Math.cos(j*1.7),.63+j*.087,.64*Math.sin(j*1.7),.167)}
    }
-   for(let j=0;j<23;j++)gem(g,[0xff98be,0xffce45,0xe66024,0xffea84][n-1],-2.92+j*.266,3.29+.55*Math.cos(j*tau/22),-4,.217,.347,.171)
+
   });
   for(const fn of builders)fn();
   sync()

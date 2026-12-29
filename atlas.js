@@ -112,7 +112,7 @@ function valleyDrawing(){
  for(const p of plots)if(p.index<openBeds())rect(p.x-.73,p.z-.73,1.46,1.46,'#b87b43',.28);
  for(const f of friendFarms)cabin(f.x,f.z-4.67*f.dir,paint(f.paint),1.12);
  for(const shop of shops)cabin(doors[shop.id].x+3.09,doors[shop.id].z,paint(shop.paint),.95);
- cabin(42.62,6.51,'#28817d',.65);cabin(-99,-7,'#b64c3a',.65);
+ cabin(42.62,6.51,'#28817d',.65);cabin(-96,-7.5,'#b64c3a',.65);
  cabin(19.23,-10.43,'#0f8ea3',.77);
  lake(26,townZ,1.94,1.94);
  cabin(sites.home.x,sites.home.z,'#da5548',1.31);
@@ -147,7 +147,7 @@ function directory(){
  add('farm',farmSign.name()?farmSign.name()+' Farm':chapter()<9?'Home path':'Your farm',chapter()<9?'boot':'home',{x:farmX,z:4.95},'Farm',undefined,0);
  if(chapter()===1)list.push({key:'fence',x:homeSite.x-2.53,z:homeSite.z+3.48,name:'Broken fence',art:'build',group:'Farm',rank:0,go:growing.fence});
  add('square','Town square','town',townCentre,'Town',undefined,0);
- for(const [key,name,art,x,z,group] of [['garden','Garden pavilion','town',42.62,6.51,'Town'],['rest','Woodland shelter','axe',-99,-7,'Trails'],['cove','West cove','shell',-45,38,'Trails']]){
+ for(const [key,name,art,x,z,group] of [['garden','Garden pavilion','town',42.62,6.51,'Town'],['rest','Woodland shelter','axe',-96,-7.5,'Trails'],['cove','West cove','shell',-45,38,'Trails']]){
   const outing=picnic.onMap(key);
   add(key,outing?name+' · Picnic':name,outing?'basket':art,{x,z},group,outing||(()=>{closePanel();if(room)leaveRoom();travel({x,z},true)}),2)
  }

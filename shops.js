@@ -4,7 +4,7 @@ const offers={stall:['basket','My stall'],showTent:['star','Fair'],pasture:['bar
  stove:['cookpot','Cook'],chest:['chest','Store'],dining:['supper','Eat'],wardrobe:['hat','Dress'],exit:['exit','Exit'],feed:['heart','Feed']};
 function townOffer(s){
  if(chapter()===3&&s.kind==='barn'||s.kind==='mill'&&!growing.hasMill())return ['build','Build'];
- if(chapter()<9&&s.kind==='keeper')return [roomType(room.id).icon,room.id==='produce'?'Sell':'Shop'];
+ if(chapter()<9&&s.kind==='keeper')return [roomType(room.id).icon,room.id==='produce'?(chapter()===4&&!ranch.owns('hen')?'Animals':'Sell'):'Shop'];
  if(s.kind==='picnic')return s.index===2?['atlas','Photo']:['basket','Pack'];
  if(s.kind==='spool')return ['spool','Solve'];
  if(s.delivery)return [deliveries.placesInfo.find(p=>p.id===s.kind).icon,'Orders'];
@@ -213,13 +213,13 @@ function marketPanel(status=''){
  if(!growing.allowed(doors.produce))return growing.later();
  if(room?.id!=='produce')return goTo('produce');
  dialog('Harvest Market','basket');
+ const livestock=ranch.link();
  const bonus=3,total=silos.basket();
  note(counterName(3)+'  ·  '+farm.coins+' coins'+(status?'  ·  '+status:''));
  if(chapter()===9){
   silos.marketLink();
   deliveries.customerLinks('produce');
   husbandry.marketLink();
-  ranch.link();
   counterLink(3);
   if(aquarium.ready().length)aquarium.link()
  }else{
@@ -247,7 +247,7 @@ function marketPanel(status=''){
  }
  seeds.forEach((s,i)=>{if(farm.goods[i])option(s.icon,'Sell 1 '+s.name.toLowerCase(),silos.price(i)+' coins  ·  '+farm.goods[i]+' in bag',()=>silos.sellBag(farm.goods,i,silos.price(i)))});
  const leave=option('exit','Back to the square','',()=>{closePanel();leaveRoom()});
- littleMenu.shelf([undo,sellNow,'home',leave])
+ littleMenu.shelf([undo,sellNow,livestock,'home',leave])
 }
 function bootsOffer(){
  if(farm.boots)return note('Trail boots equipped. Tap the boot as you walk to run faster.');

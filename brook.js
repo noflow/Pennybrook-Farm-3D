@@ -35,9 +35,9 @@ const brook=(()=>{
   if(arc&&arc.day>=farm.day-1)return arc.stage===3?'We did it! Let’s put our adventure in the paper.':arc.day===farm.day?'Meet me tomorrow for the next part of our plan!':'Time for our adventure! Look under Village life, then Our friends.';
   if(read().chest&&read().chest>=farm.day-2)return ['That old seed tin! Grandma always tucked one under the oak.','I drew the island on that map!','Will you plant one of those seeds for me?','That shiny tin used to hold my biscuits.','I made the latch for that box.'][id];
   if(read().customerDay===farm.day&&id===3)return 'The smell from your little shop reached my kitchen!';
-  if(farm.beginning?.dates?.[3]>=farm.day-1&&id===4)return 'The new barn looks sturdy. Has Poppy tried the nest?';
+  if(farm.beginning?.dates?.[3]>=farm.day-1&&id===4)return ranch.owns('hen')?'Has '+farm.pals.hen.name+' tried the new nest?':'What a sturdy barn! Harvest Market sells hens for 35 coins.';
   if(farm.beginning?.dates?.[2]>=farm.day-1&&id===3)return 'Your first harvest went straight into my soup pot!';
-  if(farm.day%3===0&&id===2)return 'Look for the striped cart north of the bridge. Jun has brought seeds.';
+  if(farm.day%3===0&&id===2)return 'Look behind Clover Seeds. Jun has brought seeds.';
   if(rains(farm.day)&&id===1)return 'Rain makes rings on the water. Look between the rings for fish.'
  }
  function post(g,colour){
@@ -63,7 +63,7 @@ const brook=(()=>{
   if(n>=2)makeOrnament(g,'bench',1.91,-1.43,0);
   if(n>=3)for(let j=0;j<6;j++)flower(g,1+j*.37,-.6,0xff9daf);
   if(n>=4)box(g,0xef7153,-1.76,.77,-1.24,.7,.13,2.32).rotation.x=.63;
-  if(n>=5){const c=group(g,3.74,0,-3.7);c.scale.setScalar(.58);cabin(c,0xfcba62)}
+  if(n>=5){const c=group(g,-1.82,0,.37);c.scale.setScalar(.37);cabin(c,0xfcba62)}
  }
  function build(){
   register('forest','Forgotten Forest','wood',-44,5,()=>secrets.enter(0),g=>{oak(group(g,0,0,-1.7));post(g,0x28766b)});
@@ -74,18 +74,17 @@ const brook=(()=>{
   register('islet','Secret ferry','sailboat',-16,60,()=>secrets.enter(2),g=>{
    oval(g,0xb77245,0,.21,-.49,2.34,.68,1.08);box(g,cream,0,.55,-.49,1.14,.12,.78);post(g,0x317bbc)
   });
-  register('playpark','Playground','star',21,5,playground,park);
-  register('jun','Jun’s cart','bag',21,-8,()=>homemade.merchant(),g=>{
+  register('playpark','Playground','star',20.25,5.42,playground,park);
+  register('jun','Jun’s cart','bag',42.54,-11.42,()=>homemade.merchant(),g=>{
    const w=group(g,0,0,-.64);w.scale.setScalar(.76);townLife.awning(w);
    for(const x of [-1,1])ring(g,ink,x,.41,.02,.38,.075)
   },arrival);
-  const parcel=rectAt(-4,8.48,1.43,1.21),byHouse=freeSite(parcel);
-  if(byHouse)extraSites.push({box:parcel,active:()=>chapter()>=3});
-  register('dairy','Farm shop','basket',-4,byHouse?9:21,()=>homemade.shop(),g=>{
+  // Two stalls share the north market lane. Keep the centre and bridge open.
+  register('dairy','Farm shop','basket',23.18,-15.04,()=>homemade.shop(),g=>{
    highStreet.display(g);farmPride.flag(g)
   },()=>chapter()>=3);
-  register('fairlife','Village fair','star',25,6,()=>seasonsBook.fair(),g=>{post(g,0xea6955);for(const i of [-1,1])oval(g,i===1?0xffaf24:0x7ebcff,i*.38,1.76,0,.45,.57,.47)});
-  register('board','Help the town','build',23,-7,()=>seasonsBook.story(),g=>post(g,0x247779));
+  register('fairlife','Village fair','star',24.24,6.35,()=>seasonsBook.fair(),g=>{post(g,0xea6955);for(const i of [-1,1])oval(g,i===1?0xffaf24:0x7ebcff,i*.38,1.76,0,.45,.57,.47)});
+  register('board','Help the town','build',22.96,-6.46,()=>seasonsBook.story(),g=>post(g,0x247779));
   for(let i=0;i<2;i++){
    const rig=farmer({...farm.look,...villagers[i],name:i?'Ollie':'Mina',shirt:i?2:4,npc:true}),root=group(world);
    root.add(rig.root);root.scale.setScalar(.72);
@@ -125,7 +124,7 @@ const brook=(()=>{
    if(!root.visible)return;
    if(destination!==s&&dist(pos,s)>2){
     const u=t*(i?.71:.5)+pi*i;
-    s.x=22.92+1.43*Math.sin(u);s.z=3.66+1.1*Math.cos(u);
+    s.x=23.72+1.23*Math.sin(u);s.z=3.39+.79*Math.cos(u);
     root.rotation.y=Math.atan2(1.43*Math.cos(u),-1.1*Math.sin(u))
    }
    root.position.set(s.x,ground(s.x,s.z),s.z);

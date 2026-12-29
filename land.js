@@ -378,7 +378,11 @@ function landscape(){
   fence([17,-2.15],[17,11],8,honey);
   for(const z of [-19,11]){
    fence([17,z],[24.25,z],5,honey);
-   fence([27.75,z],[46,z],11,honey)
+   if(z<0)fence([27.75,z],[46,z],11,honey);
+   else{
+    fence([27.75,z],[41.21,z],8,honey);
+    fence([44.03,z],[46,z],1,honey)
+   }
   }
   fence([46,-19],[46,-5.65],8,honey,true);
   fence([46,-2.15],[46,11],8,honey,true);

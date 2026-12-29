@@ -36,7 +36,7 @@ const farmDogs=(()=>{
   note(summary());
   choose(desk);
   if(kennel())option('sheep','Herding school','Whistle to guide the herd · Steer or Auto',()=>farmPlay.dogMenu());
-  else note('Try herding after Poppy’s breakfast.');
+  else note('Try herding after you gather your first eggs.');
   note('Follow the dog to solve a lost-and-found case. Finish all three with one dog for a brass trail badge.');
   cases.forEach(([label,art],i)=>option(art,label+(found()[i]?' ✓':''),landmarks[i].title+(found()[i]?' · Day '+found()[i]:at(i)?' · Start sniffing':' · Go there'),()=>go(i)));
   if(discoveries()===3)option('star','Brass trail badge',name()+' · See the badge and play again',()=>badge());

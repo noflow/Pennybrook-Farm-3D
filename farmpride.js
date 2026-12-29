@@ -28,7 +28,7 @@ const farmPride=(()=>{
    tile(ic,(active===i?'✓ ':'')+name,()=>detail(i),('★'.repeat(r)+'☆'.repeat(5-r))+' · '+(r===5?'Master':n+' / '+size*(r+1)))
   });
   note(marks().parcel===farm.day?'Today’s parcel is in your bag. Choose again tomorrow.':'Open a trade to see its daily gift. All four keep their stars.');
-  if(chapter()>=3)option('basket','Farm shop','Walk to your stall',homemade.station);
+  if(chapter()>=3)option('basket','Farm shop','North market lane in town',homemade.station);
   option('orders','Grandma’s five years','Story and awards',()=>seasonsBook.story())
  }
  function detail(i,msg=''){

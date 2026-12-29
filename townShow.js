@@ -1,7 +1,7 @@
 'use strict';
 // The paper, map and plaza all read the same local calendar, including on reload.
 const townShow=(()=>{
- const x=28.54,z=-7.48,drop={x:19.54,z:-.58};
+ const x=27.89,z=-7.15,drop={x:19.95,z:-.56};
  const party=()=>birthdays.findIndex((d,i)=>birthday(i));
  const visitor=()=>['Lark','Rowan','Cora'][Math.floor(farm.day/3)%3];
  const today=()=>party()>=0?3:(farm.day-1)%3;

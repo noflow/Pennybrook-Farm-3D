@@ -68,7 +68,7 @@ async function main(){
   await page.setViewportSize({width:844,height:390});
   await page.reload({timeout:90000});
   await run(`
-   closePanel();sound.update=()=>{};farm.beginning.step=9;farm.coins=600;
+   closePanel();sound.update=()=>{};farm.beginning.step=9;farm.ranch.residents=produce.slice();farm.coins=600;
    farm.barnTier=1;farm.friends[1]={hearts:2};growing.syncSite();helpUntil=0;
    window.atView=(x,z,yaw1,day,hour,t=4,p=.31,l=6.84)=>{
     if(room)selectRoom(null);
@@ -220,7 +220,7 @@ async function main(){
   for(const [width,height] of [[390,844],[1024,768],[844,390]]){
    await page.setViewportSize({width,height});
    await run('resize();atView(30,-13.54,-1.56,8,632,9,.205,6.5)');
-   await check('Clover Seeds sightline','occluders.some(b=>b.tree&&b.fade>.9)');
+   await check('Clover Seeds has an open sightline','forest.every(t=>t.anchor.x<22||t.anchor.x>34||Math.abs(t.anchor.z+13.54)>1.6)');
    await run('atView(-9.93,-4.423,3.052,2,731,9,.77,6.48)');
    await check('roof clears the player','occluders.some(b=>b.building==="home"&&b.fade>.92)');
    await run("selectRoom('home');warp(0,2.2,pi,0);farm.minutes=1230;update(.05);renderer.render(scene,camera)");
@@ -228,9 +228,30 @@ async function main(){
    assert.deepEqual(errors,[])
   }
   await run('atView(-4.31,6.6,0,2,914,18,.26,8)');
-  await check('shop awning clears the path','occluders.some(o=>o.x===-4&&Math.abs(o.z-8.28)<.01&&o.fade>.9)');
-  await run('atView(-10,8.1,0,2,914,19,.26,8)');
-  await check('tent fades when it covers the farmer','occluders.some(o=>o.x===-10&&o.z===9&&o.fade>.9)');
+  await check('no tent or shop on the home lawn',`!occluders.some(o=>(o.x===-4&&Math.abs(o.z-8.28)<.01)||(o.x===-10&&o.z===9))
+   &&ownWorld.find('campYard').x< -35&&ownWorld.find('dairy').x>17&&ownWorld.find('stand').x>17`);
+  await check('both pavilions have a level floor and open centre',`[[-96,-7.5],[42.62,6.51]].every(([x,z])=>
+    valleyWalkable(x,z)&&Array.from({length:32},(_,i)=>i*pi/16).every(a=>
+     Math.abs(uplands.height(x+2.7*Math.cos(a),z+2.7*Math.sin(a)))<.002))`);
+  await check('trees leave the walking paths clear',`valleyRoads.every(({points,width})=>{
+    const curve=new T.CatmullRomCurve3(points.map(([x,z])=>V(x,0,z)));
+    return curve.getSpacedPoints(Math.ceil(curve.getLength()*3)).every(p=>
+     forest.every(t=>dist(t.anchor,p)>width/2+.45))
+   })`);
+  await check('farm haulers load with their trailers',`['van','truck','dairy','lift','tanker'].every(k=>
+    farmroutes.displayMachine(k).children.length>0)`);
+  await check('large wagon keeps its capacity and uses the tractor',`(()=>{
+    const kit=farm.machinery,old=[kit.tractor,kit.wagon],a={scene:group(null)};
+    try{
+     kit.tractor=true;kit.wagon=4;
+     harvest.mount(a,{root:group(null)});
+     return !a.truck&&a.lift.length===8&&createFleet(kit).capacity()===160
+    }finally{[kit.tractor,kit.wagon]=old}
+   })()`);
+  await run('atView(23.18,-17.35,0,2,914,19,.26,8)');
+  await check('shop awning clears the path in town','occluders.some(o=>o.x===23.18&&Math.abs(o.z+15.76)<.01&&o.fade>.9)');
+  await run('atView(-39.8,-5.71,0,2,914,19,.26,8)');
+  await check('tent fades in the forest','occluders.some(o=>o.x===-39.8&&o.z===-4.7&&o.fade>.9)');
   await run('atView(-2,2,0,1,439,27,.36,7)');
   await check('stock leave the barn, drink together and get home',`(()=>{
    const stock=exterior.places.filter(s=>s.animalWalk);

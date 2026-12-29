@@ -130,7 +130,7 @@ const smallholding=(()=>{
   if(chapter()<4)return option('barn','Build Sunny Barn','Follow the farm path',()=>growing.path());
   if(read().bundle)option('boot','Take '+read().bundle+' to the feeder','Walk across to the trough',()=>ownWorld.go('hayDrop'));
   else option('corn','Hay and water','Walk to the supply rack',()=>ownWorld.go('hayStack'));
-  if(ranch.ids().includes('hen'))option('hen','Help Poppy home','Carry her to the straw nest',rescue);
+  if(ranch.ids().includes('hen'))option('hen','Help '+farm.pals.hen.name+' home','Carry her to the straw nest',rescue);
   option('heart','Sweep a stall','Collect compost for your garden',()=>clean());
   option('curry','Horse care','Brush and feed your horse at the stable',()=>myHorse()?goTo('stable'):stablePanel());
   option('cow','Pasture friends','Choose a pair for ball games',()=>barnClub.book());
@@ -155,8 +155,8 @@ const smallholding=(()=>{
  }
  function rescue(){
   let hen;
-  living.trail({title:'Poppy’s nest',art:'hen',back:supplies,
-   steps:[[-3,2,'Cuddle Poppy','Walk softly to the big nest.'],[3,-2,'Set her down','She likes the soft straw.'],[3,-2,'Goodnight','Poppy tucks her head under her wing.']],
+  living.trail({title:farm.pals.hen.name+'’s nest',art:'hen',back:supplies,
+   steps:[[-3,2,'Cuddle '+farm.pals.hen.name,'Walk softly to the big nest.'],[3,-2,'Set her down','She likes the soft straw.'],[3,-2,'Goodnight',farm.pals.hen.name+' tucks her head under her wing.']],
    build(a){
     hen=herdArt.make('hen',a.scene);hen.root.scale.setScalar(.83);
     a.object(0,0,g=>{

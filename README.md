@@ -4,6 +4,14 @@
 
 A third-person farm for touch screens and desktop browsers. Grandma left you a cottage, three carrot seeds, a full watering can and Biscuit the puppy. The rest is grass. Dig a garden and turn it into a working farm.
 
+## Sunny Barn and the town market
+
+A newly built barn has six empty spaces. Walk into Harvest Market in town and tap the keeper, then choose **Livestock market**. A hen costs 35 coins, a sheep costs 80 and a Holstein cow costs 100. Name each animal before buying. A hen is needed for the first egg lesson, so the last space stays open for her until she joins you. Farms saved before this change keep their original animals.
+
+The personal shop is beside the farmers’ market at the north end of the plaza. The tent is in the woods west of the farm. Road traffic has been removed. Farm hauling uses tractors and trailers.
+
+Run `node tests/pastures.cjs` for animal purchases and save upgrades. The first two weeks, including the empty barn and first egg lesson, are covered by `node tests/life.cjs`.
+
 ## Free roam in the valley
 
 Hold the stick to walk, or use WASD or the arrow keys. Drag the view to turn. Walk to the sprout by the cottage, then tap **Dig**. Stand by a **+** and tap the soil or press **Plant**. If there’s just one kind of ordinary seed, you can plant in one tap. Use **Undo** on the message to get it back. For fishing, walk to the lily pads at Willow Bend and tap **Fish**. On the keyboard use **E** to interact.
@@ -65,7 +73,7 @@ Dig Grandma’s three beds first. Then tap **Menu → More → Village life**, o
 - **A little garden.** Water your first carrot, then step onto open grass south of the garden. Tap **Hoe here** to make a bed. Make up to twelve across the home lawn and west field. Plant a seed from your bag or start with free poppies and daisies. You can undo the planting that day. Let the flowers grow for two watered nights. Cross one of each at the flower bench, grow the Sunrise lilies and tie a bouquet. You can also buy a grazing meadow and an apple row.
 - **At the barn.** Take a bundle or a bucket from the supply rack to the trough. Sweep the stalls for compost and carry Poppy to her nest. Watch the herd graze, drink and come home. Find a tabby kitten at the pet centre. Take a tractor or horse cart to Finn’s blue flag with a crop, timber, a hen or a passenger. Open **Cart rides** to get directions or put everything back.
 - **A day in town.** Try the shelves at Clover Seeds, then walk to the counter to pay. Share free berry tea with a neighbour or order a hot meal. Make a three-day plan with someone you know. The square hosts a seed swap, picnic, lantern walk or winter parcel hunt depending on the week. Practise the ribbon dash and race for a prize on fair day.
-- **Out on the trails.** Walk to a marker, then tap **Go inside** for a short 3D adventure. Ride the Snowbell lift, light Saltwind’s lighthouse, open Bramble castle, explore the Crystal railway or climb High oak. Tap the star for a guided walk. Each badge pays once. Try Grandma’s seasonal clue after that. Pack the tent, lantern and marshmallows for an overnight backyard camp with a friend.
+- **Out on the trails.** Walk to a marker, then tap **Go inside** for a short 3D adventure. Ride the Snowbell lift, light Saltwind’s lighthouse, open Bramble castle, explore the Crystal railway or climb High oak. Tap the star for a guided walk. Each badge pays once. Try Grandma’s seasonal clue after that. Pack the tent, lantern and marshmallows for an overnight woodland camp with a friend.
 - **Make it yours.** Check the sticker book, catch butterflies, earn garden stars and visit **My rooms** inside the farmhouse. Change the rug and curtains, choose a corner for toys and a chair, and hang a picture. Try town benches, watch for fireflies and look for ducklings on the spring river.
 
 ### Keeping a farm safe
@@ -98,7 +106,7 @@ Use **Menu → Explore**, a map marker or the green action beside a sign. The fi
 
 - Find Mina and Ollie by the playground during the day. Swing, climb, slide and kick a ball. Look for Jun’s striped cart every third day and on fair days. Try a seasonal outfit, find a Moon carrot or open the rattling tin. Watch for rabbits in the garden, deer by the river, nests in the trees, morning mist and rainbows after rain.
 - Find three missing pages in the Forgotten Forest, the underground lake and on the secret island. The lake is also on the mine lift. Return to the forest with all three pieces to dig by the old oak. Watch for the white stag, golden fox and snowy owl. Rebuild Uma’s cottage and Nico’s bakery with wood and stone.
-- After selling your first crop, walk to the farm shop. Fill three shelf spaces, choose prices and serve up to three neighbours each day. Turn milk into cheese, fruit into jam or wheat into bread. In the greenhouse, arrange eight tropical beds, water by hand or fit sprinklers. Mango and pineapple take three watered nights. Give animals favourite snacks and watch babies grow up.
+- After selling your first crop, walk to the farm shop in the north market lane in town. Fill three shelf spaces, choose prices and serve up to three neighbours each day. Turn milk into cheese, fruit into jam or wheat into bread. In the greenhouse, arrange eight tropical beds, water by hand or fit sprinklers. Mango and pineapple take three watered nights. Give animals favourite snacks and watch babies grow up.
 - **My home** has the wardrobe, exterior paint, trophy shelf, camera and house rooms. Build the workshop to reach the attic, bunk room and basement aquarium. Display up to three catches and choose the tank colour. The camera saves a small picture of the game on this device. Take a new one to replace it. Bring a seasonal photograph and a dish to the fair every seventh day. Try riding school for jumps and weaving, then the Derby.
 - Visit **Help the town** to donate materials or complete the restoration activities by hand. See your reputation for crops, livestock, cooking and crafts. Each 28-day year brings a visit from Grandma. Earn the five letters at your own pace. The last one opens Master Farmer harvest challenges.
 
@@ -432,8 +440,8 @@ Tap the green action at the top of **Menu** for help with your next job. Your fa
 | First sprouts | Dig three beds, plant a carrot, water it and sleep at home. | Day-one trips after digging, then Grandma’s broken fence after sleep |
 | Mend the fence | Fit the three rails beside the cottage. | A second row of beds, five seeds and Clover Seeds |
 | First basket | Water each day. After three watered nights, pick a carrot and sell it at Harvest Market. | The barn project and neighbour stories |
-| Raise Sunny Barn | Buy your first tools and bring 3 wood and 2 stone to the barn site and tap **Raise Sunny Barn**. | Poppy the hen |
-| Poppy’s breakfast | Feed Poppy, fill her trough and find the eggs under the straw. | Buttercup and Cloud |
+| Raise Sunny Barn | Buy your first tools and bring 3 wood and 2 stone to the barn site and tap **Raise Sunny Barn**. | Six empty stalls and the livestock market |
+| First eggs | Walk to Harvest Market, buy a hen for 35 coins, then feed her, fill the trough and find the eggs under the straw. | More breeds and the next field project |
 | Cottage field | Harvest two kinds of crops. Tap **Add six beds** to walk to the meadow, then prepare the field for 45 coins. Earlier harvests count. | More land, the feed mixer and the workshop project |
 | Your workshop | Take 6 wood and 4 stone to the building lot. | The workbench, mine, house rooms, cooking and orchard land |
 | Put down roots | Buy West Orchard for 85 coins. Your apple sapling grows on its own. Pick fruit after four nights. Cutting a ripe tree also packs the fruit and earns this sticker. | The full pattern book, tractor showroom and windmill plans |
@@ -799,7 +807,7 @@ Open **Field map → Farm office → Farm hub** in Broad Acres. The new tools st
 - **Scout fields** shows nutrients, water, recent yields and muddy wheel ruts. Drive on drained ground, wait for ruts to fade, loosen them here or plow. Fly a survey by dragging over the field or tapping **Survey**. Feed hungry plots and run a GPS route with automatic turns.
 - **Herding** sends Biscuit behind the herd. Open the gate and tap the grass or whistle. Move between pastures, put the animals in the barn for the day, rescue a stray or try the timed cup.
 - **Local jobs** offers five daily 3D challenges. Bring your own machine or borrow one. Follow the gold markers to plow, harvest, bale and transport hay, clear land or sow. Finishing quickly earns a bonus. Take as long as you need for base pay. Both herding and jobs have an optional **Auto** button.
-- **Workshops** opens six South Plains businesses. Make maple syrup, bouquets, mushroom baskets, milled rice, beet sugar or potted fruit trees. Sell at Harvest Market for full price or arrange a truck pickup. An order pays after 15 seconds of play or at bedtime. The truck keeps two coins per item.
+- **Workshops** opens six South Plains businesses. Make maple syrup, bouquets, mushroom baskets, milled rice, beet sugar or potted fruit trees. Sell at Harvest Market for full price or arrange a wagon pickup. An order pays after 15 seconds of play or at bedtime. The wagon keeps two coins per item.
 
 ## Connected farm roads
 
@@ -863,7 +871,7 @@ Open **Menu → Farm → County guide**. The guide also lives in the farm office
 - **Forecast** shows the next seven days. Cover fields before frost, hail or a flood. Tend a damaged crop for free or pay to repair the whole field. **Water network** connects pivots to stored rain and spring water. Install storage and a pump first. Each open field draws one unit per six plots on a dry morning. Check valves before a summer drought.
 - **Fruit farms** has six rows. Plant any of six fruits, prune and fertilise before ripening, and use hives for pollination. Pick by hand or drive a harvester past all four trees. Unpack crates or haul them to the mill. Trees fruit again after three nights.
 - **Dairy & feed** opens the mixer, milking station, nursery and auction. Tap the green and blue machines inside Sunny Barn. Mix a diet before the first collection. Look for inherited markings and rare golden coats.
-- **Industry** has seven production lines. Try wheat → flour → bread, cotton → fabric → shirts, or fruit → jam, juice or sweet cider. Start a batch by hand or truck. Collect output the next morning. Hired crews start the next batch for 8 coins if ingredients and wages are available. Choose a brand, sell locally or drive exports to the train or ship. Goods stay in stock until the delivery finishes.
+- **Industry** has seven production lines. Try wheat → flour → bread, cotton → fabric → shirts, or fruit → jam, juice or sweet cider. Start a batch by hand or wagon. Collect output the next morning. Hired crews start the next batch for 8 coins if ingredients and wages are available. Choose a brand, sell locally or drive exports to the train or ship. Goods stay in stock until the delivery finishes.
 
 ## Character and landscape art
 
@@ -1111,7 +1119,7 @@ Use **Menu → Farm → Farm office** to reach six new pages. In Broad Acres, ta
 - **Forage yard**. Mow a meadow, turn grass with a tedder, then rake for double feed. Use a square or round baler. Wrap round hay for silage. The Amber and Summit combines leave straw after harvesting wheat, barley or oats. Plowing puts straw back into the soil. To save it for bedding, bale it first. Use **Load & stack bales** with a loader and hay trailer to pick up four at a time. Haul to Sunny Barn or a hay shed. Wrapped bales ferment overnight.
 - **Specialty crops**. Choose hardy or high-yield seeds before planting. Try a potato or beet harvester, chop ripe corn for silage, grow perennial grapes on trellises, or plant spare seeds in a greenhouse throughout winter. A power station adds four beds. Adding water and power together gives an extra greenhouse growth stage every second night.
 - **Animal health**. Check animals individually, feed, brush and treat them. Rotate the herd so grazed grass can grow back. Stock seven hay portions and turn on winter feeding for a full season. Lay straw bedding and use manure or slurry on fields. Each breed can enter one championship per season.
-- **Transport**. Load four crates of a crop or one finished product per pallet. Move warehouse stock with a forklift or loader forks. A pickup carries two pallets and a box truck carries six. Drive to the south town gate to sell. The Willow oil press accepts soybeans and canola. The Alder grain mill accepts barley and oats. Milk, fuel and equipment each have dedicated routes. A bigger tractor and a combine unlock heavier low-bed deliveries.
+- **Transport**. Load four crates of a crop or one finished product per pallet. Move warehouse stock with a forklift or loader forks. A market tractor hauls two pallets and a freight tractor hauls six. Drive to the south town gate to sell. The Willow oil press accepts soybeans and canola. The Alder grain mill accepts barley and oats. Milk, fuel and equipment each have dedicated routes. A bigger tractor and a combine unlock heavier low-bed deliveries.
 - **South Plains**. Buy land, cut trees, dig stumps and remove rocks. Tap grass to add three plots. Restore empty plots to grass to change the outline. Drainage protects a parcel from storms. The building planner has 18 lots along two roads. Place one of each building and move it for free. Gravel makes driving faster.
 - **Farm business**. Compare the rotating used inventory with new machines, one-day rentals, seven-day leases and financing. Bank loans have a fixed 8% fee. Payments wait if you run out of coins. Storm insurance pays for new storm damage. Acquire three neighbouring businesses for daily income. Reports cover seven-day months. The million-coin challenge counts cash after debt.
 
@@ -1170,7 +1178,7 @@ Open **Copper Tools → Machinery & trade-ins** in town. Tap the next model to p
 | Brook grain trailer | 160 | — | Carries 18 grain |
 | Valley grain trailer | 390 | 294 | Carries 48 grain |
 | Bison grain cart | 690 | 456 | Carries 96 grain |
-| Highway semi-truck | 1150 | 736 | Carries 160 grain |
+| Prairie grain wagon | 1150 | 736 | Carries 160 grain |
 
 - Buy a tractor first. You can buy the Amber combine outright or trade in the original harvester. Choose **Combine** in Broad Acres to drive it. It uses its own engine and picks all ripe crops, including vegetables. Pick another tool to return to the tractor.
 - Buy a grain trailer once you have a harvester or combine. The basic harvester loads the trailer automatically. The Amber holds 24 grain and the Summit holds 42. Tap **Tank → Extend auger** to transfer grain into the cart. If there is no cart, empty the tank into your bag. When the tank fills, unload and start another pass. Other crops go straight to your bag. The grain trailer menu can send all new crops straight to your bag.
@@ -1337,7 +1345,7 @@ Open **Menu → Build → My farmhouse** to go straight to the kitchen, get a me
 
 ## Livestock and ranching
 
-Open **Menu → Animals → Livestock market** to walk to the counter inside Harvest Market. Tap an animal to see it in 3D, choose a name and confirm the purchase. Your original three animals, friendships and barn upgrades carry over.
+Walk to the counter inside Harvest Market and tap **Livestock market**. Tap an animal to see it in 3D, choose a name and confirm the purchase. Existing animals, friendships and barn upgrades carry over.
 
 | Animal | Coins | Daily activity | Regular sale per item |
 |---|---:|---|---:|

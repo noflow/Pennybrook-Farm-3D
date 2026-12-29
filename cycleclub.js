@@ -175,8 +175,8 @@ const cycleClub=(()=>{
   }})
  }
  ownWorld.builders.push(()=>{
-  point('bikes','Bicycle shop','boot',19.85,2.27,()=>shop());
-  layer(19.85,2.27,()=>openBeds()&&JSON.stringify(get().bike||{}),g=>{
+  point('bikes','Bicycle shop','boot',19.22,2.11,()=>shop());
+  layer(19.22,2.11,()=>openBeds()&&JSON.stringify(get().bike||{}),g=>{
    const m=model(g,get().bike||{});m.root.rotation.y=pi/2;m.root.position.z=-.68;
    for(const side of [-1,1])box(g,timber,side*1.24,1.04,-1.35,.15,2.09,.15);
    box(g,0x30776a,0,2,-1.35,2.82,.51,.166);

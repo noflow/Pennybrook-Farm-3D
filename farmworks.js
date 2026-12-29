@@ -16,12 +16,12 @@ const farmworks=(()=>{
   vine:['Vine picker',245,'grapes','Pick extra grapes from the trellis'],
   dry:['Manure spreader',120,'manure','Fertilise up to six plots per scoop'],
   liquid:['Slurry tank',180,'drop','Fertilise and water six plots per tank'],
-  van:['Farm pickup',220,'wagon','Two pallets or eight loose crates'],
-  truck:['Box truck',480,'wagon','Six pallets or 24 loose crates'],
+  van:['Market tractor',220,'wagon','Two pallets or eight loose crates'],
+  truck:['Freight tractor',480,'wagon','Six pallets or 24 loose crates'],
   lift:['Forklift',185,'build','Stack pallets at your warehouse'],
   flat:['Low-bed trailer',275,'trailer','Tow machinery between depots'],
   tanker:['Fuel tanker',310,'drop','Collect fuel at farm pickup'],
-  dairy:['Milk truck',320,'milk','Deliver up to 32 milk to the creamery']
+  dairy:['Dairy tractor',320,'milk','Deliver up to 32 milk to the creamery']
  };
  const owned=id=>!!d.owned[id]||d.leases[id]>=farm.day;
  const field=()=>machinery.currentField()||machinery.ownedFields()[0];

@@ -2040,7 +2040,7 @@ const machinery=(()=>{
  function frameCab(a,aspect){
   const lens=a.camera,c=a.view.cab,combo=model.usingCombine;
   const size=model.frame.scale;
-  const truck=a.truck?.visible||a.country?.job?.truck;
+  const truck=a.country?.job?.truck;
   const eye=truck?2.37:combo?3.32:2.46*size.y,seat=truck?0:combo ? .994 : -.699*size.z;
   c.reverse=mix(c.reverse||0,a.backing&&greenroads.reverse&&!quietMotion.matches?pi:0,.25);
   const yaw=a.yaw+c.look+c.reverse,down=((combo?19:14)+c.tilt)*pi/180;

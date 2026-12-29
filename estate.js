@@ -128,7 +128,7 @@ const estate=(()=>{
   head('Harvest crew','combine',harvest.status());
   note('Select a ripe field in Broad Acres. You can drive the combine or hire a driver while you tow the grain cart.');
   option('tractor','Enter Broad Acres','Tap the green field name to choose a field',()=>machinery.visit());
-  option('wagon','Machinery & trade-ins','Grain carts, semi-trucks and combines',()=>{closePanel();machinery.tradeIn()});back()
+  option('wagon','Machinery & trade-ins','Grain carts, wagons and combines',()=>{closePanel();machinery.tradeIn()});back()
  }
  function calendar(){
   head('Crop calendar','sprout','Seeds in stock can be planted year-round');

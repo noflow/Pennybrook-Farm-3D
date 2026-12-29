@@ -121,7 +121,7 @@ async function main(){
   await check("room.id==='home'&&freeWalk.marker.s.index===1");
   await go("walkOut()");
   console.log('Pins, town, quests, indoor directions, fishing and planting require manual movement and interaction.');
-  await go("sound.update=()=>{};farm.beginning.step=9;farm.coins=400;craft.bag.wood=12;craft.bag.rock=9;growing.syncSite();warp(-8,10,0,0)");
+  await go("sound.update=()=>{};farm.beginning.step=9;farm.ranch.residents=produce.slice();farm.coins=400;craft.bag.wood=12;craft.bag.rock=9;growing.syncSite();warp(-8,10,0,0)");
   await go("farm.heirlooms={pouch:{0:1}};useAt(plots[1])");
   await heading('Pick a seed');await check("!farm.beds[1]&&seedKeepers.packet(0)===1");
   await label('Plant Moon carrot');await check('farm.beds[1].heirloom&&seedKeepers.packet(0)===0');

@@ -819,44 +819,24 @@ function livestock(parent=scene,inside=false,meadow=false){
  oval(h,spots,.216,.119,.384,.443,.476,.19);
  for(let s of [-1,1]){
   oval(h,spots,s*.523,.288,0,.416,.196,.219).rotation.z=.39*s;
-  tube(h,cream,s*.289,.507,0,.016,.117,.337);
+  rod(h,0xe8c381,[s*.289,.352,0],[s*.332,.555,-.026],.115,9,.064);
+  rod(h,cream,[s*.332,.555,-.026],[s*.386,.686,-.085],.066,9,.011);
   oval(h,0x2f2932,s*.202,.117,.456,.103,.136,.084,12);
   oval(h,0x392225,s*.206,.125,.475,.076,.099,.056);
   oval(h,0x825141,s*.217,.236,.409,.118,.036,.036).rotation.z=-s*.275;
-  oval(h,white,s*.202-.014,.142,.492,.034);oval(h,0xfaa097,s*.526,.287,.063,.254,.09,.085).rotation.z=.39*s
+  oval(h,0x261b20,s*.202,.113,.498,.055,.083,.027,8);
+  oval(h,white,s*.202-.014,.142,.509,.034);oval(h,0xfaa097,s*.526,.287,.063,.254,.09,.085).rotation.z=.39*s
  }
  for(let i=-1;i<=1;i++)oval(h,i===0?0xffe7b4:milk,i*.117,.421,.261,.186,.275,.207,10).rotation.z=.36;
  oval(h,0xf39d88,0,-.147,.423,.843,.442,.464,18);
  threadLine(h,0x9f4842,[[-.115,-.239,.624],[0,-.269,.621],[.115,-.239,.624]],.012);
  for(let s of [-1,1])oval(h,0x944838,.18*s,-.114,.627,.093,.078,.061).rotation.z=s*.34;
  pasture.muzzle(h,0xb85756,.609);
- bake(h,false,coatPaint);pasture.ears(h,.424);
- const hen=group(both),plumes=group(hen),neck=group(hen,0,.444,.146);
- oval(plumes,white,0,.355,0,.575,.569,.711);
- for(let j=-1;j<=1;j++)oval(plumes,j?cream:0xffdea1,j*.108,.54,-.317,.139,.44,.19).rotation.x=-.48;
- const wings=[];
- for(let s of [-1,1]){
-  const wing=group(hen,s*.222,.524,0);
-  oval(wing,cream,s*.043,-.144,0,.176,.313,.455).rotation.x=-.32;
-  for(let i=-1;i<2;i++)oval(wing,i?white:0xffdb9f,s*.091,-.164,-.05+i*.109,.097,.218,.126,8).rotation.x=.49;
-  wings.push([bake(wing,false,coatPaint),s]);
-  rod(plumes,honey,[s*.103,0,0],[s*.103,.248,0],.03);
-  oval(plumes,0xff9426,s*.103,.055,.06,.135,.072,.22);
-  for(let k=-1;k<=1;k++)rod(plumes,0xf5911d,[s*.103,.036,.058],[s*.103+.064*k,.025,.19-.026*k*k],.024,5,.015);
-  for(let k=0;k<3;k++)oval(plumes,k%2?0xffd170:0xe89451,s*(.08+.039*k),.497-.072*k,.297-k*.014,.089,.141,.078,7).rotation.z=s*.48
- }
- bake(plumes,false,coatPaint);
- oval(neck,white,0,.226,.115,.411,.445,.42);
- for(let j=-1;j<=1;j++)oval(neck,0xe44632,0,.463,.094+j*.084,.123,.186-j*j*.07,.123);
- oval(neck,0xe44632,0,.117,.295,.096,.154,.096);
- tube(neck,0xff9d17,0,.201,.363,.01,.094,.16,6).rotation.x=pi/2;
- for(let j of [-1,1]){
-  oval(neck,ink,j*.122,.249,.277,.073);
-  oval(neck,white,j*.122,.26,.308,.024)
- }
- bake(neck,false,coatPaint);hen.scale.setScalar(1.18);
+ pasture.face(h,.202,.117,.424);
+ const bird=herdArt.make('hen',both),hen=bird.root,neck=bird.head;
+ hen.scale.setScalar(1.14);
  const flock=woollyFriend(both,inside,meadow);
- if(meadow)return {cow:{root:cow,h,tail,legs},hen:{root:hen,neck,wings},sheep:flock};
+ if(meadow)return {cow:{root:cow,h,tail,legs},hen:bird,sheep:flock};
  const cx=inside?-5.12:.761,cz=inside?-3.83:-1.111,hx=inside?5.19:-2.124,hz=inside?-3.21:-.905;
  const cowShadow=contact(both,cx,cz,2.58,2.74),henShadow=contact(both,hx,hz,1.27,1.22);
  const c=spot('cow',cx,inside?-.45:1.56,1.74,2.029);
@@ -876,8 +856,12 @@ function livestock(parent=scene,inside=false,meadow=false){
  function tick(t){
   const sleepy=farm.minutes>=1140,dining=farm.feed===farm.day;
   both.visible=chapter()>=4&&(inside||!sleepy);
-  cow.visible=cowShadow.visible=flock.root.visible=flock.shade.visible=chapter()>=5;
-  c.away=flock.s.away=!both.visible||!cow.visible;b.away=!both.visible;
+  cow.visible=cowShadow.visible=ranch.owns('cow');
+  hen.visible=henShadow.visible=nest.visible=ranch.owns('hen');
+  flock.root.visible=flock.shade.visible=ranch.owns('sheep');
+  const pens=ranch.pens();
+  c.away=!both.visible||!pens.cow.length;b.away=!both.visible||!pens.hen.length;
+  flock.s.away=!both.visible||!pens.sheep.length;
   flock.tick(t,sleepy);
   eggs.visible=both.visible&&dining&&farm.pals.hen.collected!==farm.day;
   if(!both.visible)return;
@@ -893,16 +877,15 @@ function livestock(parent=scene,inside=false,meadow=false){
   tail.rotation.z=pasture.swish(t)*calm;pasture.flick(h,t,0);
   h.rotation.y=Math.sin(.72*t)*.314*calm;h.rotation.x=sleepy?.76:.084+.539*Math.max(0,Math.sin(t*.91));
   h.position.y=sleepy?1.09:1.347-.184*Math.max(0,Math.sin(t*.91));
-  const flap=Math.max(0,Math.cos(t*.797))**9*calm;
-  for(const [wing,s] of wings)wing.rotation.z=s*(.261+flap*(.71+.31*Math.sin(t*19)));
+  const peck=sleepy?.31:Math.max(0,Math.sin(t*1.82))**2;
+  herdArt.animate(bird,t,t*6.22,sleepy?0:.36*(1-peck),peck);
   hen.position.set(hx+small*calm*.613*Math.sin(t*.711),calm*.061*Math.abs(Math.sin(t*5)),hz+.432*calm*Math.cos(t*.654));
   hen.rotation.y=(inside?-.51:.45)+calm*.94*Math.cos(t*.711);
-  neck.rotation.x=sleepy?.54:1.479*Math.max(0,Math.sin(t*3.57))**3;
   henShadow.position.x=hen.position.x;henShadow.position.z=hen.position.z;
   if(inside){
-   barnBuddies.greet('cow',cow,h,t,0);
-   barnBuddies.greet('hen',hen,neck,t,1);
-   barnBuddies.greet('sheep',flock.root,flock.face,t,2)
+   if(cow.visible)barnBuddies.greet('cow',cow,h,t,0);
+   if(hen.visible)barnBuddies.greet('hen',hen,neck,t,1);
+   if(flock.root.visible)barnBuddies.greet('sheep',flock.root,flock.face,t,2)
   }
  }
  tick(0);return tick

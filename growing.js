@@ -6,8 +6,8 @@ const growing=(()=>{
   ['carrot','First sprouts','Water a seed and sleep.','Grandma’s fence'],
   ['build','Mend the fence','Put three rails back beside the cottage.','Six beds and five more seeds'],
   ['basket','First basket','Pick a crop and sell it at Harvest Market.','Plans for Sunny Barn'],
-  ['barn','Raise Sunny Barn','Find 3 wood and 2 stone. Build on the grass near home.','Poppy the hen'],
-  ['hen','Poppy’s breakfast','Feed her, fill the water trough and gather eggs.','Buttercup and Cloud'],
+  ['barn','Raise Sunny Barn','Find 3 wood and 2 stone. Build on the grass near home.','Livestock market'],
+  ['hen','Your first eggs','Buy a hen at Harvest Market for 35 coins. Feed her, add water and gather eggs.','More animals'],
   ['sprout','Cottage field','Harvest two kinds of crops and save 45 coins for six new beds.','More land and a workshop project'],
   ['workshop','Your workshop','Collect 6 wood and 4 stone to build your workshop.','Mining, home crafts and orchard land'],
   ['apple','Put down roots','Buy West Orchard for 85 coins and pick your first fruit.','Windmill plans and the tractor showroom'],
@@ -25,7 +25,7 @@ const growing=(()=>{
   const b=stamp();
   const complete=n===0?farm.beds.some(v=>v?.age>0)||farm.harvest>0:
    n===1?horizon.h.fixed:n===2?b.sold:n===3?b.barn:
-   n===4?farm.pals.hen.collected>0:n===5?farm.beds.length>=12:
+   n===4?ranch.owns('hen')&&farm.pals.hen.collected>0:n===5?farm.beds.length>=12:
    n===6?craft.built:n===7?farm.land&&farm.orchard.some(a=>a?.rest>0||a?.cut):farm.machinery.tractor;
   if(complete){
    (b.dates??={})[n]=farm.day;
@@ -50,6 +50,7 @@ const growing=(()=>{
  }
  const foraging=new Set(['wood','rock','berryWild','flower','mushroom']);
  function allowed(s){
+  if(s?.livestock)return chapter()>=4&&!!ranch.pens()[s.kind]?.length;
   if(s?.kind==='picnic')return picnic.available(s.index);
   const n=chapter();
   if(s?.passage)return n>=7&&homeWings.enabled(s.passage);
@@ -208,7 +209,8 @@ const growing=(()=>{
   if(!openBeds())return ['sprout','Dig three beds',()=>go(patch()),'Walk out and dig your first garden for free.'];
   if(n===1)return ['build','Fix the fence',fence,(horizon.h.rails||0)+' of 3 rails fitted by the farmhouse.'];
   if(n===3)return buildTask(timber,true);
-  if(n===4)return ['hen',farm.feed!==farm.day?'Feed Poppy':!ranch.watered()?'Bring water':'Gather eggs',henTrip,'Visit Poppy in Sunny Barn.'];
+  if(n===4&&!ranch.owns('hen'))return ['hen','Buy a hen',ranch.visit,'Walk to Harvest Market. Tap the counter, then Livestock market. A hen costs 35 coins.'];
+  if(n===4)return ['hen',farm.feed!==farm.day?'Feed '+farm.pals.hen.name:!ranch.watered()?'Bring water':'Gather eggs',henTrip,'Visit '+farm.pals.hen.name+' in Sunny Barn.'];
   if(n===6)return buildTask(workshopCost,false);
   if(n===5&&varieties()>=2&&farm.coins>=fields[1].price)return ['sprout','Add six beds',expand,'Open Cottage field for 45 coins.'];
   if(n===7&&farm.land){
@@ -234,7 +236,7 @@ const growing=(()=>{
   const [art,,fn]=task();
   if(fn.spot)return fn.spot;
   if(fn===fence)return fenceSpot();
-  if(fn===market)return doors.produce;
+  if(fn===market||fn===ranch.visit)return doors.produce;
   if(fn===restock)return doors.seeds;
   if(fn===sleep)return doors.home;
   if(fn===expand){
@@ -350,8 +352,8 @@ const growing=(()=>{
   ['carrot','A sprout poked through the soil.'],
   ['build','Three rails straightened and six beds ready!'],
   ['basket','Your first sale at Harvest Market.'],
-  ['barn','You gave Poppy a home.'],
-  ['egg','Your first eggs! Buttercup and Cloud moved in.'],
+  ['barn','You built Sunny Barn. Buy animals in town.'],
+  ['egg','Your first eggs! Save up for a cow or sheep.'],
   ['sprout','Two kinds of crops earned you room to grow.'],
   ['workshop','You turned timber and stone into a workshop.'],
   ['apple','Your orchard gave its first fruit.'],
@@ -667,7 +669,7 @@ const growing=(()=>{
     if(barn)stamp().barn=true;
     else if(mill)stamp().mill=true;
     else craft.built=true;
-    return barn?'You built a home for Poppy! Meet her inside.':mill?'Your sails are turning! Bring wheat for flour or milk for butter.':'The furnace and workbench are ready. Look for ore at Starfall Mine.'
+    return barn?'Sunny Barn is ready! Buy a hen for 35 coins at Harvest Market.':mill?'Your sails are turning! Bring wheat for flour or milk for butter.':'The furnace and workbench are ready. Look for ore at Starfall Mine.'
    },text=>{
     if(!canSave){invalidate();return project(kind,text)}
     if(mill){
@@ -691,6 +693,7 @@ const growing=(()=>{
  const raise=()=>project('barn'),workshop=()=>chapter()===6?project('workshop'):workshopTrip();
  const mill=()=>hasMill()?husbandry.millPanel():project('mill');
  function henTrip(){
+  if(!ranch.owns('hen'))return ranch.visit();
   if(room?.id!=='barn')return go(doors.barn);
   const henSpot=places.find(s=>s.kind==='hen');
   if(!henSpot||nearby(henSpot))return hen();
@@ -698,14 +701,16 @@ const growing=(()=>{
  }
  function hen(msg=''){
   if(chapter()!==4)return carePanel();
+  if(!ranch.owns('hen'))return barn();
   if(room?.id!=='barn')return henTrip();
   const fed=farm.feed===farm.day,water=ranch.watered();
-  page('Poppy’s breakfast','hen');
+  const name=farm.pals.hen.name;
+  page(name+'’s breakfast','hen');
   if(msg)el(content,'div','rootsWin',msg);
-  note(!fed?'Cluck! Poppy pecks at her empty bowl.':!water?'Poppy fluffs her feathers. She needs a drink.':'Poppy is full and happy. Look in her nest!');
+  note(!fed?'Cluck! '+name+' pecks at her empty bowl.':!water?name+' fluffs her feathers. She needs a drink.':name+' is full and happy. Look in her nest!');
   if(!fed||!water){
    const pour=fed;
-   option(pour?'drop':'corn',pour?'Fill the trough':'Feed Poppy',pour?'Fresh water from the barn pump':'A free scoop from the barn',()=>{
+   option(pour?'drop':'corn',pour?'Fill the trough':'Feed '+name,pour?'Fresh water from the barn pump':'A free scoop from the barn',()=>{
     ranch.fillSupply(pour);
     if(!canSave)return hen(estate.retry());
     sound.play('hen');celebrate(places.find(s=>s.kind==='hen').anchor,1.32,'heart');
@@ -716,21 +721,27 @@ const growing=(()=>{
   if(fed&&!water)option('drop','Try the hand pump','Close this page and tap the blue pump three times',closePanel)
  }
  function friends(){
-  page('New friends','hen');
-  el(content,'div','rootsWin','✓ You helped Poppy!');
-  note('Buttercup the cow and Cloud the sheep have moved in. They share Poppy’s feeders and water. Take care of all three to keep them happy!');
-  option('cow','Meet the animals','Visit their stalls in Sunny Barn',()=>barn());
+  page('First eggs','hen');
+  el(content,'div','rootsWin','✓ You helped '+farm.pals.hen.name+'!');
+  note('A cow costs 100 coins and a sheep costs 80 at Harvest Market. Choose who to bring home next.');
+  option('cow','Sunny Barn','Check on your animals',()=>barn());
   option('sprout','Next · Cottage field','Grow a second kind of crop to expand',()=>path())
  }
  function barn(){
   page('Sunny Barn','barn');
   const inside=room?.id==='barn',fed=farm.feed===farm.day,wet=ranch.watered();
+  if(!ranch.ids().length){
+   note('Your barn is empty. Walk to Harvest Market in town and tap the counter to buy an animal.');
+   ranch.link();return
+  }
+  ranch.link();
   note((fed?'✓ Fed':'Needs food')+' · '+(wet?'✓ Watered':'Needs water')+' · '+ranch.choreText()+' done');
   if(!inside)option('barn','Walk to Sunny Barn','Check on your animals',()=>go(doors.barn));
-  else if(!fed||!wet)option(fed?'drop':'corn',fed?'Fill the troughs':'Fill the feeders',fed?'Free fresh water':'Free hay for all three',()=>{
+  else if(!fed||!wet)option(fed?'drop':'corn',fed?'Fill the troughs':'Fill the feeders',fed?'Free fresh water':'Free hay for your animals',()=>{
    ranch.fillSupply(fed);barn();if(!canSave)note(estate.retry())
   });
-  for(const id of ['hen','cow','sheep']){
+  for(const id of ranch.ids()){
+   if(!produce.includes(id)){option(ranch.breed(id),farm.pals[id].name,'My herd',()=>ranch.book());continue}
    const p=farm.pals[id],job=id==='hen'?'Gather eggs':id==='cow'?'Milk':'Shear';
    option(id,p.name,p.collected===farm.day?'✓ Done today':!fed?'Breakfast first':job,()=>{
     if(!inside)return go({...doors.barn,homeTask:{animal:id}});

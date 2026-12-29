@@ -14,7 +14,7 @@ const dailyYield=id=>ranch.yieldFor(id);
 function productText(id,n){if(id==='sheep')return n+' fleece'+(n===1?'':'s');return n+(id==='cow'?' jug'+(n===1?'':'s')+' of milk':' egg'+(n===1?'':'s'))}
 function carePanel(journal=false){
  if(chapter()<4)return growing.path();
- if(chapter()===4)return growing.henTrip();
+ if(chapter()===4)return ranch.owns('hen')?growing.henTrip():growing.barn();
  if(chapter()<9)return growing.barn();
  const fed=farm.feed===farm.day,animals=[];
  dialog(journal?'My animals':'Sunny Barn',journal?'dog':'barn','petPage');
@@ -29,7 +29,7 @@ function carePanel(journal=false){
  option('drop','Feed & water','Troughs and homegrown feed',()=>ranch.book('care'));
  if(chapter()===9&&!machinery.active)option('barn','Explore the farmstead','Larger pastures and the farm garage',()=>machinery.visit('barn'));
  for(const id of Object.keys(animalTypes)){
-  if(machinery.active&&id==='dog')continue;
+  if(id==='dog'?machinery.active:!ranch.owns(id))continue;
   const p=farm.pals[id];
   const status=id==='dog'&&p.stay?'Waiting at home':id==='dog'?(p.played===farm.day?'Played fetch':'Play fetch'):
    p.collected===farm.day?'All done today':!fed?'Needs food':id==='cow'?'Ready to milk':id==='hen'?'Eggs to gather':'Ready for shearing';
@@ -62,7 +62,8 @@ function bondBar(p){
  content.append(line)
 }
 function petPanel(id,status=''){
- if(id!=='dog'&&chapter()<5)return carePanel();
+ if(id!=='dog'&&!ranch.owns(id))return carePanel();
+ if(id==='hen'&&chapter()===4)return growing.henTrip();
  const type=animalTypes[id],p=farm.pals[id],doggy=id==='dog',fed=farm.feed===farm.day;
  const done=p.collected===farm.day,loved=p.petted===farm.day;
  dialog(p.name,id,'petPage');

@@ -13,7 +13,7 @@ const daylight=(()=>{
   if(Math.abs(next-scale)>.01){scale=next;resize();check=now+5000}
  }
  const goods=new Map(),shoal=[],leaves=[];
- let hoe,item,until=0,seat,shaking,fruit,traffic,horse;
+ let hoe,item,until=0,seat,shaking,fruit;
  function boxLoad(g,kind){
   if(kind==='basket'){
    marketDay.wicker(g,0,0,0);
@@ -89,36 +89,7 @@ const daylight=(()=>{
   shaking={tree,time:clock};fruit.visible=!quietMotion.matches;
   fruit.position.set(tree.x,2,tree.z);carry('fruit',5)
  }
- function roadside(){
-  traffic=group(world);
-  // One van, tractor or horse cart on the post road at a time.
-  const van=group(traffic),tractor=group(traffic),cart=group(traffic);
-  horse=makeHorse(mounts[0],cart);horse.root.position.z=1.4;horse.shade.position.z=1.4;
-  for(const [g,i] of [[van,0],[tractor,1],[cart,2]]){
-   const body=group(g),paint=[0x2a918b,0xc34d2c,0xbb743f][i];
-   box(body,paint,0,.59,-.25,1.34,.47,2.48);
-   if(i===2){
-    for(let s of [-1,1])rod(body,timber,[s*.6,.67,0],[s*.6,.98,1.74],.052);
-    for(const z of [-.96,-.43])boxLoad(group(body,0,.965,z),'hay')
-   }else{
-    box(body,paint,0,.78,.8,1.37,.63,1.3);
-    box(body,0x82c4ca,0,1.39,.12,1.23,.75,.984);
-    box(body,cream,0,1.84,.12,1.46,.15,1.17);
-    for(const s of [-1,1]){
-     box(body,paint,s*.603,1.39,.597,.08,.85,.069);
-     oval(body,0xffe884,s*.434,.833,1.46,.223,.24,.091)
-    }
-    if(i)tube(body,ink,.405,1.43,1.01,.069,.074,.861);
-    else box(body,0xffd490,0,1.25,-.95,1.46,1.31,1.36)
-   }
-   for(const s of [-1,1])for(const k of [-1,1]){
-    const r=i===1&&k<0?.571:.386;
-    rod(body,ink,[s*.509,r,k*.879],[s*.819,r,k*.879],r,14);
-    rod(body,cream,[s*.82,r,k*.879],[s*.835,r,k*.879],r*.52,10)
-   }
-   bake(body,false)
-  }
- }
+
  function scenery(){
   const crags=group(world);
   for(let j=0;j<48;j++){
@@ -150,7 +121,7 @@ const daylight=(()=>{
   fruit=group(world);
   for(let i=0;i<2;i++)oval(fruit,0xf16539,.28-i*.57,.19*i,0,.213);
   bake(fruit,false);fruit.visible=false;
-  roadside();scenery();
+  scenery();
   for(const s of [-1,1]){
    const b=ownWorld.point('bench'+s,'Sit and wave','heart',22.75,townZ+s*5.47,()=>sit(s));
    b.local=true;b.h=.76;b.r=1.12
@@ -166,15 +137,7 @@ const daylight=(()=>{
    if(u===1){fruit.visible=false;shaking=null}
   }
   if(room)return;
-  const m=farm.minutes-420,i=Math.floor(m/33)%3,u=m%33/33;
-  const v=(i===1?1:-1),z=-3.8+v*(u-.5)*28;
-  traffic.visible=!!t&&daylight&&Math.abs(pos.x-29)<30&&Math.abs(z+3.8)<10.9;
-  if(traffic.visible){
-   traffic.position.set(29.45-.94*Math.exp(-.41*(z+10)**2),.06,z);traffic.rotation.y=v===1?0:pi;
-   traffic.scale.setScalar(.81*Math.min(1,(10.9-Math.abs(z+3.8))/1.63));
-   traffic.children.forEach((o,n)=>o.visible=n===i);
-   if(i===2)animateMount(horse,dt,t,.61,0,false,false)
-  }
+
   for(const [i,g] of leaves.entries())g.position.x=t?.072*horizon.wind(farm.day)*Math.sin(2.4*t+i):0;
   shallows.swim(shoal,t);
 

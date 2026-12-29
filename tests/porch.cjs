@@ -36,7 +36,7 @@ async function main(){
   const title=()=>page.locator('#title').innerText();
   await run("sound.update=()=>{};renderer.render=()=>{};closePanel();smallholding.book()");
   assert.match(await run("content.innerText"),/first carrot/);
-  await go("farm.beginning.step=9;farm.coins=400;farm.barnTier=1;farm.friends[1]={hearts:1};warp(-8,10,0,0)");
+  await go("farm.beginning.step=9;farm.ranch.residents=produce.slice();farm.coins=400;farm.barnTier=1;farm.friends[1]={hearts:1};warp(-8,10,0,0)");
   assert.equal(await run('active?.title'),'Hoe here');await run('useNearby()');
   await tap('Hoe here');
   assert.equal(await run("active?.title"),'Plant here');
@@ -60,7 +60,7 @@ async function main(){
   await tap('Buy Carrot');assert.equal(await run('farm.coins'),399);
   await tap('Undo');assert.equal(await run('farm.coins'),400);
   await go("leaveRoom()");
-  for(const [id,name] of Object.entries({chores:'Barn jobs',hayStack:'Supply rack',hayDrop:'Grazing time',cartShed:'Cart shed',campYard:'Backyard camp',tea:'Copper Kettle',post:'The Pennybrook Post',festLane:'Cherry blossom',summit:'Snowbell lodge',harbour:'Saltwind village',keep:'Bramble castle',ruins:'Crystal railway',canopy:'High oak'})){
+  for(const [id,name] of Object.entries({chores:'Barn jobs',hayStack:'Supply rack',hayDrop:'Grazing time',cartShed:'Cart shed',campYard:'Woodland camp',tea:'Copper Kettle',post:'The Pennybrook Post',festLane:'Cherry blossom',summit:'Snowbell lodge',harbour:'Saltwind village',keep:'Bramble castle',ruins:'Crystal railway',canopy:'High oak'})){
    await walk(id);
    assert.equal(await run("panel.open"),true,id);assert.equal(await title(),name);
    if(id==='hayStack')await tap('Carry hay');

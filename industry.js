@@ -11,7 +11,7 @@ const industry=(()=>{
   head('Fruit farms','apple',ready+' ripe rows · '+d.crates.length+' crates · '+(pollinated()?'Bees working':'No bees'),msg);
   if(d.crates.length){
    const crate=d.crates[0],label=crate.n+' '+fruit(crate.id);
-   option('wagon','Truck to the mill',label+' · Earn 18 coins unloading',()=>drive('crate',crate),!free()||!farm.machinery.tractor);
+   option('wagon','Drive to the mill',label+' · Earn 18 coins unloading',()=>drive('crate',crate),!free()||!farm.machinery.tractor);
    pay('apple','Unpack '+label,0,'Put fruit in your farm bag',()=>{d.crates.shift();pack(fruit(crate.id),crate.n)},orchard)
   }
   if(d.rows.length){
@@ -95,7 +95,7 @@ const industry=(()=>{
    if(available(out))pay('coin','Sell '+out,0,'All '+available(out)+' for '+price(out,available(out))+' coins',()=>{farm.coins+=price(out,d.bins[out]);d.bins[out]=0},go)
   }
   if(s)pay('hat',s.staff?'Stand down crew':'Hire crew',0,s.staff?'Finish current batch only':'8 coins per new batch · Automatically loads '+input(recipes[s.recipe][0])+' at sunrise',()=>{s.staff=!s.staff},go,lock(5));
-  option('wagon','Dispatch & stock','Sell in town or send a truck',()=>county.freight());
+  option('wagon','Dispatch & stock','Sell in town or send a wagon',()=>county.freight());
   option('exit','Mill district','See all factories',()=>page())
  }
  function brand(msg=''){
@@ -128,7 +128,7 @@ const industry=(()=>{
    }
   }
  }
- const jobName=k=>({picker:'Fruit harvester',crate:'Fruit trailer',delivery:'Supply truck',export:'Export truck'})[k];
+ const jobName=k=>({picker:'Fruit harvester',crate:'Fruit trailer',delivery:'Supply wagon',export:'Export wagon'})[k];
  function prepare(j){
   const b=j.buyer;
   if(j.k==='picker'){j.destination='End of row';return {origin:V(xRow(b),0,324),target:V(xRow(b),0,297)}}
@@ -170,7 +170,7 @@ const industry=(()=>{
    j.destination='Picked '+j.seen.size+'/4'
   }
  }
- // Until the truck arrives the goods remain in their original inventory.
+ // Until the wagon arrives the goods remain in their original inventory.
  // Recheck it at handover, so stopping or reloading never duplicates a load.
  function complete(j){
   const b=j.buyer;

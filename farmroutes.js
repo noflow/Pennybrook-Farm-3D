@@ -14,7 +14,7 @@ const farmroutes=(()=>{
   head('Milk collections','milk',milk()+' fresh milk · '+(d.milk||0)+' loaded',msg);
   option('milk','Cold storage & tanker','Schedule commercial pickups',()=>waters.stock());
   const n=Math.min(12,milk());
-  pay('milk','Call the dairy',0,'Send '+n+' milk with the collection truck · +'+n*17,()=>{
+  pay('milk','Call the dairy',0,'Send '+n+' milk with the dairy wagon · +'+n*17,()=>{
    ranch.useFood('Milk',n);farm.coins+=n*17;d.pickup=farm.day;return 'Milk collected · +'+n*17+' coins'
   },dairy,d.pickup===farm.day?'Next pickup tomorrow':n?'':'Collect milk first');
   work('dairy',()=>{
@@ -57,7 +57,7 @@ const farmroutes=(()=>{
   head('Transport','wagon',n+' loaded · '+d.racks.length+' in storage · '+total()+' coins due',msg);
   option('wagon','Load produce','From your bag · Up to '+cap+' pallets',()=>packList());
   for(const [id,size] of [['van',2],['truck',6]]){
-   work(id,()=>start(id),'Drive '+list[id][0],'Farm pickup · Up to '+size+' pallets',!n?'Load produce first':n>size?'Use the box truck or split the load':'')
+   work(id,()=>start(id),'Drive '+list[id][0],'Farm pickup · Up to '+size+' pallets',!n?'Load produce first':n>size?'Use the freight tractor or split the load':'')
   }
   if(n){
    const vehicle=n>2||owned('truck')?'truck':'van';
@@ -161,9 +161,10 @@ const farmroutes=(()=>{
   const c=a.country,g=c.rig,j=c.job,k=j.k,truck=['van','truck','dairy','tanker','lift','delivery','export','crate'].includes(k);
   g.clear();j.particles=[];j.wheels=[];j.spin=[];j.truck=truck;
   const wheel=(x,z,r=.55)=>{
-   const h=group(g,x,r,z);j.wheels.push(h);
+   const h=group(g,x,r,z);h.userData.radius=r;j.wheels.push(h);
    tube(h,ink,0,0,0,r,r,.43,12).rotation.z=pi/2;
-   tube(h,ivory,0,0,0,r*.57,r*.57,.45,10).rotation.z=pi/2
+   tube(h,ivory,0,0,0,r*.57,r*.57,.45,10).rotation.z=pi/2;
+   return h
   };
   if(k==='orchard'){j.truck=true;return steward.picker(g,j,wheel)}
   const deck=(l=5)=>{
@@ -173,14 +174,26 @@ const farmroutes=(()=>{
   };
   if(truck){
    const col=k==='dairy'?blue:k==='lift'?gold:k==='tanker'?mint:red;
-   box(g,col,0,1,.25,2.66,.72,3.45);
-   box(g,col,0,1.54,1.53,2.66,.49,1.17);
-   box(g,ink,0,1,2.13,2.83,.24,.19);
-   box(g,ivory,0,3.35,-.12,2.85,.2,2.45);
+   // Existing freight licences now pull the same loads with a farm tractor.
+   box(g,ink,0,.99,.1,1.31,.45,3.33);
+   box(g,col,0,1.59,1.13,1.47,.86,2.03);
+   box(g,steel,0,1.58,2.15,1.21,.54,.06);
+   for(let i=-3;i<=3;i++)box(g,ink,i*.141,1.59,2.19,.065,.46,.05);
+   tube(g,ink,.53,2.48,.92,.078,.083,1.08,9);
+   box(g,timber,0,1.51,-.49,.95,.23,.83);
+   box(g,timber,0,1.88,-.87,.95,.76,.19);
+   box(g,ivory,0,3.31,-.66,2.33,.16,1.65);
    for(const s of [-1,1]){
-    wheel(1.29*s,1.32,.66);wheel(1.29*s,-1.12,.66);
-    box(g,ivory,s*.95,1.48,2.15,.47,.3,.09);
-    for(const z of [-1.15,.94])box(g,col,s*1.25,2.29,z,.13,2.09,.14)
+    box(g,col,s*1.28,2.13,-.9,.66,.16,1.5);
+    box(g,ivory,s*.56,1.93,2.17,.26,.21,.12);
+    box(g,ink,s*.93,2.18,-1.15,.11,2.15,.11);
+    for(const [x,r,z] of [[1.04,.58,1.48],[1.29,1.08,-.91]]){
+     const rim=wheel(s*x,z,r);
+     for(let i=0;i<14;i++){
+      const angle=tau*i/14;
+      box(rim,ink,0,r*Math.sin(angle),r*Math.cos(angle),.47,.155,.13).rotation.x=-angle
+     }
+    }
    }
   }
   if(industry.jobName(k))industry.rig(j,g,deck,wheel);
@@ -459,7 +472,7 @@ const farmroutes=(()=>{
  function tick(a,m,dt,speed){
   const c=a.country,j=c?.job;if(!j||a.utility!=='country')return;
   if(j.auto&&!j.hasPallet&&!a.trip)j.auto=false;
-  for(const h of j.wheels)h.rotation.x+=dt*speed/.56;
+  for(const h of j.wheels)h.rotation.x+=dt*speed/(h.userData.radius||.56);
   for(const h of j.spin)h.rotation.y+=dt*(speed+1);
   if(j.pick){
    const u=Math.min(1,(a.time-j.last)*1.9);j.arm.position.y=.4+u*1.65;

@@ -224,20 +224,20 @@ const croft=(()=>{
  const cares=['Empty sap buckets','Water flowers','Mist to 90%','Flood paddy','Run washer','Water seedlings'];
  function mills(msg=''){
   page('Workshops','mill',hub,msg);
-  note('South Plains · '+farm.coins+' coins. Sell finished goods in town or call the truck for pickup.');
+  note('South Plains · '+farm.coins+' coins. Sell finished goods in town or call the wagon for pickup.');
   const stock=lines.filter(x=>farm.crate[x[6]]>0);
-  if(d.pickup)note('Truck on the way · '+d.pickup.units+' packed · '+d.pickup.price+' coins on delivery. Close the menu to let it drive.');
+  if(d.pickup)note('Wagon on the way · '+d.pickup.units+' packed · '+d.pickup.price+' coins on delivery. Close the menu to let it drive.');
   else if(stock.length){
    const items=stock.map(x=>[x[6],farm.crate[x[6]]]),units=items.reduce((s,[,n])=>s+n,0);
    const price=items.reduce((s,[k,n])=>s+n*(silos.packedPrice(k)-2),0);
-   option('wagon','Call pickup truck',units+' workshop goods · '+price+' coins',()=>{
+   option('wagon','Call pickup wagon',units+' workshop goods · '+price+' coins',()=>{
     page('Market pickup','wagon',()=>mills());
     for(const [k,n] of items)note(n+' × '+k);
     note('Market price minus 2 coins per item. Keep playing for 15 seconds or sleep to receive your payment.');
     option('wagon','Send all for '+price+' coins','Workshop goods only',()=>{
      if(d.pickup||items.some(([k,n])=>farm.crate[k]<n))return;
      for(const [k,n] of items)farm.crate[k]-=n;
-     d.pickup={units,price,elapsed:0};saveFarm();mills('Order packed for the truck.')
+     d.pickup={units,price,elapsed:0};saveFarm();mills('Order packed for the wagon.')
     })
    })
   }
@@ -291,8 +291,8 @@ const croft=(()=>{
  function payDelivery(a){
   if(!d.pickup)return;
   const {price}=d.pickup;delete d.pickup;farm.coins+=price;
-  if(a)a.ops.notice('Truck delivery · +'+price+' coins',4);
-  else if(a===null)tell('Truck delivery · +'+price+' coins','wagon')
+  if(a)a.ops.notice('Wagon delivery · +'+price+' coins',4);
+  else if(a===null)tell('Wagon delivery · +'+price+' coins','wagon')
  }
  function dawn(){
   payDelivery();

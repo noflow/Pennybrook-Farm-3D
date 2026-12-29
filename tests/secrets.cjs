@@ -41,7 +41,7 @@ async function main(){
   };
   const act=async(n=1)=>{for(let j=0;j<n;j++)await run("activityInput();for(let k=0;k<52;k++)fieldTrip.tick(.09)")};
   const tick=async n=>run("for(let j=0;j<"+n+";j++)fieldTrip.tick(.08)");
-  const setup="sound.update=()=>{};farm.beginning.step=9;farm.coins=400;craft.bag.wood=12;craft.bag.rock=9;growing.syncSite();warp(-8,10,0,0)";
+  const setup="sound.update=()=>{};farm.beginning.step=9;farm.ranch.residents=produce.slice();farm.coins=400;craft.bag.wood=12;craft.bag.rock=9;growing.syncSite();warp(-8,10,0,0)";
   await go(setup);
   // Advance simulated time in small steps without sending every intermediate
   // frame to the GPU. Render actual photos and the opening of each trail.

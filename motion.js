@@ -187,7 +187,7 @@ function stepThrough(dt){
  if(t>=1){
   swingDoor(id,0);doorMotion=null;enterRoom(id,m.homeTask?.mineLevel);
   if(id==='mine'&&m.homeTask?.tracks)crystalCart.list();
-  if(chapter()===4&&id==='barn')tell('Find Poppy and tap her','hen');
+  if(chapter()===4&&id==='barn')tell(ranch.owns('hen')?'Find '+farm.pals.hen.name+' and tap her':'Buy a hen at Harvest Market · 35 coins','hen');
   $('#hud').inert=false;$('#markers').hidden=false;
   if(m.homeTask?.ticket)deliveries.toCounter(m.homeTask.ticket);
   if(id==='barn'&&m.homeTask?.animal){

@@ -37,7 +37,7 @@ const fairgrounds=(()=>{
  let round=null;
  function build(){
   for(const show of [false,true]){
-   const x=22.2,z=show?8.22:-15.6,g=group(scene,x,0,z),hue=show?0x2d8893:0xd75640;
+   const x=show?22.92:19.48,z=show?8.32:-16.04,g=group(scene,x,0,z),hue=show?0x2d8893:0xd75640;
    for(const dx of [-1.35,1.35]){
     box(g,0x88502e,dx,1,0,.13,2,.13);
     tube(g,0xffcc57,dx,2.4,0,.032,.05,.95);

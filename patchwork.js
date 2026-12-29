@@ -101,7 +101,7 @@ const patchwork=(()=>{
   if(!d.stall)return option('wood','Build stand','4 wood · You have '+owned('wood'),()=>change(d=>{
    if(d.stall||!paySupplies({wood:4}))return false;
    d.stall=true
-  },()=>stand('Your shop is open!'),stand),owned('wood')<4);
+  },()=>stand('Your stand is open behind Harvest Market!'),stand),owned('wood')<4);
   if(d.receipt)note(d.receipt);
   if(stock()){
    const {h,i,label,price}=stock();
@@ -155,11 +155,10 @@ const patchwork=(()=>{
   return ''
  }
  ownWorld.builders.push(()=>{
-  const garden=rectAt(-26,12.32,3.19,3.06),shop=rectAt(4,8.32,1.65,1.24);
+  const garden=rectAt(-26,12.32,3.19,3.06);
   const [px,pz]=freeSite(garden)?[-26,15]:[-10,26];
-  const [sx,sz]=freeSite(shop)?[4,9]:[3,21];
+  const sx=42.59,sz=-6.57;
   if(px===-26)extraSites.push({box:garden,active:()=>chapter()>=2});
-  if(sx===4)extraSites.push({box:shop,active:()=>chapter()>=2});
   point('patch','Special garden','can',px,pz,()=>patch(),()=>chapter()>=2);
   point('stand','Roadside stand','basket',sx,sz,()=>stand(),()=>get().stall);
   layer(px,pz,()=>chapter()<2?'':JSON.stringify([cells(),plants(),get().crow]),g=>{
@@ -183,7 +182,7 @@ const patchwork=(()=>{
   });
   layer(sx,sz,()=>get().stall?(stock()?2:1):0,(g,n)=>{
    const m=group(g,0,0,-.73);townLife.awning(m);if(n===2)box(m,0x257565,0,.678,.751,1.07,.448,.069)
-  })
+  },[3.65,1.8,2.92,0,-.73])
  });
  register('sprout','Patchwork garden','Shape beds, graft fruit and sell',book);
  return {book,dawn,graft,bonus,stand}

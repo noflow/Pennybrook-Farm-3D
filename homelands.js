@@ -299,7 +299,7 @@ const homelands=(()=>{
   pump.strokes=0;
   const result=ranch.fillSupply(true);
   if(!canSave){pump.strokes=2;return tell(estate.retry(),'drop')}
-  celebrate(pump,1.55,'drop');tell(chapter()===4?'Poppy has fresh water!':result,'drop')
+  celebrate(pump,1.55,'drop');tell(chapter()===4&&ranch.owns('hen')?farm.pals.hen.name+' has fresh water!':result,'drop')
  }
  function buildPump(g,root){
   const x=pump.x,iron=0x204a66,blue=0x1977af,brass=0xffc45e;

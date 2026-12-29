@@ -193,7 +193,10 @@ function wildTrails(){
  }
  for(let i=0;i<62;i++){
   const x=between(-6,6),z=between(-1.5,2.24);
-  if(Math.abs(x)>3.08||z>.88)makeOrnament(patch,'sunflower',x,z,between(.66,1.33),pi+between(-.65,.65))
+  if(Math.abs(x)>3.08||z>.88){
+   const scale=between(.66,1.33),angle=pi+between(-.65,.65);
+   if(x<3.1)makeOrnament(patch,'sunflower',x,z,scale,angle)
+  }
  }
  bake(patch);
  for(let k=0;k<7;k++){
@@ -217,7 +220,11 @@ function wildTrails(){
   }else if(i%4===1){
    gem(farLayer,0x7f8d7e,x,.16,z,size,size*.88,size*.95,1);block(x,z,size*.62,size*.62);blockers.at(-1).low=true
   }else{
-   for(let k=0;k<7;k++)gem(farLayer,k%2?0x4a924d:0x809f45,x+between(-1.2,1.2),.205,z+between(-.86,.86),size*.68,size*.93,size*.84,0)
+   for(let k=0;k<7;k++){
+    const u=x+between(-1.2,1.2),v=z+between(-.86,.86);
+    if(v>25.6&&Math.abs(u+14.3)<2.21)continue;
+    gem(farLayer,k%2?0x4a924d:0x809f45,u,.205,v,size*.68,size*.93,size*.84,0)
+   }
   }
  }
  for(const [x,z] of [[-34,-9],[-31.83,11],[-33,-23],[-26.96,-35.73],[-15,-37],[-48,-10],[-48,2],[-19,31],[-5,28],[4,22],[-44,20]])tree(x,z,1.7,true)

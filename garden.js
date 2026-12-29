@@ -401,7 +401,10 @@ function chore(s,direct=false){
  if(s.kind==='keeper'&&room?.id==='seeds'&&marketDay.count()&&s.visitId==null&&!s.ticket)return marketDay.bill();
  if(s.kind==='valleyStop')return ownWorld.visit(s);
  if(!growing.allowed(s))return growing.later(s.kind);
- if(chapter()===4&&room?.id==='barn'&&(s.kind==='feed'||s.livestock))return growing.hen();
+ if(chapter()===4&&room?.id==='barn'&&(s.kind==='feed'||s.kind==='hen')){
+  if(!ranch.owns('hen'))return growing.barn();
+  return growing.hen()
+ }
  if(chapter()<9&&s.kind==='fields')return growing.garden();
  if(chapter()<9&&s.kind==='site')return growing.workshop();
  if(chapter()<9&&s.kind==='orchard')return growing.orchard();

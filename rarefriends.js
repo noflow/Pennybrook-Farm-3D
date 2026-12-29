@@ -46,7 +46,7 @@ const rareFriends=(()=>{
    const pet=petCentre.pet(id);
    option(art,pet?'Meet '+safeName(pet.name):where,pet?'Visit your friend':day?'Play again':'Show me where to start',go)
   }else{
-   note(n===3?'Sell your first harvest to visit.':n===5?'Care for Poppy and gather eggs to open My pond.':'Build the workshop to open the nursery.');
+   note(n===3?'Sell your first harvest to visit.':n===5?'Care for your hen and gather eggs to open My pond.':'Build the workshop to open the nursery.');
    option('orders','Farm path','See your next farm step',()=>growing.path())
   }
   if(day)option('sun','Meadow picture','Pose together',photo,machinery.active)
