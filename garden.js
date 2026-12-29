@@ -366,12 +366,13 @@ function plant(i,id,heirloom=false){
  if(!planted)return;
  valleyBook.planted(i,id,before);
  closePanel();perform(plots[i],'plant');drawBed(i);
+ if(littleMenu.active())return littleMenu.planted(i);
  tell(seedKeepers.name(farm.beds[i])+' planted  ·  '+husbandry.nights(id)+' nights'+(husbandry.bonus(i,id)?'  ·  +1 at harvest':''),seed.icon)
 }
-function workBed(s){
+function workBed(s,direct=false){
  const i=s.index,b=farm.beds[i];
  if(i>=openBeds())return growing.later();
- if(!b){seedPanel(i);return}
+ if(!b){if(!littleMenu.seed(i,direct))seedPanel(i);return}
  if(b.stress)return chapter()<9?growing.bed(i):estate.crops(machinery.ownedFields().find(f=>f.ids.includes(i)),'',i);
  if(soilCare.weeds(i))return soilCare.pull(i);
  const seed=seeds[b.id];
@@ -392,7 +393,7 @@ function workBed(s){
  }else return chapter()<5?growing.bed(i):soilCare.inspect(i);
  drawBed(i)
 }
-function chore(s){
+function chore(s,direct=false){
  if(s.insideStop)return s.show();
  if(s.checkout!=null)return porchClub.checkout(s.checkout);
  if(s.kind==='keeper'&&room?.id==='seeds'&&marketDay.count()&&s.visitId==null&&!s.ticket)return marketDay.bill();
@@ -427,7 +428,7 @@ function chore(s){
   autoYaw=pi;pitch=.403;
   tell('Tap a mature tree or a rock to gather.','axe');return
  }
- if(s.kind==='plot')workBed(s);
+ if(s.kind==='plot')workBed(s,direct);
  if(doors[s.kind])return openDoor(s.kind,s.homeTask);
  if(s.kind==='exit')return leaveRoom(true);
  if(s.kind==='bed')return s.sewing?memoryQuilt.sew():sleepPanel();

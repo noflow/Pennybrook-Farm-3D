@@ -82,6 +82,7 @@ const easyTap=(()=>{
   option('atlas','Valley map','Find more places',openValleyMap)
  }
  shortcut.onclick=()=>{
+  if(littleMenu.active())return littleMenu.nearby(rows,garden);
   if(chapter()<9&&garden)return growing.garden(rows);
   if(garden)fieldPanel('',null,rows);
   else{dialog('Nearby','boot');rows()}

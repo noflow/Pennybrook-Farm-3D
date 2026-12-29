@@ -143,6 +143,8 @@ function fishPanel(msg=''){
  if(voyage&&(voyage.isle||!waterAt(pos)))return seaChart();
  dialog(fishingPlace(),'fish');
  const remaining=catchLimit(),ocean=onOceanPier(),bank=voyage&&waterAt(pos);
+ const quick=!!(littleMenu.active()&&!ocean&&!classic.line),spots=[];
+ if(quick)note(remaining?'Tap a fish to cast · '+remaining+' catches left':'All done! Come back tomorrow for more fish.');
  if(typeof msg==='string'&&msg)note(msg);
  if(ocean&&adventures.boatsOpen())boatLink();
  if(ocean&&!voyage){
@@ -154,8 +156,8 @@ function fishPanel(msg=''){
  if(fishingPlace()==='Lily Lake')adventures.reportLink(1);
  option('fish','Bite forecast',fishingPlace()+' · Now, later and tomorrow',()=>angling.outlook(fishPanel));
  if(chapter()>=7||fleet.owned)option('seaRod','Tackle & weekly cup','Fishing gear, records and camera',()=>angling.club(fishPanel));
- note(rodNames[farm.rod]+'  ·  '+dateOf(farm.day)+'  ·  '+skies[forecast(farm.day)]+'  ·  '+formatTime());
- note(remaining?remaining+' catches left. Cast in green. Tap Hook at the bite. '+(play.prefs.tapReel?'Tap to reel and tap again before red!':'Hold to reel and let go before red!'):'That’s your catch for today. Come back tomorrow!');
+ if(!quick)note(rodNames[farm.rod]+'  ·  '+dateOf(farm.day)+'  ·  '+skies[forecast(farm.day)]+'  ·  '+formatTime());
+ if(!quick)note(remaining?remaining+' catches left. Cast in green. Tap Hook at the bite. '+(play.prefs.tapReel?'Tap to reel and tap again before red!':'Hold to reel and let go before red!'):'That’s your catch for today. Come back tomorrow!');
  if(!voyage&&!classic.line)option('talk','Finn’s fishing lesson','Practise for free. No bait or daily catches used.',classic.practiceCast);
  if(classic.line){
   const spot=classic.line.spot;
@@ -185,7 +187,7 @@ function fishPanel(msg=''){
   const id=classic.legend(i);
   const button=option('fish',spot,id?'★ '+classic.fish[id].name+' · Cast in green!':bank?bank.fish:['Look beside the lily pads','Cast beyond the shallows','Try the shady bank','Clownfish, tangs and rare parrotfish','Snapper, mackerel and rare swordfish','Tuna, mahi-mahi and rare hammerheads'][i],()=>classic.startLake(i));
   const img=document.createElement('img');img.alt='';img.className='lakeThumb';img.src=valleyArt[id||bank?.art||['koi','trout','bass','clown','sword','hammer'][i]][2];
-  button.firstChild.replaceWith(img)
+  button.firstChild.replaceWith(img);spots.push(button)
  });
  if(ocean&&chapter()>=8)note('Megalodon  ·  The Trench, 7–10 PM. Star rod '+(farm.rod===2?'✓':'needed')+'  ·  Ocean species '+Math.min(3,seaCount())+'/3. Cast in green and release during its powerful pulls.');
  if(bank){
@@ -204,5 +206,6 @@ function fishPanel(msg=''){
   play.prefs.tapReel=!tap;
   return tap?'Hold to reel. Release before red!':'Tap to reel. Tap again before red!'
  },fishPanel).setAttribute('aria-pressed',String(tap));
- skillNote()
+ skillNote();
+ if(quick)littleMenu.shelf([...spots,'talk'])
 }

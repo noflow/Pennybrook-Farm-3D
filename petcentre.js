@@ -163,7 +163,8 @@ const petCentre=(()=>{
   }
   option('town','Adoption centre',total()?total()+' of 5 adopted · Visit the square':'Visit the square · First adoption is free',go);
   peekaboo.link(()=>kennel());
-  if(!inky())note('A black rabbit visits the centre once an adopted pet has three hearts.')
+  if(!inky())note('A black rabbit visits the centre once an adopted pet has three hearts.');
+  littleMenu.tidy()
  }
  function desks(msg=''){
   if(!townVisits.near()||!visit())return;
@@ -175,7 +176,8 @@ const petCentre=(()=>{
    option(k==='pepper'?'dog':'pawPrint',name(k)+' · '+pets[k][1],own?'At home · '+own.bond/2+' hearts':pets[k][2]+' '+(price(k)?price(k)+' coins':'Free'),()=>own?card(k):meet(k))
   }
   if(!inky())note('Three hearts with an adopted friend will bring a new face here.');
-  option('home','My pets','Choose a walking buddy',()=>kennel())
+  option('home','My pets','Choose a walking buddy',()=>kennel());
+  littleMenu.tidy()
  }
  function meet(k,msg=''){
   if(!townVisits.near()||pet(k)||k==='ink'&&!inky())return;
@@ -222,7 +224,8 @@ const petCentre=(()=>{
   petSchool.link(k);
   option('ball','Play together',p.play===farm.day||p.bond===10?'Again for fun':'Find the favourite · +½ heart',()=>garden(k),!canTravel());
   option('hat','Change name',p.name,()=>rename(k));
-  option('pawPrint','My pets','Switch walking buddies',()=>kennel())
+  option('pawPrint','My pets','Switch walking buddies',()=>kennel());
+  littleMenu.shelf(['boot','heart','ball'])
  }
  function rename(k){
   const p=pet(k);

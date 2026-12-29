@@ -24,7 +24,8 @@ const porchClub=(()=>{
   tile('flower','Garden stars',beauty);
   tile('tent','Camp together',go('campYard'));
   tile('town','Town square',go('festLane'),themes[seasonIndex()]);
-  tile('heart','Family visits',()=>familyVisit.menu(),'Private play')
+  tile('heart','Family visits',()=>familyVisit.menu(),'Private play');
+  if(littleMenu.active())littleMenu.village(msg,[...content.querySelectorAll('.pictureTile')])
  }
  function paper(msg=''){
   page('The Pennybrook Post','orders',menu,msg);

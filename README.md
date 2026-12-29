@@ -4,9 +4,22 @@
 
 A third-person farm for touch screens and desktop browsers. Grandma left you a cottage, three carrot seeds, a full watering can and Biscuit the puppy. The rest is grass. Dig a garden and turn it into a working farm.
 
+## The picture menu
+
+In Simple screen or Kids mode, dig the first three beds and tap **Menu**. Each picture is one big button.
+
+- **Garden** shows your plots. You can also tap a **+** on the soil or use **Plant** beside a bed. With just one kind of ordinary seed and no rare seeds, it goes straight into the dirt. Tap **Undo** on the planting message to get it back. If there’s a choice, tap the seed you want.
+- **Explore** takes you to town, fishing, the playground or Grandma’s map. Choose **Map** to pick your own route.
+- **My bag** shows what you’re carrying. Tap a picture to see what it does.
+- **My day** shows a job to try, bedtime, friends and quests. The clock opens it too.
+
+**More** has pets or animals, your home, village life and the journal. Look under **More → All tools** for the other farm controls. The arrow at the top goes up one screen. The buttons at the bottom of a book turn the page. Tap the gear for **Keep playing**, **Kids & controls** or **Grown-ups**.
+
+Run `node tests/taps.cjs` with Playwright to check touch targets, menu navigation, early travel, purchases, ordinary and rare planting, undo and the full controls. The test uses a temporary browser profile.
+
 ## Life in Pennybrook • Grandma’s map
 
-Look for a rabbit at the entrance to the Forgotten Forest. You can walk there or open **Village life → Grandma’s map → Follow the clues**. The gold lights show a way around trees and water. Tap a star or use the large action button. Walk on your own by dragging or using the arrow keys.
+Look for a rabbit at the entrance to the Forgotten Forest. You can walk there or open **Menu → Explore → Grandma’s map → Follow the clues**. The gold lights show a way around trees and water. Tap a star or use the large action button. Walk on your own by dragging or using the arrow keys.
 
 - **The three pages** lead to a hidden tin. Each piece colours in part of the map. You can stop halfway through the hunt and return later. The mine lift also has a tunnel to Glow Lake.
 - **Trails** shows side trips. Pitch a tent and cook by firelight, fish from the lake pier or follow footprints. Your wildlife portraits appear in Grandma’s map. Choose **Use for the fair** to replace the current Valley camera photo as well.
@@ -45,7 +58,7 @@ Run `node tests/sunrise.cjs` with Playwright and Chromium to check the opening g
 
 ## Village life
 
-Dig Grandma’s three beds first. Then tap **Menu → Village life**, or look for the news board beside the path, the bright umbrella in town and the blue delivery flag at Finn’s farm. The board has the weather, prices, a weekly seed parcel and a clue about where to go next.
+Dig Grandma’s three beds first. Then tap **Menu → More → Village life**, or look for the news board beside the path, the bright umbrella in town and the blue delivery flag at Finn’s farm. The board has the weather, prices, a weekly seed parcel and a clue about where to go next.
 
 - **A little garden.** Water your first carrot, then step onto open grass south of the garden. Tap **Hoe here** to make a bed. Make up to twelve across the home lawn and west field. Plant a seed from your bag or start with free poppies and daisies. You can undo the planting that day. Let the flowers grow for two watered nights. Cross one of each at the flower bench, grow the Sunrise lilies and tie a bouquet. You can also buy a grazing meadow and an apple row.
 - **At the barn.** Take a bundle or a bucket from the supply rack to the trough. Sweep the stalls for compost and carry Poppy to her nest. Watch the herd graze, drink and come home. Find a tabby kitten at the pet centre. Take a tractor or horse cart to Finn’s blue flag with a crop, timber, a hen or a passenger. Open **Cart rides** to get directions or put everything back.
@@ -61,7 +74,7 @@ For another device, save a file to a private cloud folder, then choose **Import*
 
 ### Family visits
 
-With an adult, open **Village life → Family visits**. For a live visit, use two devices on the same home network. The host makes an invitation. The guest pastes it, makes a reply and sends it back privately. The host pastes the reply and taps **Start visit**. Connection codes contain network details. Keep them between trusted family members. Invitations time out in five minutes.
+With an adult, open **More → Village life → Friends → Family visits**. For a live visit, use two devices on the same home network. The host makes an invitation. The guest pastes it, makes a reply and sends it back privately. The host pastes the reply and taps **Start visit**. Connection codes contain network details. Keep them between trusted family members. Invitations time out in five minutes.
 
 Both players can walk and wave in a copy of up to twelve garden beds. No public lobby, chat or access to inventory. Live visits use a WebRTC data channel with no relay. Some networks block local connections. **Garden postcard** works offline and uses only crop types and growth stages. Tap **See mine** for a preview.
 
@@ -73,7 +86,7 @@ Run `node tests/porch.cjs` with the same setup as the opening walkthrough below.
 
 **Starting out** — Dig Grandma’s garden, plant a carrot and give it a drink. The big green button favours nearby thirsty plants and ripe vegetables. Tap the small green quest at the top for help. Finish as much as you like before sleeping. You only need one watered carrot for the first night.
 
-- **Menu → My day → My first week** has seven invitations. One appears each morning. Earn a sticker and a seed for watering a carrot, fixing the fence, meeting Finn, selling a crop, finding Willow Bend, visiting the square and reaching Pine camp. Discoveries count even if you went early. You can finish later.
+- **Menu → My day → More → My first week** has seven invitations. One appears each morning. Earn a sticker and a seed for watering a carrot, fixing the fence, meeting Finn, selling a crop, finding Willow Bend, visiting the square and reaching Pine camp. Discoveries count even if you went early. You can finish later.
 - **My quests** pins one job. You can follow your farm, a first-week invitation, the five neighbours, Grandma’s pages or an accepted neighbour quest. During a guided walk, metres and approximate seconds follow the route around obstacles. Tap Stop to stay where you are. Drag the view to take over from the smart camera. System has the camera setting.
 - **Undo** can return the last untouched hand planting, buy back a market sale or preview a previous saved room or yard layout. Confirm a layout in the editor. It also returns an unused seed purchase, a starter tool or trail boots at Copper Tools, and eligible purchases from Jun. Receipts end at bedtime or when the page reloads. Save backups remain under System. **All tools** opens the earlier menu.
 
@@ -154,7 +167,7 @@ The same farm slots, difficulty, Manual and Auto choices remain in use. Existing
 
 ## A journal for small hands
 
-Tap **Menu → Journal** for a few suggestions you can follow, or **My bag → Picture bag** for seeds, produce and materials. Tap a picture for details and sorting buttons, or drag its grip over another picture. The bag reads your real stock. Its order and your six **My pins** are saved separately on each farm. After digging your beds, tap **My pins** to mark where you're standing or pick a spot on the map. Find the pictures again under **Places** and walk back. A pin doesn't unlock a building or earn a free ride.
+Tap **Menu → More → Journal** for a few suggestions you can follow, or **Menu → My bag** for seeds, produce and materials. Tap a picture for details and sorting buttons, or drag its grip over another picture. The bag reads your real stock. Its order and your six **My pins** are saved separately on each farm. After digging your beds, tap **My pins** to mark where you're standing or pick a spot on the map. Find the pictures again under **Places** and walk back. A pin doesn't unlock a building or earn a free ride.
 
 Made a mistake? In this play session, before bedtime, undo your last hand planting while the bed is untouched, or buy back your latest Harvest Market bag sale for the coins you received. Look in the journal or picture bag. Earned chapters stay open. The designer opens again on established farms. If storage is full the draft stays open. In the farm designer, **Redo** brings back an edit until you make another change.
 
@@ -294,13 +307,13 @@ The glade has its own twilight. Visiting never skips the farm clock, changes you
 
 ## First walk
 
-Try **First walk** on Grandma’s welcome page or in **Menu → System**. Walk to the ball with the stick, tap the grass or choose **Walk to ball**. Pick it up, drag to look around or tap **Turn**, jump with the up arrow and roll the ball to your dog. Try the running boot too. On a keyboard use WASD or arrows, C to turn, Space to jump and E to use the big button.
+Try **Learn to walk** on Grandma’s welcome page or **First walk** in **Menu → More → Settings**. Walk to the ball with the stick, tap the grass or choose **Walk to ball**. Pick it up, drag to look around or tap **Turn**, jump with the up arrow and roll the ball to your dog. Try the running boot too. On a keyboard use WASD or arrows, C to turn, Space to jump and E to use the big button.
 
 This little yard follows your button positions, handedness and walking speed. There’s no timer. A check mark remembers your first game. Leave at any point without spending a seed, moving your farm clock or losing your place in the valley. The **Dig three beds** button is still there for a quick start.
 
 ## Choose your journal cards
 
-After you dig three beds, open **Menu → Journal → Choose cards**. Pick one or two favourites, such as Fishing quests or the Treasure map. The star keeps that card there tomorrow, with progress from your actual game. Pick the same activity in the other spot to swap the cards, or choose **Surprise me** to get daily ideas again. Your next farm step always stays first.
+After you dig three beds, open **Menu → More → Journal → Choose cards**. Pick one or two favourites, such as Fishing quests or the Treasure map. The star keeps that card there tomorrow, with progress from your actual game. Pick the same activity in the other spot to swap the cards, or choose **Surprise me** to get daily ideas again. Your next farm step always stays first.
 
 Find the **Trail passport** and **Fishing quests** under Adventures, **Meet neighbours** under Friends & pets, or the full **Fish journal** under Collections. A favourite that’s temporarily unavailable waits for you to get back.
 

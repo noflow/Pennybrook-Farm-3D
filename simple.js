@@ -57,7 +57,7 @@ const simpleUI=(()=>{
   if(key==='travel')adventures.link();
   if(key==='travel')option('home','Walk home','Return to the farm path',()=>goTo('farm'));
   bagSections[key]();
-  linkBack(()=>section(key))
+  linkBack(()=>section(key));littleMenu.tidy()
  }
  // Ordinary submenus can go back one step without reopening the entire menu.
  function linkBack(previous){
@@ -74,8 +74,8 @@ const simpleUI=(()=>{
   return ()=>{const button=$(selector);if(button&&!button.disabled){closePanel();button.click()}}
  }
  function menu(more=false){
-  if(more!==true&&on()&&openBeds()&&!voyage)return life.menu();
-  if(chapter()<9)return growing.menu();
+  if(more!==true&&on()&&!voyage)return life.menu();
+  if(chapter()<9)return growing.menu('',more===true);
   dialog('Farm menu','bag','picturePage');
   const [symbol,label,spot]=goal();
   if(spot)option(symbol,label,'Next task',()=>{closePanel();travel(spot,true)}).classList.add('taskRow');
@@ -95,7 +95,8 @@ const simpleUI=(()=>{
   else tile('atlas','Map',openValleyMap);
   tile('tractor','Farmstead',greenroads.toGate);
   tile('orders','My day',()=>guidebook.planner());
-  if(room||!myHorse())tile('boot',running?'Walk':'Run',use('#run'))
+  if(room||!myHorse())tile('boot',running?'Walk':'Run',use('#run'));
+  littleMenu.tidy()
  }
  function settings(){
   dialog('System','menu','picturePage');if(on())returnTo(menu);
@@ -114,7 +115,7 @@ const simpleUI=(()=>{
   option('home','Back to the path','Return to your farm if you get stuck',()=>{
    closePanel();if(room)selectRoom(null);warp(farmX,5.65,pi,0);saveFarm()
   });
-  linkBack(settings)
+  linkBack(settings);littleMenu.tidy()
  }
  function nearbyLinks(){
   if(room?.interior&&chapter()>=7)option('sofa','Furnish','Move furniture',use('#furnish'));

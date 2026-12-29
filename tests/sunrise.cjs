@@ -43,8 +43,9 @@ async function main(){
    if(i)assert.ok(p.x-row[i-1].x>64);
    if(!i)await tap('#action');else await page.touchscreen.tap(p.x,p.y);
    await step(25);
-   await check('the correct seed picker opens','panel.open&&active.index==='+i);
-   await tap('#content button:has-text("Plant carrot")');await step(26);
+   await check('one tap plants the only ordinary seed in the chosen bed',
+    '!panel.open&&active.index==='+i+'&&farm.beds['+i+']?.id===0&&farm.stock[0]==='+(2-i));
+   await step(26);
    await check('smart action is Water','action.innerText==="Water"');
    if(!i)await tap('#action');else await page.touchscreen.tap(p.x,p.y);
    await step(36);

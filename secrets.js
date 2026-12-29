@@ -48,12 +48,18 @@ const secrets=(()=>{
   if(!m.photos?.[i])return 'Follow the prints';
   return ['Visit camp','Explore the shore','Visit the bakery'][i]
  }
- function book(){
-  valleyBook.page('Grandma’s map','orders',()=>porchClub.menu());
+ function book(archive=false){
+  const short=littleMenu.active()&&archive!==true;
+  valleyBook.page('Grandma’s map','orders',archive===true?()=>book():()=>porchClub.menu());
   const card=text(content,'');card.className='secretSheet';card.innerHTML=map();
   text(card,hint(),'strong');
   if(!read().chest)option('boot','Follow the clues',progress(missing())+' · '+names[missing()],()=>ownWorld.go(sites[missing()]));
   else text(card,'Your family map is complete. Keep exploring with the Trails button.');
+  if(short){
+   option('orders','My pages & photos',life.pageCount()+' of 3 pages',()=>book(true));
+   option('star','Grandma’s five years','Farm story and reputation',()=>seasonsBook.story());
+   littleMenu.tidy();return
+  }
   const count=Object.keys(marks().photos||{}).length;
   text(card,count===3?'All three wildlife photos are in your book!':'Wildlife photos · '+count+' / 3. Choose Trails, then Find prints.');
   for(let i=0;i<3;i++){

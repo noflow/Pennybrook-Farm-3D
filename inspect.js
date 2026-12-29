@@ -69,10 +69,10 @@ const inspections=(()=>{
   dialog('Which one?','boot','roadBook');
   for(const item of list.slice(0,4))option(item.art,item.title,item.sub||'Tap to choose',()=>{closePanel();item.go()})
  }
- function visit(s,hold,x,y){
+ function visit(s,hold,x,y,direct=false){
   if(!growing.allowed(s))return growing.later(s.kind);
-  if(chapter()<5&&s.kind==='plot')return travel(s,true);
-  if(!hold){focus(x,y);travel(s.kind==='tree'?tappedTree(s):s,true);return}
+  if(chapter()<5&&s.kind==='plot')return travel(s,true,direct&&!hold);
+  if(!hold){focus(x,y);travel(s.kind==='tree'?tappedTree(s):s,true,direct);return}
   const [art,title]=offer(s);
   if(s.livestock)return animal(s.kind,x,y,s);
   if(s.kind==='plot')return crop(s.index,machinery.sections[Math.floor(s.index/6)],x,y,s);
@@ -112,7 +112,7 @@ const inspections=(()=>{
    const diff=Math.hypot(t.x-x,t.y-y);
    if(!exact&&diff>(tree?43:livestock?39:easyTap.on?34:24))continue;
    const [art,title]=offer(s);
-   list.push({art,title:livestock?farm.pals[s.kind].name:plot?title+' · Plot '+(s.index+1):title,dist:exact?0:diff,go:()=>visit(s,hold,t.x,t.y)})
+   list.push({art,title:livestock?farm.pals[s.kind].name:plot?title+' · Plot '+(s.index+1):title,dist:exact?0:diff,go:()=>visit(s,hold,t.x,t.y,exact||diff<=12)})
   }
   list.sort((a,b)=>a.dist-b.dist);
   if(list.length){
@@ -218,7 +218,7 @@ const inspections=(()=>{
   pin.onpointermove=e=>{if(p?.id===e.pointerId&&Math.hypot(e.clientX-p.x,e.clientY-p.y)>15)ignore=true};
   pin.onpointercancel=pin.onpointerleave=()=>{if(p)ignore=true;p=null};
   pin.onpointerup=()=>{p=null};
-  pin.onclick=()=>{if(ignore){ignore=false;return}travel(s.kind==='tree'?tappedTree(s):s,true)}
+  pin.onclick=()=>{if(ignore){ignore=false;return}travel(s.kind==='tree'?tappedTree(s):s,true,true)}
  }
  return {valley,acres,bind,wait}
 })();

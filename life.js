@@ -52,7 +52,7 @@ const life=(()=>{
   tasks.forEach(([a,t,w],i)=>{
    const b=tile(a,available(i)?t:'Day '+(i+1),()=>lesson(i),earned(i)?'★ Done':available(i)?w:'Tomorrow or later');
    b.disabled=!available(i)
-  })
+  });littleMenu.tidy(Math.floor(Math.max(0,suggested())/4))
  }
  function pin(id,go){
   change(d=>{d.pin=id},()=>{closePanel();go?.()},today)
@@ -101,7 +101,8 @@ const life=(()=>{
    chip.setAttribute('aria-label','Follow '+title)
   }
  }
- function today(msg=''){
+ function today(msg='',details=false){
+  if(littleMenu.active()&&!details)return littleMenu.day(msg,chosen());
   page('Play or sleep','sun',menu,msg);
   invite();
   option('orders','The Pennybrook Post','Read today’s paper',()=>porchClub.paper());
@@ -109,7 +110,8 @@ const life=(()=>{
   option('star','My first week',count()+' of 7 stickers',week);
   option('compass','Choose a quest','Pin one job or hide the pin',pins);
   option('fish','Try fishing','Free rod at Willow Bend',route('fish'));
-  option('heart','Visit a friend','Walk together in town',()=>adventures.show('friends'))
+  option('heart','Visit a friend','Walk together in town',()=>adventures.show('friends'));
+  if(littleMenu.active()){simpleUI.returnTo(today);littleMenu.tidy()}
  }
  function pins(){
   page('Choose a quest','compass',today);
@@ -120,12 +122,13 @@ const life=(()=>{
   const i=suggested();if(i>=0)pick('week'+i,tasks[i][0],tasks[i][1],count()+'/7 first week stickers');
   if(Object.keys(farm.friends).length<5)pick('friends','heart','Meet all five friends',Object.keys(farm.friends).length+'/5 met');
   if(read().pages!==7)pick('forest','orders','Grandma’s missing pages',pageCount()+'/3 found');
-  pick('off','exit','Hide pin','Keep playing at your own pace')
+  pick('off','exit','Hide pin','Keep playing at your own pace');littleMenu.tidy()
  }
  const pageCount=()=>[1,2,4].filter(n=>read().pages&n).length;
  const nextPage=()=>['forest','deep','islet'].find((_,i)=>!(read().pages&(1<<i)))||'forest';
  const full=()=>chapter()<9?growing.menu('',true):simpleUI.menu(true);
  function menu(msg=''){
+  if(littleMenu.active())return littleMenu.menu(msg);
   if(!openBeds())return full();
   if(voyage)return simpleUI.menu(true);
   page('Farm menu','bag',null,msg);
@@ -169,7 +172,7 @@ const life=(()=>{
  const usable=r=>r&&r===receipt&&r.day===farm.day&&r.valid();
  function refund(back){
   const r=receipt;if(!usable(r))return;
-  option('coin','Undo · '+r.title,'Get '+r.price+' coins back',()=>{
+  return option('coin','Undo · '+r.title,'Get '+r.price+' coins back',()=>{
    if(!usable(r))return back('That item has changed.');
    change(()=>{r.apply();farm.coins+=r.price},()=>{receipt=null;back('Returned! Your coins are back.')},back)
   })
@@ -179,11 +182,13 @@ const life=(()=>{
   const after=JSON.stringify(farm[key]);
   if(after!==JSON.stringify(before))lastMove={key,before,after,day:farm.day}
  }
+ const canMoveBack=m=>m&&m.day===farm.day&&m.after===JSON.stringify(farm[m.key]);
+ const canUndo=()=>valleyBook.hasUndo()||usable(receipt)||canMoveBack(lastMove);
  function undo(msg=''){
   page('Undo','boot',menu,msg);
   valleyBook.undoLinks(undo);
   const m=lastMove;
-  if(m&&m.day===farm.day&&m.after===JSON.stringify(farm[m.key])){
+  if(canMoveBack(m)){
    const yard=m.key==='yard';
    option('build',yard?'Undo farm move':'Undo furniture move',yard?'Preview in the designer, then save.':'Preview in the farmhouse, then save.',()=>{
     if(yard){
@@ -211,5 +216,5 @@ const life=(()=>{
    tile(a,(j===group?'✓ ':'')+t,()=>supplyPanel('',bulk,j))
   })
  }
- return {pin,moved,restoreRoom,data,read,change,menu,today,week,invite,hud,priority,reconsider,bought,refund,undo,seedGroup,seedTabs,pageCount,nextPage,build:()=>brook.build(),tick:dt=>brook.tick(dt)}
+ return {canUndo,full,pins,pin,moved,restoreRoom,data,read,change,menu,today,week,invite,hud,priority,reconsider,bought,refund,undo,seedGroup,seedTabs,pageCount,nextPage,build:()=>brook.build(),tick:dt=>brook.tick(dt)}
 })();

@@ -13,7 +13,8 @@ const valleyBook=(()=>{
  function shelf(id){
   const [art,name]=groups[id];
   page(name,art,open);
-  for(const e of entries)if(e.group===id&&e.ready())option(e.art,e.title,get(e.description),e.open)
+  for(const e of entries)if(e.group===id&&e.ready())option(e.art,e.title,get(e.description),e.open);
+  littleMenu.tidy()
  }
  // Existing adventures use the same live progress and routes everywhere.
  const inland=()=>openBeds()>0&&!voyage;
@@ -92,7 +93,7 @@ const valleyBook=(()=>{
   tile('bag','Picture bag',()=>bag('All',open));
   if(openBeds())tile('atlas','My pins',()=>pins());
   tile('orders',chapter()<9?'Farm path':'My day',()=>chapter()<9?growing.path():guidebook.planner());
-  undoLinks(open)
+  undoLinks(open);littleMenu.tidy()
  }
  function list(){
   const rows=[];
@@ -118,7 +119,7 @@ const valleyBook=(()=>{
   const inPocket=it=>kind==='All'||(kind==='Stars'?favourites.includes(it.id):it.kind===kind);
   const rows=list(),shown=rows.filter(inPocket);
   page('Picture bag','bag',back,msg);
-  note(farm.coins+' coins · '+farm.water+'/'+capacity()+' pours · Harvest value '+silos.basket());
+  note(farm.coins+' coins · '+farm.water+'/'+capacity()+' pours'+(silos.basket()?' · Harvest value '+silos.basket():''));
   const parent=document.createElement('div');
   parent.className='vbTabs';content.append(parent);
   for(const choice of ['All','Seeds','Harvest','Materials','Stars']){
@@ -127,8 +128,8 @@ const valleyBook=(()=>{
    b.onclick=()=>bag(choice===kind?'All':choice,back);parent.append(b)
   }
   const again=msg=>bag(kind,back,msg);
-  if(shown.length)note(shown.length===1?'Tap the picture to learn more.':'Tap a picture to learn more. Tap or drag ≡ to move it.');
-  else note('This pocket is empty.');
+  if(shown.length&&!littleMenu.active())note(shown.length===1?'Tap the picture to learn more.':'Tap a picture to learn more. Tap or drag ≡ to move it.');
+  else if(!shown.length)note('This pocket is empty.');
   const grid=document.createElement('div');grid.className='vbGrid';content.append(grid);
   function move(it,to){
    // Only shuffle the visible pictures. Keep the other pockets in their slots.
@@ -194,7 +195,11 @@ const valleyBook=(()=>{
    if(idx+1<shown.length)option('bag','Move right','After '+shown[idx+1].name,()=>move(it,idx+1));
    if(idx>0)option('bag','Move left','Before '+shown[idx-1].name,()=>move(it,idx-1))
   }
-  undoLinks(()=>again())
+  if(littleMenu.active()){
+   panel.classList.add('pbBag');
+   parent.hidden=kind==='All'&&parent.children.length<=2;
+   littleMenu.pages([...grid.children],6)
+  }else undoLinks(()=>again())
  }
  // One current planting and one current market receipt. Never replay across loads.
  let sale,seed;
@@ -209,6 +214,26 @@ const valleyBook=(()=>{
  }
  const intact=t=>t&&t===seed&&t.day===farm.day&&t.bed===farm.beds[t.i]&&
   JSON.stringify([t.bed,snapshot(t.i)])===t.check;
+ function restoreSeed(t){
+    if(!intact(t))return false;
+    const i=t.i;
+    [farm.soil.plots,farm.machinery.plowed,farm.country.straw,farm.country.stubble].forEach((bin,n)=>{
+     if(!bin)return;
+     if(t.before[n]===null)delete bin[i];else bin[i]=t.before[n]
+    });
+    farm.beds[i]=null;if(t.bed.heirloom)seedKeepers.seedsBack(t.id);else farm.stock[t.id]++;return true
+ }
+ function undoNow(i,bed){
+  const t=seed;
+  if(!intact(t)||t.i!==i||t.bed!==bed)return tell('This plot changed.','sprout');
+  if(!estate.saveChange(()=>restoreSeed(t))){
+   if(!canSave&&t===seed)t.bed=farm.beds[t.i];
+   return tell(estate.retry(),'bag')
+  }
+  seed=null;
+  if(work?.type==='plant'&&work.s===plots[i])work=null;
+  drawBed(i);tell('Your seed is back!','bag')
+ }
  function undoLinks(back,only=''){
   if(!only)life.refund(back);
   const s=sale,t=seed;
@@ -229,19 +254,11 @@ const valleyBook=(()=>{
   }
   if(only!=='sale'&&intact(t)){
    const msg='Return 1 '+seedKeepers.name(t.bed)+' seed from plot '+(t.i+1)+' to your bag.';
-   option('sprout','Undo planting',msg,()=>confirm('Undo planting?','sprout',msg,()=>{
-    if(!intact(t))return false;
-    const i=t.i;
-    [farm.soil.plots,farm.machinery.plowed,farm.country.straw,farm.country.stubble].forEach((bin,n)=>{
-     if(!bin)return;
-     if(t.before[n]===null)delete bin[i];else bin[i]=t.before[n]
-    });
-    farm.beds[i]=null;if(t.bed.heirloom)seedKeepers.seedsBack(t.id);else farm.stock[t.id]++;return true
-   }))
+   option('sprout','Undo planting',msg,()=>confirm('Undo planting?','sprout',msg,()=>restoreSeed(t)))
   }
   if(only!=='seed'&&s&&s.day===farm.day){
    const msg='Pay back '+s.coins+' coins for '+s.moves.reduce((v,m)=>v-m[2],0)+' sold. Your farm progress stays.';
-   option('basket','Undo last sale',msg,()=>confirm('Undo sale?','basket',msg,()=>{
+   return option('basket','Undo last sale',msg,()=>confirm('Undo sale?','basket',msg,()=>{
     if(s!==sale||farm.day!==s.day||farm.coins<s.coins)return false;
     farm.coins-=s.coins;
     for(const [obj,k,n] of s.moves)obj[k]=(obj[k]||0)-n;
@@ -291,5 +308,6 @@ const valleyBook=(()=>{
   });
   pins(!saved?estate.retry():badges[i][1]+(p?' saved!':' removed.'))
  }
- return {open,page,add,shelf,bag,marks,pins,place,snapshot,planted,sold,undoLinks}
+ const hasUndo=()=>intact(seed)||sale?.day===farm.day;
+ return {hasUndo,undoNow,open,page,add,shelf,bag,marks,pins,place,snapshot,planted,sold,undoLinks}
 })();

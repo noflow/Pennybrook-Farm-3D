@@ -156,7 +156,7 @@ const growing=(()=>{
    if(quietMotion.matches){yaw=3.04;autoYaw=null;gardenFocus=1;viewTilt=viewLength=null}
    else autoYaw=3.04
   }else if(!quietMotion.matches){pitch=.6;autoYaw=-.48;zoom=8.8}
-  celebrate(active,.6,'sprout');tell('Three beds ready! Tap Plant.','sprout')
+  celebrate(active,.6,'sprout');tell(littleMenu.active()?'Tap a + to plant a carrot!':'Three beds ready! Tap Plant.','sprout')
  }
  const material=k=>()=>{
   if(adventures.pending(k))return adventures.toolTask(k)[2]();
@@ -288,6 +288,7 @@ const growing=(()=>{
  function welcome(){
   if(room||panel.open||horizon.h.intro)return;
   horizon.h.intro=true;saveFarm();
+  if(littleMenu.active())return littleMenu.welcome();
   page('From Grandma','home',null);card();
   note('I started this farm with three carrot seeds. Now they’re yours! After watering, tap the clock for a mystery. Love, Grandma');
   button();
@@ -295,7 +296,7 @@ const growing=(()=>{
   option('menu','How to play','Walking, planting and controls',help)
  }
  function menu(msg='',more=false){
-  if(!more&&!msg&&simpleUI.on&&openBeds())return life.menu();
+  if(!more&&simpleUI.on&&!voyage)return life.menu(msg);
   if(chapter()===9)return simpleUI.menu();
   const n=chapter();
   page('Farm menu','bag',null);
@@ -313,7 +314,7 @@ const growing=(()=>{
   if(n>=3)tile(n>=6?'build':'axe',n>=6?'Build':'Gather',gather);
   if(n>=4)tile('barn','Animals',n===4?henTrip:()=>carePanel(true));
   tile('hat','Outfit',()=>{dressPanel();simpleUI.returnTo(menu)});
-  tile('menu','System',simpleUI.settings)
+  tile('menu','System',simpleUI.settings);littleMenu.tidy()
  }
  function path(msg=''){
   if(chapter()===9)return scrapbook();
@@ -376,7 +377,8 @@ const growing=(()=>{
    stamp().seen=n;saveFarm()
   }
   note((farmSign.name()?farmSign.name()+' Farm · ':'')+dateOf(farm.day)+' · '+estate.climate(farm.day)+' · '+farm.coins+' coins');
-  card();button();
+  if(!littleMenu.active())card();
+  button();
   villagePost.link(()=>day(),true);
   const p=farm.beds.filter(ready).length,d=farm.beds.filter(dry).length;
   option('sprout','Garden',p+' ripe · '+d+' dry · '+openBeds()+' plots',()=>garden());
@@ -390,7 +392,8 @@ const growing=(()=>{
   option('orders','Farm path','See what opens next',()=>path());
   option('sun',play.prefs.plan===false?'Show mornings':'Quiet mornings',play.prefs.plan===false?'Show this page after sleep':'Only show new chapters',()=>{
    play.prefs.plan=play.prefs.plan===false;saveFarm();day()
-  })
+  });
+  littleMenu.tidy(0,innerHeight<366?2:4)
  }
  function map(){
   const n=chapter();
@@ -417,9 +420,9 @@ const growing=(()=>{
   button();firstWalk.link(help);
   note('Tap a spot to walk. Drag to look around. Use two fingers to zoom. Nearby shows things you can reach.');
   note('Tap a bed to plant. Tap the sprout to water it each day. Rain helps! Tap the bed again to check it or pick the crop.');
-  note('Open Menu for your next job. The clock shows your day. The little map helps you get around.');
+  note('Tap the task at the top to follow it. The clock shows your day. The little map helps you get around.');
   if(openBeds()){
-   note('Menu → Explore has fishing, friends and trails. Follow the arrows or explore on your own. Tap the boot to run or Stop to end a walk. For a free ride, tap a stamp or use Map → Trails.');
+   note('Find fishing in Explore. Tap My day to visit friends. Tap the boot to run or Stop to end a walk. For a free ride, tap a stamp or use Map → Trails.');
    adventures.link()
   }
   note('On a keyboard, move with WASD or arrows. E acts, Space jumps, B opens your bag and M shows places.');
@@ -450,8 +453,17 @@ const growing=(()=>{
   if(ready(b))return 'Pick';
   return dry(b)?'Water':'Wet ✓'
  }
- function garden(rows){
-  page('Garden','sprout');
+ function garden(rows,field=0,jobs=false){
+  const small=littleMenu.active()&&openBeds()>0;
+  if(small&&!jobs){
+   const tiles=plots.slice(0,openBeds()).map((p,i)=>{
+    const b=farm.beds[i],word=bedLabel(i);
+    const ic=!b?'sprout':word==='Water'?'can':word==='Tend'?'heart':word==='Weed'?'weed':seeds[b.id].icon;
+    return [ic,word,bedAt(i),b?seedKeepers.name(b):'Plot '+(i+1)]
+   });
+   return littleMenu.beds(tiles,k=>garden(rows,k,true),field)
+  }
+  page(small?'Garden jobs':'Garden','sprout',small?()=>garden(rows,field):menu);
   const n=chapter();
   if(!openBeds()){
    note('Your first garden is free. Dig the beds, then tap a bed to plant a carrot.');
@@ -460,8 +472,8 @@ const growing=(()=>{
   if(n>=1)option('flower','Hoe a bed here','Extra crops and flowers on the south lawn',()=>smallholding.book());
   const rare=seedKeepers.packets().reduce((n,p)=>n+seedKeepers.packet(p.id),0);
   const total=farm.stock.reduce((a,b)=>a+b,rare);
-  note(openBeds()+' beds · '+farm.water+'/'+capacity()+' pours · '+total+(total===1?' seed':' seeds')+(rare?' · ★ '+rare+' rare':''));
-  for(let first=0;first<openBeds();first+=6){
+  if(!small)note(openBeds()+' beds · '+farm.water+'/'+capacity()+' pours · '+total+(total===1?' seed':' seeds')+(rare?' · ★ '+rare+' rare':''));
+  for(let first=0;!small&&first<openBeds();first+=6){
    if(openBeds()>6)el(content,'strong','rootsField',fields[first/6].name);
    const grid=el(content,'div','rootsBeds');
    for(let i=first;i<Math.min(openBeds(),first+6);i++){
@@ -483,7 +495,8 @@ const growing=(()=>{
   if(n>=2)option('sprout','Buy seeds','Clover Seeds',restock);
   if(farm.water<capacity())option('drop','Refill the can','Walk to the river',()=>goTo('water'));
   button();
-  if(typeof rows==='function')rows()
+  if(typeof rows==='function')rows();
+  if(small)littleMenu.tidy()
  }
  function bed(i){
   const b=farm.beds[i],seed=seeds[b.id];
@@ -707,7 +720,8 @@ const growing=(()=>{
    })
   }
   if(inside&&chapter()>=6)option('corn','Feed mixer','Try a breakfast recipe',()=>homelands.mixer());
-  if(chapter()>=7)option('heart','Herd care','Health and nursery',()=>ranch.book())
+  if(chapter()>=7)option('heart','Herd care','Health and nursery',()=>ranch.book());
+  littleMenu.tidy()
  }
  function expand(msg='',arrived=false,done=false){
   const j=farm.beds.length/6,f=fields[j];

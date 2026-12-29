@@ -33,10 +33,18 @@ const play=(()=>{
   const main=make(sys,'div','sysPage');
   if(!sys.open)sys.showModal();return main
  }
- function open(){
+ function open(quick=false){
   releaseControls();if(classic.active)classic.pauseButtons();sound.motor(null);
   const a=machinery.zone;
   if(a){a.stick=null;$('#acStick i').style.transform=''}
+  if(quick&&littleMenu.active()){
+   const menu=sheet('Pause');
+   for(const [ic,name,fn] of [['boot','Keep playing',close],['menu','Kids & controls',helpingHands.settings],['build','Grown-ups',()=>open()]]){
+    const b=btn(menu,'',fn,'sysMode');
+    b.innerHTML=icon(ic);make(b,'span','',name)
+   }
+   return
+  }
   const main=sheet('System');
   function change(apply,after){
    // Save the new steering choice before handing over a live pass.
@@ -82,14 +90,14 @@ const play=(()=>{
  const cog='<svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="4"><circle cx="16" cy="16" r="9"/><path d="M16 1v6m0 18v6M1 16h6m18 0h6M5 5l5 5m12 12 5 5M5 27l5-5m12-12 5-5"/></g><circle cx="16" cy="16" r="3" fill="currentColor"/></svg>';
  for(const el of [$('#angler'),$('#barnPlay'),$('#designer'),$('#roomEditor'),$('#panel .titlebar')]){
   if(!el)continue;
-  const e=btn(el,'',open,'sysCog');e.setAttribute('aria-label','System');e.innerHTML=cog;
+  const e=btn(el,'',()=>open(true),'sysCog');e.setAttribute('aria-label','System');e.innerHTML=cog;
   if(el.classList.contains('titlebar'))el.insertBefore(e,$('#close'));
   for(const type of ['pointerdown','touchstart','pointerup','touchend'])e.addEventListener(type,ev=>ev.stopPropagation())
  }
  addEventListener('keydown',ev=>{
   if(sys.open){ev.stopImmediatePropagation();return}
   if(ev.code==='KeyP'&&!ev.repeat&&!ev.altKey&&!ev.ctrlKey&&!ev.metaKey&&!ev.target.closest('input,select,textarea')){
-   ev.preventDefault();ev.stopImmediatePropagation();open()
+   ev.preventDefault();ev.stopImmediatePropagation();open(true)
   }
  },true);
  const yesterday=saveKey+'.yesterday';

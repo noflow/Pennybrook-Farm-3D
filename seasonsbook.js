@@ -95,7 +95,8 @@ const seasonsBook=(()=>{
    tile('fish','My aquarium',()=>tank());
    tile('shelf','Attic',()=>familyHome.move('attic'));tile('bed','Bunk room',()=>familyHome.move('bunk'));
    tile('chest','Basement',()=>familyHome.move('cellar'))
-  }else note('Build a workshop to open your attic, bunk room and basement aquarium.')
+  }else note('Build a workshop to open your attic, bunk room and basement aquarium.');
+  littleMenu.tidy()
  }
  const caught=()=>Object.keys(farm.catches).filter(n=>farm.catches[n]>0&&extras[n]);
  const colours=[0x3599b6,0x796dbc,0x2f9579];

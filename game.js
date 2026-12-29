@@ -146,8 +146,12 @@ function aim(s){
  if(dist(pos,s)>.08)heading=Math.atan2(s.x-pos.x,s.z-pos.z);
  hero.root.rotation.y=heading
 }
+// A literal tap on an empty plot can use the only seed. Following a map
+// pin or a quest must never spend a seed as a side effect of walking.
+let tappedBed=null;
 function arrive(){
- const s=destination;
+ const s=destination,direct=!!s&&s===tappedBed;
+ tappedBed=null;
  destination=null;route=[];
  followRoute=false;
  if(!s?.kind){
@@ -191,9 +195,9 @@ function arrive(){
  if(s.pourFor&&(!farm.water||!helpingHands.valid(s.pourFor)))return;
  if(s.fillFor&&!helpingHands.valid(s.fillFor))return;
  if(s.roundStop)return gardenRounds.arrive(s.roundStop);
- chore(s)
+ chore(s,direct)
 }
-function travel(s,guide=false){
+function travel(s,guide=false,fromTap=false){
  if(doorMotion||panel.open||!s||work?.type==='refill'&&s.kind==='water')return;
  if(s.kind==='farmPath')return growing.next();
  if(!growing.allowed(s))return growing.later(s.kind);
@@ -204,6 +208,7 @@ function travel(s,guide=false){
  if(s.kind==='jobGuide')return walkToJob(friendFarms[s.index]);
  if(work?.type==='gather'&&(work.s===s||s.kind==='tree'&&work.s.orchardIndex===s.index))return bonusStrike();
  stopMoving();work=null;helpUntil=0;destination=s;
+ tappedBed=fromTap&&s.kind==='plot'&&!farm.beds[s.index]?s:null;
  if(s.kind==='friend'){
   if(s.away)return visitNeighbour(s.index);
   trackedPoint={x:s.x,z:s.z};followCheck=clock+.32
@@ -225,7 +230,7 @@ function useNearby(){
  const shopper=highStreet.readyHere(active);
  if(shopper)return highStreet.customer(shopper.id);
  if(active?.hoe)return smallholding.book();
- if(active)travel(active);else travel(goal()[2],true)
+ if(active)travel(active,false,true);else travel(goal()[2],true)
 }
 function centerView(){
  if(room){zoom=7.6;return}
@@ -324,7 +329,7 @@ function tapWorld(x,y){
  if(animal)return travel(animal,true);
  let p=rayToGround(x,y,.18);
  const tile=!room&&p&&plots.find(s=>s.art.visible&&Math.abs(s.x-p.x)<.75&&Math.abs(s.z-p.z)<.78);
- if(tile){travel(tile,!!ownWorld.get().steps);return}
+ if(tile){travel(tile,!!ownWorld.get().steps,true);return}
  if(!room){
   // Keep the precise ground hit first. A miss beside a tiny plus or growing
   // plant goes to the closest visible centre, independent of planting order.

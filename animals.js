@@ -16,7 +16,7 @@ function carePanel(journal=false){
  if(chapter()<4)return growing.path();
  if(chapter()===4)return growing.henTrip();
  if(chapter()<9)return growing.barn();
- const fed=farm.feed===farm.day;
+ const fed=farm.feed===farm.day,animals=[];
  dialog(journal?'My animals':'Sunny Barn',journal?'dog':'barn','petPage');
  if(journal)note('Day '+farm.day+'  ·  '+ranch.choreText()+' done. '+(farm.minutes>=1140?'The animals are in the barn for the night.':'Visit Sunny Barn or the farmstead to care for the herd.'));
  else{
@@ -33,17 +33,18 @@ function carePanel(journal=false){
   const p=farm.pals[id];
   const status=id==='dog'&&p.stay?'Waiting at home':id==='dog'?(p.played===farm.day?'Played fetch':'Play fetch'):
    p.collected===farm.day?'All done today':!fed?'Needs food':id==='cow'?'Ready to milk':id==='hen'?'Eggs to gather':'Ready for shearing';
-  option(id,p.name+'  ·  '+(p.bond/2)+'/5 ♥',animalTypes[id].kind+'  ·  '+status,()=>{
+  animals.push(option(id,p.name+'  ·  '+(p.bond/2)+'/5 ♥',animalTypes[id].kind+'  ·  '+status,()=>{
    if(journal&&id!=='dog'&&room?.id!=='barn'&&!machinery.active){
     closePanel();if(voyage)endVoyage();if(room)leaveRoom();
     return travel({...doors.barn,homeTask:{animal:id}},true)
    }
    petPanel(id)
-  })
+  }))
  }
  ranch.link();
  skillNote();
- if(journal&&room?.id!=='barn')option('barn','Walk to the barn','Visit the animals in their stalls',()=>goTo('barn'))
+ if(journal&&room?.id!=='barn')option('barn','Walk to the barn','Visit the animals in their stalls',()=>goTo('barn'));
+ littleMenu.shelf(['corn',...animals])
 }
 function feedAnimals(id){
  const msg=ranch.fillSupply(false);
@@ -120,7 +121,8 @@ function petPanel(id,status=''){
  option('hat','Change name',type.kind+'  ·  '+p.name,()=>renamePanel(id));
  if(p.bond<(id==='cow'?10:6))note(prize);
  else note(id==='dog'?'Golden ball unlocked!':'Friendship bonus  ·  +1 '+type.product+' each day!');
- if(room?.id==='barn'||machinery.active)option('barn','All animals','',()=>carePanel())
+ if(room?.id==='barn'||machinery.active)option('barn','All animals','',()=>carePanel());
+ littleMenu.shelf(doggy?['heart','ball',p.stay?'dog':'home']:['corn',type.product,'heart',id],true)
 }
 function renamePanel(id){
  const p=farm.pals[id];

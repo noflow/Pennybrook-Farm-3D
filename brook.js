@@ -28,7 +28,7 @@ const brook=(()=>{
   tile('diamond','Echo grotto',walk('echo'));
   tile('home','My house',()=>seasonsBook.home());
   tile('star','Five years',()=>seasonsBook.story());
-  tile('compass','All trails',()=>ownWorld.menu())
+  tile('compass','All trails',()=>ownWorld.menu());littleMenu.tidy()
  }
  function remember(id){
   const arc=read().arcs?.[id];

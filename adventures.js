@@ -180,12 +180,13 @@ const adventures=(()=>{
   option('axe','Copper Tools',cost()?'Buy your first tools':'Your tool kit',tools);
   valleyMuseum.link();
   townClub.link();
-  option('talk','Meet the neighbours',met()+' of 5 met',()=>show('friends'));
+  option('talk','Meet the neighbours',met()+' of 5 met',()=>littleMenu.active()?littleMenu.friends(atSquare):show('friends'));
   option('basket','Harvest Market','Sell crops, fish and shells',growing.market);
   if(aquariumOpen())aquarium.link();
   if(chapter()>=2)option('sprout','Clover Seeds','Get more seeds',()=>goTo('seeds'));
   option('compass','Explore','See your next clue',()=>show());
-  option('home','Ride home','Back to the garden',()=>ride('farm'))
+  option('home','Ride home','Back to the garden',()=>ride('farm'));
+  littleMenu.shelf([fairDay()&&'star','sprout','basket','talk','axe','home'])
  }
  // Finn's notebook counts landed fish, never a cast, a missed bite, a
  // preview, a fish in inventory, or the act of reopening an old line.

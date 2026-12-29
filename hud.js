@@ -52,7 +52,7 @@ function dialog(title,id,style=''){
 }
 function note(msg){const p=document.createElement('p');p.textContent=msg;content.append(p)}
 function option(id,title,subtitle,call,disabled=false){
- const row=document.createElement('button');row.disabled=disabled;row.className='choice';
+ const row=document.createElement('button');row.disabled=disabled;row.className='choice';row.dataset.glyph=id;
  row.innerHTML=icon(id)+'<span>'+title+(subtitle?'<small>'+subtitle+'</small>':'')+'</span>'+icon('next');
  row.onclick=()=>call();content.append(row);return row
 }
@@ -83,7 +83,8 @@ function riverPanel(bed){
  option('fish','Go fishing','Walk to Willow Bend',()=>goTo('fish'));
  if(chapter()===9)option('fish','Ocean fishing','Walk out to the end of Pearl Pier',()=>goTo('pier'));
  option('basket','Fish journal',fishCount(),fishBook);
- if(chapter()>=8&&farm.level<2)option('coin','Walk to Copper Tools','Shop for watering upgrades',()=>goTo('tools'))
+ if(chapter()>=8&&farm.level<2)option('coin','Walk to Copper Tools','Shop for watering upgrades',()=>goTo('tools'));
+ littleMenu.tidy()
 }
 function items(){
  const lines=farm.goods.map((v,i)=>v?v+' × '+seeds[i].name:'');
@@ -308,9 +309,9 @@ function refresh(active,t){
 $('#close').onclick=closePanel;
 panel.oncancel=e=>{e.preventDefault();if(!requiredSleep)closePanel()};
 panel.onclick=e=>{if(e.target!==panel||requiredSleep)return;let r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePanel()};
-$('#time').onclick=()=>almanac();
+$('#time').onclick=()=>littleMenu.active()&&openBeds()?life.today():almanac();
 $('#can').onclick=riverPanel;
-$('#wallet').onclick=()=>chapter()<9?growing.bag():bagPanel();
+$('#wallet').onclick=()=>littleMenu.active()&&openBeds()?valleyBook.bag('All',littleMenu.menu):chapter()<9?growing.bag():bagPanel();
 $('#bag').onclick=()=>simpleUI.on?simpleUI.menu():bagPanel();
 $('#menu').onclick=helpPanel;
 $('#avatar').onclick=dressPanel;

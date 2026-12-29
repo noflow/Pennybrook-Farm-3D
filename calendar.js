@@ -24,7 +24,8 @@ function almanac(){
  option('wheat','Crop guide','Planting seasons, growth and crop rotation',()=>husbandry.guide());
  option('quotes','Market calendar',trading.headline(),trading.calendar);
  villageNews();
- option('home','Go home to sleep','Walk to the farmhouse',()=>goTo('home'))
+ option('home','Go home to sleep','Walk to the farmhouse',()=>goTo('home'));
+ littleMenu.tidy()
 }
 function seasonalCrop(p,id,age,mature,leafy,hue){
  const extent=mature?1:.68;

@@ -295,7 +295,8 @@ function conversation(id,line='',first=false){
  if(chapter()>=3)highStreet.news(id);
  beaconStory.meet(id);
  frontPorch.link(id);
- if(chapter()<9)return adventures.hello(id);
+ const choices=()=>littleMenu.shelf(['talk',id>=2&&shops[id-2]?.icon,'storyStar','star','heart']);
+ if(chapter()<9){adventures.hello(id);return choices()}
  adventures.pinOffer(id);
  if(id===0)ranger.link();
  if(id===4)farmSign.link();
@@ -321,7 +322,8 @@ function conversation(id,line='',first=false){
   const d=shops[id-2];option(d.icon,'Walk to '+d.title,'The counter is always open',()=>goTo(d.id))
  }
  option('sun','Daily routine','Birthday '+birthdayName(id)+'  ·  Chat each day to grow closer',()=>showRoutine(id));
- option('heart','See you later','',closePanel)
+ option('heart','See you later','',closePanel);
+ choices()
 }
 function counterName(id){return routine(id).inside?who(id):'Self-service'}
 function counterLink(id){

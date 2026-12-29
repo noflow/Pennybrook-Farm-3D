@@ -361,7 +361,8 @@ const ranch=(()=>{
   option('hat','Change name',p.name,()=>rename(id));
   if(farm.minutes<1140)option('barn','Visit '+p.name,areaName[yard(id)],()=>find(id));
   option('cow','My herd',space(),()=>book());
-  if(adult(id)&&!waiting(id)&&!hasYoung(id)&&!machinery.active&&room?.id!=='barn')option('home','Find a new home','Free a barn space',()=>relocate(id))
+  if(adult(id)&&!waiting(id)&&!hasYoung(id)&&!machinery.active&&room?.id!=='barn')option('home','Find a new home','Free a barn space',()=>relocate(id));
+  littleMenu.shelf(['corn',k.unit,'heart',type])
  }
  function checkup(id){
   const extra=adult(id)&&!done(id)&&homelands.feedBonus(id)?' · +1 '+kind(id).unit:'';
