@@ -99,6 +99,12 @@ function clearOfObjects(objects,x,z,vault){
  return true
 }
 function ground(x,z){return room?.069:outdoorGround(x,z)}
+// Follow continuous slopes exactly, even at a gallop. Keep easing onto a
+// raised planting bed, dock or doorway where the floor changes in one step.
+function stepHeight(p,from,floor,blend){
+ if(!room&&floor>0&&uplands.height(p.x,p.z)>0)return floor;
+ return mix(from,floor,blend)
+}
 function outdoorGround(x,z){
  if(z>31.9)return coastHeight(x,z);
  if(Math.abs(x+68)<1.22&&z>=-20.1&&z<=-16.5)return .216;
@@ -531,7 +537,8 @@ function walk(dt){
   if(!lift){landedAt=clock;rise=0;if(!canWalk(pos.x,pos.z)){pos.x=grounded.x;pos.z=grounded.z}}
  }
  if(canWalk(pos.x,pos.z)){grounded.x=pos.x;grounded.z=pos.z}
- pos.y=mix(pos.y-wasLift,ground(pos.x,pos.z),1-Math.exp(-dt*16))+lift;
+ const floor=ground(pos.x,pos.z);
+ pos.y=stepHeight(pos,pos.y-wasLift,floor,1-Math.exp(-dt*16))+lift;
  if(strength>.1&&lift===0&&moveSpeed<.12&&pos.z>3.79&&room&&Math.abs(pos.x)<.87&&z>0){leaveRoom(true);return}
  if(!greenroads.driving&&strength>.1&&moveSpeed<.14&&!room&&lift===0){
   for(let s of Object.values(doors)){
@@ -540,7 +547,7 @@ function walk(dt){
   }
  }
  hero.root.position.copy(pos);hero.root.rotation.y=heading;
- footShade.position.set(pos.x,ground(pos.x,pos.z)+.028,pos.z);
+ footShade.position.set(pos.x,floor+.028,pos.z);
  animateFarmer(dt,fast);
  if(!greenroads.driving)walkPuppy(dt);else greenroads.driveHome(dt);
  hoofprints.tick(dt);
@@ -669,6 +676,7 @@ function light(){
  surface.houseLight.value=clamp((farm.minutes-998)/147,0,1);
  const shade=walkerShadow;
  restShade(footShade);restShade(pawShade);
+ if(horseRig?.shade.visible)restShade(horseRig.shade);
  if(room)shadeAround(0,0);
  shade.set(pos.x,footShade.position.y,pos.z,0);
  if(!room&&!voyage&&footShade.visible&&!riding)shade.w=clamp(1-lift*.46,0,1)*(forecast(farm.day)===2?.12:forecast(farm.day)?.31:1);

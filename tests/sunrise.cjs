@@ -149,6 +149,25 @@ async function main(){
   await run('clock+=22;hoofprints.tick(.033);sward.tick(2)');
   await check('tracks and pressed grass recover',
     '!world.getObjectByName("Footprints").visible&&surface.turfSteps.value.slice(1).every(s=>s.z===0)');
+  await check('runner and puppy keep their footing between hill samples',`(()=>{
+   atView(-36,-12,0,17,714,12);
+   running=true;travel({x:-40,z:-16},true);
+   let steps=0,puppy=0,highest=0;
+   for(let i=0;i<140&&destination;i++){
+    update(.027);
+    highest=Math.max(highest,pos.y);
+    if(uplands.height(pos.x,pos.z)>.1){
+     if(Math.abs(pos.y-ground(pos.x,pos.z))>.002)return false;
+     steps++
+    }
+    if(dog.root.visible&&uplands.height(dogPos.x,dogPos.z)>.1){
+     if(Math.abs(dogPos.y-ground(dogPos.x,dogPos.z))>.002)return false;
+     puppy++
+    }
+   }
+   running=false;
+   return steps>10&&puppy>8&&highest>1.4
+  })()`);
   await run('atView(-5.3,3,0,2,444)');
   await check('the animated shadow darkens the rendered path',`(()=>{
    const gl=renderer.getContext(),w=gl.drawingBufferWidth,h=gl.drawingBufferHeight;
