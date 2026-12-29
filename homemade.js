@@ -68,9 +68,17 @@ const homemade=(()=>{
  }
  const shelf=()=>read().shelf||[];
  const sold=()=>read().customerDay===farm.day?read().sold:0;
+ function transfer(j,item,before,buyer){
+  if(before>=3||sold()!==before||shelf()[j]!==item)return false;
+  const d=life.data();d.shelf.splice(j,1);farm.coins+=item.p;d.customerDay=farm.day;d.sold=before+1;
+  const l=living.data();l.customers=(l.customers||0)+1;
+  (d.purchases??={})[buyer]={day:farm.day,name:produceList()[item.i][0]};
+  return true
+ }
  function shop(msg=''){
   page('My farm shop','basket',brook.outings,msg);
   note('Shelf '+shelf().length+'/3 · '+sold()+'/3 customers served today · '+farm.coins+' coins');
+  highStreet.link();
   for(const [j,item] of shelf().entries()){
    const [name,ic]=produceList()[item.i];
    option(ic,name+' · '+item.p+' coins','Serve, change price or take back',()=>price(item.i,j))
@@ -98,15 +106,14 @@ const homemade=(()=>{
   const [name,ic,obj,key,base]=produceList()[i],item=shelf()[j],buyer=(farm.day+sold())%5,budget=base+(farm.day+i+buyer)%6;
   page(name,ic,shop,msg);
   if(item){
-   if(sold()<3)option('talk','Serve '+villagers[buyer].name,'Budget '+budget+' coins · Price '+item.p,()=>{
+   if(highStreet.open())highStreet.link();
+   else if(sold()<3)option('talk','Serve '+villagers[buyer].name,'Budget '+budget+' coins · Price '+item.p,()=>{
     if(item.p>budget)return price(i,j,'“That’s a bit too much. Try a lower price.”');
     const before=sold();
     trail({title:'A happy customer',art:ic,back:shop,steps:[[-2,0,'Pack '+name,'Ready to hand over.'],[2,0,'Serve','Thank you! +'+item.p+' coins']],
      build(a){a.object(-2,0,townLife.awning);living.person(a,buyer,2,0)},
      record:(_,n)=>{if(n===2){
-      if(sold()!==before||shelf()[j]!==item)return false;
-      const d=life.data();d.shelf.splice(j,1);farm.coins+=item.p;d.customerDay=farm.day;d.sold=before+1;
-      const l=living.data();l.customers=(l.customers||0)+1
+      return transfer(j,item,before,buyer)
      }},finish:()=>shop('Sold to '+villagers[buyer].name+'!')})
    });
    else note('Tomorrow brings three more shoppers.');
@@ -213,5 +220,5 @@ const homemade=(()=>{
  function dawn(){
   for(const b of Object.values(read().bays||{}))if(read().pipes||b.water===farm.day-1)b.age=Math.min(3,b.age+1)
  }
- return {taste,merchant,wardrobe,shop,make,glass,dawn,station}
+ return {shelf,sold,transfer,produceList,price,taste,merchant,wardrobe,shop,make,glass,dawn,station}
 })();

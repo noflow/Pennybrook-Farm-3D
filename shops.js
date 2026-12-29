@@ -173,6 +173,7 @@ function supplyPanel(status='',bulk=1,group=0){
  if(chapter()<2)return growing.later();
  dialog('Clover Seeds','sprout');
  note(counterName(2)+'  ·  '+farm.coins+' coins'+(status?'  ·  '+status:''));
+ marketDay.shelfLink();
  life.refund(msg=>supplyPanel(msg,bulk,group));
  if(chapter()===9)deliveries.customerLinks('seeds');
  else adventures.meetLink(2);
@@ -250,6 +251,18 @@ function bootsOffer(){
   toolsPanel(msg)
  })
 }
+function wateringOffer(){
+ const cost=farm.level?150:60;
+ if(farm.level<2)estate.pay('can',farm.level?'Irrigation':'Large watering can',cost,farm.level?'Automatic watering. Check dry plots in droughts.':'Holds '+(capacity()+5)+' pours per refill.',()=>{
+  farm.level++;farm.water=capacity();
+  if(farm.level===2)for(const b of machinery.allCrops())if(dry(b))b.wet=true;
+  return 'Upgrade installed!'
+ },msg=>{
+  if(canSave&&farm.level===2)plots.forEach((s,i)=>drawBed(i));
+  toolsPanel(msg)
+ });
+ else note('Irrigation installed. All plots water themselves.');
+}
 function toolsPanel(status=''){
  if(chapter()<8)return adventures.counter(status);
  dialog('Copper Tools','can');
@@ -267,16 +280,7 @@ function toolsPanel(status=''){
   boatLink();
   option('horse',myHorse()?'Your horse':'Horses  ·  '+horsePrice+' coins',myHorse()?horseName()+'  ·  Your stable':'Meet Maple, Pepper and Sunny',horseShop)
  }
- const cost=farm.level?150:60;
- if(farm.level<2)estate.pay('can',farm.level?'Irrigation':'Large watering can',cost,farm.level?'Automatic watering. Check dry plots in droughts.':'Holds '+(capacity()+5)+' pours per refill.',()=>{
-  farm.level++;farm.water=capacity();
-  if(farm.level===2)for(const b of machinery.allCrops())if(dry(b))b.wet=true;
-  return 'Upgrade installed!'
- },msg=>{
-  if(canSave&&farm.level===2)plots.forEach((s,i)=>drawBed(i));
-  toolsPanel(msg)
- });
- else note('Irrigation installed. All plots water themselves.');
+ wateringOffer();
  bootsOffer();
  if(chapter()===9)counterLink(4);
  gearOption();option('axe','Axe and pickaxe','Upgrade at the workshop',()=>craftBook('tools'));

@@ -183,7 +183,7 @@ function stepThrough(dt){
  hero.root.position.copy(pos);hero.root.rotation.y=heading;
  hero.animate(dt,clock,Math.min(3.3,dist(pos,before)/dt),false,{reach:span(t,-.147,.139,.386,.649)});
  footShade.position.copy(pos);footShade.position.y+=.028;
- if(t>.804)canvas.style.opacity=String(1-easeInto(.804,1,t));
+ // Continue through the threshold without a blank frame between scenes.
  if(t>=1){
   swingDoor(id,0);doorMotion=null;enterRoom(id,m.homeTask?.mineLevel);
   if(id==='mine'&&m.homeTask?.tracks)crystalCart.list();
@@ -208,7 +208,10 @@ function stepThrough(dt){
   if(chapter()<9&&cottageAt(id)&&m.homeTask?.friend==null&&m.homeTask?.job==null)adventures.visitSign(cottageAt(id).id);
   if(m.homeTask?.job!=null)walkToJob(friendFarms[m.homeTask.job]);
    if(m.homeTask?.friend!=null)visitNeighbour(m.homeTask.friend);
-  canvas.style.opacity='';canvas.animate([{opacity:0},{opacity:1}],{duration:quietMotion.matches?50:203})
+  if(!m.homeTask&&!panel.open&&!destination&&room?.id===id&&!quietMotion.matches&&
+    (id==='home'||id==='barn'||shop||cottageAt(id))&&canWalk(0,3.62)&&clearPath({x:0,z:3.62},{x:0,z:2.25})){
+   warp(0,3.62,pi,0);travel({x:0,z:2.25})
+  }
  }
 }
 function animateBuildings(dt){

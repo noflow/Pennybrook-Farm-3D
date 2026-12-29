@@ -162,16 +162,8 @@ const ownWorld=(()=>{
    })
   }));
   for(const [kind,stage,x,z] of [
-   ['barn',()=>chapter()<4,barnSite.x,barnSite.z],['workshop',()=>!craft.built,buildLot.x,buildLot.z-3.4],['mill',()=>!growing.hasMill(),millSite.x,millSite.z]]){
-   layer(x,z,()=>stage()&&(living.get().jobs?.[kind]||0),(g,n)=>{
-    for(let i=0;i<5;i++)box(g,i%2?timber:honey,1.69,.11+i*.116,1.23,1.95,.116,.77);
-    if(n>=2)for(const x of [-2.2,2.2])for(const z of [-1.6,1.6])box(g,timber,x,1.38,z,.27,2.76,.26);
-    if(n>=3)for(let j=0;j<7;j++){
-     box(g,0xb87637,0,.22+.346*j,-1.6,4.32,.31,.19);
-     for(const x of [-2.2,2.2])box(g,honey,x,.22+.346*j,0,.144,.31,3.28)
-    }
-    if(n>=4)for(const s of [-1,1])box(g,0x386685,s*1.22,3,0,2.72,.219,3.82,-s*.34)
-   })
+   ['barn',()=>chapter()<4,barnSite.x,barnSite.z],['workshop',()=>!craft.built,buildLot.x,buildLot.z-2.86],['mill',()=>!growing.hasMill(),millSite.x,millSite.z]]){
+   raising.place(kind,stage,x,z)
   }
   fields.forEach((f,i)=>{
    layer(f.x,f.z,()=>i*6>=openBeds()&&(living.get().jobs?.['field'+i]||0),(g,n)=>{

@@ -52,6 +52,7 @@ const growing=(()=>{
  function allowed(s){
   if(s?.kind==='picnic')return picnic.available(s.index);
   const n=chapter();
+  if(s?.passage)return n>=7&&homeWings.enabled(s.passage);
   if(s?.insideStop)return true;
   if(s?.kind==='valleyStop')return ownWorld.enabled(s);
   if(n===9||!s?.kind)return true;
@@ -148,7 +149,7 @@ const growing=(()=>{
   }
   for(const p of plots)p.art.visible=p.index<openBeds();
   dugAt=quietMotion.matches?null:clock;
-  villagePost.sync();syncSite();gardenShade();active=plots[0];perform(active,'plant');
+  villagePost.sync();syncSite();gardenShade();active=plots[0];perform(active,'hoe');
   if(helpingHands.firstRow(active)){
    // See the farmer's face behind the row, with the first bed on the left.
    pitch=.59;zoom=8.8;
@@ -626,6 +627,7 @@ const growing=(()=>{
   if(msg)note(msg);
   if(barn&&['wood','rock'].some(adventures.pending)){materials(cost);return}
   if(canMake(cost)&&here){
+   raising.link(kind,site,cost,()=>project(kind),()=>project(kind,'',true));
    homeDays.site(kind,title,()=>project(kind),()=>project(kind,'',true));
    const finish=estate.pay('build',title,0,'Use '+cost.wood+' wood and '+cost.rock+' stone',()=>{
     if(!paySupplies(cost))return;

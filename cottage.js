@@ -305,6 +305,7 @@ function indoorAccess(data,layout){
  }
  const near=(x,z,r)=>queue.find(([u,v])=>Math.hypot(x-u,z-v)<=r);
  for(const s of data.fixtures){
+  if(s.passage)continue;
   if(!free(s.x,s.kind==='exit'?3.75:s.z)||!near(s.x,s.z,.29)){
    result.error='Keep a path to the '+({exit:'door',stove:'stove',wardrobe:'wardrobe'}[s.kind]||s.kind)+'.';return result
   }

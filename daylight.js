@@ -15,7 +15,13 @@ const daylight=(()=>{
  const goods=new Map(),shoal=[],leaves=[];
  let hoe,item,until=0,seat,shaking,fruit,traffic,horse;
  function boxLoad(g,kind){
-  if(kind==='logs'){
+  if(kind==='basket'){
+   marketDay.wicker(g,0,0,0);
+   for(let i=-1;i<2;i++){
+    oval(g,i===0?0xd94627:0xffa621,i*.171,.204,0,.213,.22,.231);
+    gem(g,0x61943e,i*.183,.335,0,.092,.123,.081)
+   }
+  }else if(kind==='logs'){
    for(const [x,y] of [[-.09,0],[.09,0],[0,.145]]){
     rod(g,timber,[-.39,y,x],[.39,y,x],.101,9);
     for(const s of [-1,1])rod(g,0xffcf87,[s*.39,y,x],[s*.403,y,x],.084)

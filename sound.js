@@ -271,5 +271,16 @@ const sound=(()=>{
   engine.node.playbackRate.setTargetAtTime(1.02-voice*.085+load-(speed>9?.17:speed>5?.1:0),ctx.currentTime,.14);
   engine.gain.gain.setTargetAtTime(.18+load*.21,ctx.currentTime,.1)
  }
- return {update,play,label,show,motor,foley}
+ // One short drum impact per player gesture. Same volume and mute as footsteps.
+ function drum(rim){
+  if(!active||!enabled||!ctx||ctx.state!=='running'||document.hidden)return;
+  const tap=ctx.createOscillator(),gain=ctx.createGain(),t=ctx.currentTime;
+  tap.type=rim?'triangle':'sine';
+  tap.frequency.setValueAtTime(rim?510:184,t);
+  tap.frequency.exponentialRampToValueAtTime(rim?236:64,t+.095);
+  gain.gain.setValueAtTime(.001,t);gain.gain.linearRampToValueAtTime(.16,t+.005);
+  gain.gain.exponentialRampToValueAtTime(.0001,t+.21);
+  tap.connect(gain);gain.connect(master);tap.start();tap.stop(t+.22)
+ }
+ return {update,play,label,show,motor,foley,drum}
 })();

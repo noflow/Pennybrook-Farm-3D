@@ -86,6 +86,7 @@ function canWalk(x,z,vault=false){
  return clearOfObjects(blockers,x,z,vault)
 }
 function valleyWalkable(x,z,vault=false){
+ if(x<6&&raising.blocked(x,z))return false;
  if(x<westLimit||x>71.68||z< -38.9||z>31.9&&!coastWalkable(x,z))return false;
  if(x>=17){
   if(!insideFarmGates(x,z))return false
@@ -220,6 +221,9 @@ function useNearby(){
  if(helpingHands.cancel()||gardenRounds.cancel()||adventures.stopTrip())return;
  if(greenroads.driving)return greenroads.onFoot();
  if(work?.type==='gather')return bonusStrike();
+ if(active&&raising.advance(active))return;
+ const shopper=highStreet.readyHere(active);
+ if(shopper)return highStreet.customer(shopper.id);
  if(active?.hoe)return smallholding.book();
  if(active)travel(active);else travel(goal()[2],true)
 }
@@ -258,6 +262,7 @@ function perform(s,type){
 }
 function tapWorld(x,y){
  if(voyage)return seaTap(x,y);
+ if(room&&marketDay.touch(x,y))return;
  if(doorMotion)return;
  // The cloth hangs in front of the larger storefront tap target.
  if(chapter()>=8&&!room&&textiles.tapWindow(x,y))return;
@@ -429,7 +434,10 @@ function animateFarmer(dt,fast){
  const u=work?clamp((work.elapsed+=dt)/duration,0,1):0;
  const pose={air:easeInto(0,1.15,lift),land:Math.sin(pi*clamp((clock-landedAt)/.26,0,1))};
  const scoop=type==='refill',pour=type==='water';
- if(type==='gather')gatherMotion(work,u,pose);
+ if(type==='raise'){
+  const phase=(u*2)%1;
+  Object.assign(pose,{tool:'hammer',phase,swing:Math.sin(pi*phase)**3,grip:1,tier:0,distance:1.21})
+ }else if(type==='gather')gatherMotion(work,u,pose);
  else if(scoop||pour){
   pose.hold=span(u,0,.179,.873,1);
   pose.pour=pour?span(u,.14,.367,.646,.882):0;
@@ -454,7 +462,7 @@ function animateFarmer(dt,fast){
   pose.kneel=span(u,0,.36,.509,.94);
   pose.pick=type==='harvest'?span(u,.396,.696,.792,1):span(u,0,.22,.225,.451)
  }
- horseMotion(dt,pose,fast);cycleClub.move(dt,pose);daylight.pose(pose,dt);
+ horseMotion(dt,pose,fast);cycleClub.move(dt,pose);daylight.pose(pose,dt);marketDay.pose(pose);
  const interest=work?.s||active;
  if(interest&&!room?.interior&&moveSpeed<.48&&dist(pos,interest)<2.7&&dist(pos,interest)>.07){
   const a=Math.atan2(interest.x-pos.x,interest.z-pos.z)-heading;
@@ -464,6 +472,7 @@ function animateFarmer(dt,fast){
  }
  if(reward)pose.cheer=clamp((1.31-clock+reward.start)*3.2,0,1);
  hero.animate(dt,clock,moveSpeed,fast,pose);
+ handWork.paint(work,u);
  drops.visible=pour&&u>.295&&u<.834||scoop&&u>.375&&u<.849;
  ripples.visible=scoop&&u>.328&&u<.91;
  if(ripples.visible){
@@ -495,9 +504,9 @@ function animateFarmer(dt,fast){
   })
  }
  if(u>=1){
-  const run=work?.roundRun,refilled=work?.fillFor;
+  const run=work?.roundRun,refilled=work?.fillFor,complete=work?.complete;
   if(work?.help!=null)finishFarmHelp(work.help);
-  work=null;
+  work=null;complete?.();
   if(run)gardenRounds.finish(run);
   else if(refilled)helpingHands.pour(refilled)
  }
@@ -770,6 +779,7 @@ function markers(){
   // Use the same eligibility rules for the shortcut, even behind the camera.
   const onScreen=a.visible&&a.y>innerHeight*.145&&a.y<innerHeight*.79&&d>.72;
   let visible=d<15&&(onScreen||(easyTap.on||simpleUI.on)&&!room&&(d<10||!!doors[s.kind]));
+  if(marketDay.seated()&&s.kind==='sofaRest')visible=false;
   if(s.kind==='gather'){
    if(s.timber)visible=visible&&(d<4.15||s===focus||s===active);
    visible=visible&&!picked(s)&&s.root.visible&&d<(room?8:7.95);
@@ -836,15 +846,15 @@ function update(dt){
  if(farm.minutes>=1320){if(voyage)endVoyage();saveFarm();sleepPanel(true);return}
  finishSmelt();tickVisit();workers.tick(dt);croft.worldTick(dt,null);
  if(voyage){guidebook.hide();sailFrame(dt);if((saveIn-=dt)<=0)saveFarm();return}
- syncPeople(dt);followNeighbour();
+ raising.tick();highStreet.tick(dt);syncPeople(dt);followNeighbour();
  walk(dt);
  if(machinery.active)return;
   windThings[0].rotation.z=-clock*.32;acresPlus.river();
  daylight.tick(dt);smallholding.tick(dt);faraway.tick(dt);
  if(!room)sward.tick(dt);
- if(room)room.tick?.(clock);
+ if(room){room.tick?.(clock);marketDay.tick()}
  else{
-  life.tick(dt);ownWorld.tick(dt,!!(axisX||axisY||keys.size));greenroads.stream();county.village();villagePost.tick();roamWildlife(dt);westernMotion(clock);breeze(clock);trailMotion(clock);adventures.nearbyStops();apiaryMotion(clock);shoreMotion(clock);farmLife(clock);
+  life.tick(dt);ownWorld.tick(dt,!!(axisX||axisY||keys.size));greenroads.stream();county.village();villagePost.tick();townShow.tick(dt);roamWildlife(dt);westernMotion(clock);breeze(clock);trailMotion(clock);adventures.nearbyStops();apiaryMotion(clock);shoreMotion(clock);farmLife(clock);
   sprays.forEach((o,i)=>o.position.y=.776+.238*Math.abs(Math.sin(clock*5.45+i)))
  }
  light();view(dt);growing.scenery();markers();showGesture();refresh(active,clock);guidebook.update();life.hud();
@@ -896,7 +906,7 @@ scene.onAfterRender=()=>{surface.walker.value=noWalkerShadow};
 const persistent=new Set([world,sun,sun.target,ambient,hero.root,dog.root,footShade,pawShade,drops,targetRing]);
 for(const o of [...scene.children])if(!persistent.has(o)&&!o.userData.debris)world.add(o);
 exteriorPaint.restore();installYard();buildWildlife();county.buildVillage();horizon.quality();greenroads.divide(world);planToday();
-textiles.build();growing.build();picnic.build();farmSign.update();homeDays.update();villagePost.sync();ownWorld.build();life.build();daylight.build();smallholding.build();porchClub.build();faraway.build();ownWorld.sync();uplands.skyline();groves.build();rainfall.build();nightfall.build();
+textiles.build();growing.build();picnic.build();farmSign.update();homeDays.update();villagePost.sync();ownWorld.build();life.build();daylight.build();smallholding.build();porchClub.build();townShow.build();faraway.build();ownWorld.sync();uplands.skyline();groves.build();rainfall.build();nightfall.build();
 if(doors[farm.room])selectRoom(farm.room,farm.homeSection);else selectSurface(null,blockers);
 districts.migrate(farm);
 const valid=canWalk(farm.x,farm.z);

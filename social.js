@@ -15,6 +15,11 @@ const meetups=[
 for(const [i,m] of meetups.entries())for(const k of [0,1])
  townStops['chat'+i+k]=[m.x+1.75*k,m.z,m.where,k?-pi/2:pi/2];
 
+// Every evening Pip and Finn take turns hosting a porch picnic.
+for(const host of [0,1]){
+ const f=friendFarms[host];
+ for(const guest of [0,1])townStops['picnic'+host+guest]=[f.x+(guest?1:-1),f.z+f.dir*3,f.name+' porch',guest?-pi/2:pi/2]
+}
 function planToday(){
  const known=villagers.map((_,i)=>i).filter(i=>farm.friends[i]);
  if(farm.visit?.day!==farm.day){
@@ -47,6 +52,11 @@ function planToday(){
    route.push([720,id?'cafe':'patio','Having lunch together'],[821,id?'lane':'market','Shopping for supper'])
   }
   if(id<2&&v.id!==id&&farm.day%2)route.push([964,id?'booth':'fair','Visiting the seasonal fair']);
+  if(id<2){
+   const host=farm.day%2;
+   route=route.filter(([at])=>at<1090||at>=1185);
+   route.push([1090,'picnic'+host+id,(host===id?'Hosting ':'Visiting ')+villagers[1-id].name+' for tea'],[1164,host?'lilies':'pots','Taking the cups back'])
+  }
   return route.sort((a,b)=>a[0]-b[0])
  });
  compilePlans(plans)

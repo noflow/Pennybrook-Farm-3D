@@ -10,6 +10,7 @@ const townLife=(()=>{
  function square(msg=''){
   page('Valley square','town',book,msg);
   const i=partyId();
+  townShow.link();
   if(i>=0)option('star',name(i)+'’s surprise',get().party===farm.day?'✓ Party finished':'Decorate together',()=>birthdayPlan(i));
   option('basket','My market stall',served()+' / 3 customers today',go(()=>market()));
   option('build','Mend the square',repairs()+' / 4 landmarks',go(()=>restore()));
@@ -23,11 +24,11 @@ const townLife=(()=>{
   makeOrnament(g,'picnic',0,0,0);
   for(let j=0;j<3;j++){oval(g,0xffedd3,j*.54-.54,.852,0,.42,.067,.42);oval(g,colour[j],j*.54-.54,.951,0,.28,.23,.28)}
  }
- function awning(g){
+ function awning(g,empty=false){
   for(const s of [-1,1])box(g,timber,1.61*s,1.47,0,.154,3,.154);
   for(let i=-4;i<=4;i++)box(g,i%2?0xffe4bf:0xe44d32,i*.416,2.89,0,.418,.177,1.93).rotation.x=.134;
   box(g,0x84512b,0,.57,.13,3.4,1.08,1.12);
-  for(let i=-4;i<=4;i++)oval(g,colour[(i+6)%5],i*.36,1.224,.28,.332,.31,.365)
+  if(!empty)for(let i=-4;i<=4;i++)oval(g,colour[(i+6)%5],i*.36,1.224,.28,.332,.31,.365)
  }
  function crowd(a,ids){
   ids.forEach((i,j)=>{
@@ -206,13 +207,17 @@ const townLife=(()=>{
    finish:()=>tales(s[3]+' +½ heart up to five.')
   }))
  }
- function birthdayPlan(i,msg=''){
+ function birthdayPlan(i,msg='',onStage=false){
   page(name(i)+'’s surprise','star',square,msg);
   if(!farm.friends[i])return adventures.meetLink(i);
   if(get().party===farm.day)return note('✓ A very happy birthday!');
   const item=storyItem(neighbourStories[i].favourite),f=farm.friends[i];
   note(designs[i]+' party · Favourite gift is '+item.name+'.');
-  const start=gift=>go(()=>trail({title:'Surprise!',art:'star',back:()=>birthdayPlan(i),steps:[[-2,1,'Hang flags',designs[i]+' colours!'],[1,-1,'Surprise!',name(i)+' is here!'],[2,2,gift?'Give '+item.name:'Share cake','Best birthday ever!']],
+  const begin=fn=>onStage?fn:go(()=>{
+   if(!panel.open)page(name(i)+'’s surprise','star',square);
+   fn()
+  });
+  const start=gift=>begin(()=>trail({title:'Surprise!',art:'star',back:()=>birthdayPlan(i,'',onStage),steps:[[-2,1,'Hang flags',designs[i]+' colours!'],[1,-1,'Surprise!',name(i)+' is here!'],[2,2,gift?'Give '+item.name:'Share cake','Best birthday ever!']],
    build(a){
     a.flags=a.object(0,0,g=>flags(g,Array(5).fill(i)));crowd(a,[i,(i+1)%5,(i+2)%5]);a.object(2,2,table)
    },
@@ -262,5 +267,5 @@ const townLife=(()=>{
   }))
  }
  register('town','Valley square','Friends, school, repairs and market',()=>square());
- return {square,restore,repairs,classes,talesDone,dusk,awning}
+ return {birthdayPlan,square,restore,repairs,classes,talesDone,dusk,awning}
 })();

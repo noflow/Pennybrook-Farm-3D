@@ -98,7 +98,12 @@ function compilePlans(plans){
  return {at,arrive:time,key,label,activity,face,x,z,inside,home:!!cottageAt(key),legs}
 }));
 }
+let temporaryStop;
 function routine(id,minutes=farm.minutes){
+ if(temporaryStop&&minutes===farm.minutes){
+  const stop=temporaryStop(id);
+  if(stop)return stop
+ }
  const plan=townTracks[id];
  let i=plan.length-1;
  while(i>0&&minutes<plan[i].at)i--;

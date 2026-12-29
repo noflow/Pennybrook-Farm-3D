@@ -337,7 +337,7 @@ const ranch=(()=>{
   if(p.traits)note(p.traits.join(' · '));steward.palLink(id);
   if(message)note(message);
   banner(type,description(id)+' · '+mood(id),summary(id));
-  homemade.taste(id,m=>animal(id,m));
+  smallholding.visit(id);homemade.taste(id,m=>animal(id,m));
   barnBuddies.link(id,()=>animal(id));
   checkup(id);familyAlbum.link(id,()=>animal(id));
   const parents=p.parents?.map(i=>pals[i]?.name).filter(Boolean);

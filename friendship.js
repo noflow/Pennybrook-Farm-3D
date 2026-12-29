@@ -290,8 +290,9 @@ function conversation(id,line='',first=false){
  const f=farm.friends[id],story=neighbourStories[id],q=storyOf(id);
  friendshipPanel(id,first?'Meet '+who(id):who(id));
  const lines=story.chats;
- note('“'+(line||brook.remember(id)||villagePost.memory(id)||frontPorch.memory(id)||(f.hearts>=4&&farm.day%2?lines[3]:lines[(farm.day+id+f.chapter)%3]))+'”');
+ note('“'+(line||highStreet.memory(id)||brook.remember(id)||villagePost.memory(id)||frontPorch.memory(id)||(f.hearts>=4&&farm.day%2?lines[3]:lines[(farm.day+id+f.chapter)%3]))+'”');
  villagePost.hello(id);
+ if(chapter()>=3)highStreet.news(id);
  beaconStory.meet(id);
  frontPorch.link(id);
  if(chapter()<9)return adventures.hello(id);

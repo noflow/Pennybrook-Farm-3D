@@ -73,5 +73,6 @@ function walkPuppy(dt){
    petUntil=clock+.35
   }
  }
- dog.animate(clock,speed,clock<petUntil)
+ dog.animate(clock,speed,clock<petUntil);
+ petSchool.perform(speed)
 }

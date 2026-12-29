@@ -219,6 +219,7 @@ const petCentre=(()=>{
     celebrate(dogPos,dogPos.y+1.07,'heart');tell(pets[k][5],'heart')
    }else card(k,pets[k][5])
   });
+  petSchool.link(k);
   option('ball','Play together',p.play===farm.day||p.bond===10?'Again for fun':'Find the favourite · +½ heart',()=>garden(k),!canTravel());
   option('hat','Change name',p.name,()=>rename(k));
   option('pawPrint','My pets','Switch walking buddies',()=>kennel())

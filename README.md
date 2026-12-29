@@ -4,6 +4,19 @@
 
 A third-person farm for touch screens and desktop browsers. Grandma left you a cottage, three carrot seeds, a full watering can and Biscuit the puppy. The rest is grass. Dig a garden and turn it into a working farm.
 
+## Market Day in Pennybrook
+
+Follow the path from the kitchen to the farm shop, then head over the bridge to see what’s happening in town.
+
+- **At home**, step onto a coloured mat to change rooms once you have the workshop. Try the sofa in the lounge. At the kitchen stove, choose a recipe and **Cook at the counter**. The stars guide you from the board to the serving plate. You can leave partway through and keep your ingredients.
+- **In the garden**, watch the seeds drop and look for the basket when you pick a crop. Find a grazing animal and choose **Walk with** or **Play chase**. Look in the barn during storms. Open a pet’s **Best friends** page to groom them, play fetch or teach them a trick. Have your buddy close by on a walk to show the trick again.
+- **At the farm shop**, stock up to three items and set a price for each. Choose **Open for shoppers**. When the first neighbour is ready, tap them or use **Serve** at the stall. You can lower a price if they can’t afford it. The line leaves when you go indoors or leave the area. Unsold goods stay on the shelf. Share your farm news next time you chat.
+- **In town**, look for the little stage by the fountain. The morning paper has today’s activity and directions. Check back for Kit’s drums, the seed swap, a visitor with a missing parcel and birthday parties. In the evening, look for Pip and Finn sharing tea on one of their porches.
+- **At Clover Seeds**, tap a shelf and choose **Fill a basket**. Carry it to the other shelf, then choose **Take to till**. Check the total before you pay. Use **Undo** at the till if you change your mind. Copper Tools and Harvest Market have their own shelf and counter options.
+- **At a building site**, bring the listed supplies and choose **Build here**. Tap the action button to set the stones, lift the frame, fit the walls and add the roof. Each stage saves. **Finish** uses the materials and opens the building.
+
+Run `node tests/market.cjs` from the project root with Playwright and Chromium installed. It uses an isolated farm and checks construction, shopping, cooking, visits, pet care, calendar events and saved progress. Use `node tests/life.cjs` for the first fourteen days starting from a new farm.
+
 ## Sunrise in Pennybrook
 
 Start in the garden. With the smart camera on, the farmer faces you across Grandma’s three beds. Tap the plus signs from left to right, or use **Plant** and **Water**. Drag or pinch to frame your own view.

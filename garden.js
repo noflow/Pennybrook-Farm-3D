@@ -378,7 +378,7 @@ function workBed(s){
  if(ready(b)){
   const result=estate.saveChange(()=>husbandry.collect(i,true));
   if(!canSave)return tell(estate.retry(),'bag');
-  perform(s,'harvest');daylight.carry('basket',4);
+  perform(s,'harvest');work.cropId=b.id;daylight.carry('basket',4);
   const {amount,meal,extra,quality,art,sample}=result;
   if(quality!=='Regular'||b.sizeCare>=2)celebrate(s,.82,art);
   else celebrate(s,.69,seed.icon);
@@ -395,6 +395,7 @@ function workBed(s){
 function chore(s){
  if(s.insideStop)return s.show();
  if(s.checkout!=null)return porchClub.checkout(s.checkout);
+ if(s.kind==='keeper'&&room?.id==='seeds'&&marketDay.count()&&s.visitId==null&&!s.ticket)return marketDay.bill();
  if(s.kind==='valleyStop')return ownWorld.visit(s);
  if(!growing.allowed(s))return growing.later(s.kind);
  if(chapter()===4&&room?.id==='barn'&&(s.kind==='feed'||s.livestock))return growing.hen();
@@ -439,6 +440,7 @@ function chore(s){
   return openShop(s.index)
  }
  if(s.kind==='keeper'&&s.ticket)return deliveries.arrival(s.ticket);
+ if(s.kind==='friend'&&highStreet.customer(s.index))return;
  if(s.kind==='friend'||s.kind==='keeper')return s.away&&s.kind==='keeper'?openShop(s.index):talk(s.index,s.visitId!=null);
  if(s.kind==='hive')return hivePanel(s);
  if(s.kind==='trail')return visitLandmark(s.index);

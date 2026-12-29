@@ -50,7 +50,9 @@ const smallholding=(()=>{
   const b=beds()[i],spot=plots[i];
   if(!b||room||!nearby(spot))return book();
   const back=m=>bed(i,m),act=(fn,kind,word)=>change(d=>fn(d,d.beds[i]),()=>{
-   closePanel();perform(spot,kind);tell(word,'sprout')
+   closePanel();perform(spot,kind);
+   if(kind==='harvest'&&ripe(b)){work.cropId=b.seed??-1;daylight.carry('basket',4)}
+   tell(word,'sprout')
   },back);
   page(name(b),'sprout',book,msg||status(b));
   if(b.seed==null&&b.flower==null){
@@ -254,7 +256,54 @@ const smallholding=(()=>{
   const r=grazing?3.12:2.53;
   return openSpot((grazing?1.52:.85)+r*Math.cos(angle),(grazing?4.85:.41)+1.69*Math.sin(angle))
  }
- let check=-1,cat;
+ // Individual invitations last for a stroll around the player's own yard.
+ // Shelter, meals and bedtime take precedence over following a friend.
+ let check=-1,cat,strolling=null;
+ const shelter=()=>forecast(farm.day)>=2||rains(farm.day)&&farm.minutes>=660;
+ const yard=()=>!room&&!riding&&!greenroads.driving&&!voyage&&pos.x<7&&pos.x>-28&&pos.z>-17&&pos.z<18;
+ function visit(id){
+  const a=herd.find(o=>o.id===id&&o.rig?.root.visible);
+  if(!a||!yard()||dist(a.s,pos)>3.9||shelter())return;
+  if(a.drink||a.rest)return note(a.rest?'A little nap. Come back after 2:05 for a walk!':'Time for a drink. Come play in a few minutes!');
+  const p=farm.pals[id],invited=strolling?.id===id;
+  option('boot',invited?'Back to grazing':'Walk with '+p.name,invited?'Let your friend roam again':'Stay in the yard · Back for meals and bedtime',()=>{
+   closePanel();check=0;
+   strolling=invited?null:{id,until:clock+60,day:farm.day};
+   tell(invited?'Back to the grass!':'Take a little walk together.','heart')
+  });
+  option('ball','Play chase','Catch the rolling ball together',()=>{
+   closePanel();check=0;strolling=null;
+   const b=a.ball??=group(world);
+   if(!b.children.length){
+    oval(b,0xe44930,0,0,0,.44);ring(b,cream,0,0,0,.221,.031);
+    for(const k of [-1,1])oval(b,honey,0,k*.167,0,.18);
+    bake(b,false)
+   }
+   const centre=a.rig.root.position;
+   const space=[0,1,2,3,4,5,6,7].map(j=>({x:centre.x+2.92*Math.cos(j*.7854),z:centre.z+2.92*Math.sin(j*.7854)}))
+    .find(q=>canWalk(q.x,q.z)&&clearPath(centre,q)&&clearPath(pos,q));
+   if(!space)return tell('Try again on open grass.','ball');
+   a.game={from:pos.clone(),to:space,start:clock};perform(space,'throw');tell('Catch it, '+p.name+'!','ball')
+  })
+ }
+ function chase(a,t){
+  const game=a.game,b=a.ball;
+  if(!game)return;
+  const v=(clock-game.start-.18)/.84;
+  if(!a.rig?.root.visible||shelter()||v>9||room){
+   a.game=null;b.visible=false;a.goal='';return
+  }
+  const f=quietMotion.matches?1:clamp(v,0,1),x=mix(game.from.x,game.to.x,f),z=mix(game.from.z,game.to.z,f);
+  b.visible=v>=0;
+  b.position.set(x,ground(x,z)+.231+(1-f)*(.82+3.27*f),z);b.rotation.x=f*8;
+  if(v>1&&dist(a.rig.root.position,game.to)<.71){
+   celebrate(a.s,1.81,'heart');petUntil=t+.33;
+   const p=farm.pals[a.id];
+   if(p.playDay!==farm.day)estate.saveChange(()=>{p.playDay=farm.day;p.bond=Math.min(10,(p.bond||0)+1)});
+   a.bounce=clock;a.game=null;b.visible=false;a.goal='';
+   tell(p.name+' caught it!','ball')
+  }
+ }
  function tick(dt){
   if(petCentre.pet('marmalade')){
    if(!cat){cat=petCentre.model('marmalade');cat.root.scale.setScalar(.69)}
@@ -271,7 +320,8 @@ const smallholding=(()=>{
     cat.root.rotation.y=-t*.94;cat.animate(t,1.24,!home&&Math.abs(u)<.24)
    }
   }
-  if(room)return;
+  if(strolling&&(!yard()||clock>strolling.until||strolling.day!==farm.day||shelter()))strolling=null;
+  if(room){for(const a of herd)if(a.game)chase(a,clock);return}
   const t=quietMotion.matches?0:clock;
   if(clock>check){
    check=clock+.62;
@@ -279,7 +329,8 @@ const smallholding=(()=>{
    for(const [j,a] of herd.entries()){
     const id=ids[j];
     if(a.id!==id){
-     a.rig?.root.removeFromParent();a.id=id;a.rig=null;
+     if(a.ball)a.ball.visible=false;
+     a.game=null;a.rig?.root.removeFromParent();a.id=id;a.rig=null;
      if(!id)continue;
      const rig=a.rig=herdArt.make(ranch.breed(id),world,id);
      a.s.title='Say hello';a.s.art=ranch.breed(id);
@@ -290,13 +341,19 @@ const smallholding=(()=>{
     }
     if(!id)continue;
     const p=a.rig.root.position,minute=farm.minutes;
-    const home=minute>1110+j*3||minute<420+j*3;
+    const home=shelter()||minute>1110+j*3||minute<420+j*3;
     a.rest=!home&&minute>775&&minute<845;
     a.drink=!home&&minute>610&&minute<658;
     const turn=Math.floor((minute+j*4)/65);
-    const goal=home?'barn/'+barnSite.x+'/'+barnSite.z:a.drink?'water':farm.day+'/'+turn+'/'+!!read().meadow;
+    if(home||a.drink||a.rest){
+     if(strolling?.id===id)strolling=null;
+     if(a.game){a.game=null;a.ball.visible=false}
+    }
+    const alongside=strolling?.id===id&&yard()&&dist(p,pos)<18;
+    const buddy=alongside?openSpot(pos.x+1.64*Math.cos(heading),pos.z-1.64*Math.sin(heading)):null;
+    const goal=a.game?'play/'+a.game.start:buddy?'walk/'+Math.round(buddy.x*2)+'/'+Math.round(buddy.z*2):home?'barn/'+barnSite.x+'/'+barnSite.z:a.drink?'water':farm.day+'/'+turn+'/'+!!read().meadow;
     if(goal!==a.goal){
-     const q=home?yardGate(j):pastureStop(j,turn,a.drink);
+     const q=a.game?.to||buddy||(home?yardGate(j):pastureStop(j,turn,a.drink));
      a.goal=goal;a.path=clearPath(p,q)?[q]:walkingLeg(p,q,.24,true)
     }
     a.rig.root.visible=minute<1140&&minute>=420+j*3&&(!home||a.path.length>0)&&dist(pos,p)<39
@@ -304,7 +361,9 @@ const smallholding=(()=>{
   }
   for(const a of herd){
    if(!a.rig)continue;
+   if(a.game)chase(a,clock);
    const r=a.rig.root,p=r.position,q=a.path[0],moving=q&&!a.rest&&destination!==a.s;
+   if(a.lastHop){p.y-=a.lastHop;a.lastHop=0}
    const size=.89*herdArt.size(a.id);
    if(moving){
     const d=dist(p,q),v=Math.min(1,dt*(a.rig.bird?1.51:1.28)/Math.max(.001,d));
@@ -329,7 +388,13 @@ const smallholding=(()=>{
    }
    a.s.x=p.x;a.s.z=p.z;
    if(!r.visible)continue;
-   const looking=!moving&&!a.drink&&!a.rest&&dist(p,pos)<2.35;
+   const nature=steward.nature(a.id);
+   const looking=!moving&&!a.drink&&!a.rest&&dist(p,pos)<(nature==='Curious'?3.92:nature==='Shy'?1.27:2.35);
+   if(!quietMotion.matches){
+    const v=clock-(a.bounce??-1);
+    const hop=v<.62?Math.sin(pi*v/.62)*.32:nature==='Playful'&&looking?.153*Math.max(0,Math.sin(3*clock))**5:0;
+    p.y+=hop;a.lastHop=hop
+   }
    if(!moving&&(looking||a.drink)){
     const angle=a.drink?Math.atan2(2.1-p.x,-1.86-p.z):Math.atan2(pos.x-p.x,pos.z-p.z);
     r.rotation.y=nearAngle(r.rotation.y,angle,Math.min(1,dt*3.24))
@@ -339,5 +404,5 @@ const smallholding=(()=>{
    herdArt.animate(a.rig,t,a.stride,moving&&t?.7:0,meal)
   }
  }
- return {book,suggest,land,flowers,supplies,build,tick,dawn,beds}
+ return {book,suggest,land,flowers,supplies,build,tick,dawn,beds,visit,shelter}
 })();

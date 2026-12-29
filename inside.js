@@ -237,6 +237,8 @@ function buildRoom(id,section='home'){
  else if(id==='aquarium')tick=aquarium.inside(g,root);
  else if(cottageAt(id))tick=insideNeighbour(g,root,people,cottageAt(id));
  else insideShop(g,root,people,d);
+ marketDay.threshold(root,g,id,section);
+ if(interior)interior.fixtures.push(...places.filter(s=>s.passage));
  porchClub.inside(g,root,id,section,interior);
  bake(g,false);g.children[0].receiveShadow=false;
  if(id==='home'&&section==='home')housePaint(g);
@@ -267,7 +269,7 @@ function selectRoom(id,section='home'){
  if(id!=='barn')delete farm.fromAcres;
  farm.room=id||null;selectSurface(id?key:null,blockers);syncPeople();
  $('#furnish').hidden=chapter()<7||id!=='home'||section!=='home';
- active=null;dirty=true;resize()
+ active=null;dirty=true;resize();marketDay.entered()
 }
 function enterRoom(id,level=0){
  if(id==='mine'){
@@ -313,7 +315,7 @@ function indoorView(dt=.016){
  const digging=room.id==='mine'&&work?.type==='gather'&&work.tool&&!quietMotion.matches;
  mineClose=room.id==='mine'?mix(mineClose,Number(!!digging),1-Math.exp(-dt*8)):0;
  const f=room.id==='home'||cottageAt(room.id)?clamp(1.04/camera.aspect,1,2.42):camera.aspect<1?(room.id==='mine'||room.id==='workshop'?clamp(.84/camera.aspect,1.35,2.1):1.35):1;
- const h=clamp(zoom/7.6,.8,1.38)*f;
+ const h=clamp(zoom/7.6,.8,1.38)*f*marketDay.approach();
  const x=pos.x*(room.id==='home'||cottageAt(room.id)?.16:room.id==='mine'||room.id==='workshop'?.12:camera.aspect<1?.8:.29),z=pos.z*.35;
  const focus=mix(x,pos.x*.99,mineClose),depth=mix(z,pos.z-.69,mineClose),scale=mix(h,camera.aspect<.73?.602:.475,mineClose);
  camera.position.set(focus+mineClose*(pos.x>0?-1:1)*8.88*scale,1.18+(7.65-mineClose*5.45)*scale,depth+(9.073-mineClose*8.98)*scale);

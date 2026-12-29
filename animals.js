@@ -69,7 +69,7 @@ function petPanel(id,status=''){
  const prize=id==='cow'?'At 5 hearts, earn an extra jug.':id==='hen'?'At 3 hearts, find an extra egg.':id==='sheep'?'At 3 hearts, earn an extra fleece.':'At 3 hearts, unlock a golden ball.';
  const mood=doggy?'Loves chasing the ball and ear scratches.':id==='cow'?'A gentle grazer who loves a good brushing.':id==='sheep'?'A woolly friend who loves ear scratches.':'A curious explorer who loves a feather rub.';
  note(status||mood);
- if(!doggy)homemade.taste(id,m=>petPanel(id,m));
+ if(!doggy){smallholding.visit(id);homemade.taste(id,m=>petPanel(id,m))}
  if(doggy&&petCentre.visit()){
   option('pawPrint','My pets','Adopt or choose a walking buddy',()=>petCentre.kennel());
   if(petCentre.active()){
@@ -87,6 +87,7 @@ function petPanel(id,status=''){
    cancelFetch();petUntil=0;resetPuppy();dirty=true;
    petPanel('dog',p.name+(p.stay?' will wait by the farmhouse.':' is coming along!'))
   });
+  petSchool.link('');
   if(chapter()>=5)option('dog','Puppy games','Trick school, fetch and five more challenges',puppyGames);
   if(chapter()===9)fetchTrail.link(()=>petPanel('dog'));
   peekaboo.link(()=>petPanel('dog'));

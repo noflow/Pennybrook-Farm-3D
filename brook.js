@@ -10,7 +10,7 @@ const brook=(()=>{
   const s=point(id,name,ic,x,z,open,ready);
   places.push(s);
   const cover={dairy:[2.49,1.3,2.11,0,-.72],jun:[2.89,1.52,2.38,0,-.64],forest:[3.85,3.73,5.62,0,-1.7]};
-  s.root=layer(x,z,()=>openBeds()&&ready()?(id==='playpark'?1+townLife.repairs():id==='islet'?1+(read().island||0):1):0,(g,n)=>{
+  s.root=layer(x,z,()=>openBeds()&&ready()?(id==='dairy'?'stock'+homemade.shelf().map(item=>item.i).join('-'):id==='playpark'?1+townLife.repairs():id==='islet'?1+(read().island||0):1):0,(g,n)=>{
    const base=group(g,0,outdoorGround(x,z)-g.position.y,0);paint(base,n)
   },cover[id])
  }
@@ -82,7 +82,7 @@ const brook=(()=>{
   const parcel=rectAt(-4,8.48,1.43,1.21),byHouse=freeSite(parcel);
   if(byHouse)extraSites.push({box:parcel,active:()=>chapter()>=3});
   register('dairy','Farm shop','basket',-4,byHouse?9:21,()=>homemade.shop(),g=>{
-   const w=group(g,0,0,-.72);w.scale.setScalar(.67);townLife.awning(w)
+   highStreet.display(g)
   },()=>chapter()>=3);
   register('fairlife','Village fair','star',25,6,()=>seasonsBook.fair(),g=>{post(g,0xea6955);for(const i of [-1,1])oval(g,i===1?0xffaf24:0x7ebcff,i*.38,1.76,0,.45,.57,.47)});
   register('board','Help the town','build',23,-7,()=>seasonsBook.story(),g=>post(g,0x247779));

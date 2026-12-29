@@ -59,6 +59,17 @@ const adventures=(()=>{
   option('shell','Find a shell','Pick up a shell at the beach to sell in town.',()=>trip('beach'));
   option('basket','Harvest Market',silos.basket()?'Sell bag items for up to '+silos.basket()+' coins':'Rosie buys fish, crops and shells',growing.market)
  }
+ function gearOffer(id,back=counter){
+  if(has(id))return;
+  const [price,,use]=gear[id];
+   estate.pay(id,'Buy '+id,price,use+' · Yours to keep',()=>{
+    farm.beginning.kit[id]=true;
+    return '✓ '+kitName(id)+' in your bag! It works automatically.'
+   },msg=>{
+    if(canSave)life.bought(kitName(id),price,()=>room?.id==='tools'&&farm.beginning.kit[id]&&!craft[id],()=>{delete farm.beginning.kit[id]});
+    growing.invalidate();back(msg)
+   })
+ }
  function counter(message=''){
   if(!open())return growing.later('tools');
   if(room?.id!=='tools')return goTo('tools');
@@ -66,16 +77,7 @@ const adventures=(()=>{
   note(counterName(4)+' · '+farm.coins+' coins');
   if(message)notice(message);
   life.refund(counter);
-  for(const [id,[price,,use]] of Object.entries(gear)){
-   if(has(id))continue;
-   estate.pay(id,'Buy '+id,price,use+' · Yours to keep',()=>{
-    farm.beginning.kit[id]=true;
-    return '✓ '+kitName(id)+' in your bag! It works automatically.'
-   },msg=>{
-    if(canSave)life.bought(kitName(id),price,()=>room?.id==='tools'&&farm.beginning.kit[id]&&!craft[id],()=>{delete farm.beginning.kit[id]});
-    growing.invalidate();counter(msg)
-   })
-  }
+  for(const id of Object.keys(gear))if(!has(id))gearOffer(id);
   if(farm.coins<cost())earningLink();
   if(!cost()&&(total()>=5||farm.boots))bootsOffer();
   if(rodReady())gearOption();
@@ -679,5 +681,5 @@ const adventures=(()=>{
  const stampHint=()=>total()+' / '+stops.length+' stamps · Free rides';
  const friendsHint=()=>met()+' / '+villagers.length+' met · '+pinCount()+' trail pins';
  const readyFish=()=>quests.some(claimable);
- return {fishHint,stampHint,friendsHint,readyFish,milestones,open,show,link,today,boatsOpen,seaLink,islandQuests,aquariumOpen,choresOpen,routeMarks,guiding,stopTrip,get progress(){return percent},get remaining(){return remaining},arrowsOn,arrowSetting,wardrobe,visitSign,pinOffer,shellFound,reportLink,fishLink,caught,discover,nearbyStops,atSquare,woods,has,pending,toolTask,counter,needTool,meetLink,hello,onMap,trip,travelPins,rodReady,printGoal}
+ return {gearOffer,bootsReady:()=>!cost()&&total()>=5,fishHint,stampHint,friendsHint,readyFish,milestones,open,show,link,today,boatsOpen,seaLink,islandQuests,aquariumOpen,choresOpen,routeMarks,guiding,stopTrip,get progress(){return percent},get remaining(){return remaining},arrowsOn,arrowSetting,wardrobe,visitSign,pinOffer,shellFound,reportLink,fishLink,caught,discover,nearbyStops,atSquare,woods,has,pending,toolTask,counter,needTool,meetLink,hello,onMap,trip,travelPins,rodReady,printGoal}
 })();

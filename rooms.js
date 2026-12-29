@@ -164,6 +164,7 @@ const familyHome=(()=>{
   }
   if(k==='sofaRest'){
    dialog('Rest on the sofa','sofa');
+   option('sofa','Sit down','Move to get back up',marketDay.sit);
    option('sun','Rest for 30 minutes','Move the farm clock ahead',()=>{farm.minutes=Math.min(1320,farm.minutes+30);saveFarm();closePanel()});
    option('compass','Watch TV','Choose a channel',()=>action('screen'))
   }

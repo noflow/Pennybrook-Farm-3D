@@ -109,6 +109,7 @@ function dishPage(d){
   li.className='ingredient'+(count>=n?'':' short');
   li.innerHTML=icon(foodBins[name].icon)+'<span>'+name+'</span><b>'+count+' / '+n+(count>=n?' ✓':'')+'</b>';content.append(li)
  }
+ if(readyDish(d))option('supper','Cook at the counter','Walk, prepare, mix and serve',()=>cookAlong(d));
  if(readyDish(d))option('cookpot','Start cooking',skillTree.canShare()?'Share a plate · Make two servings':'Make one serving',()=>prepareDish(d));
  else{
   const missing=Object.keys(d.cost).find(k=>kitchenCount(k)<d.cost[k]);
@@ -147,6 +148,11 @@ function prepareDish(d){
    step++;stage.classList.add('hot');next();return
   }
   done=true;
+  serveRecipe(d,msg=>{done=false;prompt.textContent=msg})
+ };
+ next()
+}
+function serveRecipe(d,retry){
   if(!inReach('stove')||!readyDish(d))return kitchenPanel();
   let share=false;
   const ok=estate.saveChange(()=>{
@@ -157,7 +163,7 @@ function prepareDish(d){
    pack(d.name);farm.cooked[d.name]=(farm.cooked[d.name]||0)+1;share=skillTree.cooked(d);
    return true
   });
-  if(!ok){done=false;prompt.textContent=estate.retry();return}
+  if(!ok)return retry(estate.retry());
   dialog('Ready to serve!',d.key,'kit kitchen');
   const dish=document.createElement('div');dish.className='dishBanner';dish.style.setProperty('--food',d.color);
   dish.innerHTML=icon(d.key)+'<div><strong>'+d.name+'</strong><p>Packed in your bag  ·  '+d.price+' coins at Harvest Market</p></div>';content.append(dish);
@@ -166,8 +172,6 @@ function prepareDish(d){
   if(d.station)option('cookpot','Supper club','Show the neighbours your recipes',()=>production.supper());
   option('cookpot','Cook another meal','See the cookbook',()=>kitchenPanel());
   option('bag','Keep in my bag','Save for later or sell to Rosie',closePanel)
- };
- next()
 }
 function mealLimit(){return trained('cook',0)?5:3}
 function eatOption(d){

@@ -10,6 +10,7 @@ const porchClub=(()=>{
   page('Village life','town',life.menu,msg);
   const tile=simpleUI.grid();
   tile('orders','Morning paper',paper,'Day '+farm.day);
+  townShow.tile(tile);
   tile('sprout','Hoe here',smallholding.book,'Fields & flowers');
   tile('compass','Adventures',faraway.book,'Follow the signs');
   tile('basket','Tea room',go('tea'),'Eat together');
@@ -28,6 +29,7 @@ const porchClub=(()=>{
   page('The Pennybrook Post','orders',menu,msg);
   const mast=wardrobeElement(content,'postMast',dateOf(farm.day)+'   •   '+horizon.outlook(farm.day));
   mast.setAttribute('role','heading');mast.setAttribute('aria-level',3);
+  townShow.link();
   const birthdayKid=villagers.findIndex((v,i)=>birthday(i));
   if(birthdayKid>=0)option('heart','Happy birthday, '+living.name(birthdayKid)+'!','Throw a surprise party',townLife.square);
   option('star',fairDay()?fairName()+' today!':themes[seasonIndex()]+' week',news()+' · Meet by the fountain',go('festLane'));
@@ -277,6 +279,8 @@ const porchClub=(()=>{
   page(d.title,d.icon,closePanel);
   const pay=()=>{closePanel();travel(places.find(s=>s.kind==='keeper'),true)};
   if(id==='seeds'){
+   if(marketDay.count())return marketDay.browse(side);
+   marketDay.shelfLink(side);
    const all=seeds.map((s,i)=>i).filter(i=>seedForSale(i)&&(chapter()>=5||i<3)&&(i<16||!horizon.lock(2)));
    for(const i of all.filter((v,i)=>i%2===Number(side>0))){
     const s=seeds[i];
@@ -284,8 +288,7 @@ const porchClub=(()=>{
      closePanel();travel({...places.find(s=>s.kind==='keeper'),checkout:i},true)
     })
    }
-  }else if(id==='tools')note(side<0?'A bigger can waters more crops. Ask Gus at the counter.':'Trail boots make long walks faster.');
-  else note(side<0?'Today a carrot brings '+silos.price(0)+' coins.':'Bring ripe vegetables and animal goods here.');
+  }else marketDay.stockRoom(id,side);
   option(d.icon,'Walk to the counter','Meet the shopkeeper',pay)
  }
  function checkout(i,msg=''){

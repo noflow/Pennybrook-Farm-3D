@@ -262,6 +262,10 @@ function formatTime(){
  return (h%12||12)+':'+String(m%60).padStart(2,'0')+(h>=12?' PM':' AM')
 }
 function offer(s){
+ const sale=highStreet.readyHere(s);
+ if(sale)return ['coin','Serve '+who(sale.id)];
+ if(s?.kind==='keeper'&&room?.id==='seeds'&&marketDay.count())return ['basket','Pay here'];
+ const building=raising.label(s);if(building)return ['build',building];
  if(s?.insideStop||s?.kind==='valleyStop')return [s.art,s.title];
  if(!s)return ['compass','Guide'];
  if(s.kind!=='plot')return townOffer(s);
