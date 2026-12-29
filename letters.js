@@ -174,7 +174,7 @@ const villagePost=(()=>{
  }
  const place=()=>({x:homeSite.x+2.65,z:homeSite.z+3.32});
  function visitBox(){
-  closePanel();if(room)leaveRoom();
+  closePanel();
   const p=place();travel({x:p.x,z:p.z+.92,visitMailbox:true},true)
  }
  function atBox(){

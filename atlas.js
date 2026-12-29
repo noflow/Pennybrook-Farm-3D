@@ -172,7 +172,7 @@ function directory(){
  add('orchard','West Orchard','apple',spot('orchard'),'Farm');
  add('fish','Willow Bend','fish',spot('fish'),'Farm');
  add('acres','Farmstead lane','tractor',{x:5.55,z:-11.35},'Farm',greenroads.toGate,0);
- add('fields','Crop fields','sprout',spot('fields'),'Farm',undefined,2);
+ add('fields','Crop fields','sprout',openBeds()?spot('fields'):growing.patch(),'Farm',undefined,2);
  add('mill','Windmill','mill',spot('mill'),'Farm',undefined,2);
  add('water','River landing','can',spot('water'),'Farm',undefined,2);
  add('workshop',craft.built?'Workshop':'Workshop lot','workshop',craft.built?doors.workshop:spot('site'),'Farm',workshopTrip);
@@ -199,8 +199,8 @@ openValleyMap=(region='all',firstTab,drop)=>{
  if(doorMotion||requiredSleep||classic.active||studio||interiorEdit)return;
  const learning=chapter()<9;
  if(learning&&region==='all'&&!openBeds())region='farm';
- const defaultHint=learning?'Tap a pin to walk. Explore to earn more pins.':simpleUI.on?'Tap a pin or a path to '+(riding?'ride':'walk')+' there.':'Tap a place, neighbour or path to '+(riding?'ride':'walk')+' there.';
- const way=riding?'Ride to ':'Walk to ';
+ const defaultHint='Tap to mark a place. Walk there and tap to interact.';
+ const way='Mark ';
  const here=room?doors[room.id]:pos;
  const location=room?roomTitle(room.id):districts.at(pos.x,pos.z).name;
  const stops=directory(),friends=learning&&!openBeds()?[]:neighbours(),trips=adventures.travelPins();
@@ -222,16 +222,9 @@ openValleyMap=(region='all',firstTab,drop)=>{
  const avatar=make(board,'span','atlasHere','<i></i><b></b>');
  avatar.title='You · '+location;avatar.setAttribute('role','img');avatar.setAttribute('aria-label',avatar.title);
  avatar.style.setProperty('--turn',(room?0:pi-heading)+'rad');
- if(destination&&!room&&route.length){
-  const trail='M'+[pos,...route].map(p=>p.x+','+p.z).join('L');
-  svg.insertAdjacentHTML('beforeend','<path d="'+trail+'" fill="none" stroke="#fff9df" stroke-width="1.29"/><path d="'+trail+'" fill="none" stroke="#1a68b0" stroke-width=".8" stroke-dasharray="1.25 .61"/>');
-  button(tip,'atlasStop',riding?'Stop riding':'Stop walking','Stop',()=>{stopMoving();closePanel()})
- }
  function walk(it){
   if(!it){hint.textContent='Keep building your farm to open this place.';return}
-  if(learning||it.action)closePanel();
-  it.go();
-  if(destination&&!panel.open)tell((riding?'Riding to ':'Walking to ')+it.name,it.art)
+  freeWalk.selectMap(it)
  }
  const localGroup={farm:'Farm',town:'Town',east:'Farms',west:'Trails',coast:'Trails'};
  let listing,selected=region;
@@ -239,8 +232,8 @@ openValleyMap=(region='all',firstTab,drop)=>{
   listing=group;
   rows.replaceChildren();rows.scrollTop=0;
   for(const b of tabs.children)b.setAttribute('aria-pressed',b.dataset.tab===group);
-  hint.textContent=group==='trips'?'? Walk to find it. ✓ Ride for free.':defaultHint;
-  const groups=group==='trips'?['Free rides','Follow a clue']:group==='people'?['Neighbours']:['Farm','Town','Trails','Farms'];
+  hint.textContent=group==='trips'?'Tap a trail to mark it. You steer.':defaultHint;
+  const groups=group==='trips'?['Found places','Follow a clue']:group==='people'?['Neighbours']:['Farm','Town','Trails','Farms'];
   if(group==='places'&&localGroup[selected])groups.unshift(...groups.splice(groups.indexOf(localGroup[selected]),1));
   if(group==='places'&&openBeds()){
    button(rows,'atlasRow vbPins','My pins',icon('atlas')+'<span>My pins<small>'+(drop==null?'Mark a special spot':'Cancel placing pin')+'</small></span>'+icon('next'),()=>{closePanel();valleyBook.pins()});
@@ -251,10 +244,10 @@ openValleyMap=(region='all',firstTab,drop)=>{
    if(!items.some(it=>it.group===g))continue;
    if(group!=='people')make(rows,'div','atlasGroup',g);
    for(const item of items.filter(p=>p.group===g)){
-    const sub=item.detail?'<small>'+item.detail+'</small>':'';
+    const sub='<small>'+Math.ceil(dist(here,item))+' m'+(item.detail?' · '+item.detail:'')+'</small>';
     const b=button(rows,'atlasRow',(item.action||way)+item.name+(item.detail?' · '+item.detail:''),icon(item.art)+'<span>'+item.name+sub+'</span>'+icon('next'),()=>walk(item));
     b.dataset.go=item.key;
-    if(item.action)b.dataset.trip=g==='Free rides'?'ride':'find';
+    if(item.action)b.dataset.trip=g==='Found places'?'ride':'find';
     b.onpointerenter=()=>item.pin.classList.add('lit');
     b.onpointerleave=()=>item.pin.classList.remove('lit')
    }
@@ -275,7 +268,7 @@ openValleyMap=(region='all',firstTab,drop)=>{
  }
  for(const item of items){
   const pin=item.pin=button(pins,'atlasPin'+(item.person?' atlasPortrait':''),(item.action||way)+item.name+(item.detail?' · '+item.detail:''),icon(item.art)+'<span>'+item.name+'</span>',e=>{if(e.detail===0)walk(item)});
-  if(item.action)pin.dataset.trip=item.group==='Free rides'?'ride':'find';
+  if(item.action)pin.dataset.trip=item.group==='Found places'?'ride':'find';
   if(item.mine)pin.classList.add('vbPin');
   pin.dataset.point=item.key;pin.tabIndex=-1
  }
@@ -415,7 +408,7 @@ openValleyMap=(region='all',firstTab,drop)=>{
    if(best)return walk(best)
   }
   if(listing==='trips'){
-   hint.textContent='Choose a pin, or open Places to walk on a path.';return
+   hint.textContent='Choose a pin, or open Places to mark a path.';return
   }
   // The illustrated roofs stay tappable even if their labels don't fit.
   const roof=[
@@ -428,11 +421,7 @@ openValleyMap=(region='all',firstTab,drop)=>{
   if(!valleyWalkable(p.x,p.z)){
    hint.textContent='Try a path or an open patch of grass.';return
   }
-  closePanel();if(room)leaveRoom();
-  travel(p,true);
-  if(dist(route.at(-1)||pos,p)>.5){
-   stopMoving();tell('No clear path there. Try a nearby trail.','boot')
-  }else if(route.length)tell(riding?'Riding there':'Walking there',riding?farm.horse:'boot')
+  freeWalk.mark(p,'Map pin','atlas')
  }
  const contacts=new Map();
  let start,drag,spread;

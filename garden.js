@@ -354,6 +354,7 @@ function morning(){
  tell(dateOf(farm.day)+'  ·  '+estate.climate(farm.day)+wages+trading.morning()+(bars?'  ·  +'+bars:'')+(farm.houseTier>1?'  ·  +'+(farm.houseTier===3?3:1)+(farm.houseTier===3?' seeds':' seed'):'')+(soilCare.binReady()?'  ·  Compost ready!':'')+(husbandry.millReady()?'  ·  Farm goods ready!':farm.beds.some(ready)?'  ·  Harvest time!':''),weatherIcon(farm.day))
 }
 function plant(i,id,heirloom=false){
+ if(!freeWalk.checkBed(i))return;
  const seed=seeds[id];
  if(i>=openBeds())return growing.later('plot');
  if(farm.beds[i]||!heirloom&&!(farm.stock[id]>0))return;
@@ -370,6 +371,7 @@ function plant(i,id,heirloom=false){
  tell(seedKeepers.name(farm.beds[i])+' planted  ·  '+husbandry.nights(id)+' nights'+(husbandry.bonus(i,id)?'  ·  +1 at harvest':''),seed.icon)
 }
 function workBed(s,direct=false){
+ if(room||!nearby(s))return freeWalk.mark(s);
  const i=s.index,b=farm.beds[i];
  if(i>=openBeds())return growing.later();
  if(!b){if(!littleMenu.seed(i,direct))seedPanel(i);return}

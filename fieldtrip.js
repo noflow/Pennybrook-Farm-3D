@@ -23,7 +23,7 @@ const fieldTrip=(()=>{
   w.scene.add(farmer.root);farmer.root.rotation.y=pi;
   dialog(title,art,'brushing ridgeVisit ftVisit');simpleUI.returnTo(back);
   const pad=el(content,'brushPad ridgePad');pad.tabIndex=0;
-  pad.setAttribute('role','group');pad.setAttribute('aria-label','Tap to walk, use arrows or choose the guided walk button.');
+  pad.setAttribute('role','group');pad.setAttribute('aria-label','Drag to walk or use the arrow keys. Tap a nearby object to use it.');
   const aim=el(pad,'ridgeAim','','button');
   const bar=el(content,'ridgeBar'),live=el(bar,'ridgeLive');live.setAttribute('role','status');
   const label=el(live,'','', 'strong'),hint=el(live,'','','span'),action=el(bar,'ridgeAct','','button');
@@ -62,11 +62,18 @@ const fieldTrip=(()=>{
    return a.puppy
   };
   build?.(a);setup(a);
+  if(a.riding)pad.setAttribute('aria-label','Steer with the arrow keys or choose a riding target.');
   controls(a);refresh(a);render(a,0,0);action.focus({preventScroll:true})
  }
  function go(a,it){
   if(!valid(a)||!it||a.won)return;
   a.message='';a.keys.clear();a.beforeWalk?.(it);
+  // On foot a clue can point out a target, never move the farmer.
+  if(!a.riding){
+   a.to=null;a.waypoint=it;
+   a.message=a.look?'Use the stick to walk closer.':'Drag to walk closer. Then tap.';
+   return refresh(a)
+  }
   const p=it.approach||{x:it.x-1.17,z:it.z+(it.z>a.depth-1?-.75:.75)};
   const goal={...ground(a,p.x,p.z),item:it};
   a.to=a.routeTo?a.routeTo(goal):goal;refresh(a)
@@ -84,14 +91,15 @@ const fieldTrip=(()=>{
  }
  function refresh(a){
   if(!valid(a))return;
-  const at=near(a),t=at||a.target();
+  if(a.waypoint&&(!a.items.includes(a.waypoint)||a.waypoint.ready?.()===false))a.waypoint=null;
+  const at=near(a),t=at||a.waypoint||a.target();
   a.focus=t;
   const close=!!at&&!a.to;
   const say=(n,v)=>{if(n.textContent!==v)n.textContent=v};
   const what=t&&(typeof t.how==='function'?t.how():t.how);
   say(a.label,a.labelText?.()||'Look around');
-  say(a.hint,a.message||(a.to?(a.walkWord?'On the way':'Follow the trail'):close?(typeof t.hint==='function'?t.hint():t.hint)||'You found it!':a.clue?.()||'Tap the star to walk'));
-  say(a.action,a.won?a.finishLabel:a.to?(a.enRoute?.()||'Stop'):close?what:t?(a.walkWord||'Walk to')+' '+(t.name||'clue'):'Look around');
+  say(a.hint,a.message||(a.to?(a.walkWord?'On the way':'Follow the trail'):close?(typeof t.hint==='function'?t.hint():t.hint)||'You found it!':a.clue?.()||(a.riding?'Follow the star':'Drag to walk')));
+  say(a.action,a.won?a.finishLabel:a.to?(a.enRoute?.()||'Stop'):close?what:t?a.riding?(a.walkWord||'Ride to')+' '+(t.name||'clue'):'Move closer':'Look around');
   a.aim.hidden=!t||!!a.to||!!a.won||!!a.locked||!!t?.noStar;
   if(t){
    a.aim.classList.toggle('ready',close);a.aim.setAttribute('aria-label',a.action.textContent);
@@ -106,8 +114,8 @@ const fieldTrip=(()=>{
   if(a.to){if(a.queue?.())return;a.manual?.();a.to=null;return refresh(a)}
   a.keys.clear();a.message='';
   const it=near(a);
-  if(it){it.use();if(valid(a))refresh(a)}
-  else a.go(a.target())
+  if(it){a.waypoint=null;it.use();if(valid(a))refresh(a)}
+  else a.go(a.waypoint||a.target())
  }
  function controls(a){
   const {pad,cam}=a;
@@ -139,6 +147,7 @@ const fieldTrip=(()=>{
     if(near(a)===pick)use(a);else go(a,pick);
     return
    }
+   if(!a.riding)return;
    const ray=new T.Raycaster();ray.setFromCamera({x:e.clientX*2/innerWidth-1,y:1-e.clientY*2/innerHeight},cam);
    if(ray.ray.intersectPlane(new T.Plane(V(0,1,0),0),pixel)){
     a.resetStick?.();const goal=ground(a,pixel.x,pixel.z);a.to=a.routeTo?a.routeTo(goal):goal;refresh(a)
@@ -151,7 +160,7 @@ const fieldTrip=(()=>{
   if(a.shortcut?.(k,e)){e.preventDefault();return}
   if(['w','a','s','d','arrowup','arrowleft','arrowright','arrowdown'].includes(k)){
    e.preventDefault();a.manual?.();a.keys.add(k);a.to=null;a.message='';refresh(a)
-  }else if((k==='enter'||k===' ')&&e.target===a.pad&&!e.repeat){e.preventDefault();use(a)}
+  }else if((k==='e'||(k==='enter'||k===' ')&&e.target===a.pad)&&!e.repeat){e.preventDefault();use(a)}
  });
  addEventListener('keyup',e=>current?.keys.delete(e.key.toLowerCase()));
  addEventListener('blur',()=>{if(current){current.keys.clear();current.to=null;current.drag=null;current.resetStick?.();refresh(current)}});
@@ -164,7 +173,7 @@ const fieldTrip=(()=>{
    dx=down('d','arrowright')-down('a','arrowleft');dz=down('s','arrowdown')-down('w','arrowup')
   }else if(a.steer){dx=a.steer[0];dz=a.steer[1]}
   else if(drag?.moved&&!a.look){dx=drag.dx;dz=drag.dz}
-  else if(to){dx=to.x-p.x;dz=to.z-p.z}
+  else if(to&&a.riding){dx=to.x-p.x;dz=to.z-p.z}
   const n=Math.hypot(dx,dz),speed=(a.speed||4.5)*(a.steer?Math.min(1,n):1),step=Math.min(n,dt*speed);
   if(!to&&a.orbit){
    const angle=Math.atan2(dx,dz)+a.orbit;

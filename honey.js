@@ -18,7 +18,7 @@ function apiaryMotion(t){
  for(let i=used;i<hiveBees.children.length;i++)hiveBees.children[i].visible=false
 }
 function visitHive(s){
- closePanel();if(room)leaveRoom();travel(s,true)
+ closePanel();travel(s,true)
 }
 function apiaryLink(){
  const ready=hiveSpots.filter(s=>hiveReady(s.anchor)),unlocked=farm.discoveries.includes(2);

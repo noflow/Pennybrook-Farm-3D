@@ -53,7 +53,7 @@ const seedKeepers=(()=>{
  }
  function walk(i){
   if(voyage)return;
-  closePanel();if(room)leaveRoom();travel(plots[i],true)
+  closePanel();travel(plots[i],true)
  }
  function findBed(){
   if(voyage||machinery.active||greenroads.driving||requiredSleep||!openBeds())return;

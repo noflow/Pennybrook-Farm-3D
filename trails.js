@@ -223,10 +223,7 @@ function wildTrails(){
  for(const [x,z] of [[-34,-9],[-31.83,11],[-33,-23],[-26.96,-35.73],[-15,-37],[-48,-10],[-48,2],[-19,31],[-5,28],[4,22],[-44,20]])tree(x,z,1.7,true)
 }
 function trailMotion(t){
- // Give walkers their stamp without stealing the camera or interrupting travel.
- if(canSave&&adventures.open()&&inWilds()&&farm.discoveries.length<landmarks.length){
-  for(let i=0;i<landmarks.length;i++)if(destination!==landmarks[i].place&&!farm.discoveries.includes(i)&&dist(pos,landmarks[i])<1.45)visitLandmark(i,true)
- }
+ // Stamps are earned when the player interacts with a landmark.
  const near=dist(pos,landmarks[0])<28;
  fallsSpray(near,quietMotion.matches?0:t);
  bees.forEach((b,i)=>{

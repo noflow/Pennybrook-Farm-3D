@@ -136,11 +136,12 @@ function fishBook(ocean=!!voyage||onOceanPier()){
 }
 function canFishSpot(n){
  if(voyage)return !voyage.isle&&waterAt(pos)?.spot===n;
- return n>=0&&n<6&&onOceanPier()===(n>=3)
+ return freeWalk.water()&&n>=0&&n<6&&onOceanPier()===(n>=3)
 }
 function fishingPlace(){return voyage?waterAt(pos)?.name||'Pearl Sound':onOceanPier()?'Pearl Pier':!room&&dist(pos,landmarks[3])<4?'Lily Lake':'Willow Bend'}
 function fishPanel(msg=''){
  if(voyage&&(voyage.isle||!waterAt(pos)))return seaChart();
+ if(!voyage&&!freeWalk.water())return freeWalk.mark(freeWalk.spot('fish'),'Willow Bend','fish');
  dialog(fishingPlace(),'fish');
  const remaining=catchLimit(),ocean=onOceanPier(),bank=voyage&&waterAt(pos);
  const quick=!!(littleMenu.active()&&!ocean&&!classic.line),spots=[];

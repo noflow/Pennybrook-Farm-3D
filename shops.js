@@ -37,7 +37,7 @@ function townOffer(s){
 const who=i=>farm.friends[i]?villagers[i].name:'New neighbour';
 const stockText=()=>seeds.map((s,i)=>availableSeed(i)?farm.stock[i]+' '+s.name.toLowerCase():'').filter(Boolean).join('  ·  ');
 function goTo(kind){
- if(voyage)endVoyage();
+ if(voyage)return tell('Dock first to explore on foot','skiff');
  if(typeof kind==='number')return visitNeighbour(kind);
  closePanel();
  if(room?.id==='aquarium'&&kind==='aquarium')return aquarium.goDesk();
@@ -45,7 +45,11 @@ function goTo(kind){
  if(room?.id==='workshop'&&kind==='workshop')return travel(benchSpot,true);
  if(kind==='home'&&room?.id==='home'&&room.section!=='home')return familyHome.move('home');
  if(room?.id===kind)return travel(places.find(s=>s.kind===(roomType(kind)?'keeper':kind==='home'?'bed':'feed')),true);
- if(room)leaveRoom();
+ if(room){
+  const out=kind==='farm'?{x:farmX,z:4.95}:kind==='square'?townCentre:kind==='garden'?freeWalk.garden():
+   kind.startsWith?.('trail')?landmarks[Number(kind.slice(5))].place:doors[kind]||freeWalk.spot(kind);
+  return freeWalk.mark(out)
+ }
  if(kind.startsWith?.('trail'))return travel(landmarks[Number(kind.slice(5))].place,true);
  if(kind==='square')return travel(townCentre,true);
  if(kind==='farm')return travel({x:farmX,z:4.95},true);
@@ -53,7 +57,7 @@ function goTo(kind){
  travel(places.find(s=>s.kind===kind),true)
 }
 function travelHud(){
- const name=room?'Exit':inTown()||inWilds()?'Farm':'Town';
+ const name=room?'Find exit':inTown()||inWilds()?'Farm':'Town';
  updateText('#town',icon(room?'exit':name==='Farm'?'home':'town')+name);
  $('#town').setAttribute('aria-label',name);
  if(room?.id==='workshop'){
@@ -70,14 +74,14 @@ function travelHud(){
  $('#where').hidden=!heading;
  if(heading)updateText('#where',heading)
 }
-$('#town').onclick=()=>{if(room)leaveRoom(true);else if(chapter()<9&&!inTown()&&!inWilds())growing.map();else goTo(inTown()||inWilds()?'farm':'square')};
+$('#town').onclick=()=>{if(room)freeWalk.mark(places.find(p=>p.kind==='exit'),'Exit');else openValleyMap(inTown()||inWilds()?'farm':'town')};
 // Jump on contact so the other thumb can keep steering.
 $('#jump').onpointerdown=e=>{if(e.button===0){e.preventDefault();jump()}};
 $('#jump').onclick=e=>{if(e.detail===0)jump()};
 function townPanel(){
  if(chapter()<9)return adventures.open()?adventures.show():growing.map();
  dialog('Town guide','town');
- note('Pick a place to walk there. You’ve met '+Object.keys(farm.friends).length+' of 5 neighbours.');
+ note('Pick a place for directions. You’ve met '+Object.keys(farm.friends).length+' of 5 neighbours.');
  fairgrounds.links();workers.link();
  deliveries.townLinks();
  aquarium.link();

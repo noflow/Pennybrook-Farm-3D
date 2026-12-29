@@ -18,6 +18,7 @@ async function main(){
    return route.fulfill({path:path.resolve(f)})
   });
   await page.addInitScript(()=>{window.requestAnimationFrame=()=>0});
+  await page.addInitScript(require('./steps.cjs'));
   await page.goto('https://farm.test/',{timeout:90000});
   assert.deepEqual(errors,[]);
   const run=code=>page.evaluate(code);
@@ -31,7 +32,7 @@ async function main(){
    },label);
    await settle()
   };
-  const walk=id=>go('ownWorld.go("'+id+'")');
+  const walk=id=>go('useAt(ownWorld.find("'+id+'"))');
   const title=()=>page.locator('#title').innerText();
   await run("sound.update=()=>{};renderer.render=()=>{};closePanel();smallholding.book()");
   assert.match(await run("content.innerText"),/first carrot/);
@@ -52,8 +53,9 @@ async function main(){
   }
   await walk('lawn0');await tap('Pick Carrot');
   assert.equal(await run('farm.goods[0]'),1);
-  await go("farm.day=1;enterRoom('seeds');travel(places.find(s=>s.insideStop),true)");
+  await go("farm.day=1;enterRoom('seeds');useAt(places.find(s=>s.insideStop))");
   await tap('Carrot');
+  await go("useAt(places.find(s=>s.kind==='keeper'))");
   assert.equal(await title(),'At the till');
   await tap('Buy Carrot');assert.equal(await run('farm.coins'),399);
   await tap('Undo');assert.equal(await run('farm.coins'),400);
@@ -70,7 +72,7 @@ async function main(){
    for(let i=0;i<16;i++){
     const btn=content.querySelector('.ridgeAct');
     if(!btn||['Continue','Stand up','Back'].includes(btn.innerText))break;
-    btn.click();for(let k=0;k<54;k++)fieldTrip.tick(.085)
+    activityInput(btn);for(let k=0;k<54;k++)fieldTrip.tick(.085)
    }
    return content.innerText
   })()`);
@@ -114,7 +116,7 @@ async function main(){
   await go("porchClub.decorate()");await tap('Hang a picture');
   await go("editCottage();finishCottage(true)");
   assert.equal(await run("blockers.filter(b=>b.toy).length"),1);
-  await go("travel(places.find(p=>p.kind==='bed'),true)");
+  await go("useAt(places.find(p=>p.kind==='bed'))");
   assert.equal(await title(),'End the day?');
   await go("leaveRoom();warp(-8,10,0,0);farm.life.lawn.flowers=[2,2,0];smallholding.flowers()");
   await tap('Cross two flowers');await walk('lawn0');await tap('Sunrise lily');

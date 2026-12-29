@@ -55,21 +55,19 @@ const littleMenu=(()=>{
   intro.insertAdjacentHTML('beforeend',pictureBook.scene('garden'));
   const copy=el(intro,'div','pbWords');
   el(copy,'strong','','Welcome to the farm!');
-  el(copy,'p','','I saved you three carrot seeds. Let’s dig a garden together!');
+  el(copy,'p','','Use the stick or arrow keys to walk to the little sprout. Tap Dig when you get there!');
   el(copy,'b','','Love, Grandma');
-  const t=growing.task();
-  const start=button(content,'pbStart','sprout','Dig three beds',t[2]);
+  const start=button(content,'pbStart','boot','Start exploring',freeWalk.begin);
   links([['boot','Learn to walk',()=>firstWalk.intro(welcome)],['menu','Help',()=>open(growing.help,welcome)]]);
   resetFocus(start)
  }
  function menu(msg=''){
-  if(!openBeds())return welcome();
   four('Farm menu','bag',null,[
-   ['sprout','Garden',()=>growing.garden(),'garden'],
-   ['compass','Explore',explore,'explore'],
+   ['sprout','My farm',()=>openBeds()?growing.garden():welcome(),'garden'],
+   ['compass','Map',()=>openValleyMap(),'explore'],
    ['bag','My bag',()=>valleyBook.bag('All',menu),'bag'],
-   ['sun','My day',()=>life.today(),'day']
-  ],[life.canUndo()&&['turnBack','Undo',()=>life.undo()],['next','More',more]],msg)
+   ['orders','Quest log',()=>life.pins(),'day']
+  ],[life.canUndo()?['turnBack','Undo',()=>life.undo()]:['sun','My day',()=>life.today()],['next','More',more]],msg)
  }
  function more(){
   four('More to do','star',menu,[
@@ -87,12 +85,10 @@ const littleMenu=(()=>{
    ['clues','Grandma’s map',()=>open(secrets.book,explore)]
   ],[['atlas','Map',openValleyMap],['next','More places',()=>open(()=>brook.outings(),explore)]])
  }
- function day(msg,q){
-  const next=q&&q[1]!=='Play or sleep'?[q[0],q[1],()=>{closePanel();q[3]()}]:['orders','First week',()=>life.week()];
+ function day(msg){
   four('My day','sun',menu,[
-   next,['moon','Bedtime',()=>homeTrip('bed')],
-   ['heart','Friends',friends],
-   ['compass','My quests',()=>life.pins()]
+   ['orders','Quest log',()=>life.pins()],['star','My first week',()=>life.week()],
+   ['heart','Friends',friends],['moon','Bedtime',()=>goTo('home')]
   ],[['sun','Calendar',()=>open(almanac,()=>life.today())],['next','More',()=>life.today('',true)]],msg)
  }
  function friends(back=()=>life.today()){
@@ -168,7 +164,7 @@ const littleMenu=(()=>{
   pages(items,limit,first)
  }
  // Garden beds stay in their original spatial order. Each picture is an
- // actual bed in the world, with a one-tap route to the right crop.
+ // actual bed in the world, with a pin that points to the right crop.
  function beds(rows,tools,first=0){
   if(!active()||!openBeds())return false;
   const size=6,total=Math.ceil(openBeds()/size);
@@ -176,6 +172,7 @@ const littleMenu=(()=>{
   panel.classList.add('pbBeds');
   let field=Math.max(0,Math.min(first,total-1));
   const label=el(content,'div','pbPlotInfo');
+  el(content,'small','walkLegend','Tap a plot to mark it. Work beside the soil.')
   const grid=el(content,'div','pbPlots');
   for(const [i,[ic,word,fn,name]] of rows.entries()){
    const b=button(grid,'rootsBed pbPlot',ic,word,fn);
@@ -228,7 +225,10 @@ const littleMenu=(()=>{
  }
  function nearby(rows,byGarden){
   page('Nearby','boot');
-  if(byGarden)option('sprout','Garden','Tap a plot',()=>open(()=>growing.garden(),()=>nearby(rows,true)));
+  if(byGarden)for(const p of plots.slice(0,openBeds()).filter(nearby)){
+   const [ic,label]=offer(p);
+   option(ic,label+' · Plot '+(p.index+1),'',()=>{closePanel();freeWalk.request(p,true)})
+  }
   rows();tidy()
  }
  function village(msg,entries){

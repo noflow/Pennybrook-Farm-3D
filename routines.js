@@ -197,7 +197,6 @@ function visitNeighbour(id){
  if(room&&room.id===where){
   return travel({...room.people[0].s,visitId:id},true)
  }
- if(room)leaveRoom();
  if(where)return travel({...doors[where],homeTask:{friend:id}},true);
  travel(exterior.people[id].s,true)
 }
@@ -208,6 +207,6 @@ function followNeighbour(){
  const id=s.homeTask?.friend??s.visitId;
  if((id!=null&&neighbourRoom(id)!==(s.visitId!=null?room?.id:s.kind))||((s.kind==='friend'||s.kind==='host')&&s.away))return visitNeighbour(id??s.index);
  if(s.kind!=='friend')return;
- if(nearby(s)&&dist(s,pos)<=1.36)return arrive();
+ if(nearby(s)&&dist(s,pos)<=1.36)return;
  if(clock>=followCheck&&(!trackedPoint||dist(s,trackedPoint)>.68))travel(s,true)
 }

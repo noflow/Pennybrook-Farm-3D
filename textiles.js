@@ -474,8 +474,7 @@ const textiles=(()=>{
  function walkTo(d){
   const s=reels.get(d.id);
   if(!s||s.away||owned(d))return open(2);
-  if(voyage)endVoyage();
-  closePanel();if(room)leaveRoom();
+  closePanel();
   travel(s,true)
  }
  function riddle(s,msg=''){

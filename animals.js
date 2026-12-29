@@ -35,7 +35,7 @@ function carePanel(journal=false){
    p.collected===farm.day?'All done today':!fed?'Needs food':id==='cow'?'Ready to milk':id==='hen'?'Eggs to gather':'Ready for shearing';
   animals.push(option(id,p.name+'  ·  '+(p.bond/2)+'/5 ♥',animalTypes[id].kind+'  ·  '+status,()=>{
    if(journal&&id!=='dog'&&room?.id!=='barn'&&!machinery.active){
-    closePanel();if(voyage)endVoyage();if(room)leaveRoom();
+    closePanel();
     return travel({...doors.barn,homeTask:{animal:id}},true)
    }
    petPanel(id)
@@ -99,7 +99,7 @@ function petPanel(id,status=''){
  if(!doggy)option(id,'Practice','Play without earning or using goods',()=>startChore(id,true));
  if(doggy&&p.stay&&(!dog.root.visible||dist(dogPos,pos)>=2.26)){
   option('home','Go see '+p.name,'Walk to the farmhouse steps',()=>{
-   closePanel();if(room)leaveRoom();
+   closePanel();
    travel({x:dogPos.x,z:dogPos.z},true)
   })
  }else option('heart',id==='cow'?'Brush '+p.name:'Pet '+p.name,loved||p.bond>=10?'Again for fun':'Daily care  ·  +½ heart',()=>{

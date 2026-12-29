@@ -73,7 +73,7 @@ const postcards=(()=>{
    note(q.clue);
    const go=()=>{
     if(here(q))return studio(q,trail);
-    if(voyage)endVoyage();closePanel();if(room)leaveRoom();greenroads.onFoot();dismount();
+    closePanel();
     travel({x:q.x,z:q.z,postcard:q.id},true)
    };
    if(won&&!wearing(q))option('hat','Use my outfit',cloth().name+' · '+(here(q)?'Choose a pose':'Walk to '+q.place),go);

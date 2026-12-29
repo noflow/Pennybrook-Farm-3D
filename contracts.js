@@ -229,10 +229,9 @@ const deliveries=(()=>{
  }
  function walkTo(t){
   const c=customer(t);
-  closePanel();if(machinery.active)machinery.leave();if(voyage)endVoyage();
+  closePanel();if(machinery.active)machinery.leave();
   if(isPal(c))return visitNeighbour(c.pal);
   if(room?.id===c.id)return toCounter(t.id);
-  if(room)leaveRoom();
   if(c.type==='Restaurant')return travel({...c.stop,ticket:t.id},true);
   travel({...doors[c.id],homeTask:{ticket:t.id}},true)
  }

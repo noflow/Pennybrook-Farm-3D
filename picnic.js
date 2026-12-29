@@ -53,7 +53,7 @@ const picnic=(()=>{
  }
  function go(i){
   if(!available(i)||doorMotion||requiredSleep)return;
-  closePanel();if(room)leaveRoom();
+  closePanel();
   travel(pockets[i].stop,true)
  }
  function onMap(key){

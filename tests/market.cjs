@@ -18,6 +18,7 @@ async function main(){
    return route.fulfill({path:path.resolve(f)})
   });
   await page.addInitScript(()=>{window.requestAnimationFrame=()=>0;localStorage.setItem('pennybrook.3d.sound','off')});
+  await page.addInitScript(require('./steps.cjs'));
   await page.goto('https://farm.test/',{timeout:90000});
   assert.deepEqual(errors,[]);
   const run=code=>page.evaluate(code);
@@ -31,17 +32,17 @@ async function main(){
    },label);
    await settle()
   };
-  const walk=id=>go('ownWorld.go("'+id+'")');
+  const walk=id=>go('useAt(ownWorld.find("'+id+'"))');
   const title=()=>page.locator('#title').innerText();
   const frames=async n=>run("for(let i=0;i<"+n+"&&!panel.open;i++)update(.046)");
   const verify=async code=>assert.ok(await run(code),code);
   const play=async n=>{
-   for(let j=0;j<n;j++)await run("document.querySelector('.ridgeAct').click();for(let k=0;k<10;k++)fieldTrip.tick(.19)")
+   for(let j=0;j<n;j++)await run("if(!window.activity?.won)activityInput();for(let k=0;k<10;k++)fieldTrip.tick(.19)")
   };
   const setup="renderer.render=()=>{};sound.update=()=>{};";
   await go(setup+"farm.coins=400;farm.beginning.step=3;farm.beginning.kit={};growing.syncSite();enterRoom('tools')");
-  const rack=side=>go("travel(places.find(s=>s.kind==='browse'&&s.x*"+side+">0),true)");
-  await rack(-1);await tap("Axe ·");await tap("Buy axe");
+  const rack=side=>go("useAt(places.find(s=>s.kind==='browse'&&s.x*"+side+">0))");
+  await rack(-1);await tap("Axe ·");await go("useAt(places.find(s=>s.kind==='keeper'))");await tap("Buy axe");
   await verify('farm.coins===395&&adventures.has("axe")');
   await tap("Undo");await verify('farm.coins===400&&!adventures.has("axe")');
 
@@ -49,11 +50,11 @@ async function main(){
   for(const [chapter,lot,id,wood,rock] of [
    [3,'doors.barn','barn',3,2],[6,'buildLot','workshop',6,4],[8,"exterior.places.find(s=>s.kind==='mill')",'mill',4,2]
   ]){
-   await go('farm.beginning.step='+chapter+';craft.bag.wood=20;craft.bag.rock=20;growing.syncSite();window.lot='+lot+';warp(lot.x,lot.z+.46,pi,0);travel(lot,true)');
+   await go('farm.beginning.step='+chapter+';craft.bag.wood=20;craft.bag.rock=20;growing.syncSite();window.lot='+lot+';warp(lot.x,lot.z+.46,pi,0);useAt(lot)');
    await tap('Build here');
    for(let n=1;n<=4;n++){
     if(n===3&&id==='barn'){
-     await page.reload({timeout:90000});await go(setup+"travel(doors.barn,true)");
+     await page.reload({timeout:90000});await go(setup+"useAt(doors.barn)");
      await tap('Build here')
     }else if(n>1)await go("useNearby()");
     await frames(15);
@@ -66,20 +67,20 @@ async function main(){
   console.log('Construction and tool receipts passed.');
 
   await go("farm.beginning.step=9;farm.coins=400;farm.friends[1]={hearts:1};growing.syncSite();enterRoom('home')");
-  await go("travel(places.find(s=>s.passage==='den'),true)");
+  await go("useAt(places.find(s=>s.passage==='den'))");
   await verify("room.section==='den'");
-  await go("travel(places.find(s=>s.kind==='sofaRest'))");await tap("Sit down");await frames(12);
+  await go("useAt(places.find(s=>s.kind==='sofaRest'))");await tap("Sit down");await frames(12);
   await verify("marketDay.seated()");
   await go("leaveRoom();enterRoom('seeds')");
   const stock=await run('farm.stock.slice()');
   await rack(-1);await tap("Fill a basket");
   const add=name=>page.evaluate(n=>content.querySelector('[aria-label="Add '+n+'"]').click(),name);
-  await add("Carrot");await add("Carrot");await tap("Other shelf");await add("Tomato");
-  await tap("Take to till");await tap("Pay 5 coins");
+  await add("Carrot");await add("Carrot");await tap("Other shelf");await rack(1);await add("Tomato");
+  await tap("Take to till");await go("useAt(places.find(s=>s.kind==='keeper'))");await tap("Pay 5 coins");
   assert.deepEqual(await run('[farm.coins,farm.stock[0],farm.stock[1]]'),[395,stock[0]+2,stock[1]+1]);
   await tap('Undo');assert.deepEqual(await run('farm.stock'),stock);await verify('farm.coins===400');
   await go("leaveRoom();farm.goods[0]=2;enterRoom('home')");
-  await go("travel(places.find(s=>s.kind==='stove'),true)");
+  await go("useAt(places.find(s=>s.kind==='stove'))");
   await tap('Roasted carrot');await tap('Cook at the counter');await play(1);
   await go("kitchenPanel()");await verify("farm.goods[0]===2");
   await tap('Roasted carrot');await tap('Cook at the counter');await play(7);
@@ -93,7 +94,7 @@ async function main(){
   }
   await tap('Open for shoppers');await frames(248);
   await verify("exterior.people.filter(p=>routine(p.s.index).activity==='Waiting in line').length===2");
-  await go("travel(exterior.people.find(p=>routine(p.s.index).activity==='Ready to pay').s,true)");
+  await go("useAt(exterior.people.find(p=>routine(p.s.index).activity==='Ready to pay').s)");
   await tap('Sell Carrot');await frames(64);
   await verify("farm.coins===400+silos.price(0)&&homemade.shelf().length===1&&homemade.sold()===1");
   await go("highStreet.reset();talk(0,true)");await tap("Share farm news");await tap("I picked");
@@ -134,7 +135,8 @@ async function main(){
   await run("farm.goods[0]=1");await walk('streetShow');
   await run("Array.from(content.querySelectorAll('button')).find(b=>b.innerText.includes('Trade one carrot')).click()");
   await verify("!farm.goods[0]");await tap('Undo · Seed swap');await verify("farm.goods[0]===1");
-  await day(3);await tap("Look for");await tap("Return the parcel");await tap("Give it back");
+  await day(3);await tap("Look for");await walk('parcelTrail');
+  await tap("Return the parcel");await walk('streetShow');await tap("Give it back");
   await verify('farm.life.showDay===3');
   await day(4);assert.match(await title(),/Pip/);
   await tap("Bring a song");await play(6);

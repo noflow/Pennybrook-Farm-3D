@@ -76,13 +76,10 @@ const ranger=(()=>{
   if(!farm.discoveries.includes(home(id))){
    chosen=id;return adventures.trip('trail'+home(id))
   }
-  if(voyage)endVoyage();
-  closePanel();if(room)leaveRoom();
+  closePanel();
   const a=subject(id),spot=a&&lookout(a);
   if(!spot)return wildJournal('No clear lookout today. Come back when the trees have grown.');
-  if(dist(pos,a)<=7.4)return arrive(a);
-  travel(spot,true);
-  if(destination===spot)tell('Walking to the lookout','pawPrint')
+  travel(spot,true)
  }
  function inReach(a){
   return eligible()&&!room&&!voyage&&animalsWild.includes(a)&&dist(pos,a)<=10.5&&

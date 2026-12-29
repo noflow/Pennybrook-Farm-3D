@@ -69,7 +69,6 @@ function toStation(task){
   const target=task.ore?kilnSpot:benchSpot;
   return travel({...target,...task},true)
  }
- if(room)leaveRoom();
  travel({...doors.workshop,homeTask:task},true)
 }
 function furnacePage(ore,recipe){

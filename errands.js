@@ -42,8 +42,8 @@ function walkToJob(f){
  if(!adventures.choresOpen(f.id))return adventures.visitSign(f.id);
  const indoor=dailyJob(f).site==='desk';
  closePanel();
- if(room&&(!indoor||room.id!==f.house))leaveRoom();
- if(indoor&&!room)return travel({...f.door,homeTask:{job:f.id}},true);
+ if(indoor&&room?.id!==f.house)return travel(f.door,true);
+ if(room&&!indoor)return travel(f[dailyJob(f).site],true);
  travel(jobSpot(f),true)
 }
 function farmBoard(id,at=null){

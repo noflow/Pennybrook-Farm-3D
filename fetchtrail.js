@@ -68,7 +68,7 @@ const fetchTrail=(()=>{
    })
   }else option('boot','Walk to '+q.name,'Take your puppy to the play spot',()=>{
    if(machinery.active)machinery.leave();
-   if(voyage)endVoyage();closePanel();if(room)leaveRoom();greenroads.onFoot();dismount();
+   closePanel();
    travel({x:q.x,z:q.z,fetchStop:q.id},true)
   });
   option('pawPrint','Fetch trail',count()+' of 3 prizes',back)

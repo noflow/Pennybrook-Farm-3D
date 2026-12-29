@@ -57,7 +57,8 @@ function createMiniMap(drawing,bounds){
    ctx.closePath();paint('#ffda46','#85411b',1.6);ctx.restore()
   }
   let end;
-  if(destination&&route.length){
+  const route=freeWalk.legs;
+  if(route.length){
    ctx.beginPath();ctx.moveTo(0,0);
    for(const p of route){
     const x=(p.x-pos.x)*unit,y=(p.z-pos.z)*unit;
@@ -98,8 +99,8 @@ function createMiniMap(drawing,bounds){
   if(t-last<.033)return;
   if(layout!==farm.yard||season!==seasonIndex()||count!==openBeds()||built!==craft.built||stage!==chapter()||mill!==growing.hasMill()||trees!==treeRevision||orchard!==orchardStage())prepare();
   if(!ready)return;
-  const moved=pos.x!==lastX||pos.z!==lastZ||yaw!==lastYaw||heading!==lastHeading||destination!==lastRoute;
+  const moved=pos.x!==lastX||pos.z!==lastZ||yaw!==lastYaw||heading!==lastHeading||freeWalk.legs!==lastRoute;
   if(!moved&&t-last<.20)return;
-  draw();last=t;lastX=pos.x;lastZ=pos.z;lastYaw=yaw;lastHeading=heading;lastRoute=destination
+  draw();last=t;lastX=pos.x;lastZ=pos.z;lastYaw=yaw;lastHeading=heading;lastRoute=freeWalk.legs
  }
 }

@@ -354,7 +354,7 @@ const helpingHands=(()=>{
   if(!Number.isInteger(i)||!dry(farm.beds[i])||i>=openBeds()||room||voyage||farm.water)return;
   const dock=places.find(s=>s.kind==='water'&&!s.falls);
   if(!dock)return;
-  closePanel();travel({...dock,fillFor:{i,day:farm.day,bed:farm.beds[i]}},true)
+  freeWalk.mark(dock,'River landing','can')
  }
  function valid(q){
   return q&&q.day===farm.day&&q.i<openBeds()&&farm.beds[q.i]===q.bed&&dry(q.bed)&&
@@ -373,7 +373,7 @@ const helpingHands=(()=>{
   const s=destination;
   if(!s||!adventures.guiding()){
    lastTarget=null;
-   return t<helpUntil?(mobile?'Tap to walk  ·  Drag to look':'WASD to walk  ·  Drag to look'):''
+   return t<helpUntil?(mobile?'Use the stick  ·  Drag to look':'WASD to walk  ·  Drag to look'):''
   }
   if(s!==lastTarget){
    lastTarget=s;

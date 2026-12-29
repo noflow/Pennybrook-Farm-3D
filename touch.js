@@ -35,11 +35,11 @@ const easyTap=(()=>{
  let choices=[],garden=false;
  function begin(){
   choices.length=0;
-  garden=(enabled||simpleUI.on)&&!room&&plots.some(s=>dist(pos,s)<10)
+  garden=(enabled||simpleUI.on)&&!room&&plots.slice(0,openBeds()).some(nearby)
  }
  function include(s,d){
   if(s.kind==='plot'||s.kind==='fields'||s.away||s.model&&!s.model.visible)return;
-  if(d<10||s===active||doors[s.kind])choices.push(s)
+  if(d<=s.r&&nearby(s))choices.push(s)
  }
  function end(){
   if((enabled||simpleUI.on)&&room){
@@ -48,7 +48,7 @@ const easyTap=(()=>{
     if(s.kind==='exit'||s.kind==='mineLift'||s.kind==='host'&&s.away||s.livestock&&s.away)continue;
     if(s.kind==='jobTable'&&farm.friends[s.index]?.helpDay===farm.day)continue;
     if(s.kind==='gather'&&(picked(s)||!s.root.visible||work?.type==='gather'))continue;
-    choices.push(s)
+    if(nearby(s))choices.push(s)
    }
   }
   const hide=!(enabled||simpleUI.on)||!!voyage||(!garden&&!choices.length);
@@ -61,6 +61,7 @@ const easyTap=(()=>{
  function rows(){
   const seen=new Set();
   for(const s of choices.slice().sort((a,b)=>dist(pos,a)-dist(pos,b))){
+   if(!nearby(s))continue;
    const [id,label]=offer(s);
    const title=s.livestock?farm.pals[s.kind].name+' · '+s.kind:
     s.kind==='friend'||s.kind==='host'?who(s.index):s.kind==='tree'?'Tree '+(s.index+1):
@@ -69,7 +70,7 @@ const easyTap=(()=>{
    const key=s.kind==='friend'?'person'+s.index:label+title;
    if(seen.has(key))continue;
    seen.add(key);
-   const button=option(id,'','',()=>{closePanel();travel(s,true)});
+   const button=option(id,'','',()=>{closePanel();freeWalk.request(s,true)});
    const name=button.querySelector('span');name.textContent=title;
    if(s.kind==='furnace'&&craft.firing){
     const hint=document.createElement('small');hint.textContent=$('#kilnHud').textContent+' left';name.append(hint)
@@ -91,12 +92,15 @@ const easyTap=(()=>{
  // A second thumb can press a button while the first is steering. Pair releases
  // by touch ID and consume the delayed compatibility click only on game controls.
  // The fixed Close button also accepts a tap during momentum scrolling.
- // Scrolling lists, text inputs and mini-games keep native touch handling.
- for(const root of [hud,acres,$('#close')]){
+ // A touch immediately after a drag sometimes loses the native click.
+ // Limit this rule to the two fixed adventure controls, never scrolling lists.
+ const sceneControls=$('#content');
+ for(const root of [hud,acres,$('#close'),sceneControls]){
   const presses=new Map();
   root.addEventListener('touchstart',e=>{
    const b=e.target.closest('button');
    if(!b||b.id==='jump'||b.disabled||root!==hud&&!enabled&&!simpleUI.on)return;
+   if(root===sceneControls&&!b.matches('.ridgeAct,.ridgeAim'))return;
    for(const t of e.changedTouches)presses.set(t.identifier,{b,x:t.clientX,y:t.clientY,drag:false})
   },{passive:true});
   root.addEventListener('touchmove',e=>{
@@ -114,7 +118,8 @@ const easyTap=(()=>{
     if(!p||!e.cancelable)continue;
     e.preventDefault();
     const b=p.b,r=b.getBoundingClientRect();
-    if(b.disabled||!r.width||(panel.open&&b.id!=='close')||(b.id==='close'&&requiredSleep))continue;
+    if(b.disabled||!r.width||!r.height)continue;
+    if(root===sceneControls?!panel.open:(panel.open&&b.id!=='close')||(b.id==='close'&&requiredSleep))continue;
     const inside=t.clientX>=r.left-8&&t.clientX<=r.right+8&&t.clientY>=r.top-8&&t.clientY<=r.bottom+8;
     if(enabled||simpleUI.on?(!p.drag&&(inside||Math.hypot(t.clientX-p.x,t.clientY-p.y)<=16)):inside)b.click()
    }

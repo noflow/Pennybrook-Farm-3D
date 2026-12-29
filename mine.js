@@ -106,7 +106,6 @@ function visitLevel(n){
  if(!floorOpen(n))return;
  if(room?.id==='mine')return rideLift(n);
  closePanel();
- if(room)leaveRoom();
  travel({...doors.mine,homeTask:{mineLevel:n}},true)
 }
 function mineDestination(k){

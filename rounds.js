@@ -37,7 +37,7 @@ const gardenRounds=(()=>{
     estate.saveChange(()=>{delete farm.bedWalk});menu(back,canSave?'Route cleared.':estate.retry())
    })
   }
-  note('Tap the beds to include. Walk one stop at a time or use Auto. You can change your mind before starting.');
+  note('Tap the beds to include. Walk to each marked plot. Tap when you are beside it.');
   types.forEach((job,k)=>{
    const ids=choices(job),size=ids.length,seed=job==='plant';
    const sub=!size?['No thirsty beds','No empty beds','Nothing ripe yet'][k]:seed?count(size)+' · Choose a seed':job==='water'?count(size)+' · '+refills(size)+' river '+(refills(size)===1?'trip':'trips'):count(size)+' · See your basket';
@@ -45,7 +45,7 @@ const gardenRounds=(()=>{
   });
   const skipped=farm.beds.findIndex((b,i)=>i<openBeds()&&b&&!clear(i));
   if(skipped!==-1)option('heart','Help a crop','Rounds skip weeds and stress · Bed '+(skipped+1),()=>{
-   closePanel();if(room)leaveRoom();travel(plots[skipped],true)
+   closePanel();travel(plots[skipped],true)
   });
   option('exit','Back','',back)
  }
@@ -106,11 +106,10 @@ const gardenRounds=(()=>{
    if(plant)plan.seed=q.seed;
    estate.saveChange(()=>{farm.bedWalk=plan});
    if(!canSave)return choose(plan,back,estate.retry());
-   closePanel();if(room)leaveRoom();
-   work=null;next(plan,auto)
+   closePanel();work=null;next(plan,auto)
   };
-  const manual=make(buttons,'One stop',()=>begin(false));
-  const auto=make(buttons,'Auto',()=>begin(true));
+  const manual=make(buttons,'Mark next',()=>begin(false));
+  const auto=make(buttons,'Mark all',()=>begin(true));
   const countRow=el(content,'roundButtons thin');
   make(countRow,'Clear',()=>{selected.clear();render()});
   make(countRow,'Select '+count(Math.min(supply(q),ids.length)),()=>{
@@ -118,7 +117,7 @@ const gardenRounds=(()=>{
    for(const i of ids.slice(0,supply(q)))selected.add(i);
    render()
   });
-  const noteLine=el(content,'roundTip',plant?'Each bed shows its expected grade and soil after harvest. Water separately.':'Auto stops when you steer, tap Stop or open a menu.');
+  const noteLine=el(content,'roundTip',plant?'Each bed shows its expected grade and soil after harvest. Water separately.':'The pin shows the next spot. Walk there and tap.');
   noteLine.setAttribute('role','status');
   const tiles=[];
   for(let first=0;first<openBeds();first+=6){
@@ -147,7 +146,7 @@ const gardenRounds=(()=>{
   function render(){
    total.textContent=summary(q,[...selected]);
    manual.disabled=auto.disabled=!selected.size;
-   auto.textContent='Auto · '+selected.size;
+   auto.textContent='Mark all · '+selected.size;
    for(const [i,tile] of tiles)tile.setAttribute('aria-pressed',String(selected.has(i)))
   }
   render()

@@ -23,7 +23,7 @@ const pickingDays=(()=>{
  }
  function walk(i,b){
   if(!available()||i>=openBeds()||farm.beds[i]!==b)return;
-  closePanel();if(room)leaveRoom();travel(plots[i],true)
+  closePanel();travel(plots[i],true)
  }
  function list(back,when=null,wait=false){
   if(!available())return back();

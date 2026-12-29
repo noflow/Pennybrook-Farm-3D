@@ -258,7 +258,7 @@ const soilCare=(()=>{
    const label=!b?'Choose a seed':ready(b)?'Harvest':'Water';
    if(!s.weed&&(!b||dry(b)||ready(b)))btn(content,'grainBtn',label,()=>{
     if(seed&&!b)return seedPanel(i);
-    closePanel();if(voyage)endVoyage();if(room)leaveRoom();travel(plots[i],true)
+    closePanel();travel(plots[i],true)
    })
   }
   btn(content,'scBack',icon('earth')+'All plots',back);

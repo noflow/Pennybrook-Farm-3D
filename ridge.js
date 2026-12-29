@@ -17,7 +17,7 @@ const cloudbell=(()=>{
  const ready=()=>adventures.open()&&farm.discoveries.includes(0);
  function link(){
   if(!ready())return;
-  option('goat','Cloudbell Ridge',status(progress())+' · '+(beside()?'Hike above the falls':'Ride to Fern Falls'),()=>{
+  option('goat','Cloudbell Ridge',status(progress())+' · '+(beside()?'Hike above the falls':'Find Fern Falls'),()=>{
    if(!beside())return adventures.trip('trail0');
    intro()
   })
@@ -36,7 +36,7 @@ const cloudbell=(()=>{
   if(d.home&&textiles.owned(print)){
    option('hat','Cloud kids','Try your goat print',()=>textiles.preview(print,0,'',undefined,intro,intro))
   }
-  option('boot',d.home?'Visit the ridge':d.planks?'Continue hike':'Start hike','Tap the ground or use Walk to find each spot',start);
+  option('boot',d.home?'Visit the ridge':d.planks?'Continue hike':'Start hike','Drag to walk. Follow the star and tap up close.',start);
   note('The farm clock waits while you hike. You keep every plank, repair and friend you find.');
   option('frog','Fern Falls','Return to the trail',()=>visitLandmark(0))
  }
@@ -64,13 +64,13 @@ const cloudbell=(()=>{
   simpleUI.returnTo(()=>intro());
   const pad=el(content,'brushPad ridgePad');
   pad.tabIndex=0;pad.setAttribute('role','group');
-  pad.setAttribute('aria-label','Walk with the arrow keys or tap the ground. Use the button below for a guided walk.');
+  pad.setAttribute('aria-label','Drag or use arrow keys to walk. Tap the star when close.');
   const aim=el(pad,'ridgeAim','','button');
   const bar=el(content,'ridgeBar');
   const live=el(bar,'ridgeLive');live.setAttribute('role','status');live.setAttribute('aria-atomic','true');
   const label=el(live,'','','strong'),hint=el(live,'','','span');
   const action=el(bar,'ridgeAct','','button');
-  const a=current={w,d,p,farmer,pad,aim,label,hint,action,t:0,draw:1,fx:-8,path:[],keys:new Set(),target:-1,track:-1,
+  const a=current={w,d,p,farmer,pad,aim,label,hint,action,t:0,draw:1,fx:-8,keys:new Set(),target:-1,
    followers:[],camera:p.clone(),wave:-9,stamp:farm.day};
   for(let i=0;i<3;i++){
    const kid=w.herd[i].rig.root;
@@ -78,7 +78,7 @@ const cloudbell=(()=>{
    kid.rotation.y=0
   }
   w.herd.forEach((h,i)=>{if(d.pals&(1<<i))a.followers.push(i)});
-  a.trail=[p.clone()];a.pixel=V();a.move=V();a.ray=new T.Raycaster();
+  a.trail=[p.clone()];a.pixel=V();a.move=V();
   controls(a);
   refresh(a);draw(a,0,0);action.focus({preventScroll:true})
  }
@@ -102,18 +102,15 @@ const cloudbell=(()=>{
  }
  const object=i=>i<3?'plank':i===3?'bridge':i<7?names[i-4]:'bell';
  function refresh(a,msg=''){
-  const {d,w}=a,near=closest(a),goal=near>=0?near:a.track>=0?a.track:next(d);
+  const {d,w}=a,near=closest(a),goal=near>=0?near:next(d);
   a.target=goal;a.close=near>=0;
   a.label.textContent=status(d);
   const clue=goal<3?'Look beside a stump.':goal===3?'Fix the crossing.':goal<7?'Find '+object(goal)+'.':'Look for a red roof.';
   const act=goal<3?'Lift plank':goal===3?stages[d.repair]:goal<7?'Call '+object(goal):d.home?'Visit lookout':'Ring the bell';
-  const going=a.path.length&&a.track===goal;
-  a.hint.textContent=msg||(going?'On the way to the '+(goal>=4&&goal<7?'little goat.':object(goal)+'.'):a.close?act+' here.':clue);
-  const word=going?'Stop':a.close?act:'Walk to '+object(goal);
-  a.action.textContent=word;
-  a.aim.setAttribute('aria-label',a.close?act:'Guide me to '+object(goal));
+  a.hint.textContent=msg||(a.close?act+' here.':clue);
+  a.action.textContent=a.close?act:'Move closer';
+  a.aim.setAttribute('aria-label',a.close?act:'Find the '+object(goal));
   a.aim.textContent=a.close?'✓':'★';
-  a.aim.hidden=!!going;
   a.aim.classList.toggle('ready',a.close);
   w.piles.forEach((b,i)=>b.visible=!(d.planks&(1<<i)));
   w.missing.forEach((b,i)=>b.visible=d.repair>0);
@@ -123,9 +120,8 @@ const cloudbell=(()=>{
  }
  function use(a){
   if(!valid(a))return;
-  if(a.track>=0&&a.path.length){halt(a);refresh(a);return}
   const near=closest(a);
-  if(near<0)return guide(a,a.target);
+  if(near<0)return refresh(a,'Drag to walk. Tap when close.');
   halt(a);
   const d=a.d,which=near;
   if(d.home)return intro();
@@ -154,34 +150,7 @@ const cloudbell=(()=>{
   if(which===7){a.action.textContent='My prize';a.aim.hidden=true}
  }
  function halt(a){
-  a.path.length=0;a.track=-1;a.drag=null;a.keys.clear()
- }
- function goal(a,x,z,track=-1){
-  halt(a);
-  const {p,d,path}=a;
-  const v=clamp(z,-16.16,16.95),tx=clamp(x,-9.24,9.24);
-  const lane=edge+.65,add=(x,z)=>path.push(point(x,z));
-  if(v<edge&&d.repair<3){
-   refresh(a,d.planks===7?'Mend the bridge first.':'Find the three planks.');return
-  }
-  // Keep the route on solid ground until the farmer is lined up with the bridge.
-  if(Math.abs(p.z)<=edge||v*p.z<0||Math.abs(v)<=edge){
-   if(Math.abs(p.z)>edge)add(0,Math.sign(p.z)*lane);
-   if(Math.abs(v)>edge)add(0,Math.sign(v)*lane)
-  }
-  add(Math.abs(v)<=edge?clamp(tx,-.93,.93):tx,v);
-  a.track=track;refresh(a)
- }
- function guide(a,i){
-  if(!eligible(a.d,i))return;
-  const [x,z]=approach(i);goal(a,x,z,i)
- }
- function ground(a,x,y){
-  a.ray.setFromCamera({x:2*x/innerWidth-1,y:1-2*y/innerHeight},a.w.cam);
-  const {origin:o,direction:v}=a.ray.ray;if(v.y>-.057)return;
-  let t=-o.y/v.y;
-  for(let j=0;j<6;j++)t=(floor(o.z+t*v.z)-o.y)/v.y;
-  if(t>0)goal(a,o.x+t*v.x,o.z+t*v.z)
+  a.drag=null;a.keys.clear()
  }
  function controls(a){
   const {pad}=a;
@@ -200,7 +169,11 @@ const cloudbell=(()=>{
   pad.onpointerup=e=>{
    if(!valid(a)||e.pointerId!==a.drag?.id)return;
    const m=a.drag;a.drag=null;
-   if(!m.held)ground(a,e.clientX,e.clientY)
+   const i=closest(a);
+   if(!m.held&&i>=0){
+    const [x,z]=targets[i],p=a.pixel.set(x,floor(z)+.7,z).project(a.w.cam);
+    if(p.z<1&&Math.hypot(e.clientX-(1+p.x)*innerWidth/2,e.clientY-(1-p.y)*innerHeight/2)<60)use(a)
+   }
   }
  }
  const keys=['arrowup','w','arrowdown','s','arrowleft','a','arrowright','d'];
@@ -209,21 +182,20 @@ const cloudbell=(()=>{
   if(!a||!valid(a)||e.altKey||e.ctrlKey||e.metaKey)return;
   if(keys.includes(k)){
    e.preventDefault();if(!a.keys.size)halt(a);a.keys.add(k);refresh(a)
-  }else if((k==='enter'||k===' ')&&e.target===a.pad&&!e.repeat){
+  }else if((k==='e'||(k==='enter'||k===' ')&&e.target===a.pad)&&!e.repeat){
    e.preventDefault();use(a)
   }
  });
  addEventListener('keyup',e=>current?.keys.delete(e.key.toLowerCase()));
  addEventListener('blur',()=>{if(current){halt(current);refresh(current)}});
  function walk(a,dt){
-  const {p,path,drag,keys:k,move:v}=a,old=closest(a),to=path[0];
+  const {p,drag,keys:k,move:v}=a,old=closest(a);
   if(k.size){
    const down=(x,y)=>Number(k.has(x)||k.has(y));
    v.set(down('d','arrowright')-down('a','arrowleft'),0,down('s','arrowdown')-down('w','arrowup'))
   }else if(drag?.held)v.set(drag.s,0,drag.z);
-  else if(to){v.subVectors(to,p);v.y=0}
   else return 0;
-  const r=v.length(),step=Math.min(to?r:10,dt*(farm.boots?5.73:4.53));
+  const r=v.length(),step=dt*(farm.boots?5.73:4.53);
   if(r>.001){
    v.multiplyScalar(step/r);
    const z=clamp(p.z+v.z,-16.16,16.95),narrow=Math.abs(z)<edge;
@@ -234,10 +206,7 @@ const cloudbell=(()=>{
    const hero=a.farmer.root;
    hero.rotation.y=nearAngle(hero.rotation.y,Math.atan2(v.x,v.z),1-Math.exp(-dt*22))
   }
-  if(to&&(r<=step+.008||p.distanceToSquared(to)<.004)){
-   path.shift();if(!path.length){a.track=-1;refresh(a)}
-  }
-  if(old!==closest(a)&&!path.length)refresh(a);
+  if(old!==closest(a))refresh(a);
   return r>.001?step/dt:0
  }
  function herd(a,dt,t){

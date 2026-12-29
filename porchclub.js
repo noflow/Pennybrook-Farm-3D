@@ -376,10 +376,11 @@ const porchClub=(()=>{
     box(g,0xdf4855,0,.066,-4,6,.04,.27);
     for(let i=-3;i<=3;i++)gem(g,i%2?0xffcd30:0xed6179,i,2.96,-4,.57,.72,.18)
    });
-   a.labelText=()=>a.start?'Run to the red line':'Ready to run?';
-   a.point(0,5,'Start!',()=>{a.start=a.time+.001;a.p.set(0,.08,5);a.go(goal)},{ready:()=>!a.start});
-   const goal=a.point(0,-4,'Finish',()=>{},{ready:()=>!!a.start,approach:{x:0,z:-4.6},name:'line'});
-   a.step=()=>{
+   a.labelText=()=>a.ready?'Run to the red line':'Ready to run?';
+   a.point(0,5,'Start!',()=>{a.ready=true;a.p.set(0,.08,5);a.praise('Drag up to run!')},{ready:()=>!a.ready});
+   a.point(0,-4,'Finish',()=>{},{ready:()=>!!a.ready,approach:{x:0,z:-4.6},name:'line',radius:.08});
+   a.step=(dt,speed)=>{
+    if(a.ready&&!a.start&&speed>0)a.start=a.time;
     if(a.won||!a.start||a.p.z> -4)return;
     const won=a.time-a.start<2.36,prize=won&&fairDay()&&read().win!==farm.day;
     a.save(()=>{if(won){data().win=farm.day;if(prize)farm.coins+=15}return true},

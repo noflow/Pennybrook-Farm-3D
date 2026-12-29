@@ -146,7 +146,6 @@ const silos=(()=>{
  function visitMarket(){
   if(inTown())return board();
   closePanel();if(machinery.active)machinery.leave();
-  if(voyage)endVoyage();if(room)leaveRoom();
   travel({...doors.produce,homeTask:{grainMarket:true}},true)
  }
  function returnLink(){

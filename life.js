@@ -7,17 +7,15 @@ const life=(()=>{
   const ok=estate.saveChange(()=>fn(data())!==false);
   if(ok){ownWorld.sync();next()}else retry(canSave?'That changed. Try again.':estate.retry())
  };
- const stop=id=>()=>ownWorld.go(id);
- const speak=i=>()=>visitNeighbour(i);
  const route=k=>()=>goTo(k);
  const tasks=[
-  ['carrot','Water a carrot','Grandma','Put a carrot in the brown soil. Then give it one drink.',()=>chapter()>0||farm.beds.some(b=>b?.id===0&&b.wet),()=>growing.next()],
-  ['build','Mend the fence','Gus','Can you fit all three boards? I left them by the house.',()=>chapter()>1,()=>chapter()===1?growing.fence():growing.next()],
-  ['heart','Meet Finn','Rosie','Look for my friend Finn. He knows every bend in the river.',()=>!!farm.friends[1],speak(1)],
-  ['basket','Sell a crop','Rosie','Bring a ripe carrot to my counter. I’ll buy it for soup.',()=>chapter()>2,()=>chapter()===2?growing.next():growing.path()],
-  ['fish','Find Willow Bend','Finn','Follow the water to the free fishing rod. Look for lily pads!',()=>!!farm.rambles.visits.fish,route('fish')],
-  ['town','Visit the square','Hazel','Walk over the bridge. Can you find the fountain?',()=>!!farm.rambles.visits.square,route('square')],
-  ['tent','Find Pine camp','Mina','Follow our lanterns into the trees. An owl lives there.',()=>!!ownWorld.get().visits?.pine,stop('pine')]
+  ['carrot','Water a carrot','Grandma','Put a carrot in the brown soil. Then give it one drink.',()=>chapter()>0||farm.beds.some(b=>b?.id===0&&b.wet)],
+  ['build','Mend the fence','Gus','Can you fit all three boards? I left them by the house.',()=>chapter()>1],
+  ['heart','Meet Finn','Rosie','Look for my friend Finn. He knows every bend in the river.',()=>!!farm.friends[1]],
+  ['basket','Sell a crop','Rosie','Bring a ripe carrot to my counter. I’ll buy it for soup.',()=>chapter()>2],
+  ['fish','Find Willow Bend','Finn','Follow the water to the free fishing rod. Look for lily pads!',()=>!!farm.rambles.visits.fish],
+  ['town','Visit the square','Hazel','Walk over the bridge. Can you find the fountain?',()=>!!farm.rambles.visits.square],
+  ['tent','Find Pine camp','Mina','Follow our lanterns into the trees. An owl lives there.',()=>!!ownWorld.get().visits?.pine]
  ];
  const earned=i=>!!read().stickers?.[i];
  const count=()=>tasks.filter((_,i)=>earned(i)).length;
@@ -25,11 +23,11 @@ const life=(()=>{
  const suggested=()=>tasks.findIndex((q,i)=>available(i)&&!earned(i));
  function invite(i=suggested()){
   if(!openBeds()||i<0||!available(i)||earned(i))return;
-  const [art,title,who,line,done,go]=tasks[i],ready=done();
+  const [art,title,who,line,done]=tasks[i],ready=done();
   option(art,ready?'Get sticker · '+title:who+' · '+title,ready?'One seed for your garden':line,()=>lesson(i)).classList.add('lifeInvite')
  }
  function lesson(i,msg=''){
-  const [art,title,who,line,done,go]=tasks[i];
+  const [art,title,who,line,done]=tasks[i];
   page(title,art,week,msg);
   note(who+' says “'+line+'”');
   if(earned(i))note('★ Sticker in your book!');
@@ -41,7 +39,7 @@ const life=(()=>{
   else{
    if(i===1&&!chapter())note('Water a carrot and sleep first.');
    if(i===3&&chapter()<2)note('Finish the fence first.');
-   option('boot','Show me how','Pin this job and start',()=>pin('week'+i,go))
+   option('compass','Pin quest','Show a hint while you walk',()=>pin('week'+i))
   }
   option('orders','Sticker book',count()+' of 7',week)
  }
@@ -54,55 +52,74 @@ const life=(()=>{
    b.disabled=!available(i)
   });littleMenu.tidy(Math.floor(Math.max(0,suggested())/4))
  }
- function pin(id,go){
-  change(d=>{d.pin=id},()=>{closePanel();go?.()},today)
+ function pin(id){
+  change(d=>{d.pin=id},()=>{
+   freeWalk.clear();closePanel();
+   tell(id==='off'?'Pin hidden':'Quest pinned · You lead the way','compass')
+  },pins)
  }
+ // Quest records are descriptions and coordinates only. They never invoke
+ // the task button or a reward callback, including on the last step.
  function chosen(){
-  let key=read().pin;
+  const key=read().pin;
   if(key==='off')return;
-  if(typeof key==='string'&&/^friend[0-4]$/.test(key)){
-   const id=Number(key.at(-1));
-   if(farm.friends[id]?.quest&&storyOf(id)){
-    const o=objective(id),q=storyOf(id);
-    return [portraitKey(id),o.ready?'See '+villagers[id].name:q[0],o.progress.split('  ').at(-1),o.ready?speak(id):()=>questPage(id,false)]
+  if(!openBeds())return ['sprout','Dig three beds','0/3',growing.patch(),'Walk to the sprout. Tap Dig to make three beds.'];
+  if(/^friend[0-4]$/.test(key)){
+   const id=Number(key.at(-1)),q=storyOf(id);
+   if(farm.friends[id]?.quest&&q){
+    const o=objective(id);
+    return [portraitKey(id),o.ready?'See '+villagers[id].name:q[0],o.progress.split('  ').at(-1),
+     o.ready?freeWalk.person(id):null,o.ready?'Talk to '+who(id)+' in person.':o.hint]
    }
   }
-  if(typeof key==='string'&&key.startsWith('week')){
-   const i=+key.slice(4);
-   if(available(i)&&!earned(i)){
-    const [ic,t,w,l,done,go]=tasks[i];
-    return [ic,done()?'Get sticker':t,count()+'/7',()=>done()?lesson(i):go()]
-   }
+  if(key==='forest'&&read().pages!==7)return ['orders','Missing pages',pageCount()+'/3',ownWorld.find(nextPage()),'Look for Grandma’s clues.'];
+  if(key==='friends'&&Object.keys(farm.friends).length<5){
+   const i=villagers.findIndex((_,i)=>!farm.friends[i]);
+   return ['heart','Meet '+villagers[i].name,Object.keys(farm.friends).length+'/5',freeWalk.person(i),nowAt(i)]
   }
-  if(key==='forest'&&read().pages!==7)return ['orders','Missing pages',pageCount()+'/3',stop(nextPage())];
-  if(key==='friends'&&Object.keys(farm.friends).length<5)return ['heart','Meet friends',Object.keys(farm.friends).length+'/5',speak(villagers.findIndex((_,i)=>!farm.friends[i]))];
   if(!key&&chapter()===9)return;
-  const [a,t,spot]=goal();
-  if(chapter()===9)return [a,t,'',()=>spot?travel(spot,true):guidebook.planner()];
-  const i=suggested();
-  if(!key&&i>=0&&t==='Play or sleep')return [tasks[i][0],tasks[i][4]()?'Get sticker':tasks[i][1],count()+'/7',()=>lesson(i)];
+  const [a,t,spot]=goal(),i=key?.startsWith?.('week')?+key.slice(4):!key&&t==='Play or sleep'?suggested():-1;
+  if(available(i)&&!earned(i)){
+   const [ic,title,,,done]=tasks[i];
+   const places=[freeWalk.garden,growing.fenceSpot,()=>freeWalk.person(1),()=>doors.produce,()=>freeWalk.spot('fish'),()=>townCentre,()=>ownWorld.find('pine')];
+   return done()?['star','Sticker ready',count()+'/7',null,'Tap the clock, then My first week to collect it.']:
+    [ic,title,count()+'/7',places[i](),tasks[i][3]]
+  }
+  if(chapter()===9)return [a,t,'',spot,'Find the spot and tap when you get there.'];
   const progress=chapter()===1?(horizon.h.rails||0)+'/3':chapter()===0?farm.beds.filter(b=>b?.wet).length+'/3':'Ch. '+(chapter()+1);
-  return [a,t,progress,()=>growing.next()]
+  return [a,t,progress,growing.target(),growing.task()[3]]
+ }
+ function direction(){
+  const q=chosen();
+  if(q?.[3])return {art:q[0],name:q[1],s:q[3]}
  }
  const chip=document.createElement('button');chip.id='lifePin';chip.hidden=true;$('#hud').append(chip);
- chip.onclick=()=>{if(!work&&!doorMotion&&!panel.open&&!destination)chosen()?.[3]()};
+ chip.onclick=()=>{if(!work&&!doorMotion&&!panel.open)pins()};
  let nextPaint=0;
  function hud(){
-  const hide=!simpleUI.on||!openBeds()||!!(room||work||voyage||doorMotion||destination||greenroads.driving||studio||interiorEdit||panel.open);
+  const hide=!simpleUI.on||!!(work||voyage||doorMotion||greenroads.driving||studio||interiorEdit||panel.open);
   if(hide){chip.hidden=true;return}
-  if(!chip.hidden&&clock<nextPaint)return;
-  nextPaint=clock+.3;
-  const q=chosen();chip.hidden=!q;
-  if(!q)return;
-  const title=q[1]+' '+q[2];
-  if(chip.title!==title){
-   chip.title=title;chip.innerHTML=icon(q[0])+'<span></span><b></b>';
-   chip.querySelector('span').textContent=q[1];chip.querySelector('b').textContent=q[2];
-   chip.setAttribute('aria-label','Follow '+title)
+  const dir=freeWalk.heading();
+  if(!chip.hidden&&clock<nextPaint){
+   if(dir&&chip.firstElementChild?.matches('i'))chip.firstElementChild.style.transform='rotate('+dir.angle+'rad)';
+   return
   }
+  nextPaint=clock+.16;
+  const q=!room&&chosen();
+  chip.hidden=!dir&&!q;
+  if(chip.hidden)return;
+  const name=dir?.name||q[1],detail=dir?(dir.near?'Here':dir.distance+' m'):q[2];
+  const title=name+' '+detail;
+  if(chip.title!==title){
+   chip.title=title;
+   chip.innerHTML=(dir&&!dir.near?'<i aria-hidden="true">↑</i>':icon(dir?'star':q[0]))+'<span></span><b></b>';
+   chip.querySelector('span').textContent=name;chip.querySelector('b').textContent=detail;
+   chip.setAttribute('aria-label','Quest log · '+title)
+  }
+  if(dir&&chip.firstElementChild.matches('i'))chip.firstElementChild.style.transform='rotate('+dir.angle+'rad)'
  }
  function today(msg='',details=false){
-  if(littleMenu.active()&&!details)return littleMenu.day(msg,chosen());
+  if(littleMenu.active()&&!details)return littleMenu.day(msg);
   page('Play or sleep','sun',menu,msg);
   invite();
   option('orders','The Pennybrook Post','Read today’s paper',()=>porchClub.paper());
@@ -114,11 +131,28 @@ const life=(()=>{
   if(littleMenu.active()){simpleUI.returnTo(today);littleMenu.tidy()}
  }
  function pins(){
-  page('Choose a quest','compass',today);
+  page('Quest log','orders',menu);
+  const q=chosen(),pinHere=freeWalk.marker;
+  if(pinHere)option('exit','Clear map pin',pinHere.name,()=>{freeWalk.clear();pins()});
+  if(q){
+   const card=document.createElement('section');
+   card.className='questHint';
+   card.innerHTML=icon(q[0])+'<strong></strong><b></b><span></span>';
+   card.querySelector('strong').textContent=q[1];
+   card.querySelector('b').textContent=q[2]||'';
+   card.querySelector('span').textContent=q[4]||'Walk there, then tap to help.';
+   content.append(card)
+  }
+  if(!openBeds()){
+   if(q)option('exit','Hide pin','Explore on your own',()=>pin('off'));
+   else option('sprout','Dig three beds','Show the garden pin',()=>pin('farm'));
+   return
+  }
+  note('Tap a quest to pin it. You do the walking!')
   const pick=(k,a,name,sub)=>option(a,(read().pin===k?'✓ ':'')+name,sub,()=>pin(k));
   for(const [id,v] of villagers.entries())if(farm.friends[id]?.quest&&storyOf(id))
    pick('friend'+id,portraitKey(id),storyOf(id)[0],v.name+' · '+objective(id).progress);
-  pick('farm','sprout',goal()[1],'Follow the farm path');
+  pick('farm','sprout',goal()[1],'Farm story');
   const i=suggested();if(i>=0)pick('week'+i,tasks[i][0],tasks[i][1],count()+'/7 first week stickers');
   if(Object.keys(farm.friends).length<5)pick('friends','heart','Meet all five friends',Object.keys(farm.friends).length+'/5 met');
   if(read().pages!==7)pick('forest','orders','Grandma’s missing pages',pageCount()+'/3 found');
@@ -133,7 +167,7 @@ const life=(()=>{
   if(voyage)return simpleUI.menu(true);
   page('Farm menu','bag',null,msg);
   const q=chosen();
-  if(q)option(q[0],q[1],(q[2]?q[2]+' · ':'')+'Follow this quest',()=>{closePanel();q[3]()} ).classList.add('rootsAction');
+  if(q)option(q[0],q[1],(q[2]?q[2]+' · ':'')+'Read quest log',pins ).classList.add('rootsAction');
   const tile=simpleUI.grid();
   tile('sprout','Garden',()=>growing.garden(),farm.beds.filter(dry).length+' dry');
   tile('sun','My day',today,'Play or sleep');
@@ -216,5 +250,5 @@ const life=(()=>{
    tile(a,(j===group?'✓ ':'')+t,()=>supplyPanel('',bulk,j))
   })
  }
- return {canUndo,full,pins,pin,moved,restoreRoom,data,read,change,menu,today,week,invite,hud,priority,reconsider,bought,refund,undo,seedGroup,seedTabs,pageCount,nextPage,build:()=>brook.build(),tick:dt=>brook.tick(dt)}
+ return {direction,canUndo,full,pins,pin,moved,restoreRoom,data,read,change,menu,today,week,invite,hud,priority,reconsider,bought,refund,undo,seedGroup,seedTabs,pageCount,nextPage,build:()=>brook.build(),tick:dt=>brook.tick(dt)}
 })();

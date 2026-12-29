@@ -88,7 +88,7 @@ function buildFields(){
  addPlots()
 }
 function overviewField(i){
- const f=fields[i];closePanel();if(room)leaveRoom();
+ const f=fields[i];closePanel();
  travel({x:f.x+.37,z:f.z+2.318,overview:true,view:0},true)
 }
 function fieldPanel(message='',selected=null,nearbyList=null){
@@ -124,7 +124,7 @@ function fieldPanel(message='',selected=null,nearbyList=null){
    tile.innerHTML=(b?.stress?icon('heart'):weeds?icon('weed'):b?icon(seeds[b.id].icon):'<b>+</b>')+
     '<span>'+title+'<small>'+label+(b&&!ready(b)&&!b.stress&&!weeds?' '+b.age+'/'+husbandry.nights(b.id,!!b.early):'')+'</small></span>'+(extra?'<i>+1</i>':'');
    tile.setAttribute('aria-label',label+' '+(b?seedKeepers.name(b):title)+' plot '+(spot.index+1)+(b?.stress?' · '+b.stress:'')+(extra?' rotation bonus':''));
-   tile.onclick=()=>{closePanel();if(room)leaveRoom();travel(spot,true)};
+   tile.onclick=()=>{closePanel();travel(spot,true)};
    cells.append(tile)
   }
   map.replaceChildren(heading,cells)

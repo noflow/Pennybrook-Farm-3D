@@ -68,7 +68,6 @@ function findMaterial(k){
  if(resources[k]&&adventures.pending(k))return adventures.needTool(resources[k][2]);
  if(barOre[k])return furnacePage(barOre[k]);
  if(minerals[k])return findMineral(k);
- if(room)leaveRoom();
  const s=nextResource(k);
  if(!s)return showResource(k);
  closePanel();travel(s,true)

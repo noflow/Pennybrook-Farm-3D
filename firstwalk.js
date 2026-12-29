@@ -11,12 +11,12 @@ const firstWalk=(()=>{
   note(farmDogs.name()+' lost a ball. Can you find it? You can use one finger. The farm clock waits for you.');
   option('boot','Start practice','Walk, look around, jump and play',()=>start(back));
   option('menu','Kids & controls','Bigger buttons or left-handed play',()=>helpingHands.settings());
-  if(!openBeds())option('sprout','Dig three beds','Go straight to the farm',()=>{closePanel();growing.next()})
+  if(!openBeds())option('sprout','Start exploring','Look for the sprout',freeWalk.begin)
  }
  function end(back){
   valleyBook.page('First walk','star',back);
   note('You found the ball! '+farmDogs.name()+' is ready for an adventure.');
-  if(!openBeds())option('sprout','Dig three beds','Try the big button on the farm',()=>{closePanel();growing.next()});
+  if(!openBeds())option('sprout','Start exploring','Walk to the sprout and tap Dig',freeWalk.begin);
   else option('orders','My journal','Choose what to do next',()=>valleyBook.open());
   option('boot','Play again','Practise at your own pace',()=>start(back));
   option('exit','Back to the farm','Keep playing',closePanel)
@@ -64,7 +64,7 @@ const firstWalk=(()=>{
    const hop=key('pwHop','Jump','jump'),run=key('pwFast','Run','boot');
    controls.append(a.action);
    stick.setAttribute('aria-label','Movement stick');stick.setAttribute('role','group');
-   a.pad.setAttribute('aria-label','Tap grass to walk. Drag to look. Move with arrows or WASD, jump with Space, act with E.');
+   a.pad.setAttribute('aria-label','Use the stick to walk. Drag to look. Move with arrows or WASD, jump with Space, act with E.');
    const fit=()=>helpingHands.rehearsal([stick,a.action,hop,run]);
    fit();
    const resize=()=>{if(controls.isConnected)fit()};
@@ -162,7 +162,7 @@ const firstWalk=(()=>{
     })
    },{name:'pup',badgeSide:-1,height:1.17,radius:2.245,approach:{x:-1.09,z:-1.115},hint:'Share the ball'});
    a.labelText=()=>['1 · Walk','2 · Look','3 · Jump','4 · Play','Well done!'][stage];
-   a.clue=()=>stage===0?'Tap grass or use the stick':stage===3?'Follow the star':'Try the big button';
+   a.clue=()=>stage===0?'Use the stick to move':stage===3?'Follow the star':'Try the big button';
    a.step=dt=>{
     if(air){air+=dt;if(air>=.782)air=0}
     a.busy=!!air||stage===4&&a.time-drop<1

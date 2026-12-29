@@ -115,10 +115,7 @@ const machinery=(()=>{
   if(chapter()<8)return growing.later();
   if(!growing.hasMill())return growing.path('Build your windmill before buying a tractor.');
   if(area)leave();
-  closePanel();if(voyage)endVoyage();
-  if(room?.id==='tools')return showroom();
-  if(room)leaveRoom();
-  travel({...places.find(s=>s.kind==='tools'),homeTask:{tractor:true}},true)
+  goTo('tools')
  }
  function shopLink(){
   if(!growing.hasMill())return option('mill','Windmill plans','Build the mill to open the tractor showroom',()=>growing.path());

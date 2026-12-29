@@ -176,7 +176,7 @@ function stream(){
   tube(timbers,timber,x+.95,.25,2.2+s*.85,.106,.11,.6,9);
   tube(timbers,cream,x+.95,.506,2.2+s*.85,.12,.12,.06)
  }
- spot('water',x+.735,2.2,.36,.85);
+ spot('water',x+.735,2.2,1.22,.85);
  bake(timbers);
  return {water,bridge:timbers.children[0]}
 }

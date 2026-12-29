@@ -89,7 +89,7 @@ const simpleUI=(()=>{
   tile('compass','Camera',use('#center'));
   tile('menu','System',settings);
   if(!room){
-   tile(inTown()||inWilds()?'home':'town',inTown()||inWilds()?'Go home':'Go to town',use('#town'));
+   tile(inTown()||inWilds()?'home':'town',room?'Find exit':'Map',use('#town'));
    if(myHorse())tile(farm.horse,riding?'Hop off':'Ride',use('#ride'))
   }else if(room.id==='home')tile('home','Rooms',familyHome.menu);
   else tile('atlas','Map',openValleyMap);
@@ -134,8 +134,8 @@ const simpleUI=(()=>{
     next?.kind==='water'||next?.kind==='plot'&&dry(farm.beds[next.index])&&dist(pos,next)<8));
   hud.classList.toggle('horseHere',!!riding||!!stableStop&&dist(pos,stableStop)<5);
   if(guiding)return;
-  const action=striking?'Strike':s?(s.kind==='plot'&&farm.beds[s.index]?.stress?'Care':name):task;
-  updateText('#action',icon(s||striking?id:type)+'<span>'+action+'</span>');
+  const action=striking?'Strike':s?(s.kind==='plot'&&farm.beds[s.index]?.stress?'Care':name):'Move closer';
+  updateText('#action',icon(s||striking?id:'boot')+'<span>'+action+'</span>');
  }
  function showPin(s,d,focus){
   if(work||route.length||moveSpeed>1.1)return false;

@@ -146,14 +146,7 @@ function aim(s){
  if(dist(pos,s)>.08)heading=Math.atan2(s.x-pos.x,s.z-pos.z);
  hero.root.rotation.y=heading
 }
-// A literal tap on an empty plot can use the only seed. Following a map
-// pin or a quest must never spend a seed as a side effect of walking.
-let tappedBed=null;
-function arrive(){
- const s=destination,direct=!!s&&s===tappedBed;
- tappedBed=null;
- destination=null;route=[];
- followRoute=false;
+function arrive(s,direct){
  if(!s?.kind){
   if(s?.townDesk)return townVisits.arrive(s.townDesk);
   if(s?.digGarden)return growing.dig();
@@ -165,7 +158,7 @@ function arrive(){
   if(s?.watch)return ranger.arrive(s.watch);
   if(s?.postcard)return postcards.arrive(s);
   if(s?.fetchStop)return fetchTrail.arrive(s.fetchStop);
-  if(s?.gateApproach&&dist(pos,s)<.9){greenroads.along(s.trip);return}
+  if(s?.gateApproach){greenroads.along(s.trip);return}
   if(s?.gate&&dist(pos,s)<.9){greenroads.enter(s.trip);return}
   if(s?.visitFarm&&dist(pos,s)<.71){farmArrival(s.visitFarm);return}
   if(s===townCentre){
@@ -179,13 +172,7 @@ function arrive(){
   else if(s?.x===farmX&&s.z===4.95){autoYaw=0;pitch=.3;zoom=7.6}
   return
  }
- if((s.kind==='friend'||s.kind==='host')&&s.away)return visitNeighbour(s.index);
- if(!nearby(s)){
-  // A moving neighbour can turn a corner between the last route check and arrival.
-  // Only replan for a changed target, so an unreachable stop cannot recurse.
-  if(s.kind==='friend'&&trackedPoint&&dist(s,trackedPoint)>.01)return travel(s,true);
-  tell('Move closer to try again','boot');return
- }
+ if(s.away&&['host','friend','spool'].includes(s.kind)||!nearby(s)){tell('Move closer to try again','boot');return}
  if(!room&&['fish','pier','woods','beach'].includes(s.kind))adventures.discover(s.kind);
  aim(s);active=s.roundStop?.target||(s.resident||s.sewing?places.find(o=>o.kind===s.kind):s);
  if(s.kind==='plot'){
@@ -197,40 +184,22 @@ function arrive(){
  if(s.roundStop)return gardenRounds.arrive(s.roundStop);
  chore(s,direct)
 }
+// Legacy destinations now set a visual pin. Only direct taps and the
+// nearby action can use an object, and both must be within reach.
 function travel(s,guide=false,fromTap=false){
- if(doorMotion||panel.open||!s||work?.type==='refill'&&s.kind==='water')return;
- if(s.kind==='farmPath')return growing.next();
- if(!growing.allowed(s))return growing.later(s.kind);
- if(s.kind)greenroads.onFoot();
- if(s.kind==='mill'&&s.blocked)return husbandry.blockedMill();
- if(s.kind==='guide')return townPanel();
- if(s.kind==='sighting')return observeAnimal(s.animal);
- if(s.kind==='jobGuide')return walkToJob(friendFarms[s.index]);
- if(work?.type==='gather'&&(work.s===s||s.kind==='tree'&&work.s.orchardIndex===s.index))return bonusStrike();
- stopMoving();work=null;helpUntil=0;destination=s;
- tappedBed=fromTap&&s.kind==='plot'&&!farm.beds[s.index]?s:null;
- if(s.kind==='friend'){
-  if(s.away)return visitNeighbour(s.index);
-  trackedPoint={x:s.x,z:s.z};followCheck=clock+.32
- }
- if(s.kind&&nearby(s)&&(s.kind!=='gather'||dist(pos,s)<.29)){arrive();return}
- route=findPath(s,s.kind==='gather'?.17:s.kind==='hive'?.41:s.kind?(s.kind==='plot'?1.28:s.kind==='friend'?1.15:1.02):.24);
- if(!route.length){arrive();return}
- if(guide&&!room&&!(gardenFocus>.5&&helpingHands.firstRow(s))&&!(s.digGarden&&quietMotion.matches)){
-  followRoute=true;autoYaw=Math.atan2(pos.x-s.x,pos.z-s.z);
-  // A shallow camera hides the first few turns behind the farmer's hat.
-  pitch=s.kind==='plot'?.52:adventures.arrowsOn()&&dist(pos,s)>6?.54:.297
- }
+ return freeWalk.request(s,fromTap)
 }
 function useNearby(){
  if(helpingHands.cancel()||gardenRounds.cancel()||adventures.stopTrip())return;
  if(greenroads.driving)return greenroads.onFoot();
  if(work?.type==='gather')return bonusStrike();
- if(active&&raising.advance(active))return;
+ if(active&&nearby(active)&&raising.advance(active))return;
  const shopper=highStreet.readyHere(active);
  if(shopper)return highStreet.customer(shopper.id);
- if(active?.hoe)return smallholding.book();
- if(active)travel(active,false,true);else travel(goal()[2],true)
+ if(active?.hoe&&!freeWalk.local())return smallholding.book();
+ const site=freeWalk.local();
+ if(site)return freeWalk.request(site,true);
+ if(active)travel(active,false,true);else tell('Walk closer to something and tap it','boot')
 }
 function centerView(){
  if(room){zoom=7.6;return}
@@ -265,7 +234,8 @@ function perform(s,type){
  }
  if(type==='water'){if(!helpingHands.firstRow(s))autoYaw=heading-pi-1.1;pitch=Math.max(.47,pitch)}
 }
-function tapWorld(x,y){
+function tapWorld(x,y){return freeWalk.touch(()=>touchObject(x,y))}
+function touchObject(x,y){
  if(voyage)return seaTap(x,y);
  if(room&&marketDay.touch(x,y))return;
  if(doorMotion)return;
@@ -275,6 +245,7 @@ function tapWorld(x,y){
  if(!room&&inspections.valley(x,y))return;
  const dogHit=project(dogPos.x,dogPos.y+.55,dogPos.z);
  if(dog.root.visible&&dogHit.visible&&Math.hypot(x-dogHit.x,y-dogHit.y)<clamp(innerHeight/zoom*.47,26,76)){
+  if(dist(pos,dogPos)>2.4||!clearPath(pos,dogPos))return tell("Walk closer to your pet","pawPrint");
   dismount();if(petCentre.active())petCentre.card(petCentre.active());else petPanel('dog');return
  }
  if(!room&&county.villageTap(x,y))return;
@@ -359,14 +330,9 @@ function tapWorld(x,y){
   let a=project(s.x,s.h+floor,s.z),b=project(s.x,floor,s.z);
   if(a.visible&&Math.abs(x-a.x)<Math.max(easyTap.on?29:23,Math.abs(b.y-a.y)*.63)&&y>=a.y-25&&y<=b.y+10){travel(s,true);return}
  }
- p=rayToGround(x,y);
- if(!p)return;
- if(room){
-  const width=room.id==='barn'?7.48:4.7;
-  p.x=clamp(p.x,-width,width);p.z=clamp(p.z,room.id==='barn'?-6.07:-3.6,3.9);travel(p);return
- }
- if(Math.abs(p.x-riverX(p.z))<1.95&&Math.abs(p.z-bridgeZ)>1.3&&p.z>0&&p.z<4.7){goTo('water');return}
- p.x=clamp(p.x,westLimit+.02,71.65);p.z=clamp(p.z,-38.88,62.24);travel(p)
+ // The stick and movement keys steer. A tap on grass never starts a journey.
+ if(!room&&p&&Math.abs(p.x-riverX(p.z))<1.95&&p.z>0&&p.z<4.7)
+  travel(places.find(s=>s.kind==='water'&&!s.falls),true)
 }
 function steer(e){
  [axisX,axisY]=helpingHands.axis(stick,$('#thumb'),e)
@@ -417,7 +383,8 @@ addEventListener('keydown',e=>{
  }
  if(k===' ')jump();
  if(k==='e')useNearby();
- if(k==='b')bagPanel();
+ if(k==='b')$('#bag').click();
+ if(k==='q')life.pins();
  if(k==='g')openStudio();
  if(k==='m')openValleyMap();
  if(k==='h'&&chapter()===9)toggleRide();
@@ -534,14 +501,6 @@ function walk(dt){
    if(canWalk(pos.x+x/steps,pos.z,lift>1.04))pos.x+=x/steps;
    if(canWalk(pos.x,pos.z+z/steps,lift>1.04))pos.z+=z/steps
   }
- }else if(route.length){
-  const target=route[0],d=dist(pos,target),a=Math.atan2(target.x-pos.x,target.z-pos.z);
-  if(followRoute&&d>1.2)autoYaw=a-pi;
-  heading=nearAngle(heading,a,1-Math.exp(-dt*17));
-  let f=Math.min(1,stride/Math.max(.0001,d));
-  pos.x=mix(pos.x,target.x,f);pos.z=mix(pos.z,target.z,f);
-  if(f>=1){route.shift();if(!route.length)arrive()}
-  if(machinery.active)return;
  }
  if(!room&&greenroads.cross(old))return;
  moveSpeed=dist(pos,old)/dt;
@@ -580,7 +539,7 @@ function walk(dt){
    const d=dist(pos,s);if(d>s.r||!nearby(s))continue;
    const score=d-.36*Math.cos(heading-Math.atan2(s.x-pos.x,s.z-pos.z));
    const assist=helpingHands.active()&&s.kind==='plot'&&(dry(farm.beds[s.index])||farm.beds[s.index]&&ready(farm.beds[s.index])) ? .29 : 0;
-   const weight=score-assist+life.priority(s);
+   const weight=score-assist+life.priority(s)-freeWalk.priority(s);
    if(weight<best){best=weight;active=s}
   }
   if(!active)active=smallholding.suggest();
@@ -842,7 +801,7 @@ function markers(){
   pin.style.transform='translate('+Math.round(a.x)+'px,'+Math.round(a.y)+'px) translate(-50%,-50%)'
  }
  if(simpleUI.on)simpleUI.trimPins(used,focus);
- easyTap.end();showTownChat();
+ easyTap.end();showTownChat();freeWalk.draw();
 }
 function update(dt){
  clock+=dt;animateBuildings(dt);sound.update(dt);
@@ -859,7 +818,7 @@ function update(dt){
  if(!room)sward.tick(dt);
  if(room){room.tick?.(clock);marketDay.tick()}
  else{
-  life.tick(dt);ownWorld.tick(dt,!!(axisX||axisY||keys.size));greenroads.stream();county.village();villagePost.tick();townShow.tick(dt);roamWildlife(dt);westernMotion(clock);breeze(clock);trailMotion(clock);adventures.nearbyStops();apiaryMotion(clock);shoreMotion(clock);farmLife(clock);
+  life.tick(dt);ownWorld.tick(dt,!!(axisX||axisY||keys.size));greenroads.stream();county.village();villagePost.tick();townShow.tick(dt);roamWildlife(dt);westernMotion(clock);breeze(clock);trailMotion(clock);apiaryMotion(clock);shoreMotion(clock);farmLife(clock);
   sprays.forEach((o,i)=>o.position.y=.776+.238*Math.abs(Math.sin(clock*5.45+i)))
  }
  light();view(dt);growing.scenery();markers();showGesture();refresh(active,clock);guidebook.update();life.hud();

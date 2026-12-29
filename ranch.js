@@ -119,9 +119,8 @@ const ranch=(()=>{
  function link(){option('cow','Livestock market',space()+' · Harvest Market',visit)}
  function visit(){
   if(machinery.active)machinery.leave();
-  closePanel();if(voyage)endVoyage();
+  closePanel();
   if(room?.id==='produce')return market();
-  if(room)leaveRoom();
   travel({...doors.produce,homeTask:{ranch:true}},true)
  }
  function title(name,ic){dialog(name,ic,'petPage ranchBook')}

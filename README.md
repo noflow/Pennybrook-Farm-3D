@@ -4,22 +4,24 @@
 
 A third-person farm for touch screens and desktop browsers. Grandma left you a cottage, three carrot seeds, a full watering can and Biscuit the puppy. The rest is grass. Dig a garden and turn it into a working farm.
 
+## Free roam in the valley
+
+Hold the stick to walk, or use WASD or the arrow keys. Drag the view to turn. Walk to the sprout by the cottage, then tap **Dig**. Stand by a **+** and tap the soil or press **Plant**. If there’s just one kind of ordinary seed, you can plant in one tap. Use **Undo** on the message to get it back. For fishing, walk to the lily pads at Willow Bend and tap **Fish**. On the keyboard use **E** to interact.
+
 ## The picture menu
 
-In Simple screen or Kids mode, dig the first three beds and tap **Menu**. Each picture is one big button.
+- **My farm** shows the garden. Tap a plot to mark it. Plant, water or harvest when you’re beside the soil.
+- **Map** shows landmarks and neighbours. A pin, arrow and trail can help you find a place. You choose where to walk. Tap again when you arrive.
+- **My bag** shows what you’re carrying. Tap a picture to learn more.
+- **Quest log** (Q) shows hints and progress. Pin a quest, hide the pin or clear a map pin. Reading the log never does a task or collects a reward.
 
-- **Garden** shows your plots. You can also tap a **+** on the soil or use **Plant** beside a bed. With just one kind of ordinary seed and no rare seeds, it goes straight into the dirt. Tap **Undo** on the planting message to get it back. If there’s a choice, tap the seed you want.
-- **Explore** takes you to town, fishing, the playground or Grandma’s map. Choose **Map** to pick your own route.
-- **My bag** shows what you’re carrying. Tap a picture to see what it does.
-- **My day** shows a job to try, bedtime, friends and quests. The clock opens it too.
+Tap the clock for **My day** and **My first week**. Use **More** for pets or animals, your home, village life and the journal. Other tools are under **More → All tools**. In older notes below, instructions to tap a destination and travel now mean to follow the pin yourself. In walking adventures, drag across the scene to walk or use the arrow keys. Tap a nearby object or the action button. Riding and tractor activities keep their own controls.
 
-**More** has pets or animals, your home, village life and the journal. Look under **More → All tools** for the other farm controls. The arrow at the top goes up one screen. The buttons at the bottom of a book turn the page. Tap the gear for **Keep playing**, **Kids & controls** or **Grown-ups**.
-
-Run `node tests/taps.cjs` with Playwright to check touch targets, menu navigation, early travel, purchases, ordinary and rare planting, undo and the full controls. The test uses a temporary browser profile.
+Run `node tests/taps.cjs`, `node tests/sunrise.cjs` and `node tests/life.cjs` with Playwright for the controls, touch interactions, pins, purchases, planting, undo and a 14-day playthrough. Tests use temporary browser profiles.
 
 ## Life in Pennybrook • Grandma’s map
 
-Look for a rabbit at the entrance to the Forgotten Forest. You can walk there or open **Menu → Explore → Grandma’s map → Follow the clues**. The gold lights show a way around trees and water. Tap a star or use the large action button. Walk on your own by dragging or using the arrow keys.
+Look for a rabbit at the entrance to the Forgotten Forest. You can walk there or open **Menu → More → Village life → Adventures → Grandma’s map → Follow the clues**. The gold lights show a way around trees and water. Tap a star or use the large action button. Hold the stick or use the arrow keys to walk.
 
 - **The three pages** lead to a hidden tin. Each piece colours in part of the map. You can stop halfway through the hunt and return later. The mine lift also has a tunnel to Glow Lake.
 - **Trails** shows side trips. Pitch a tent and cook by firelight, fish from the lake pier or follow footprints. Your wildlife portraits appear in Grandma’s map. Choose **Use for the fair** to replace the current Valley camera photo as well.

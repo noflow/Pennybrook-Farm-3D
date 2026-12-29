@@ -26,7 +26,8 @@ const smallholding=(()=>{
   const id=plots.findIndex((_,i)=>!beds()[i]),valid=allowed(x,z);
   option('sprout','Hoe here',id<0?'All 12 beds in use':valid?'Make a bed where you stand':'Stand on open grass south of the garden',()=>dig(x,z,id),!valid||id<0);
   option('boot','Walk to open grass','Move anywhere on the lawn, then choose Hoe here',()=>{
-   closePanel();if(room)leaveRoom();
+   closePanel();
+   if(room)return freeWalk.mark({x:-8,z:10},'Home lawn','sprout');
    if(faraway.hauling())return faraway.shed();
    for(let z=10;z<=18;z+=2)for(const x of [-8,-10,-2,1,3,5,-13,-15,-17])
     if(allowed(x,z))return travel({x,z},true);
@@ -102,7 +103,7 @@ const smallholding=(()=>{
    ['meadow','Clover pasture',45,'A bigger grazing area for the herd',2,6.4],
    ['pear','Apple row',55,'Pick two apples every third day',-21,14]
   ]){
-   if(read()[k])option('boot',title,'Walk there',()=>{closePanel();if(room)leaveRoom();travel({x,z},true)});
+   if(read()[k])option('boot',title,'Show on map',()=>{closePanel();travel({x,z},true)});
    else option('coin',title+' · '+price,hint,()=>{
     page(title,'orders',land);
     option('coin','Buy for '+price+' coins',hint,()=>change(d=>{

@@ -21,6 +21,7 @@ async function main(){
    window.requestAnimationFrame=()=>0;
    localStorage.setItem('pennybrook.3d.sound','off')
   });
+  await page.addInitScript(require('./steps.cjs'));
   await page.goto('http://farm.test/',{timeout:90000});
   assert.deepEqual(errors,[]);
   const run=code=>page.evaluate(code);
@@ -36,9 +37,19 @@ async function main(){
   };
   await page.setViewportSize({width:390,height:844});
   await run('resize();sound.update=()=>{}');
-  await tap('#content button:has-text("Dig three")');await step(90);
+  await tap('.pbStart');await step(12);
+  const box=await page.locator('#stick').boundingBox();
+  const pad=await page.context().newCDPSession(page);
+  await pad.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+.30*box.width,y:box.y+.17*box.height}]});
+  await run("for(let i=0;i<11;i++)update(.06)");
+  await pad.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await step(4);
+  await check('Stick reaches the sprout without digging','freeWalk.local()?.digGarden&&!openBeds()&&!axisX&&!axisY');
+  await tap('#action');await step(90);
   const row=await run('plots.slice(0,3).map(b=>project(b.x,.24,b.z))');
-  for(const [i,p] of row.entries()){
+  for(const [i] of row.entries()){
+   await run('stepTo(plots['+i+'],1.37)');await step(19);
+   const p=await run('project(plots['+i+'].x,.24,plots['+i+'].z)');
    assert.ok(p.visible&&p.x>43&&p.x<347&&p.y>260&&p.y<654);
    if(i)assert.ok(p.x-row[i-1].x>64);
    if(!i)await tap('#action');else await page.touchscreen.tap(p.x,p.y);
@@ -152,9 +163,9 @@ async function main(){
     '!world.getObjectByName("Footprints").visible&&surface.turfSteps.value.slice(1).every(s=>s.z===0)');
   await check('runner and puppy keep their footing between hill samples',`(()=>{
    atView(-36,-12,0,17,714,12);
-   running=true;travel({x:-40,z:-16},true);
+   running=true;axisX=axisY=-.707;
    let steps=0,puppy=0,highest=0;
-   for(let i=0;i<140&&destination;i++){
+   for(let i=0;i<140&&Math.hypot(pos.x+40,pos.z+16)>.3;i++){
     update(.027);
     highest=Math.max(highest,pos.y);
     if(uplands.height(pos.x,pos.z)>.1){
@@ -166,7 +177,7 @@ async function main(){
      puppy++
     }
    }
-   running=false;
+   running=false;axisX=axisY=0;
    return steps>10&&puppy>8&&highest>1.4
   })()`);
   await run('atView(-5.3,3,0,2,444)');

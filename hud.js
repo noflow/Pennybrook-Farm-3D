@@ -99,19 +99,19 @@ function helpPanel(){
  simpleUI.setting(helpPanel);easyTap.setting(helpPanel);
  horizon.link();horizon.settingsLink();
  option(sound.label()==='Off'?'mute':'speaker','Valley sounds  ·  '+sound.label(),'Change volume or mute',sound.show);
- if(easyTap.on||simpleUI.on)note('Tap Nearby to choose a plot, animal, shop or chore. Your farmer will walk over to it.');
- if(simpleUI.on)note('Open Menu for your bag, travel and tools. Start walking to see the running boot. The big round button changes when you get close to something.');
+ if(easyTap.on||simpleUI.on)note('Walk up to something. Tap it or use the big round button. Nearby helps you choose when things are close together.');
+ if(simpleUI.on)note('Open Menu for your bag, map and quest log. Start walking to see the running boot. The big round button changes when you get close to something.');
  note('Hold a crop, animal, tractor or building to look closer. Follow the sign south of the garden to Broad Acres.');
- note('Tap a spot to walk there or use the stick. Drag the view to turn. Pinch to zoom. Tap the boot to run. Use the yellow arrow to jump.');
+ note('Hold the stick to walk. Drag the view to turn. Pinch to zoom. Tap the boot to run. Use the yellow arrow to jump.');
  note('Tap the little round map to see the whole valley. Your arrow points the way you face. Pink dots show neighbours and gold stars mark places to explore. Follow the blue trail to your stop.');
  note('Build a stable in Design, then buy a horse at Copper Tools. Tap the horse to ride and the boot to gallop. Find Honey Meadow to unlock farm hives.');
- note('On a keyboard, move with WASD or the arrows. Hold Shift to run, press Space to jump and E to interact. G opens Design and M opens the valley map. Press H to ride or hop off.');
- note('Tap a + to plant. Water once a day, refill at the landing and sleep at the cottage. Dry crops pause. Tap the puppy for a cuddle!');
+ note('On a keyboard, move with WASD or the arrows. Hold Shift to run, press Space to jump and E to interact. Q opens the quest log, G opens Design and M opens the map. Press H to ride or hop off.');
+ note('Walk up to a + and tap it to plant. Water once a day, refill at the landing and sleep at the cottage. Dry crops pause. Tap the puppy for a cuddle!');
  note((simpleUI.on?'Open Menu, then Farm and Crop fields':'Use Crop fields in your bag')+' to add plots. Walk west between fields to grow fruit trees. Sell at Harvest Market across the bridge. Visit Willow Bend for fishing and Sunny Barn for animal games.');
  estate.link();
  option('axe','Gather & craft',(simpleUI.on?'Open Menu, then Build':'Open the bag')+' or press R. Tap a material to find it.',()=>craftBook());
  option('build','Design farm','Move buildings and decorate',openStudio);
- option('atlas','Valley map','Tap a place or neighbour to walk there',openValleyMap);
+ option('atlas','Valley map','Tap a place or neighbour for directions',openValleyMap);
  option('compass','Explore the valley','Find six landmarks',trailPanel);
  option('town','Town guide','Shops and neighbours',townPanel);
  option('dog','My animals','Friendship and daily care',()=>carePanel(true));
@@ -287,9 +287,11 @@ const stopTripButton='<svg class="ico" viewBox="0 0 40 40" aria-hidden="true">'+
  '<circle class="walkProgress" cx="20" cy="20" r="17" fill="none" stroke="#fff398" stroke-width="4" pathLength="100" stroke-dasharray="100" transform="rotate(-90 20 20)"/>'+
  '<rect x="13" y="13" width="14" height="14" rx="2" fill="white"/></svg><span>Stop</span>';
 function refresh(active,t){
+ const site=freeWalk.local();
+ if(site)active=site;
  const striking=work?.type==='gather'&&work.tool;
  if(!striking)strikeMeter.hidden=true;
- const [id,name]=striking?[work.tool,'Strike']:offer(active),[type,task,next]=goal();
+ const [id,name]=striking?[work.tool,'Strike']:site?freeWalk.action(site):offer(active),[type,task,next]=goal();
  travelHud();updateMiniMap(t);
  updateText('#time',icon(forecast(farm.day)?weatherIcon(farm.day):farm.minutes<1120?'sun':'moon')+'<span>Day '+farm.day+'<small>'+formatTime()+'</small></span>');
  updateText('#can',icon('can')+(farm.level===2?'Auto':'<span style="--fill:'+Math.round(100*farm.water/capacity())+'%">'+farm.water+'/'+capacity()+'</span>'));
@@ -301,7 +303,7 @@ function refresh(active,t){
   updateText('#action',stopTripButton);
   const circle=$('#action .walkProgress'),left=work?.roundRun?0:100-adventures.progress;
   if(circle.left!==left){circle.left=left;circle.setAttribute('stroke-dashoffset',left)}
- }else if(!simpleUI.on)updateText('#action',icon(active||striking?id:type)+(active||striking?name:'Guide'));
+ }else if(!simpleUI.on)updateText('#action',icon(active||striking?id:'boot')+(active||striking?name:'Move closer'));
  updateText('#hint',helpingHands.routeHint(t));
  if(greenroads.driving)updateText('#action',icon('boot')+'<span>Get off</span>');
  $('#action').classList.toggle('near',!!active||greenroads.driving||guiding)
@@ -315,7 +317,7 @@ $('#wallet').onclick=()=>littleMenu.active()&&openBeds()?valleyBook.bag('All',li
 $('#bag').onclick=()=>simpleUI.on?simpleUI.menu():bagPanel();
 $('#menu').onclick=helpPanel;
 $('#avatar').onclick=dressPanel;
-$('#goal').onclick=()=>travel(goal()[2],true);
+$('#goal').onclick=()=>life.pins();
 $('#action').onclick=()=>useNearby();
 $('#center').onclick=()=>centerView();
 $('#run').onclick=()=>{running=!running;$('#run').setAttribute('aria-pressed',running)};

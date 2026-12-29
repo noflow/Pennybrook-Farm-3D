@@ -134,7 +134,7 @@ const farmSign=(()=>{
   option('build',title?'Farm sign · '+title:'Make a farm sign',title?'Repaint or rename it for free':'An optional project with Gus',projectPage)
  }
  function go(){
-  if(voyage)endVoyage();closePanel();if(room)leaveRoom();
+  closePanel();
   const p=location();
   travel({x:p.x+1.68,z:p.z+1.59,gateSign:true},true)
  }

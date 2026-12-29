@@ -4,10 +4,9 @@ const guidebook=(()=>{
  const done=p.learned??={};
  const tip=document.createElement('button');
  tip.id='lessonTip';tip.hidden=true;$('#hud').append(tip);
- const plot=i=>{closePanel();if(room)leaveRoom();travel(plots[i],true)};
+ const plot=i=>{closePanel();travel(plots[i],true)};
  const market=()=>{
-  closePanel();if(room?.id==='produce')return marketPanel();
-  if(room)leaveRoom();travel({...doors.produce,homeTask:{lesson:true}},true)
+  goTo('produce')
  };
  const steps=[['plant','Plant a seed','sprout'],['water','Water a crop','can'],['pick','Pick a ripe crop','basket'],['sell','Sell at the market','coin'],['tractor','Buy your tractor','tractor']];
  const enabled=()=>chapter()===9&&(p.guide??(play.mode()===0&&farm.beginning?.step!==9));
@@ -23,12 +22,12 @@ const guidebook=(()=>{
   progress();
   const fruit=farm.beds.findIndex(ready),dryId=farm.beds.findIndex(dry),empty=farm.beds.indexOf(null);
   const care=farm.beds.findIndex((b,i)=>b&&(b.stress||soilCare.weeds(i)));
-  if(done.pick&&!done.sell&&silos.basket())return ['sell','Sell your harvest','I’ll take you to Harvest Market. Choose what to sell.',market];
-  if(done.sell&&farm.machinery.tractor)return ['finish','You did it!','Your tractor is at Broad Acres. Get a plow for 25 coins to work your first field.',()=>{p.graduated=true;p.guide=false;saveFarm();machinery.visit()}];
+  if(done.pick&&!done.sell&&silos.basket())return ['sell','Sell your harvest','Walk to Harvest Market. Choose what to sell.',market];
+  if(done.sell&&farm.machinery.tractor)return ['finish','You did it!','Your tractor is at Broad Acres. Get a plow for 25 coins to work your first field.',()=>{p.graduated=true;p.guide=false;saveFarm();goTo('fields')}];
   if(done.sell&&farm.coins>=180)return ['tractor','Buy the Rowan tractor','You saved 180 coins! Choose the Rowan at Copper Tools, then confirm.',machinery.dealer];
   if(fruit!==-1&&!soilCare.weeds(fruit))return ['pick','Pick your '+seeds[farm.beds[fruit].id].name,'Your crop is ready. Let’s put it in your bag.',()=>plot(fruit)];
   if(care!==-1)return ['care','Help plot '+(care+1),'Pull weeds or tend your plant so it can grow.',()=>plot(care)];
-  if(dryId!==-1)return farm.water?['water','Water plot '+(dryId+1),'Give each dry plant one drink every day.',()=>plot(dryId)]:['water','Fill your can','Walk to the river and wait for the scoop.',()=>goTo('water')];
+  if(dryId!==-1)return farm.water?['water','Water plot '+(dryId+1),'Give each dry plant one drink every day.',()=>plot(dryId)]:['water','Fill your can','Walk to the river and tap Refill.',()=>goTo('water')];
   if(done.pick&&silos.basket())return ['sell','Sell your harvest','Keep saving for the tractor. You have '+farm.coins+' of 180 coins.',market];
   if(farm.beds.some(Boolean))return ['sleep','Sleep to grow crops','Your plants have water. You can plant more or go to bed. Check them again tomorrow.',()=>homeTrip('bed')];
   if(!seedKeepers.any()&&!husbandry.gift())return ['plant','Visit Clover Seeds','Buy seeds for your next harvest.',()=>goTo('seeds')];
@@ -46,7 +45,7 @@ const guidebook=(()=>{
   const [id,title,msg,go]=next();
   dialog('Grandma’s lessons','talk','dayBook');
   note(msg);
-  const b=option(steps.find(s=>s[0]===id)?.[2]||'star',title,'Tap here to go',()=>{p.guide=true;saveFarm();closePanel();go()});b.classList.add('lessonPick');
+  const b=option(steps.find(s=>s[0]===id)?.[2]||'star',title,id==='finish'?'Finish lesson':'Show me where',()=>{p.guide=true;saveFarm();closePanel();go()});b.classList.add('lessonPick');
   const list=document.createElement('div');list.className='stepList';content.append(list);
   for(const [k,name,ic] of steps){
    const row=document.createElement('div');row.innerHTML=icon(ic)+name+'<b>'+(done[k]?'✓':'○')+'</b>';row.classList.toggle('completed',!!done[k]);list.append(row)
@@ -65,7 +64,7 @@ const guidebook=(()=>{
   if(shown!==title){tip.innerHTML=icon('talk')+'<span>'+title+'</span>'+icon('next');shown=title}
   tip.hidden=false
  }
- tip.onclick=()=>{const [key,,,go]=next();if(key==='finish'){p.graduated=true;lesson()}else go()};
+ tip.onclick=lesson;
  function links(){
   option('orders','My day','Your chores, deliveries and lessons',planner);
   option('menu','System','Difficulty, controls and backups',play.open)

@@ -18,6 +18,7 @@ async function main(){
    return route.fulfill({path:path.resolve(f)})
   });
   await page.addInitScript(()=>{window.requestAnimationFrame=()=>0;localStorage.setItem('pennybrook.3d.sound','off')});
+  await page.addInitScript(require('./steps.cjs'));
   await page.goto('https://farm.test/',{timeout:90000});
   assert.deepEqual(errors,[]);
   const run=code=>page.evaluate(code);
@@ -31,14 +32,14 @@ async function main(){
    },label);
    await settle()
   };
-  const walk=id=>go('ownWorld.go("'+id+'")');
+  const walk=id=>go('useAt(ownWorld.find("'+id+'"))');
   const title=()=>page.locator('#title').innerText();
   const frames=async n=>run("for(let i=0;i<"+n+"&&!panel.open;i++)update(.046)");
   const verify=async code=>assert.ok(await run(code),code);
   const play=async n=>{
-   for(let j=0;j<n;j++)await run("document.querySelector('.ridgeAct').click();for(let k=0;k<10;k++)fieldTrip.tick(.19)")
+   for(let j=0;j<n;j++)await run("activityInput();for(let k=0;k<10;k++)fieldTrip.tick(.19)")
   };
-  const act=async(n=1)=>{for(let j=0;j<n;j++)await run("document.querySelector('.ridgeAct').click();for(let k=0;k<52;k++)fieldTrip.tick(.09)")};
+  const act=async(n=1)=>{for(let j=0;j<n;j++)await run("activityInput();for(let k=0;k<52;k++)fieldTrip.tick(.09)")};
   const tick=async n=>run("for(let j=0;j<"+n+";j++)fieldTrip.tick(.08)");
   const setup="sound.update=()=>{};farm.beginning.step=9;farm.coins=400;craft.bag.wood=12;craft.bag.rock=9;growing.syncSite();warp(-8,10,0,0)";
   await go(setup);
@@ -51,7 +52,7 @@ async function main(){
     const pop=document.querySelector('.trailNote');
     const b=pop?pop.querySelector('.go'):document.querySelector('.ridgeAct');
     if(!b)throw Error(panel.innerText);
-    b.click();for(let j=0;j<66;j++)fieldTrip.tick(.087)
+    if(pop)b.click();else activityInput(b);for(let j=0;j<66;j++)fieldTrip.tick(.087)
    })()`)
   };
   const trip=async(i,focus)=>go("secrets.enter("+i+","+JSON.stringify(focus)+")");
@@ -78,13 +79,30 @@ async function main(){
   for(const i of [0,1,2,0]){
    await trip(i,'tracks');await render();
    await act(2);
-   await run("renderer.render=window.drawScene;fieldTrip.tick(.2);document.querySelector('.ridgeAct').click();renderer.render=()=>{}");
+   await run("dragToActivity();renderer.render=window.drawScene;fieldTrip.tick(.2);document.querySelector('.ridgeAct').click();renderer.render=()=>{}");
    await verify("document.querySelector('.trailNote img')?.src.length>1700");
    await tap(i===1?'Use for the fair':'Keep photo');
    await verify("secrets.marks().photos["+i+"].pic.startsWith('data:image/jpeg;')")
   }
   await verify("farm.life.tracks===7&&farm.coins===450&&farm.life.pic.subject==='Wildlife'");
-  await trip(1,'fish');await act(2);await render();await act(2);
+  await trip(1,'fish');await render();
+  // A thumb can release a drag and immediately tap Cast. The approach alone
+  // must leave the line out of the water, even after a distant action tap.
+  const pad=await page.context().newCDPSession(page),box=await page.locator('.ridgePad').boundingBox();
+  const pt={x:box.x+box.width*.31,y:box.y+box.height*.67};
+  const press=()=>page.locator('.ridgeAct').tap({timeout:4000});
+  await press();await tick(18);
+  await verify("!activity.to&&!activity.close&&activity.p.z===7.26&&farm.life.fished!==farm.day");
+  await pad.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[pt]});
+  await pad.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:pt.x,y:pt.y-94}]});
+  await run("for(let i=0;i<10;i++)fieldTrip.tick(.06)");
+  await pad.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await tick(10);
+  await verify("activity.close&&activity.action.innerText==='Cast line'&&!activity.locked&&farm.life.fished!==farm.day");
+  await press();await verify("activity.locked&&activity.jobState.kind==='cast'");
+  await tick(30);await verify("activity.action.innerText==='Hook!'");
+  await press();await verify("activity.action.innerText==='Reel in'");
+  await press();await tick(15);
   await verify("farm.life.fished===farm.day&&farm.catches.Starfin===1&&farm.crate.Starfin===1");
   await trip(1,'fish');
   await verify("!panel.innerText.includes('Cast line')");
@@ -107,7 +125,7 @@ async function main(){
   await tap('Play with friends');await tap('Tag');await act(6);
   await verify("secrets.marks().games===1");await act();
   await tap('Hide-and-seek');
-  for(let i=0;i<2;i++){await tap('Hint');await tick(48);await act()}
+  for(let i=0;i<2;i++){await tap('Hint');await tick(48);await run('dragToActivity()');await act()}
   await verify("secrets.marks().games===3");await act();
   await tap('Bike race');await act(7);await verify("secrets.marks().games===7");
   await act();await tap('Bike race');

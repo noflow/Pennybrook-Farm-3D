@@ -112,9 +112,19 @@ const secrets=(()=>{
    return points[0]
   };
   const lights=Array.from({length:12},(_,i)=>gem(a.scene,i%2?0xffdf60:0xfff5a7,0,0,0,.17,.115,.25));
+  // Draw an advisory trail around obstacles without assigning any motion.
+  let lastGoal,from,trail;
   a.guide=()=>{
-   let p=a.p,q=a.to;
-   if(!q&&!a.close&&a.focus&&clearPath(p,a.focus.approach||a.focus,a.clear))q=a.focus.approach||a.focus;
+   let p=a.p,q=null;
+   if(!a.close&&a.focus){
+    const goal=a.focus.approach||a.focus;
+    if(lastGoal!==a.focus||!from||dist(p,from)>.84){
+     lastGoal=a.focus;from={x:p.x,z:p.z};
+     trail=clearPath(p,goal,a.clear)?goal:a.routeTo({x:goal.x,z:goal.z})
+    }
+    q=trail;
+    while(q&&dist(p,q)<.48)q=q.next
+   }else from=null;
    let part=.61;
    for(const [i,m] of lights.entries()){
     while(q&&dist(p,q)<part){part-=dist(p,q);p=q;q=q.next}
@@ -141,7 +151,7 @@ const secrets=(()=>{
      row(t.ic,t.how(),()=>a.follow(t),t.hint()+' · '+Math.ceil(dist(a.p,t))+' m',t===primary)
     }
     row('orders','Grandma’s pages',()=>journal(a),'Read the clues and see the map');
-    row('compass','Short adventures',()=>brook.journal(i),'Play the guided activities')
+    row('compass','Short adventures',()=>brook.journal(i),'Choose another activity')
    });
    button(a.tabs,'compass','Trails',a.choose);
    a.stop=(key,x,z,ic,label,clue,use,ready=()=>true,opt={})=>{
@@ -154,9 +164,8 @@ const secrets=(()=>{
     Object.defineProperty(it,'name',{get:()=>opt.where||how()});
     a.stops[key]=it;return it
    };
-   a.manual=()=>{a.pinned=null};
    a.beforeWalk=t=>{a.pinned=t};
-   a.follow=t=>{if(t&&t.ready()){a.pinned=t;a.message='';a.refresh();if(!a.close)a.go(t)}};
+   a.follow=t=>{if(t&&t.ready()){a.waypoint=null;a.pinned=t;a.message='';a.refresh()}};
    a.target=()=>{
     if(a.pinned?.ready())return a.pinned;
     a.pinned=null;
@@ -164,7 +173,6 @@ const secrets=(()=>{
     for(const t of a.items)if(t.ready()&&dist(a.p,t)<min){near=t;min=dist(a.p,t)}
     return near||a.main()
    };
-   a.walkWord='Go to';
    a.labelText=()=>a.focus?a.focus.how()+(dist(a.p,a.focus)<a.focus.radius?'':' · '+Math.ceil(dist(a.p,a.focus))+' m'):names[i];
    a.clue=()=>a.focus?.hint()||'Pick a trail';
    a.job=(kind,seconds,then)=>{

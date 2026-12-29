@@ -276,9 +276,7 @@ const valleyBook=(()=>{
    function go(){
     closePanel();
     if(!valleyWalkable(p.x,p.z))return tell('This spot is blocked. Move the pin.','atlas');
-    if(room)leaveRoom();
     travel({...p,routeTitle:name,routeArt:art},true);
-    if(dist(route.at(-1)||pos,p)>.5){stopMoving();tell('The path is blocked. Try a nearby trail.','boot')}
    }
    return [{...p,name,art,key:'mine-'+i,group:'My pins',rank:0,mine:true,go}]
   })

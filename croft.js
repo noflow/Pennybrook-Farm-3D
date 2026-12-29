@@ -244,7 +244,7 @@ const croft=(()=>{
   lines.forEach(([name,ic],i)=>option(ic,name,readyLine(i,d.lab[i])+' · '+(farm.crate[lines[i][6]]||0)+' in bag',()=>mill(i)));
   option('town','Harvest Market','Sell your finished goods in town',()=>{if(machinery.active)machinery.leave();goShop()})
  }
- function goShop(){closePanel();if(voyage)endVoyage();if(room)leaveRoom();goTo('produce')}
+ function goShop(){goTo('produce')}
  function mill(i,msg=''){
   const [name,ic,cost,start,pick,finish,item,value,nights,hint]=lines[i],l=d.lab[i];
   page(name,ic,()=>mills(),msg);note(hint+' '+item+' sells for '+(value+3)+' coins at Harvest Market.');

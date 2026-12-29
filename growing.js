@@ -126,7 +126,7 @@ const growing=(()=>{
   }
  }
  function go(s){
-  closePanel();if(room)leaveRoom();travel(s,true)
+  closePanel();travel(s,true)
  }
  function market(){
   if(room?.id==='produce')return marketPanel();
@@ -136,12 +136,12 @@ const growing=(()=>{
   if(room?.id==='seeds')return supplyPanel();
   go(doors.seeds)
  }
- const bedAt=i=>()=>go(plots[i]);
+ const bedAt=i=>Object.assign(()=>go(plots[i]),{spot:plots[i]});
  const patch=()=>({x:plots[0].x-.79,z:plots[0].z+1.1,digGarden:true});
  let dugAt=null;
  function dig(){
   if(openBeds())return;
-  if(room||dist(pos,patch())>1.06)return day('Try the grass by the cottage again.');
+  if(room||dist(pos,patch())>1.5)return day('Try the grass by the cottage again.');
   stamp().garden=true;saveFarm();
   if(!canSave){
    stamp().garden=false;invalidate();
@@ -156,13 +156,13 @@ const growing=(()=>{
    if(quietMotion.matches){yaw=3.04;autoYaw=null;gardenFocus=1;viewTilt=viewLength=null}
    else autoYaw=3.04
   }else if(!quietMotion.matches){pitch=.6;autoYaw=-.48;zoom=8.8}
-  celebrate(active,.6,'sprout');tell(littleMenu.active()?'Tap a + to plant a carrot!':'Three beds ready! Tap Plant.','sprout')
+  celebrate(active,.6,'sprout');tell(littleMenu.active()?'Stand by a + and tap to plant!':'Three beds ready! Tap Plant.','sprout')
  }
- const material=k=>()=>{
+ const material=k=>Object.assign(()=>{
   if(adventures.pending(k))return adventures.toolTask(k)[2]();
   if(!nextResource(k))return day('The woods need a rest. Try again tomorrow.');
   findMaterial(k)
- };
+ },{get spot(){return nextResource(k)}});
  function harvestTask(n){
   const i=farm.beds.findIndex(b=>b?.stress);
   if(i!==-1)return ['heart','Tend plot '+(i+1),bedAt(i),'Help the plant recover for free.'];
@@ -187,7 +187,7 @@ const growing=(()=>{
    return ['moon','Grow fruit',sleep,'First fruit in '+left+(left===1?' night.':' nights.')+' Sleep or tend your farm.']
   }
   if(n===0&&empty>=0&&empty<openBeds()&&farm.stock[0]>0)
-   return ['sprout','Plant plot '+(empty+1),bedAt(empty),'Keep planting or explore. One watered carrot is enough for today.'];
+   return ['sprout','Plant plot '+(empty+1),bedAt(empty),'Walk to a + and tap it. Water one carrot today.'];
   if(n>=5&&empty!==-1&&farm.beds.filter(Boolean).length<3&&seedKeepers.any())
    return ['sprout','Plant plot '+(empty+1),bedAt(empty),'Grow a few crops together to save up faster.'];
   if(n<=2&&farm.beds.some(Boolean)&&farm.day<=7&&!farm.beds.some(dry))
@@ -229,6 +229,24 @@ const growing=(()=>{
  // a game save, never scan crop lots or look up sale prices while walking.
  let currentGoal;
  function invalidate(){currentGoal=null}
+ function target(){
+  if(!openBeds())return patch();
+  const [art,,fn]=task();
+  if(fn.spot)return fn.spot;
+  if(fn===fence)return fenceSpot();
+  if(fn===market)return doors.produce;
+  if(fn===restock)return doors.seeds;
+  if(fn===sleep)return doors.home;
+  if(fn===expand){
+   const f=fields[farm.beds.length/6];return f&&{x:f.x,z:f.z+2.35,fieldSite:true}
+  }
+  if(art==='drop')return freeWalk.spot('water');
+  if(art==='hen'||art==='barn')return doors.barn;
+  if(art==='workshop')return buildLot;
+  if(art==='mill')return freeWalk.spot('mill');
+  if(art==='apple')return orchardSign;
+  if(art==='tractor'||art==='axe'||art==='pickaxe')return doors.tools
+ }
  function goal(){
   if(!currentGoal){
    const t=task();
@@ -418,11 +436,11 @@ const growing=(()=>{
  function help(){
   page('How to play','talk');
   button();firstWalk.link(help);
-  note('Tap a spot to walk. Drag to look around. Use two fingers to zoom. Nearby shows things you can reach.');
+  note('Move with the stick. Drag to look around. Use two fingers to zoom. Nearby shows things you can reach.');
   note('Tap a bed to plant. Tap the sprout to water it each day. Rain helps! Tap the bed again to check it or pick the crop.');
   note('Tap the task at the top to follow it. The clock shows your day. The little map helps you get around.');
   if(openBeds()){
-   note('Find fishing in Explore. Tap My day to visit friends. Tap the boot to run or Stop to end a walk. For a free ride, tap a stamp or use Map → Trails.');
+   note('Open Map for directions. Use the stick or arrow keys to walk. Tap the boot to run.');
    adventures.link()
   }
   note('On a keyboard, move with WASD or arrows. E acts, Space jumps, B opens your bag and M shows places.');
@@ -784,5 +802,5 @@ const growing=(()=>{
   memoryQuilt.link();
   option('star','Farm scrapbook','See your nine stickers',scrapbook)
  }
- return {task,hasMill,hasOrchard,mill,dig,expand,syncSite,record,reveal,rollback,invalidate,allowed,build,scenery,goal,next,later,welcome,menu,path,scrapbook,day,morning,map,market,help,bag,garden,bed,seed,seedCalendar,fence,raise,workshop,gather,henTrip,hen,barn,friends,orchard,finish}
+ return {target,patch,fenceSpot,task,hasMill,hasOrchard,mill,dig,expand,syncSite,record,reveal,rollback,invalidate,allowed,build,scenery,goal,next,later,welcome,menu,path,scrapbook,day,morning,map,market,help,bag,garden,bed,seed,seedCalendar,fence,raise,workshop,gather,henTrip,hen,barn,friends,orchard,finish}
 })();

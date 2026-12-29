@@ -322,7 +322,7 @@ const leafTrail=(()=>{
      },{name:critters[id][1]==='frog'?'frog':'bug',ready:()=>!found.has(id)&&(!forest||trail===4),hint:'Gently catch and release'})
     }
     a.labelText=()=>forest&&trail<4?'Fox trail · '+Math.min(3,trail)+' / 3':!marked(k)&&!forest?'Map · '+total()+' / 3':'Net walk · '+found.size+' / 2';
-    a.clue=()=>forest&&trail<4?'Follow your dog':'Tap the star to walk';
+    a.clue=()=>forest&&trail<4?'Follow your dog':'Drag to walk to the star';
     a.animate=t=>{
      const u=(a.time-cast)/.67;net.visible=u<1&&!quietMotion.matches;
      if(net.visible)net.rotation.z=.9-1.61*Math.sin(u*pi);

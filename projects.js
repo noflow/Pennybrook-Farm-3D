@@ -175,7 +175,7 @@ function orchardPanel(msg=''){
   if(!a){option('sprout','Plant a tree  ·  Plot '+(i+1),'Choose a sapling for 18 coins',()=>chooseTree(i));return}
   const name=orchardKinds[a.id][0],wait=a.rest||4-a.age;
   option('apple',name+' tree  ·  Plot '+(i+1),wait?wait+' more '+(wait===1?'night':'nights'):'Pick two fruits',()=>pickFruit(i),!!wait);
-  if(a.age>=4)option('axe','Visit '+name.toLowerCase()+' tree','Pick fruit or chop for wood',()=>{closePanel();if(room)leaveRoom();travel(grove[i].s,true)})
+  if(a.age>=4)option('axe','Visit '+name.toLowerCase()+' tree','Pick fruit or chop for wood',()=>{closePanel();travel(grove[i].s,true)})
  })
 }
 function chooseTree(i){

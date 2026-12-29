@@ -187,10 +187,7 @@ function stepThrough(dt){
  if(t>=1){
   swingDoor(id,0);doorMotion=null;enterRoom(id,m.homeTask?.mineLevel);
   if(id==='mine'&&m.homeTask?.tracks)crystalCart.list();
-  if(chapter()===4&&id==='barn')growing.henTrip();
-  if(chapter()<9&&id==='seeds'&&m.homeTask?.friend==null)supplyPanel();
-  if(chapter()<9&&id==='produce'&&!m.homeTask?.lesson&&m.homeTask?.friend==null)marketPanel();
-  if(chapter()<9&&id==='tools'&&!m.homeTask?.tractor&&m.homeTask?.friend==null)toolsPanel();
+  if(chapter()===4&&id==='barn')tell('Find Poppy and tap her','hen');
   $('#hud').inert=false;$('#markers').hidden=false;
   if(m.homeTask?.ticket)deliveries.toCounter(m.homeTask.ticket);
   if(id==='barn'&&m.homeTask?.animal){
@@ -208,10 +205,7 @@ function stepThrough(dt){
   if(chapter()<9&&cottageAt(id)&&m.homeTask?.friend==null&&m.homeTask?.job==null)adventures.visitSign(cottageAt(id).id);
   if(m.homeTask?.job!=null)walkToJob(friendFarms[m.homeTask.job]);
    if(m.homeTask?.friend!=null)visitNeighbour(m.homeTask.friend);
-  if(!m.homeTask&&!panel.open&&!destination&&room?.id===id&&!quietMotion.matches&&
-    (id==='home'||id==='barn'||shop||cottageAt(id))&&canWalk(0,3.62)&&clearPath({x:0,z:3.62},{x:0,z:2.25})){
-   warp(0,3.62,pi,0);travel({x:0,z:2.25})
-  }
+  // Enter just inside the doorway. The player chooses where to go next.
  }
 }
 function animateBuildings(dt){

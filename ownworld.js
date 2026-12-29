@@ -34,7 +34,7 @@ const ownWorld=(()=>{
  function go(id){
   const s=placesById.get(id);
   if(!enabled(s))return menu('This path is still closed.');
-  closePanel();if(room)leaveRoom();travel(s,true)
+  closePanel();travel(s,true)
  }
  function visit(s){
   if(!enabled(s)||room||voyage||!nearby(s))return;
@@ -109,7 +109,7 @@ const ownWorld=(()=>{
   const steps=!!get().steps;
   const tools=!!get().tools;
   option('axe','Smart tools · '+(tools?'On':'Off'),'Take ripe fruit and refill an empty can on tap',()=>change(d=>{d.tools=!tools},()=>trails(),trails)).setAttribute('aria-pressed',String(tools));
-  option('boot','Glowing footprints · '+(steps?'On':'Off'),'Follow guided walks',()=>change(d=>{d.steps=!steps},()=>trails(),trails)).setAttribute('aria-pressed',String(steps));
+  option('boot','Glowing footprints · '+(steps?'On':'Off'),'Show the path to a pin',()=>change(d=>{d.steps=!steps},()=>trails(),trails)).setAttribute('aria-pressed',String(steps));
   for(const key of ['snow','pine','echo']){
    const s=placesById.get(key);
    option(s.art,s.title,['Below the mine','South of Pine Hollow','Below Fern Falls'][['snow','pine','echo'].indexOf(key)],()=>go(key))
@@ -195,5 +195,5 @@ const ownWorld=(()=>{
   sync()
  }
  const builders=[];
- return {get,data,menu,page,change,register,point,go,pins,enabled,tap,visit,tick,sync,build,layer,builders,ideas}
+ return {find:id=>placesById.get(id),get,data,menu,page,change,register,point,go,pins,enabled,tap,visit,tick,sync,build,layer,builders,ideas}
 })();

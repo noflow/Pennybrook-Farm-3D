@@ -204,7 +204,7 @@ const peekaboo=(()=>{
   if(!allowed())return;
   const again=()=>home(back);
   valleyBook.page('Hide and seek','pawPrint',back);
-  note('Find a friend three times. Spot a tail or solve the clue. Tap a place to walk there, then tap Look here.');
+  note('Find a friend three times. Spot a tail or solve the clue. Tap a place for a hint. Drag to walk over, then tap Look here.');
   if(champions().length)option('star','Paw picture',progress(),()=>picture(again));
   for(const k of pets.filter(has)){
    const n=score(k);

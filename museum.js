@@ -9,7 +9,7 @@ const townVisits=(()=>{
  function go(name,art,desk){
   if(!openBeds())return growing.later('fish');
   if(near())return desk();
-  closePanel();if(voyage)endVoyage();if(room)leaveRoom();
+  closePanel();
   travel({...townCentre,routeArt:art,routeTitle:name,townDesk:desk},true)
  }
  return {go,near,arrive}

@@ -28,7 +28,7 @@ function farmArrival(f){
 }
 function visitFarm(f){
  if(doorMotion||requiredSleep)return;
- closePanel();if(room)leaveRoom();
+ closePanel();
  travel({x:f.x,z:f.z+f.dir*3.49,visitFarm:f},true)
 }
 function friendFarmLink(){
@@ -40,7 +40,7 @@ function farmLink(f){
 }
 function farmDirectory(){
  option('atlas','See farms on the map','Find the cottages and their owners',()=>openValleyMap('east'));
- note('Tap a farm to walk there. Meet the owner, then help once a day. The job changes after sleep.');
+ note('Tap a farm for directions. Meet the owner, then help once a day. The job changes after sleep.');
  for(const f of friendFarms)farmLink(f);
  option('compass','Explore the valley','Woodland trails, workshop and mine',trailPanel)
 }

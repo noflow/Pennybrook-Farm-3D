@@ -122,7 +122,7 @@ const greenroads=(()=>{
  function toGate(dest){
   if(chapter()<9)return growing.later('acres');
   if(machinery.active)return returnLane();
-  closePanel();if(voyage)endVoyage();if(room)leaveRoom();
+  closePanel();
   const trip=typeof dest==='string'?dest:null;
   if(Math.abs(pos.x-X)<1.1&&pos.z>Z+2.25&&pos.z<Z+5.8)return along(trip);
   travel({x:X,z:Z+5.1,gateApproach:true,trip},true)

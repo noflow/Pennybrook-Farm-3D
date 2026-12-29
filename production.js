@@ -277,9 +277,8 @@ const production=(()=>{
   option('basket','Walk to Harvest Market',worth()+' coins in finished goods · Sell in town',visitMarket).classList.add('acresLink')
  }
  function visitMarket(){
-  closePanel();if(voyage)endVoyage();
+  closePanel();
   if(room?.id==='produce')return counter();
-  if(room)leaveRoom();
   travel({...doors.produce,homeTask:{production:true}},true)
  }
  function sell(name,all=false){

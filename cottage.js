@@ -48,8 +48,7 @@ function cottageMenu(){
 function homeTrip(task){
  closePanel();
  if(room?.id==='home')return beginHomeTask(task);
- if(room)leaveRoom();
- // Attach the intent only to this trip. Cancelling the walk discards it.
+ // Leaving the room and using the destination both require player input.
  travel({...doors.home,homeTask:task},true)
 }
 function beginHomeTask(task){

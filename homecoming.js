@@ -38,7 +38,7 @@ const homecoming=(()=>{
   if(ready()){
    option('railway',seen?'Invite her again':'Bring Grandma home','Walk to the cottage · No ticket needed',()=>{
     if(!ready()||!panel.open||requiredSleep||voyage||machinery.active)return;
-    closePanel();if(room)leaveRoom();greenroads.onFoot();dismount();
+    closePanel();
     travel({x:homeSite.x+.216,z:homeSite.z+4.31,meetGran:again},true)
    })
   }else{

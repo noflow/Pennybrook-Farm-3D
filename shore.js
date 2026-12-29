@@ -192,9 +192,9 @@ function beachPanel(){
  if(chapter()<9)adventures.link();
  option('seaRod','Fish from Pearl Pier','Follow the long dock out to sea',()=>goTo('pier'));
  const next=nextShell();
- if(next)option('shell','Find a shell','Go to the nearest uncollected shell',()=>{closePanel();if(room)leaveRoom();travel(next,true)});
+ if(next)option('shell','Find a shell','Go to the nearest uncollected shell',()=>{closePanel();travel(next,true)});
  option('compass','Explore the beach','South of Honey Meadow',()=>{
-  closePanel();if(room)leaveRoom();travel({x:beachStop.x,z:beachStop.z,overview:true,view:pi},true)
+  closePanel();travel({x:beachStop.x,z:beachStop.z,overview:true,view:pi},true)
  });
  option('basket','Fish journal',fishCount(),()=>fishBook(true))
 }

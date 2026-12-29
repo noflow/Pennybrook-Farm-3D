@@ -93,7 +93,7 @@ const adventures=(()=>{
   option('home','Walk home','Back to the garden',()=>goTo('farm'))
  }
  // Each clue offers a guided walk. Free exploration also works, even
- // out of order. An actual arrival earns a pin and a free return ride.
+ // out of order. An actual arrival earns a pin for your log.
  const stops=[
   ['fish','Willow Bend','fish','Find the red bobber by the river. Your first rod is waiting!'],
   ['square','Town square','town','Cross the bridge and look for the fountain.'],
@@ -125,42 +125,12 @@ const adventures=(()=>{
   visits[key]=farm.day;saveFarm();
   if(!canSave){delete visits[key];return}
   const [,name,art]=byKey.get(key);
-  celebrate(place,1.9,'star');tell(name+' · Ride unlocked!',art)
- }
- // Check only the five non-journal stops, at walking speed. Walking
- // past a stop doesn't open a window or redirect the player.
- const outside=['fish','square','woods','beach','pier'];
- let nextCheck=0;
- function nearbyStops(){
-  if(!open()||clock<nextCheck||voyage||room||!canSave)return;
-  nextCheck=clock+.15;
-  for(const key of outside){
-   if(visits[key])continue;
-   const target=point(key);
-   if(target&&dist(pos,target)<1.45)discover(key)
-  }
- }
- function walkTo(key){
-  if(!open())return growing.later('fish');
-  goTo(key);
-  if(destination&&byKey.has(key))tell('Walking to '+byKey.get(key)[1],byKey.get(key)[2])
+  celebrate(place,1.9,'star');tell(name+' · Stamp earned!',art)
  }
  function trip(key){
   if(!open())return growing.later('fish');
-  if(key!=='farm'&&!seen(key))return walkTo(key);
-  ride(key)
- }
- function ride(key){
-  const home=key==='farm';
-  if(!open()||!home&&(!byKey.has(key)||!seen(key))||doorMotion||requiredSleep||machinery.active||classic.active||studio||interiorEdit)return;
-  const target=home?{x:farmX,z:4.95}:point(key);
-  // A moved building or decoration can cover a former drop-off.
-  if(!target||!valleyWalkable(target.x,target.z))return walkTo(key);
-  closePanel();if(voyage)endVoyage();if(room)leaveRoom();
-  const view=key==='square'?-pi/2:key==='fish'?-pi/2:key==='pier'||key==='beach'?pi:0;
-  warp(target.x,target.z,view+pi,view);syncPeople();saveFarm();
-  if(home){tell('Home again!','home');return}
-  travel(target,true)
+  const home=key==='farm',s=home?{x:farmX,z:4.95}:key==='square'?townCentre:point(key);
+  if(s)freeWalk.mark(s,home?'Farm':byKey.get(key)?.[1],home?'home':byKey.get(key)?.[2])
  }
  function woods(){
   dialog('Cedar Woods','wood','picturePage rootsPage');
@@ -185,7 +155,7 @@ const adventures=(()=>{
   if(aquariumOpen())aquarium.link();
   if(chapter()>=2)option('sprout','Clover Seeds','Get more seeds',()=>goTo('seeds'));
   option('compass','Explore','See your next clue',()=>show());
-  option('home','Ride home','Back to the garden',()=>ride('farm'));
+  option('home','Mark home','Back to the garden',()=>trip('farm'));
   littleMenu.shelf([fairDay()&&'star','sprout','basket','talk','axe','home'])
  }
  // Finn's notebook counts landed fish, never a cast, a missed bite, a
@@ -419,7 +389,7 @@ const adventures=(()=>{
     simpleUI.returnTo(()=>show('friends'));
     banner(portraitKey(id),person,got?'You earned this pin on day '+got+'!':ask);
     if(!met||canReport(id))meetLink(id);
-    else if(!got)option(art,'Go to '+byKey.get(key)[1],seen(key)?'Ride back':'Follow the trail',()=>trip(key));
+    else if(!got)option(art,'Go to '+byKey.get(key)[1],seen(key)?'Mark on the map':'Follow the trail',()=>trip(key));
     if(got)jobLink(id);
     if(got)option('bag','See my backpack','Check your pins',()=>dressPanel(2));
     option('heart','My neighbours','All five outings',()=>show('friends'))
@@ -518,11 +488,11 @@ const adventures=(()=>{
   else node(content,'div','ramblePrize',d.name+' print · '+n+' / '+target)
  }
  function clue([key,name,art,detail]){
-  option(art,'Find '+name,detail,()=>walkTo(key)).classList.add('rootsAction')
+  option(art,'Find '+name,detail,()=>trip(key)).classList.add('rootsAction')
  }
  function trails(){
   const n=total(),next=stops.find(ready);
-  banner('compass',n+' / '+stops.length+' stamps',n?'Tap a stamp to ride back for free.':'Follow a clue or explore on foot. Find a place to earn a ride back.');
+  banner('compass',n+' / '+stops.length+' stamps',n?'Tap a stamp to mark a place.':'Follow a clue or explore on foot. Find a place to earn a ride back.');
   if(next)clue(next);
   else if(n<stops.length)meetLink(stops.find(([k])=>!seen(k))[5]);
   if(!seen('fish')||!seen('square')){
@@ -534,8 +504,8 @@ const adventures=(()=>{
    const grid=node(content,'div','rambleGrid');
    const stamp=(key,name,art)=>{
     const b=node(grid,'button','');
-    b.setAttribute('aria-label','Ride to '+name);b.innerHTML=icon(art);node(b,'span','',name);
-    b.onclick=()=>ride(key)
+    b.setAttribute('aria-label','Mark '+name);b.innerHTML=icon(art);node(b,'span','',name);
+    b.onclick=()=>trip(key)
    };
    stamp('farm','Home','home');
    for(const [key,name,art] of stops)if(seen(key))stamp(key,name,art)
@@ -550,8 +520,8 @@ const adventures=(()=>{
   for(const [key,name,,,before,id] of stops)if(id!=null&&!seen(key)&&seen(before)&&!farm.friends[id]){
    option(portraitKey(id),'Ask '+villagers[id].name,'Get a clue for '+name,()=>visitNeighbour(id))
   }
-  option('atlas','Valley map','Choose Places, Friends or Trails for free rides',()=>openValleyMap());
-  if(chapter()<9)option('boot','Walk to…','Your garden, shops and farm projects',growing.map)
+  option('atlas','Valley map','Choose Places, Friends or Trails for directions',()=>openValleyMap());
+  if(chapter()<9)option('boot','Place a pin','Your garden, shops and farm projects',growing.map)
  }
  function show(tab='trails',msg='',back){
   if(!open())return growing.path();
@@ -591,7 +561,7 @@ const adventures=(()=>{
  const arrowsOn=()=>farm.ownWorld?.steps||(book.arrows??simpleUI.on);
  function arrowSetting(refresh){
   const on=arrowsOn();
-  estate.pay('boot',on?'Trail arrows · On':'Trail arrows · Off',0,'Show the next turns on guided outdoor walks',()=>{
+  estate.pay('boot',on?'Trail arrows · On':'Trail arrows · Off',0,'Show the next turns while you walk outdoors',()=>{
    if(on&&farm.ownWorld)farm.ownWorld.steps=false;
    book.arrows=!on;return on?'Trail arrows hidden':'Trail arrows on'
   },refresh).setAttribute('aria-pressed',String(on))
@@ -612,7 +582,8 @@ const adventures=(()=>{
  const sole=[[0,.48],[.199,.35],[.169,-.04],[0,-.41],[-.16,-.265],[-.209,.32]];
  const arrowShape=[[0,.465],[.454,-.098],[.366,-.39],[0,-.033],[-.366,-.39],[-.454,-.098]];
  function routeMarks(){
-  if(!destination||room||voyage||greenroads.driving||!route.length||!followRoute&&walked!==route){
+  const route=freeWalk.legs;
+  if(room||voyage||greenroads.driving||!route.length){
    if(ribbon)ribbon.visible=false;
    walked=null;return
   }
@@ -663,8 +634,8 @@ const adventures=(()=>{
   function add(key,name,art,place,rideBack){
    if(!place)return;
    rows.push({key:'stamp-'+key,name,art,x:place.x,z:place.z,rank:0,
-    action:rideBack?'Ride to ':'Find ',group:rideBack?'Free rides':'Follow a clue',
-    detail:rideBack?'Free ride':'Walk to find it',go:()=>trip(key)})
+    action:'Mark ',group:rideBack?'Found places':'Follow a clue',
+    detail:rideBack?'Found':'Walk to find it',go:()=>trip(key)})
   }
   add('farm','Home','home',{x:farmX,z:4.95},true);
   for(const row of stops){
@@ -679,8 +650,8 @@ const adventures=(()=>{
   return key==='fish'||key==='square'||seen(key)
  }
  const milestones=()=>({pins:pinCount(),fishing:wins(),stamps:total()});
- const stampHint=()=>total()+' / '+stops.length+' stamps · Free rides';
+ const stampHint=()=>total()+' / '+stops.length+' stamps · Found places';
  const friendsHint=()=>met()+' / '+villagers.length+' met · '+pinCount()+' trail pins';
  const readyFish=()=>quests.some(claimable);
- return {gearOffer,bootsReady:()=>!cost()&&total()>=5,fishHint,stampHint,friendsHint,readyFish,milestones,open,show,link,today,boatsOpen,seaLink,islandQuests,aquariumOpen,choresOpen,routeMarks,guiding,stopTrip,get progress(){return percent},get remaining(){return remaining},arrowsOn,arrowSetting,wardrobe,visitSign,pinOffer,shellFound,reportLink,fishLink,caught,discover,nearbyStops,atSquare,woods,has,pending,toolTask,counter,needTool,meetLink,hello,onMap,trip,travelPins,rodReady,printGoal}
+ return {gearOffer,bootsReady:()=>!cost()&&total()>=5,fishHint,stampHint,friendsHint,readyFish,milestones,open,show,link,today,boatsOpen,seaLink,islandQuests,aquariumOpen,choresOpen,routeMarks,guiding,stopTrip,get progress(){return percent},get remaining(){return remaining},arrowsOn,arrowSetting,wardrobe,visitSign,pinOffer,shellFound,reportLink,fishLink,caught,discover,atSquare,woods,has,pending,toolTask,counter,needTool,meetLink,hello,onMap,trip,travelPins,rodReady,printGoal}
 })();
