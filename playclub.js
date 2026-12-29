@@ -77,7 +77,7 @@ const playClub=(()=>{
  function chase(a,pals,finish){
   let n=0,since=0;
   const target=()=>n%2;
-  a.speed=5.56;
+  a.chase=true;a.speed=5.56;
   a.labelText=()=>n+' / 3 tags';
   a.clue=()=>'Catch '+kids[target()]+'!';
   const chase=pals.map((_,j)=>a.point(j?3:-3,0,'Tag '+kids[j],()=>{

@@ -8,7 +8,7 @@ const fairFun=(()=>{
   'Look for three eggs. Check the pattern before you pick one up.',
   'Cast at the pond. Wait for the float to dip, then hook and reel three fish. Practice fish swim away.',
   'Choose pumpkins for the wagon. Make the exact weight on the sign.',
-  'Knock down the three snow targets. Walk to a flag and choose how hard to throw.'
+  'Knock down the three snow targets. Tap Aim and choose how hard to throw.'
  ];
  const dayGame=k=>fairDay()&&seasonIndex()===k;
  const near=()=>townVisits.near()||!room&&!voyage&&openBeds()>0&&dist(pos,{x:townX-2.24,z:townZ})<=4.81;
@@ -106,6 +106,14 @@ const fairFun=(()=>{
  function eggs(a){
   const coords=[[-3.33,1.15],[3.36,-.49],[-.44,-3.57]],colours=[0xf36b80,0x5aaefd,0xffd558],patterns=['Spots','Stripes','Zigzags'];
   let found=0;
+  a.overlay=b=>{
+   for(const item of a.tiles){
+    const {x,y}=item,i=patterns.indexOf(item.text),r=clamp(b.size*.055,13,25);
+    b.dot(x,y,r,'#'+colours[i].toString(16),r*1.31);
+    if(i===0)for(let j of [-1,0,1])b.dot(x+(j?4:-4),y+j*r*.71,r*.21,'#fff');
+    else for(let j of [-1,1])b.path([-1,-.5,0,.5,1].map((v,k)=>[x+v*r*.85,y+j*r*.43+(i===2?(k%2?1:-1)*r*.21:0)]),'#fff',3)
+   }
+  };
   const order=[0,1,2].map(n=>(farm.day+n)%3);
   a.labelText=()=>found+' / 3 eggs';a.clue=()=> 'Find '+patterns[order[found]];
   for(let j=0;j<3;j++){
@@ -177,7 +185,8 @@ const fairFun=(()=>{
    if(n===3)return a.win(best);
    a.praise(size+' cm · Best '+best+' cm')
   }
-  reset();a.busy=true;
+  reset();a.busy=true;a.theme='water';
+  a.flat=(b,t)=>flatPlay.pond(b,t,phase,['Cast','Wait…','Hook!','Reel in'][phase]);
   a.point(0,-.64,()=>['Cast','Wait…','Hook!','Reel in'][phase],cast,{radius:10,height:.994,hint:()=>['Cast at the pond','Watch the float','Hook now!','Bring it in'][phase]});
   a.step=()=>{
    a.mark.visible=false;a.aim.hidden=true;a.farmer.root.rotation.y=pi;
@@ -243,8 +252,19 @@ const fairFun=(()=>{
   const thrower=wardrobeElement(a.pad,'ffPower');thrower.hidden=true;
   const ball=oval(a.scene,0xffffff,0,.82,0,.44);ball.visible=false;
   let shots=0,active=-1,toss=null;
+  a.theme='ice';
+  a.overlay=(b,t,pt)=>{
+   const i=shots;if(i>=3)return;
+   const [x,y]=pt(...spots[i]),r=Math.min(37,b.size*.107),cy=Math.max(r+22,y-b.h*.42);
+   for(let j=0;j<5;j++)b.dot(x,cy,r*(1-.19*j),j%2?'#fff7da':'#ca392b');
+   for(let j=0;j<=powers[i];j++)b.dot(x+(j-powers[i]*.5)*16,cy-r-11,6,'#885103');
+   if(toss){
+    const u=clamp((a.time-toss.start)/.78,0,1);
+    b.dot(x,y+(cy-y)*u-4*r*u*(1-u),11,'#fff')
+   }
+  };
   a.labelText=()=>shots+' / 3 snow targets';
-  a.clue=()=> 'Walk to the next flag';
+  a.clue=()=> 'Tap Aim at the next target';
   for(const [i,[x,z]] of spots.entries()){
    const length=3.46+powers[i]*1.28;
    const board=a.object(x,z-length,g=>{
@@ -263,7 +283,7 @@ const fairFun=(()=>{
     for(let power=0;power<3;power++){
      const b=wardrobeElement(thrower,'',labels[power],'button');
      b.onclick=()=>{
-      if(!b.isConnected||active!==i||toss||Math.hypot(a.p.x-x,a.p.z-z)>1.9)return;
+      if(!b.isConnected||active!==i||toss||(!flatPlay.direct(a)&&Math.hypot(a.p.x-x,a.p.z-z)>1.9))return;
       const from=a.p.clone();from.y=1.279;
       thrower.hidden=true;active=-1;
       const to=V(x,power===powers[i]?1.61:.157,z-3.46-1.28*power);
@@ -271,7 +291,7 @@ const fairFun=(()=>{
       ball.visible=true;a.busy=true
      }
     }
-   },{ready:()=>i===shots,name:'flag',hint:'Aim at the rings'})
+   },{ready:()=>i===shots,name:'flag',short:'Aim',hint:'Aim at the rings'})
   }
   a.step=(dt,speed)=>{
    if(speed&&active>=0){thrower.hidden=true;active=-1}

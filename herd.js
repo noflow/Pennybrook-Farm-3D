@@ -599,51 +599,8 @@ const grooming=(()=>{
   a.t+=dt;a.paint+=dt;
   if(!a.update&&a.w===innerWidth&&a.h===innerHeight&&a.calm===calm&&(calm||a.paint<1/30))return true;
   a.paint=0;
-  if(a.update||a.w!==innerWidth||a.h!==innerHeight||a.calm!==calm){
-   a.w=innerWidth;a.h=innerHeight;a.update=false;a.calm=calm;
-   const b=a.pad.getBoundingClientRect(),scale=Math.max(1,Math.min(b.width/3.73,b.height/2.46));
-   const x=b.left+b.width/2,y=b.top+b.height/2;
-   Object.assign(cam,{left:-x/scale,right:(a.w-x)/scale,top:y/scale,bottom:(y-a.h)/scale});
-   cam.updateProjectionMatrix();
-   if(a.food)a.rig.head.rotation.set(.14,.64,0);
-   const p=(a.food?a.muzzle():a.points[a.i].clone()).project(cam);
-   a.spot.style.left=((p.x+1)*a.w/2-b.left)+'px';
-   a.spot.style.top=((1-p.y)*a.h/2-b.top+(a.food?18:0))+'px';
-   yard.foam.forEach((g,i)=>{
-    g.visible=!a.food&&!a.result&&i>=a.i;
-    g.position.copy(a.points[i]);g.position.z+=.33;g.position.y+=.04
-   })
-  }
-  const elapsed=a.t-a.stamp,stroke=calm?0:Math.min(1,elapsed/.58),lift=Math.sin(stroke*pi);
-  const t=calm?0:a.t;
-  const chew=a.food&&a.result&&!calm?Math.max(0,1-elapsed/2)*(.48-.34*Math.cos(elapsed*(a.rig.bird?17:10))):0;
-  herdArt.animate(a.rig,t,0,0,.08+.12*lift+chew);
-  a.rig.head.rotation.y=.64+.09*Math.sin(t*1.4)+lift*.21;
-  a.rig.head.rotation.z=.06+.19*lift;
-  a.rig.tail.rotation.z+=Math.sin(t*14)*lift*.49;
-  a.rig.wings.forEach((wing,i)=>wing.rotation.z+=(i?1:-1)*lift*.68);
-  const point=a.points[a.result?2:Math.max(0,a.i-1)];
-  brush.visible=!a.food&&!calm&&elapsed<.58;
-  if(a.food){
-   a.food.visible=!!a.result&&!calm&&elapsed<1.52;
-   if(a.food.visible){
-    a.food.position.copy(a.muzzle());a.food.position.y-=.12;a.food.position.z+=.1;
-    a.food.scale.setScalar(Math.min(1,1.52-elapsed));a.food.rotation.z=-.17+chew*.24
-   }
-  }
-  if(brush.visible){
-   brush.position.copy(point);brush.position.z+=.44;brush.position.y+=.24-.4*stroke;
-   brush.position.x+=.17*Math.sin(stroke*tau);brush.rotation.z=-.23+.31*lift
-  }
-  bubbles.forEach((o,i)=>{
-   const k=(elapsed-i*.036)/.85;
-   o.visible=!a.food&&!calm&&k>=0&&k<1;
-   if(o.visible){
-    o.position.set(point.x+Math.sin(i*2.4)*(.1+k*.56),point.y+k*(.8+i*.096),point.z+.36);
-    o.scale.setScalar((1-k)*(.076+i*.014))
-   }
-  });
-  valleyWorks.draw(scene,cam);return true
+  a.w=innerWidth;a.h=innerHeight;a.update=false;a.calm=calm;
+  flatFriends.care(a,false);return true
  }
  function paddock(){
   yard??=build();

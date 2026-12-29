@@ -19,7 +19,7 @@ const petSchool=(()=>{
   option('drop',bathName(k),hint('washed'),()=>lesson(k,'washed'));
   option('ball','Play fetch',hint('retrieved'),()=>lesson(k,'retrieved'));
   for(const [j,name] of tricks.entries()){
-   const known=p.training?.[j],here=petCentre.active()===k&&dog.root.visible&&dist(pos,dogPos)<3.4&&!fetchGame;
+   const known=p.training?.[j],here=petCentre.active()===k&&dog.root.visible&&dist(pos,dogPos)<3.4;
    option('star',known?(here?'Show ':'Practise ')+name:'Teach '+name,known?here?'See it on your walk':'Walk together to show this trick':hint('trainedAt'),()=>{
     if(!known||!here)return lesson(k,'trainedAt',j);
     closePanel();star=k;trick=j;playing=dog.root.children[0];when=clock;petUntil=clock+1.63;

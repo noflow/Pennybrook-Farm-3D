@@ -44,7 +44,7 @@ const moonPool=(()=>{
   if(!known()||!b)return;
   page('Lantern koi','moon',back);
   note('Moon Pool · '+b.cm+' cm · '+'★'.repeat(b.stars)+' · '+seasons[seasonIndex(b.day)]+' · Day '+b.day+' · '+skies[forecast(b.day)]);
-  option('fish','See the koi','Turn your 3D trophy',()=>portrait(()=>card(back)));
+  option('fish','See the koi','Turn your trophy',()=>portrait(()=>card(back)));
   note('First met on day '+log.first+' · Released '+log.count+(log.count===1?' time':' times')+'.');
   note('One star for meeting the fish, one for casting inside the ring and one for the best hour.');
   option('moon','Moon Pool',hint(),()=>book(back))
@@ -180,6 +180,8 @@ const moonPool=(()=>{
    const fish=koi(a);
    fish.root.position.set(-.36,1.72,-1);fish.root.scale.setScalar(1.46);
    let angle=0,yaw=0;
+   a.theme='water';
+   a.flat=(b,t)=>b.sprite('fish',b.cx,b.cy+Math.sin(t)*5,b.size*.69,Math.cos(angle)<0,Math.sin(angle)*.68);
    a.placeCamera=(cam,c,narrow)=>{
     cam.position.set(0,3.24,narrow?Math.max(5.47,4.91/cam.aspect-1):5.18);
     cam.lookAt(0,1.681,-1)
@@ -227,6 +229,8 @@ const moonPool=(()=>{
    let stage=0,castsAt=0,pulls=0,rest=0,onTarget=false,cm=0,stars=0,flash=-10,prior='';
    const drift=()=>quietMotion.matches?0:gentle?Math.min(0,a.time*1.19-1.59):1.69*Math.sin(a.time*1.617-1.286);
    const aimed=()=>Math.abs(drift())<=.84;
+   a.theme='water';
+   a.flat=(b,t)=>flatPlay.pond(b,t,stage,button(),stage?0:drift(),aimed());
    const label=()=>['1 · Cast','2 · Watch','2 · Bite!','3 · Reel '+pulls+'/3',cm+' cm · '+'★'.repeat(stars),'Lantern koi'][stage];
    const button=()=>[aimed()?'Cast now!':'Cast','Wait…','Hook!',rest>0?'Wait…':'Reel','Release'][stage];
    const clue=()=>[aimed()?'In the ring!':'Watch the shadow','Watch the float','Tap Hook!',rest>0?'Koi pulling':'Calm water','Let it swim free'][stage];

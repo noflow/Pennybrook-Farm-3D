@@ -603,8 +603,8 @@ const valleyWorks=(()=>{
  }
  hud.addEventListener('pointerdown',e=>{
   if(!v||v.retry||e.target!==hud||v.busy||v.rideTime>0)return;
-  const ray=new T.Raycaster(),a=V();ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},v.cam);
-  if(ray.ray.intersectPlane(new T.Plane(up,0),a)){
+  if(v.unmap){
+   const a=v.unmap(e.clientX,e.clientY);
    if(v.k==='pond'&&w.canScatter()&&Math.hypot((a.x+8)/5.2,(a.z+5)/4.26)<1)return toss(a);
    a.x=clamp(a.x,-15,15);a.z=clamp(a.z,-11,11);v.auto=false;v.dest=a;v.work=!v.done&&a.distanceTo(v.target)<2.35;
    if(v.work&&!v.done)v.dest.copy(v.target);
@@ -759,17 +759,7 @@ const valleyWorks=(()=>{
   const caption=a.keepsake?'Photo ready · '+w.request(i.passenger).name:a.escort?hint+a.escort.name+' · '+a.escort.place:
    a.rideTime>0&&i.passenger!=null?name+' · '+w.request(i.passenger).name:hint+name+(job?' · '+(a.index+1)+'/'+points.length:'');
   if(title.textContent!==caption)title.textContent=caption;
-  cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();
-  const dist=a.maze?.82:cam.aspect<1?1.43:1,at=p.clone().lerp(target,a.done||k==='lot'?0:.2);
-  if(k==='pond'){at.x=mix(p.x,-8,.45);at.z=mix(p.z,-5,.48)}at.y=.71;
-  cam.position.set(at.x,at.y+(a.maze?12:person?7.9:11)*dist,at.z+(a.maze?3.5:person?10.6:12.8)*dist);
-  if(a.rideTime>0&&!quietMotion.matches){
-   const seat=a.ride.position,blend=Math.min(1,a.rideTime,rideLength-a.rideTime);
-   const z=Math.max(5.9,5.35/cam.aspect),ease=blend*blend*(3-2*blend);
-   at.lerp(V(seat.x,1.46,seat.z),ease);
-   cam.position.lerp(V(seat.x-1.6,3.97,seat.z+z),ease)
-  }
-  cam.lookAt(at);draw(a.scene,cam)
+  flatSports.yard(a,hud,maze)
  }
  return {get active(){return !!v},tick,start,mount,field,turn,clear,seed,mirrors,world,draw,pine,person}
 })();

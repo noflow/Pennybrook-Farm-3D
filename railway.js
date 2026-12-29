@@ -229,45 +229,7 @@ const valleyRail=(()=>{
   if(host.root.parent===view.scene)host.root.removeFromParent();
   active=null;dirty=true
  }
- function render(a,dt){
-  const {driver,host,phase,distance:d,angle,building}=a;
-  const {cam,train,car,axles,steam,rails,scene}=view;
-  const step=building?a.plan+1:3;
-  rails.visible=step>=2;car.visible=train.visible=step>=3;
-  view.gilt.visible=mark()===4&&!farm.railway.teal;
-  anchor(train,d);anchor(car,d-4.57);
-  const focus=a.gran?(phase==='done'?4.57:3.1):0;
-  const th=(d-focus)/R,r=innerWidth/innerHeight,calm=quietMotion.matches;
-  if(a.gran)a.gran.animate(dt,calm?0:a.t,0,false,{wave:1});
-  driver.animate(dt,calm?0:a.t,0,false,{wave:phase==='done'?1:0});
-  anchor(host.root,a.end,.73,14.88);
-  host.animate(dt,calm?0:a.t,0,false,{wave:phase==='ride'?.91:0});host.root.rotation.y+=phase==='parcel'?.125:pi/2;
-  for(const {set,r} of axles)set.rotation.x=d/r;
-  for(let i=0;i<steam.length;i++){
-   const puff=steam[i];puff.visible=!calm&&train.visible;
-   if(!puff.visible)continue;
-   const q=(a.t*.53+i/steam.length)%1,y=4.14+q*2.9;
-   anchor(puff,d+1.56-q*q*(a.speed*.81+1.59),y,R+q*.43);
-   puff.scale.setScalar(.146+.824*Math.sin(pi*q))
-  }
-  if(phase==='parcel'){
-   // Look along the platform at the waiting neighbour and the engine nose.
-   const rx=Math.cos(th),rz=Math.sin(th);
-   const range=r<.85?6.37:5.2;
-   cam.fov=50;cam.aspect=r;
-   cam.position.set(15.67*rx-range*rz,2.47,15.67*rz+range*rx);
-   cam.lookAt(15.68*rx,2.09,15.68*rz);
-   cam.updateProjectionMatrix();valleyWorks.draw(scene,cam);return
-  }
-  const along=angle===1,high=angle===2;
-  const span=a.gran?(phase==='done'?6.35:10.74):high?15:along?8.44:7.48,zoom=Math.max(span*(high?1.12:r>1.47?1.16:.99),span*.815/r);
-  const eye=a.gran?(phase==='done'?-.184:-.45):along?-.59:high?.39:.847,lens=th-eye;
-  const x=(R-(step<3?2.06:0))*Math.cos(th),z=(R-(step<3?2.06:0))*Math.sin(th);
-  cam.fov=54;cam.aspect=r;
-  cam.position.set(x+Math.cos(lens)*zoom,(high?1.08:along?.463:.292)*zoom+1.99,z+Math.sin(lens)*zoom);
-  cam.lookAt(x,a.gran?2.46:high?.61:1.92,z);
-  cam.updateProjectionMatrix();valleyWorks.draw(scene,cam)
- }
+ function render(a){flatFriends.train(a,leg)}
  const phases=[
   ['Raise the platforms',55,{wood:4,rock:2},'Four little stations need a place for our friends to wait.'],
   ['Lay the tracks',45,{wood:3,rock:3},'Rails bend around the hills and cross the water on stilts.'],
@@ -296,7 +258,7 @@ const valleyRail=(()=>{
    fieldBanner('build','Gus · Step '+(n+1)+' / 3',plan[0]);
    note(plan[3]+' We can finish one part each farm day.');
    note('You have '+owned('wood')+' wood · '+owned('rock')+' stone · '+farm.coins+' coins.');
-   option('railway','Preview in 3D',supplies(plan),()=>start(back,true));
+   option('railway','Preview the train',supplies(plan),()=>start(back,true));
    if(!canMake(plan[2]))for(const k of Object.keys(plan[2])){
     const short=plan[2][k]-owned(k);
     if(short>0)option(k==='wood'?'axe':'pickaxe','Find '+short+' '+resources[k][0].toLowerCase(),'Walk to the nearest supply',()=>findMaterial(k))

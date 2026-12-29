@@ -212,14 +212,7 @@ const barnBuddies=(()=>{
   a.t+=dt;a.draw+=dt;
   const fit=a.w!==innerWidth||a.h!==innerHeight||a.calm!==calm||a.draw>=1;
   if(!fit&&(calm||a.draw<1/30))return true;
-  const {scene,cam}=stage.yard;
-  if(fit){
-   const b=a.pad.getBoundingClientRect(),s=Math.max(1,Math.min(b.width/4.28,b.height/2.89)),cx=b.left+b.width/2,cy=b.top+b.height/2;
-   a.w=innerWidth;a.h=innerHeight;a.calm=calm;
-   Object.assign(cam,{left:-cx/s,right:(a.w-cx)/s,top:cy/s,bottom:(cy-a.h)/s});
-   cam.updateProjectionMatrix()
-  }
-  a.draw=0;pose(a,calm);valleyWorks.draw(scene,cam);return true
+  a.w=innerWidth;a.h=innerHeight;a.calm=calm;a.draw=0;flatFriends.care(a,true);return true
  }
  return {trained,link,tick,greet}
 })();

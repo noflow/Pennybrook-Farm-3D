@@ -1,9 +1,9 @@
 'use strict';
 const angling=(()=>{
- const d=waters.d,W=valleyWorks,{page,el,btn,row}=croft,{pay}=estate;
+ const d=waters.d,{page,el,btn,row}=croft,{pay}=estate;
  const week=()=>Math.floor((farm.day-1)/7);
  const bait=['Plain','Worm','Dough','Spinner'];
- let back,view,photo;
+ let back;
  function club(fn){
   back=fn||waters.home;
   page('Angling club','fish',back);
@@ -12,8 +12,7 @@ const angling=(()=>{
   option('seaRod','Tackle box',rodNames[farm.rod]+' · '+bait[d.bait||0],()=>gear());
   option('star','Weekly cup',d.contest?.week===week()?'Entered · '+d.contest.cm+' cm':'Compete with three neighbours',()=>cup());
   option('fish','Trophy album',measured().length+' / '+classic.ids.length+' personal bests',()=>shelf());
-  option('atlas',d.flat?'View · Illustrated':'View · 3D','Tap to switch fishing views',()=>{d.flat=!d.flat;saveFarm();again()});
-  if(!d.flat&&seasonIndex()===3)note('Winter · Ice fishing is open at the lake. Your float lands in an ice hole.');
+
   if(d.sonar){
    if(voyage&&!voyage.isle){
     const spot=waterAt(pos)?.spot;
@@ -493,174 +492,9 @@ const angling=(()=>{
   }
   const root=group(null),m=shapes.get(key),tail=m.tail.clone();tail.position.x=.59;root.add(m.body.clone(),tail);return {root,tail,motion:m.motion}
  }
- function start(spot){
-  document.body.classList.add('wyFish');
-  const sea=spot>=3,ice=!sea&&seasonIndex()===3,boat=spot>=6;
-  const v=view={...W.world(ice),sea,ice,boat,school:[],rings:[],rod:[],line:[],drops:[],person:W.person(),time:0};
-  const {scene,person}=v,g=v.g=group(scene),r=brushSeed(677+spot);
-  if(farm.minutes>1060||farm.minutes<462){
-   scene.background.set(0x385386);scene.fog.color.copy(scene.background);
-   scene.children[1].color.set(0x9eadff);scene.children[1].intensity=1.1;
-   oval(g,0xfff4cf,7,7,29,2.7)
-  }
-  const water=v.water=new T.Mesh(new T.PlaneGeometry(120,120),new T.MeshPhongMaterial({color:sea?0x1476a0:0x36a6aa,transparent:true,opacity:.51,depthWrite:false,shininess:51}));
-  water.rotation.x=-pi/2;scene.add(water);
-  box(g,sea?0x10456a:0x196b72,0,-2.58,0,122,.24,122);
-  for(let i=0;i<154;i++){
-   const x=38*r()-19,z=r()*32-3;
-   if(!ice)oval(g,sea?0x65c8dc:0x8ce4dc,x,.011,z,.41+r()*1.13,.013,.029+r()*.048);
-   if(!sea&&Math.abs(x)>5&&z<12){
-    if(!ice)oval(g,0x6aab56,x,.034,z,.57,.012,.46);
-    if(i%6===0)tube(g,0x8caf53,x,.43,z,.033,.066,1.4)
-   }
-  }
-  for(let i=0;i<30;i++){
-   const x=r()*64-32,z=sea?34+r()*10:16+r()*4;
-   gem(g,sea?0x46838f:ice?0xb9d3de:0x578768,x,-.61,z,9,3+r()*8,7,1);
-   if(!sea)W.pine(g,x,z-3,1.1+r(),ice)
-  }
-  if(ice){
-   box(g,0xddf4f5,0,.014,14,82,.19,14);
-   box(g,0xd5eff7,0,.014,-3,82,.19,12);
-   for(const s of [-1,1])box(g,0xddf4f5,s*21.9,.014,5,40,.19,5);
-   for(let j=0;j<20;j++)gem(g,0xc8ecff,Math.cos(j*pi/10)*2.49,.041,5+2.35*Math.sin(j*pi/10),1.28,.32,.93)
-  }else if(boat){
-   oval(g,0x974535,0,.16,-.7,3.71,1.1,5.25);
-   oval(g,0xf7cb77,0,.41,-.7,3.83,.59,5.36);
-   oval(g,0x5c828a,0,.59,-.7,3.58,.43,4.93);
-   for(const s of [-1,1])box(g,0xffd89a,0,.81,s*.87-.88,3.28,.13,.47)
-  }else{
-   for(let j=-8;j<3;j++)box(g,j%2?0xbc774a:0xd39657,0,.32,j*.44,4.7,.27,.427);
-   for(const s of [-1,1]){
-    tube(g,0x7e492f,s*2.11,.25,.61,.18,.23,1.63);
-    tube(g,0xffcd86,s*2.11,1.07,.61,.19,.19,.098)
-   }
-  }
-  bake(g,false);
-  person.root.position.y=boat?.89:ice?.11:.46;person.can.visible=false;scene.add(person.root);
-  for(let j=0;j<6;j++){
-   const m=model(['trout','goldfish','bass'][j%3]);v.school.push(m);scene.add(m.root);m.root.scale.setScalar(.31+.24*r())
-  }
-  for(let i=0;i<9;i++)v.rod.push(tube(scene,i===0?0xab6335:i%3===2?0xf1b735:0x213042,0,0,0,.018,.018,1));
-  for(let i=0;i<12;i++)v.line.push(tube(scene,0xffffff,0,0,0,.011,.011,1,5));
-  const float=v.float=group(scene);
-  oval(float,0xfffce9,0,0,0,.29,.41,.29);
-  oval(float,0xfb4432,0,.086,0,.3,.32,.3);
-  tube(float,0x3c3024,0,.27,0,.026,.028,.43);
-  oval(float,0xffed45,0,.46,0,.11);
-  const reel=v.reel=group(scene);
-  tube(reel,0xffba33,0,0,0,.127,.127,.133).rotation.z=pi/2;
-  box(reel,0x192f44,.093,.09,0,.05,.233,.035);
-  box(reel,0xab653c,.169,.185,0,.126,.052,.063);
-  for(let j=0;j<3;j++){const o=ring(scene,0xe5fff5,0,.032,0,1,.016);o.rotation.x=-pi/2;v.rings.push(o)}
-  for(let j=0;j<16;j++)v.drops.push(oval(scene,0xe1faff,0,0,0,.075,.14,.07));
-  v.shadow=group(scene);oval(v.shadow,0x123f56,0,0,0,9,.066,2.41,22);
-  for(const s of [-1,1]){
-   oval(v.shadow,0x123f56,-1,0,s*.92,1.17,.065,3.21).rotation.y=-s*.41;
-   oval(v.shadow,0x123f56,4.19,0,s*.69,2.01,.046,.81).rotation.y=-s*.82
-  }
- }
+
  function segment(o,a,b,w){
   const e=b.clone().sub(a);o.position.copy(a).lerp(b,.5);o.scale.set(w,e.length()+.006,w);o.quaternion.setFromUnitVectors(up,e.normalize())
  }
- function stop(){
-  if(!view)return;
-  view.g.children[0]?.geometry.dispose();view.water.material.dispose();view.water.geometry.dispose();
-  view.scene.clear();view=null;photo=null;dirty=true;document.body.classList.remove('wyFish')
- }
- function portrait(v){
-  if(photo)return;
-  const {person,scene,cam,catcher}=v;
-  [...v.line,...v.rod,...v.rings,...v.drops,v.float,v.shadow,v.reel].forEach(o=>o.visible=false);
-  const y=person.root.position.y;
-  person.root.rotation.y=0;person.animate(.08,0,0,false,{portrait:true});
-  for(const {a,s,elbow} of person.arms){a.rotation.set(-1.02,0,s*.21);elbow.rotation.x=-.72}
-  person.can.visible=false;
-  const fish=catcher.root;
-  fish.position.set(0,y+1.04,.55);fish.rotation.set(0,0,-.09);fish.scale.setScalar(v.id==='meg'?1.37:.85);
-  cam.aspect=1.93;cam.fov=36;cam.updateProjectionMatrix();
-  cam.position.set(0,y+1.62,3.14);cam.lookAt(0,y+1.29,0);W.draw(scene,cam);
-  const pic=document.createElement('canvas');pic.width=612;pic.height=318;
-  pic.getContext('2d').drawImage(canvas,0,0,612,318);photo=pic.toDataURL('image/jpeg',.88);
-  cam.aspect=innerWidth/innerHeight;cam.fov=52;cam.updateProjectionMatrix();cam.position.set(4,6.1,-5);cam.lookAt(0,1,3);W.draw(scene,cam)
- }
- function render({stage,f,spot,prize,t,elapsed,pull,held,calm,aim}){
-  const v=view;if(!v)return;
-  // Keep the SVG meter responsive. Slow only the separate 3D scene,
-  // and draw immediately when input, bite stage or orientation changes.
-  if(horizon.h.quality===0&&!prize){
-   if(v.frameStage===stage&&v.frameHeld===held&&v.frameW===innerWidth&&v.frameH===innerHeight&&t-v.time<1/30-.0005)return;
-   v.frameStage=stage;v.frameHeld=held;v.frameW=innerWidth;v.frameH=innerHeight
-  }
-  const {person,scene,cam,ice}=v,id=f?.id||prize?.id;
-  if(id&&v.id!==id){
-   if(v.catcher)scene.remove(v.catcher.root);
-   v.id=id;v.catcher=model(id);scene.add(v.catcher.root)
-  }
-  if(prize)return portrait(v);
-  const fight=stage==='fight',bite=stage==='bite',mega=id==='meg',age=f?elapsed-(f.castTime??f.at-3.45):0;
-  const dt=clamp(t-v.time,0,.09);v.time=t;
-  const progress=fight?f.progress/100:0,cast=clamp(age/.72,0,1),jump=fight&&!calm?Math.pow(Math.max(0,Math.cos(f.time*2.38)),4):0;
-  const wind=f&&!calm?Math.sin(pi*clamp(age/.44,0,1)):0;
-  const bend=fight?(pull?.91:.56)+f.tension*.004:bite?.4:.14;
-  person.animate(dt,t,0,false,{});person.can.visible=false;person.root.rotation.y=-.16;
-  for(const {a,elbow,s} of person.arms){
-   a.rotation.set(-1.11-wind*.81+(s<0?.15:0),0,-s*.4);
-   elbow.rotation.x=-.46+(held?.26*Math.sin(t*14):0)
-  }
-  const from=person.arms[1].elbow.localToWorld(V(.043,-.246,.042));
-  const tip=from.clone();
-  for(let j=0;j<9;j++){
-   const angle=.59+wind*1.25+(fight?.53:0)-bend*j/9;
-   const to=tip.clone().add(V(.023,.369*Math.sin(angle),.369*Math.cos(angle)));
-   segment(v.rod[j],tip,to,.043-.0034*j);
-   if(j===0){v.reel.position.copy(to);v.reel.position.y-=.11;if(held)v.reel.rotation.x+=dt*14}
-   tip.copy(to)
-  }
-  const reach=ice?5:7.2-progress*3.15;
-  const offset=((f?.aim??aim)-.5)*(ice?2:4);
-  const goal=V(offset+(fight?Math.sin(t*2.41)*(ice?.54:1.12):0),bite?-.22:.116+.058*Math.sin(5*t),reach);
-  const bob=f?tip.clone().lerp(goal,cast):tip.clone().add(V(0,-.86,.13));
-  if(f&&cast<1)bob.y+=Math.sin(cast*pi)*1.38;
-  v.float.position.copy(bob);v.float.rotation.z=.12*Math.sin(t*6);v.float.visible=!fight;
-  let end=bob;
-  v.shadow.visible=mega;
-  if(f){
-   const m=v.catcher,scale=mega?4.43:classic.fish[id].legend?1.13:.73;
-   const chase=clamp(1-age/Math.max(.1,f.at-f.castTime),0,1);
-   m.root.position.set(goal.x+(mega?12:4)*chase,(-.38+(fight?jump*1.6:0))*scale,reach+(ice?1:3)*chase);
-   m.root.rotation.set(0,Math.sin(t*2)*.43,-jump*.54);m.root.scale.setScalar(scale);
-   m.tail.rotation.y=Math.sin(t*tau*(fight?1.7:1)/m.motion[0])*m.motion[1]*.037;
-   if(fight)end=m.root.localToWorld(V(-.69,0,0));
-   if(mega){
-    v.shadow.position.set(8*Math.sin(age*.94-1.1),-.098,1.85+2*Math.cos(age));v.shadow.rotation.y=.38;v.shadow.visible=!fight||jump<.04;
-    if(!fight)m.root.position.z=reach*cast
-   }
-  }
-  let cur=tip;
-  for(let j=0;j<v.line.length;j++){
-   const u=(j+1)/v.line.length,b=tip.clone().lerp(end,u);
-   b.y-=Math.sin(pi*u)*(fight?.043:.22);segment(v.line[j],cur,b,.012);cur=b
-  }
-  v.school.forEach(({root,tail},i)=>{
-   root.visible=!ice&&!mega;
-   root.position.set(Math.cos(i+t*.51)*(3+i),-.21-i*.071,6+Math.sin(i+t*.51)*3);
-   root.rotation.y=pi/2-t*.51-i;tail.rotation.y=Math.sin(t*7+i)*.6
-  });
-  v.rings.forEach((o,i)=>{
-   const q=(t*.68+i/3)%1;o.position.set(goal.x,.043,reach);o.scale.setScalar(.18+q*(mega?3.3:.94));
-   o.visible=cast>=1&&q<.91
-  });
-  v.drops.forEach((o,i)=>{
-   const q=(t*2+i/16)%1;o.visible=!calm&&(jump>.04||bite||cast===1&&age<1.03);
-   o.position.set(goal.x+q*Math.sin(i*14)*1.26,.12+Math.sin(q*pi)*(mega?1.8:.63),reach+q*Math.cos(i*14)*1.27)
-  });
-  cam.aspect=innerWidth/innerHeight;
-  const wide=cam.aspect>1.1,zoom=mega&&!calm?1.35:1;
-  cam.fov=wide?51:58;cam.updateProjectionMatrix();
-  cam.position.set((wide?4.41:2.61)*zoom,(wide?4.62:5.41)*zoom,-(wide?4.9:5.36)*zoom);
-  cam.lookAt(0,wide?.39:.73,wide?2.45:3.3);
-  W.draw(scene,cam)
- }
- return {get enabled(){return !d.flat},get photo(){return photo},start,stop,render,club,tripLink,outlook,plan,pinned,bestNote,record,settle,aimBonus,cast,model,segment}
+ return {club,tripLink,outlook,plan,pinned,bestNote,record,settle,aimBonus,cast,model,segment}
 })();

@@ -357,15 +357,7 @@ const breedShow=(()=>{
   cam.updateProjectionMatrix()
  }
  function photo(a){
-  const {scene,cam}=arena,{id,p}=a;
-  const c=document.createElement('canvas');c.width=660;c.height=440;
-  const prior=renderer.getViewport(new T.Vector4());
-  try{
-   const [x,z]=pose(a,.17,true);position(a,x,z,true);
-   const w=Math.min(990,canvas.width,canvas.height*1.5),h=w/1.5,ratio=renderer.getPixelRatio();
-   renderer.setViewport(0,0,w/ratio,h/ratio);valleyWorks.draw(scene,cam);
-   c.getContext('2d').drawImage(canvas,0,canvas.height-h,w,h,0,0,660,440)
-  }finally{renderer.setViewport(prior);dirty=true}
+  const {id,p}=a,c=flatFriends.photo(b=>flatFriends.show(a,b));
   const back=()=>review(id,a.back);
   dialog('Show picture',ranch.breed(id),'picturePage rootsPage');simpleUI.returnTo(back);
   const pic=el(content,'showPhoto','','img');
@@ -386,9 +378,7 @@ const breedShow=(()=>{
    a.busy=0;a.stage++;next(a)
   }
   if(a.w===innerWidth&&a.h===innerHeight&&a.calm===calm&&a.draw<(calm?1:1/(a.busy||a.t-a.begin<4?30:15)))return true;
-  const [x,z]=pose(a,Math.min(a.draw,.13));
-  a.draw=0;a.w=innerWidth;a.h=innerHeight;a.calm=calm;
-  position(a,x,z);valleyWorks.draw(arena.scene,arena.cam);return true
+  a.draw=0;a.w=innerWidth;a.h=innerHeight;a.calm=calm;flatFriends.show(a);return true
  }
  return {link,list,decorate,tick}
 })();

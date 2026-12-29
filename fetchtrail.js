@@ -60,12 +60,8 @@ const fetchTrail=(()=>{
    estate.pay('dog','Follow me',0,'Bring '+p.name+' along for fetch',()=>{p.stay=false;return p.name+' is coming along!'},m=>{
     if(!p.stay){cancelFetch();resetPuppy();dirty=true}again(m)
    })
-  }else if(fetchGame)note('Finish your throw first.');
-  else if(here(q)){
-   option('ball',won(q)?'Play again':'Throw the ball','Stand still while your pup fetches it',()=>{
-    closePanel();playFetch();
-    if(fetchGame)fetchGame.trail=q.id
-   })
+  }else if(here(q)){
+   option('ball',won(q)?'Play again':'Throw the ball','Find the ball three times',()=>playFetch(q.id))
   }else option('boot','Walk to '+q.name,'Take your puppy to the play spot',()=>{
    if(machinery.active)machinery.leave();
    closePanel();

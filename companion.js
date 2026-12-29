@@ -62,11 +62,11 @@ function walkPuppy(dt){
  if(!dog.root.visible)return;
  if(petCentre.stay()&&!puppyPorch){resetPuppy();return}
  if(puppyPorch&&(puppyPorch.hx!==homeSite.x||puppyPorch.hz!==homeSite.z||!canWalk(puppyPorch.x,puppyPorch.z)))resetPuppy();
- const speed=fetchGame?moveFetch(dt):followTrail(dt);
+ const speed=followTrail(dt);
  const floor=ground(dogPos.x,dogPos.z);
  dogPos.y=stepHeight(dogPos,dogPos.y,floor,1-Math.exp(-dt*18));
  pawShade.position.set(dogPos.x,floor+.026,dogPos.z);
- if(!room&&!fetchGame&&!petCentre.active()&&!petCentre.stay()&&!riding){
+ if(!room&&!petCentre.active()&&!petCentre.stay()&&!riding){
   const pal=activePeople.find(n=>!n.s.away&&dist(n.s,dogPos)<2.7);
   if(pal&&speed<.34){
    dog.root.rotation.y=nearAngle(dog.root.rotation.y,Math.atan2(pal.s.x-dogPos.x,pal.s.z-dogPos.z),1-Math.exp(-dt*10));

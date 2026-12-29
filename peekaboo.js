@@ -108,7 +108,7 @@ const peekaboo=(()=>{
    objects.forEach((obj,i)=>{
     const {x,z}=obj.position;
     const it=a.point(x,z,'Look here',()=>check(i),{
-     name:names[i],height:.854,noStar:true,clickable:true,ready:()=>!checked.has(i),
+     name:names[i],art:arts[i],height:.854,noStar:true,clickable:true,ready:()=>!checked.has(i),
      approach:{x:x-.76,z:.37},radius:2.054,hint:names[i]+' · '+clueText()
     });
     const b=el(strip,'',names[i],'button');b.type='button';

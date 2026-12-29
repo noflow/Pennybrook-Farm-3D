@@ -288,13 +288,7 @@ const wreaths=(()=>{
   a.t+=dt;a.draw+=dt;
   if(a.w===innerWidth&&a.h===innerHeight&&calm===a.calm&&a.draw<(calm||a.t>.79?2:.036))return true;
   a.calm=calm;a.w=innerWidth;a.h=innerHeight;a.draw=0;
-  const r=a.w/a.h,gap=clamp((a.pad.getBoundingClientRect().height||a.h*.55)/a.h,.24,.94);
-  const dist=Math.max(5.7/r,5.92/gap);
-  cam.fov=50;cam.aspect=r;
-  const y=a.pad.getBoundingClientRect().top+a.pad.clientHeight/2;
-  cam.position.set(0,dist*(y/a.h-.5)*.933,dist);cam.rotation.set(0,0,0);cam.updateProjectionMatrix();
-  a.work.rotation.y=calm?0:.137*Math.sin(Math.min(pi,a.t*5.11));
-  valleyWorks.draw(scene,cam);return true
+  flatFriends.wreath(a,names);return true
  }
  return {tick,link,hang,tap}
 })();

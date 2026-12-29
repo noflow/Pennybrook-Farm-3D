@@ -176,29 +176,23 @@ const wildPaths=(()=>{
    option(icon[i],name,far[i]+(shot?' · '+dateOf(shot.day):' · Take photo'),()=>shot?show(i):focus(i))
   })
  }
- function studioSet(a,i){
-  if(i===1){
-   // Keep the bird on its branch above an empty patch of forest.
-   a.scene.background.setHex(0x192349);a.scene.fog.color.setHex(0x263066);
-   a.object(0,0,g=>{
-    rod(g,timber,[-1.81,.14,0],[1.59,.173,0],.16);
-    for(let j=0;j<11;j++)gem(g,0xffdc62,3*Math.sin(j*3.7),j*.22,-1.8,.069,.078,.068)
-   })
-  }else habitats[i](a);
-  const subject=animal(a,i,0,0);subject.rotation.y=.085;
-  if(i===1)subject.position.y=.037;
-  return subject
+ function portrait(b,i,frame){
+  const {cx,cy,size,sprite,path,dot}=b,x=cx+frame*size*.107,y=cy+size*.04;
+  const r=size*(frame?.49:.64);
+  if(i)sprite('moon',cx-size*.33,cy-size*.34,size*.22);
+  if(i===1)path([[0,y+r*.37],[x,y+r*.39],[b.w,y+r*.32]],'#94542c',r*.071);
+  if(!i)dot(x,y+r*.39,r*.42,'#8ab1c9',r*.071);
+  sprite(['critter0','critter4','caveBat'][i],x,y,r,frame>0);
+  for(const side of [-1,1])for(const end of [-1,1]){
+   const u=cx+size*.45*side,v=cy+size*.45*end;
+   path([[u-side*21,v],[u,v],[u,v-end*21]],'#fffdf1',4)
+  }
  }
  function focus(i,angle=0){
   const frame=angle;
   trail({title:creatures[i],art:'pawPrint',ice:!i,back:()=>album(),start:[0,1],steps:[[0,0,'Snap photo','Saved to your album!']],
    build(a){
-    a.subject=studioSet(a,i);a.farmer.root.visible=a.shadow.visible=false;
-    a.placeCamera=(cam,c,portrait)=>{
-     const z=portrait?4.16:3.81;cam.position.set(frame*1.86,1.55,z);cam.lookAt(0,.975,0)
-    };
-    a.mark.visible=false;
-     a.width=a.depth=.14
+    a.theme=i?'night':'ice';a.flat=b=>portrait(b,i,frame);a.width=a.depth=.14
    },
    label:()=>far[i],update:a=>{a.mark.visible=false;a.aim.hidden=true},
    record:d=>{(d.shots??={})[i]={day:farm.day,frame}},finish:()=>show(i),end:'View photo'
@@ -207,18 +201,9 @@ const wildPaths=(()=>{
  function show(i){
   const shot=get().shots?.[i];
   page(creatures[i],'pawPrint',()=>album());
-  const w=valleyWorks.world(!i);
-  const a={...w,baked:[],object:fieldObject};
-  function fieldObject(x,z,fn){
-   const g=group(a.scene,x,0,z);fn(g);bake(g,false);
-   if(g.children[0])a.baked.push(g.children[0].geometry);return g
-  }
-  living.meadow(a,!i);studioSet(a,i);
-  const cam=a.cam;cam.position.set(shot.frame*1.86,1.55,3.92);cam.lookAt(0,.975,0);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<.9?58:47;cam.updateProjectionMatrix();
-  const pic=document.createElement('canvas'),side=Math.min(canvas.width,canvas.height);
-  pic.width=pic.height=480;pic.className='showPhoto';pic.style.aspectRatio='1';pic.style.maxWidth='min(360px,55dvh)';pic.setAttribute('role','img');pic.setAttribute('aria-label',creatures[i]+' at '+far[i]);
-  try{valleyWorks.draw(a.scene,cam);pic.getContext('2d').drawImage(canvas,(canvas.width-side)/2,(canvas.height-side)/2,side,side,0,0,480,480)}
-  finally{for(const geo of a.baked)geo.dispose();dirty=true}
+  const pic=flatFriends.photo(b=>portrait(b,i,shot.frame),480,480,i?'night':'ice');
+  pic.className='showPhoto';pic.style.aspectRatio='1';pic.style.maxWidth='min(360px,55dvh)';
+  pic.setAttribute('role','img');pic.setAttribute('aria-label',creatures[i]+' at '+far[i]);
   content.append(pic);note(far[i]+' · '+dateOf(shot.day));
   option('pawPrint','New angle','Replace this photo on Snap',()=>focus(i,shot.frame===1?-1:shot.frame+1))
  }

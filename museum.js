@@ -39,14 +39,14 @@ const valleyMuseum=(()=>{
   if(rooms[id])return desk(id,msg);
   page('Pennybrook Museum','diamond',()=>shelf('town'),msg);
   note(total()+' exhibits · Every new display earns 3 XP. Finish a room for 10 more.');
-  option('town','Walk the museum','See your displays in 3D',()=>tour());
+  option('town','Museum tour','Explore the exhibit map',()=>tour());
   for(const [k,[ic,name]] of Object.entries(rooms))option(ic,name,status(k),()=>desk(k))
  }
  function desk(id,msg=''){
   if(!near())return;
   const [ic,name]=rooms[id];
   page(name,ic,()=>open(),msg||status(id));
-  option('town','See in 3D','Walk to this display',()=>tour(id));
+  option('town','View exhibit','Find this display on the map',()=>tour(id));
   if(id==='fossils'){
    if(chapter()>=7)option('pickaxe','Fossil field','Sailfin and Sky glider',()=>oldBranch.museum());
    note(full(id)?'The long-necked Leafasaur is standing tall!':'Bring bones from the six mine carts. Fit each one to build the Leafasaur.');
@@ -199,10 +199,10 @@ const valleyMuseum=(()=>{
    };
    for(const id of [first,...Object.keys(areas).filter(k=>k!==first)]){
     const [x,z]=areas[id],name=rooms[id][1];
-    a.point(x,z,'View case',()=>desk(id),{name:'display',radius:id==='fossils'?3.25:1.97,hint:name+' · '+status(id),height:1.8})
+    a.point(x,z,'View case',()=>desk(id),{name,art:rooms[id][0],radius:id==='fossils'?3.25:1.97,hint:name+' · '+status(id),height:1.8})
    }
    a.labelText=()=>total()+' exhibits';
-   a.clue=()=> 'Walk to a display';
+   a.clue=()=> 'Drag to a display';
    a.blocked=p=>Object.entries(areas).some(([id,[x,z]])=>Math.abs(p.x-x)<(id==='fossils'?3:1.52)&&Math.abs(p.z-z)<.68)
   }})
  }

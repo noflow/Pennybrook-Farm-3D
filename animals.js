@@ -89,6 +89,7 @@ function petPanel(id,status=''){
    cancelFetch();petUntil=0;resetPuppy();dirty=true;
    petPanel('dog',p.name+(p.stay?' will wait by the farmhouse.':' is coming along!'))
   });
+  option('ball','Pocket games','Fetch, brush and find hidden things',()=>schoolhouse.pets(p,()=>petPanel('dog')));
   petSchool.link('');
   if(chapter()>=5)option('dog','Puppy games','Trick school, fetch and five more challenges',puppyGames);
   if(chapter()===9)fetchTrail.link(()=>petPanel('dog'));
@@ -140,53 +141,12 @@ function renamePanel(id){
  input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();accept.click()}};
  option('exit','Cancel','Keep '+p.name,()=>petPanel(id));input.focus();input.select()
 }
-// A short throw uses the same obstacle checks as walking. The puppy turns back if the player moves away.
-let fetchGame=null,fetchBall;
-function cancelFetch(){if(fetchBall)fetchBall.visible=false;fetchGame=null;crumbs.length=0;puppySpeed=0}
-function playFetch(){
- if(fetchGame){closePanel();return}
- const start={x:pos.x,z:pos.z};
- let end;
- for(const reach of [3.16,2.44,1.64])for(const turn of [-.646,.646,-1.11,1.11,0,1.57,-1.57,2.46,-2.46,pi]){
-  if(end)break;
-  const q={x:pos.x-Math.sin(yaw+turn)*reach,z:pos.z-Math.cos(yaw+turn)*reach};
-  if(clearPath(start,q)&&clearPath(dogPos,q)&&dist(dogPos,q)>1.36)end=q
- }
- if(!end)return petPanel('dog','Let’s find a bit more room to throw the ball!');
- closePanel();crumbs.length=0;perform(end,'throw');sound.play('dog');
- if(!room)pitch=Math.max(.565,pitch);
- heading=Math.atan2(end.x-pos.x,end.z-pos.z);hero.root.rotation.y=heading;
- if(!fetchBall){
-  fetchBall=group(scene);
-  oval(fetchBall,0xff5c3c,0,0,0,.338);
-  for(let j of [0,1])ring(fetchBall,0xfff5a1,0,0,0,.163,.022).rotation.x=j*pi/2
- }
- fetchBall.children[0].material=mat(hearts(farm.pals.dog)>=3?0xffbc1f:0xff5c3c);
- fetchBall.visible=true;fetchBall.position.set(pos.x,pos.y+1,pos.z);
- fetchGame={start,end,elapsed:0,returning:false};tell('Fetch, '+farm.pals.dog.name+'!','ball')
-}
-function moveFetch(dt){
- const state=fetchGame,ball=fetchBall.position;
- if(dist(pos,state.start)>.67){cancelFetch();return 0}
- const u=Math.min(1,(state.elapsed+=dt)/.58);
- const target=state.returning?state.start:state.end;
- const d=dist(dogPos,target),angle=Math.atan2(target.x-dogPos.x,target.z-dogPos.z);
- const speed=Math.min(4.4,d/dt);
- dog.root.rotation.y=nearAngle(dog.root.rotation.y,angle,1-Math.exp(-dt*16));
- dogPos.x+=Math.sin(angle)*dt*speed;dogPos.z+=Math.cos(angle)*dt*speed;
- fetchBall.rotation.x+=dt*8;
- if(!state.returning){
-  ball.set(mix(pos.x,target.x,u),mix(pos.y+1,ground(target.x,target.z)+.185,u)+Math.sin(u*pi)*1.19,mix(pos.z,target.z,u));
-  if(d<.33&&u===1)state.returning=true
- }else{
-  ball.set(dogPos.x+.638*Math.sin(angle),dogPos.y+.604,dogPos.z+.638*Math.cos(angle));
-  if(d<1.08){
-   const p=farm.pals.dog;
-   if(p.played!==farm.day){p.played=farm.day;p.bond=Math.min(10,p.bond+1);saveFarm()}
-   cancelFetch();petUntil=clock+1.37;celebrate(dogPos,dogPos.y+1.18,'heart');tell('Good catch, '+p.name+'!','heart')
-   fetchTrail.returned(state)
-  }
- }
- return speed
+// Fetch is a picture hunt. Use the spot where play started for local trail prizes.
+function cancelFetch(){crumbs.length=0;puppySpeed=0}
+function playFetch(trail){
+ const p=farm.pals.dog,state={start:{x:pos.x,z:pos.z},trail:typeof trail==='string'||typeof trail==='number'?trail:null};
+ schoolhouse.fetch(p,()=>petPanel('dog'),()=>{
+  petUntil=clock+1.37;sound.play('dog');fetchTrail.returned(state)
+ })
 }
 

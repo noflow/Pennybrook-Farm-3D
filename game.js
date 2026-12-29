@@ -530,7 +530,7 @@ function walk(dt){
   for(let s of places){
    // Most of the valley is well beyond the farmer's reach.
    if(Math.abs(pos.x-s.x)>s.r||Math.abs(pos.z-s.z)>s.r||!growing.allowed(s))continue;
-   if(s.fixture&&room?.interior&&s.kind!=='hall')continue;
+   if(s.fixture&&room?.interior&&s.kind!=='hall'&&s.kind!=='schoolBook')continue;
    if((s.kind==='friend'||s.kind==='host')&&s.away)continue;
    if(s.kind==='shell'&&!s.model.visible)continue;
    if(s.kind==='spool'&&s.away)continue;

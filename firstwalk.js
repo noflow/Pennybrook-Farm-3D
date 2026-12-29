@@ -78,7 +78,7 @@ const firstWalk=(()=>{
    const pup=a.dog(),dog=pup.dog.root,target=pup.target={x:-2.6,z:-2.38};
    dog.position.set(target.x,0,target.z);
    let stage=0,fast=false,held=null,air=0,turn=0,lastX=0,lastY=0,drop,from;
-   a.orbit=0;
+   a.orbit=0;a.fixedAxes=true;
    let elevation=.473;
    const active=()=>controls.isConnected&&panel.open&&!play.paused;
    function pace(){

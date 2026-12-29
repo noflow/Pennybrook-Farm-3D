@@ -222,7 +222,7 @@ const homelands=(()=>{
   const {el}=croft,pad=el(content,'brushPad mixPad'),card=el(content,'brushCard'),text=el(card,'brushText');
   el(text,'',name+' blend','strong');text.setAttribute('role','status');
   const hint=el(text,''),action=el(card,'brushAct','','button');
-  const a=session={pad,id,base,i:0,t:0,angle:0,paint:1,update:true};
+  const a=session={pad,id,base,item,i:0,t:0,angle:0,paint:1,update:true};
   const labels=['Add base','Add crop','Stir 1 / 3','Stir 2 / 3','Stir 3 / 3','Review'];
   const describe=()=>{
    hint.textContent=a.i<2?'Add 1 '+(a.i?item:base)+'. Nothing spent yet.':a.i<5?'Turn the handle or tap Stir.':'Ready! Check the recipe before serving.';
@@ -258,21 +258,9 @@ const homelands=(()=>{
   const goal=Math.max(0,a.i-2)*tau/3;
   a.paint+=dt;a.t+=dt;
   if(!a.update&&a.w===innerWidth&&a.h===innerHeight&&a.calm===calm&&(a.sleep||a.paint<1/30))return true;
-  if(a.update||a.w!==innerWidth||a.h!==innerHeight||a.calm!==calm){
-   a.w=innerWidth;a.h=innerHeight;a.update=false;a.calm=calm;
-   const b=a.pad.getBoundingClientRect(),scale=Math.max(1,Math.min(b.width/3.72,b.height/3.65));
-   const x=b.left+b.width/2,y=b.top+b.height/2;
-   Object.assign(cam,{left:-x/scale,right:(a.w-x)/scale,top:y/scale,bottom:(y-a.h)/scale});cam.updateProjectionMatrix();
-   for(const g of Object.values(mixes))g.visible=false;
-   mixes[a.base].visible=a.i>=1;mixes[a.id].visible=a.i>=2
-  }
-  a.angle=calm?goal:Math.min(goal,a.angle+a.paint*4.87);a.paint=0;
-  const rise=calm?0:.88*Math.pow(Math.max(0,1-a.t/.45),2);
-  mixes[a.base].position.y=a.i===1?rise:0;mixes[a.id].position.y=a.i===2?rise:0;
-  paddle.visible=a.i>=2;paddle.rotation.y=-a.angle;
-  food.rotation.y=-a.angle*.79;mixes[a.id].rotation.y=-a.angle*.38;
-  a.sleep=a.angle===goal&&!rise;
-  valleyWorks.draw(scene,cam);return true
+  a.w=innerWidth;a.h=innerHeight;a.update=false;a.calm=calm;
+  a.angle=calm?goal:Math.min(goal,a.angle+a.paint*4.87);a.paint=0;a.sleep=a.angle===goal;
+  flatFriends.mix(a);return true
  }
  function parlour(msg=''){
   head('Milking station','milk',(farm.feed===farm.day?'Fed':'Hungry')+' · '+(ranch.watered()?'Watered':'Needs water'),msg);

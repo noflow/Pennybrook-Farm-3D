@@ -1,6 +1,6 @@
 'use strict';
-// Small walkable clearings share the farmer, renderer and controls. A clearing
-// owns only its baked scenery. Shared primitives, outfits and shadows stay live.
+// Each activity keeps its original progress and event handlers. Only the flat
+// board is displayed. Pointer hit tests and drawing share the same positions.
 const fieldTrip=(()=>{
  const el=wardrobeElement;
  let current,tracker;
@@ -23,11 +23,11 @@ const fieldTrip=(()=>{
   w.scene.add(farmer.root);farmer.root.rotation.y=pi;
   dialog(title,art,'brushing ridgeVisit ftVisit');simpleUI.returnTo(back);
   const pad=el(content,'brushPad ridgePad');pad.tabIndex=0;
-  pad.setAttribute('role','group');pad.setAttribute('aria-label','Drag to walk or use the arrow keys. Tap a nearby object to use it.');
+  pad.setAttribute('role','group');pad.setAttribute('aria-label','Tap a picture. In moving games, drag or use arrow keys and tap when close.');
   const aim=el(pad,'ridgeAim','','button');
   const bar=el(content,'ridgeBar'),live=el(bar,'ridgeLive');live.setAttribute('role','status');
   const label=el(live,'','', 'strong'),hint=el(live,'','','span'),action=el(bar,'ridgeAct','','button');
-  const a=current={...w,farmer,width,depth,pad,aim,label,hint,action,back,keys:new Set(),day:farm.day,
+  const a=current={title,art,theme:ice?'ice':null,...w,farmer,width,depth,pad,aim,label,hint,action,back,keys:new Set(),day:farm.day,
    p:V(start[0],0,start[1]),shadow:contact(w.scene,0,0,1.38,1.22,.048),time:0,draw:1,baked:[],items:[],pixel:V(),camera:V(start[0],0,start[1]),fx:-8};
   a.pack=g=>{
    if(!g.children.length)return g;
@@ -70,8 +70,8 @@ const fieldTrip=(()=>{
   a.message='';a.keys.clear();a.beforeWalk?.(it);
   // On foot a clue can point out a target, never move the farmer.
   if(!a.riding){
-   a.to=null;a.waypoint=it;
-   a.message=a.look?'Use the stick to walk closer.':'Drag to walk closer. Then tap.';
+   a.to=null;a.waypoint=it;a.draw=1;
+   a.message=a.look?'Use the stick to walk closer.':flatPlay.direct(a)?'Tap the picture to play.':'Drag closer. Then tap.';
    return refresh(a)
   }
   const p=it.approach||{x:it.x-1.17,z:it.z+(it.z>a.depth-1?-.75:.75)};
@@ -98,8 +98,8 @@ const fieldTrip=(()=>{
   const say=(n,v)=>{if(n.textContent!==v)n.textContent=v};
   const what=t&&(typeof t.how==='function'?t.how():t.how);
   say(a.label,a.labelText?.()||'Look around');
-  say(a.hint,a.message||(a.to?(a.walkWord?'On the way':'Follow the trail'):close?(typeof t.hint==='function'?t.hint():t.hint)||'You found it!':a.clue?.()||(a.riding?'Follow the star':'Drag to walk')));
-  say(a.action,a.won?a.finishLabel:a.to?(a.enRoute?.()||'Stop'):close?what:t?a.riding?(a.walkWord||'Ride to')+' '+(t.name||'clue'):'Move closer':'Look around');
+  say(a.hint,a.message||(a.to?(a.walkWord?'On the way':'Follow the trail'):close?(typeof t.hint==='function'?t.hint():t.hint)||'You found it!':a.clue?.()||(a.riding?'Follow the star':flatPlay.direct(a)?'Tap a picture':'Drag to walk')));
+  say(a.action,a.won?a.finishLabel:a.to?(a.enRoute?.()||'Stop'):close?what:t?a.riding?(a.walkWord||'Ride to')+' '+(t.name||'clue'):flatPlay.direct(a)?'Show me':'Move closer':'Look around');
   a.aim.hidden=!t||!!a.to||!!a.won||!!a.locked||!!t?.noStar;
   if(t){
    a.aim.classList.toggle('ready',close);a.aim.setAttribute('aria-label',a.action.textContent);
@@ -118,7 +118,7 @@ const fieldTrip=(()=>{
   else a.go(a.waypoint||a.target())
  }
  function controls(a){
-  const {pad,cam}=a;
+  const {pad}=a;
   a.aim.onclick=a.action.onclick=()=>use(a);
   pad.onpointerdown=e=>{
    if(!valid(a)||a.locked||e.target!==pad||e.button!==0||!e.isPrimary||a.won)return;
@@ -136,22 +136,13 @@ const fieldTrip=(()=>{
    const d=a.drag;a.drag=null;
    if(d.moved)return;
    if(a.tap){a.tap();return}
-   const pixel=a.pixel;
-   let pick=a.pick?.(e.clientX,e.clientY),miss=pick?0:45;
-   for(const it of a.items)if((!it.noStar||it.clickable)&&it.ready?.()!==false){
-    pixel.set(it.x,it.height||.75,it.z).project(cam);
-    const delta=Math.hypot(e.clientX-(1+pixel.x)*innerWidth/2,e.clientY-(1-pixel.y)*innerHeight/2);
-    if(pixel.z<1&&delta<miss){pick=it;miss=delta}
-   }
-   if(pick){
-    if(near(a)===pick)use(a);else go(a,pick);
-    return
-   }
-   if(!a.riding)return;
-   const ray=new T.Raycaster();ray.setFromCamera({x:e.clientX*2/innerWidth-1,y:1-e.clientY*2/innerHeight},cam);
-   if(ray.ray.intersectPlane(new T.Plane(V(0,1,0),0),pixel)){
-    a.resetStick?.();const goal=ground(a,pixel.x,pixel.z);a.to=a.routeTo?a.routeTo(goal):goal;refresh(a)
-   }
+   if((a.flat||a.items.length===1&&a.items[0].noStar)&&near(a))return use(a);
+   const pick=flatPlay.pick(a,e.clientX,e.clientY);
+   if(!pick||!a.items.includes(pick)||pick.ready?.()===false||a.locked)return;
+   if(near(a)===pick)return use(a);
+   if(flatPlay.direct(a)){
+    a.keys.clear();a.waypoint=null;a.message='';pick.use();if(valid(a))refresh(a)
+   }else go(a,pick)
   }
  }
  addEventListener('keydown',e=>{
@@ -175,7 +166,7 @@ const fieldTrip=(()=>{
   else if(drag?.moved&&!a.look){dx=drag.dx;dz=drag.dz}
   else if(to&&a.riding){dx=to.x-p.x;dz=to.z-p.z}
   const n=Math.hypot(dx,dz),speed=(a.speed||4.5)*(a.steer?Math.min(1,n):1),step=Math.min(n,dt*speed);
-  if(!to&&a.orbit){
+  if(!to&&a.orbit&&!a.fixedAxes){
    const angle=Math.atan2(dx,dz)+a.orbit;
    dx=Math.sin(angle)*n;dz=Math.cos(angle)*n
   }
@@ -211,37 +202,12 @@ const fieldTrip=(()=>{
   a.shadow.position.set(p.x,.052,p.z);
   if(a.puppy)follow(a,dt,t);
   a.animate?.(t,dt,speed);
-  const c=a.camera,portrait=innerWidth/innerHeight<.9;
-  const focus=a.close&&!a.won?a.focus:null;
-  const centre=a.pixel.copy(p);
-  if(focus)centre.x+=.48*(focus.x-p.x);
-  c.lerp(centre,still?1:1-Math.exp(-dt*13));
-  cam.aspect=innerWidth/innerHeight;cam.fov=portrait?58:47;
-  cam.position.set(c.x,a.view?.up??(portrait?7.18:6.2),c.z+(a.view?.away??(portrait?7.32:6.86)));
-  if(a.placeCamera)a.placeCamera(cam,c,portrait);
-  else cam.lookAt(c.x,a.view?.look??.86,c.z-.88);
-  cam.updateProjectionMatrix();cam.updateMatrixWorld();
-  a.afterCamera?.(cam);
-  if(!aim.hidden&&a.focus){
-   const it=a.focus,pix=a.pixel.set(it.x,it.badgeHeight??(it.height||1.35),it.z).project(cam),box=a.pad.getBoundingClientRect();
-   const x=(1+pix.x)*innerWidth/2-box.left,y=(1-pix.y)*innerHeight/2-box.top;
-   const tx=clamp(x+42*(it.badgeSide||1),25,box.width-25),ty=clamp(y-14,25,box.height-25);
-   aim.style.transform='translate('+Math.round(tx-24)+'px,'+Math.round(ty-24)+'px)';
-   const s=a.close?'✓':Math.hypot(x-tx,y-ty)<54?'★':['→','↘','↓','↙','←','↖','↑','↗'][(Math.round(Math.atan2(y-ty,x-tx)*4/pi)+8)%8];
-   if(s!==aim.textContent)aim.textContent=s
-  }
-  a.burst.forEach((o,i)=>{
-   const f=a.time-a.fx;o.visible=!still&&f<1;
-   if(o.visible){
-    o.position.set(p.x+Math.sin(i*2.4)*f*2,1+f*(3+i%3)-5*f*f,p.z+Math.cos(i*2.4)*f);
-    o.rotation.z=t*4+i;o.scale.setScalar(.16*(1-f))
-   }
-  });
-  valleyWorks.draw(a.scene,cam)
+  flatPlay.trip(a,speed)
  }
  function tick(dt){
   const a=current;if(!a)return false;
   if(!a.pad.isConnected||!panel.open){release();return false}
+  if(play.paused)return true;
   if(!valid(a)){release();return false}
   a.draw+=dt;a.time+=dt;
   const speed=move(a,dt);a.step?.(dt,speed);

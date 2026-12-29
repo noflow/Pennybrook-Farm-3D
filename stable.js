@@ -232,7 +232,7 @@ function toggleRide(){
  if(greenroads.driving)greenroads.onFoot();
  if(!horseRig||room||doorMotion||panel.open||studio||classic.active)return;
  if(lift||rise)return tell('Wait until you land.',farm.horse);
- if(work||fetchGame)return tell('Finish your activity before riding.',farm.horse);
+ if(work)return tell('Finish your activity before riding.',farm.horse);
  if(riding){dismount();tell(rideSchool.rideName()+' is resting at the stable.','stable')}
  else{
   cycleClub.park();riding=true;helpUntil=0;rideButton();

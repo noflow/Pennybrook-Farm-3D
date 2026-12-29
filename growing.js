@@ -57,7 +57,7 @@ const growing=(()=>{
   if(s?.insideStop)return true;
   if(s?.kind==='valleyStop')return ownWorld.enabled(s);
   if(n===9||!s?.kind)return true;
-  if(s.fixture)return n>=7;
+  if(s.fixture)return s.kind==='schoolBook'||n>=7;
   if(s.homeTask?.friend!=null&&openBeds()){
    const id=s.homeTask.friend;
    if(friendFarms[id]?.house===s.kind||shops[id-2]?.id===s.kind)return true

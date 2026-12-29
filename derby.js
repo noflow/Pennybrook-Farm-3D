@@ -94,7 +94,7 @@ function careHorse(job){
  stage.onpointerdown=e=>{if(e.isPrimary){stage.setPointerCapture(e.pointerId);brush(e.target.closest('.dust'))}};
  stage.onpointermove=e=>{if(stage.hasPointerCapture(e.pointerId))brush(document.elementFromPoint(e.clientX,e.clientY)?.closest('.dust'))}
 }
-let race=null,course=null,derbyStop;
+let race=null,derbyStop;
 function raceBooth(){
  const g=group(scene,19.56,0,8.88);
  const hut=group(g);
@@ -131,66 +131,16 @@ function derbyPanel(){
  option('stable','Horse care','Earn more sprints with friendship',stablePanel)
 }
 
-// Race on a separate course using the game's renderer and the same horse skeleton.
+// Three side-scrolling lanes share the original timing and jump windows.
 // The farm clock, position and current mount stay untouched.
 const hurdles=[20,42,61,85,106,132,154,171],finishLine=180;
-function buildCourse(){
- const field=new T.Scene(),lens=new T.PerspectiveCamera(53,1,.1,128);
- field.background=new T.Color(0x88ceef);field.fog=new T.Fog(0xb6e4f6,23,82);
- const key=new T.DirectionalLight(0xffedc9,2.48);
- key.position.set(4,9,7);field.add(key,new T.HemisphereLight(0xfffaff,0xffddcd,1.94));
- const g=group(field),rand=brushSeed(904);
- box(g,0x93c656,0,-.18,-102,210,.25,275);
- box(g,0xe6ac69,0,-.076,-100,10.56,.14,242);
- for(const x of [-4.68,-1.56,1.56,4.68]){
-  box(g,cream,x,0,-100,.077,.012,242);
-  for(let i=0;i<52;i++)box(g,0xcf914e,x+.26,.006,8-4*i,.08,.01,1.34)
- }
- for(const s of [-1,1]){
-  for(let k=0;k<49;k++){
-   const z=8-4.5*k,x=s*5.52;
-   box(g,0xb46834,x,.69,z,.21,1.43,.21);
-   for(const y of [.53,1.09])box(g,cream,x,y,z-2.25,.14,.185,4.52);
-   if(k%3===0){
-    tube(g,0x89442a,x,1.78,z,.046,.064,3.58);
-    for(let a=0;a<4;a++)box(g,k%2?0xf45939:0x268d94,x+s*(.16+a*.31),3.17,z,.319,.96-a*.216,.076)
-   }
-   const tx=s*(9+rand()*9);
-   tube(g,0x8b512e,tx,1,z,.21,.31,2.64);
-   for(let j=0;j<3;j++)gem(g,[0x428946,0x76a838,0x96c74d][j],tx,2.34+j*1.15,z,4.74-j,4,4.11-j,1);
-   for(let i=0;i<5;i++)gem(g,i<3?0x68ab47:k%2?0xff8856:0xffef91,x+s*.54,.38,z+rand()*2,.79,i<3?1.06:1.41,.83)
-  }
-  for(let i=0;i<16;i++)gem(g,0x72998e,s*32,0,-12*i,28,16+rand()*28,31,1);
-  box(g,0xd45537,s*5.17,3,-180,.43,6.5,.46)
- }
- for(let i=0;i<24;i++){
-  for(let j=0;j<2;j++)box(g,(i+j)%2?0x212744:white,(i-11.5)*.43,5.59+j*.43,-180,.433,.434,.12);
-  box(g,i%2?0x212744:white,(i-11.5)*.43,.021,-180,.43,.035,.55)
- }
- for(let i=0;i<16;i++)gem(g,0x589861,(i-7)*4,1,-202,9,7+rand()*7,11);
- for(const d of hurdles)for(const x of [-3.12,0,3.12]){
-  for(const k of [-1,1]){
-   box(g,0x955031,x+1.27*k,.64,-d,.11,1.32,.149);
-   oval(g,0xffc331,x+1.27*k,1.36,-d,.183)
-  }
-  for(const y of [.54,.94])for(let i=-3;i<=3;i++)box(g,i%2?(x===0?0xe54a29:0x307fa7):white,x+i*.36,y,-d,.36,.15,.112);
-  box(g,0xbe803f,x,.008,-d,2.79,.013,.32)
- }
- bake(g,false);
- const mountsHere=mounts.map(m=>makeHorse(m,field));
- const opponents=[0,1].map(id=>farmer({...villagers[id],npc:true}));
- for(const p of opponents)field.add(p.root);
- return {field,lens,mountsHere,opponents}
-}
+
 function startRace(){
  if(race||room||!myHorse()||!nearby(derbyStop))return;
- course??=buildCourse();
  const racers=[myHorse(),...mounts.filter(m=>m!==myHorse())].map((m,i)=>({
-  x:[0,-3.12,3.12][i],distance:0,jump:-1,stumble:0,next:0,finished:0,
-  rider:i?course.opponents[i-1]:hero,rig:course.mountsHere[mounts.indexOf(m)]
+  distance:0,jump:-1,stumble:0,next:0,finished:0
  }));
- race={racers,time:-2.8,sprints:raceBoosts(),boost:0,cleared:0,feedback:'',until:0,shadow:renderer.shadowMap.enabled};
- course.field.add(hero.root);renderer.shadowMap.enabled=false;
+ race={racers,time:-2.8,sprints:raceBoosts(),boost:0,cleared:0,feedback:'',until:0};
  dialog('Pennybrook Derby','raceFlag','raceMode');
  content.innerHTML='<div class="lap"><span id="place"></span><div><i></i></div><span id="metres"></span></div>'+
  '<div id="raceCue" role="status"></div><div class="raceKeys"><button id="dash"></button><button id="leap">'+icon('jump')+' Jump</button></div>';
@@ -198,10 +148,7 @@ function startRace(){
  $('#hud').hidden=true;lastFrame=0;raceFrame(0)
 }
 function endRace(){
- renderer.shadowMap.enabled=race.shadow;
- scene.add(hero.root);hero.root.position.copy(pos);hero.root.rotation.y=heading;
- race=null;$('#hud').hidden=false;dirty=true;lastFrame=0;
- const pose={air:easeInto(0,1.15,lift)};horseMotion(0,pose,false);hero.animate(.2,clock,0,false,pose);
+ race=null;$('#hud').hidden=false;panel.querySelector(':scope > .pbFlat')?.remove();dirty=true;lastFrame=0;
  view(.05);renderer.render(scene,camera)
 }
 function sprint(){
@@ -220,7 +167,7 @@ addEventListener('keydown',e=>{
  }
 });
 function raceFrame(step){
- const r=race,{lens,field}=course;
+ const r=race;
  const p=r.racers[0],before=r.time;
  r.time+=step*play.timing*(farm.gentle?.73:1);
  const running=r.time>=0,dt=Math.max(0,r.time)-Math.max(0,before);
@@ -245,12 +192,7 @@ function raceFrame(step){
    }
    if(!a.finished&&a.distance>=finishLine)a.finished=r.time-(a.distance-finishLine)/speed
   }
-  const h=a.rig,u=Math.max(0,a.jump)/1.1,air=4*u*(1-u);
-  h.root.position.set(a.x,1.61*air,-Math.min(198,a.distance));h.root.rotation.y=pi;
-  h.shade.position.set(a.x,.036,h.root.position.z);
-  const bob=animateMount(h,dt,r.time,running?(1-air)*Math.min(speed/9,1):0,air,true,true);
-  a.rider.root.position.copy(h.root.position);a.rider.root.rotation.y=pi;
-  a.rider.animate(dt,r.time,running?speed:0,true,{riding:true,saddleY:1.72+bob,saddleLean:.23+.23*air})
+  a.speed=speed
  }
  const place=1+r.racers.slice(1).filter(a=>p.finished?a.finished&&a.finished<p.finished:a.distance>p.distance).length;
  if(p.finished){finishRace(place);return}
@@ -267,10 +209,7 @@ function raceFrame(step){
  updateText('#dash',icon('boot')+(boost?'Sprint!':'Sprint × '+r.sprints));
  $('#dash').disabled=!r.sprints||boost||!running;$('#leap').disabled=!running||p.jump>=0;
  $('#leap').classList.toggle('green',jumpNow&&p.jump<0);
- lens.aspect=innerWidth/innerHeight;lens.fov=lens.aspect<.78?67:51;lens.updateProjectionMatrix();
- const far=lens.aspect<.78;
- lens.position.set(0,far?6.24:4.36,-p.distance+(far?11.3:8.32));lens.lookAt(0,1.12,-p.distance-5.9);
- renderer.render(field,lens)
+  flatSports.race(r,hurdles,finishLine)
 }
 function finishRace(place){
  const r=race,t=r.racers[0].finished,record=!pony.best||pony.best>t;

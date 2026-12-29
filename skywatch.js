@@ -265,11 +265,7 @@ const skyWatch=(()=>{
   const calm=quietMotion.matches;
   if(a.draw<(calm?1:.083)&&a.width===innerWidth&&a.height===innerHeight&&a.calm===calm)return true;
   a.draw=0;a.width=innerWidth;a.height=innerHeight;a.calm=calm;
-  cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<.91?82:61;
-  cam.updateProjectionMatrix();
-  cam.lookAt(Math.sin(a.yaw)*Math.cos(a.tilt),Math.sin(a.tilt),-Math.cos(a.yaw)*Math.cos(a.tilt));
-  u.clockSky.value=calm?0:a.t;u.skyDetail.value=horizon.h.quality;
-  valleyWorks.draw(scene,cam);return true
+  flatFriends.sky(a);return true
  }
  return {entry,tick,viewer,report,earned:()=>total()===8}
 })();

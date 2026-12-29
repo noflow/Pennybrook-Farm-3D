@@ -108,50 +108,9 @@ const homecoming=(()=>{
   }
   choices.firstChild.focus({preventScroll:true})
  }
- function render(a,dt,photo=false){
-  const {me,gran,cam,pet,paw,pose}=a;
-  const calm=quietMotion.matches||photo,t=calm?0:a.t;
-  const waving=pose===0;
-  me.animate(dt,t,0,false,{wave:waving?1:0,portrait:photo,kneel:pose===1?.641:0});
-  gran.animate(dt,t+1.53,0,false,{wave:waving?1:0,portrait:photo});
-  if(pose===2)for(const actor of [me,gran]){
-   const outer=actor===me?-1:1;
-   for(const {a:arm,s,elbow} of actor.arms){
-    if(s!==outer)continue;
-    arm.rotation.z=2.195*s;elbow.rotation.x=-.389
-   }
-  }
-  pet.visible=paw.visible=pose===1;
-  const w=innerWidth,h=innerHeight,r=photo?1.5:w/h;
-  const d=photo?7.65:Math.max(5.52,4.33/r,r>1.53?7.05:0);
-  const offset=photo?0:a.offset;
-  cam.clearViewOffset();cam.fov=photo?36:44;cam.aspect=r;
-  if(!photo)cam.setViewOffset(w,h,0,offset,w,h);
-  const x=homeSite.x,z=homeSite.z+4.37;
-  cam.position.set(x,photo?1.96:1.62,z+d);
-  cam.lookAt(x,photo?1.854:r>1.5?1.48:1.584,z);
-  cam.updateProjectionMatrix();
-  const prevSky=sky.position.clone(),vis=a.hidden.map(o=>o.visible);
-  const house=a.house?.o,prior=house?.visible;
-  if(a.house?.fade)setSceneryFade(a.house,0);
-  try{
-   a.hidden.forEach(o=>o.visible=false);
-   sky.position.copy(cam.position);if(house)house.visible=true;
-   renderer.render(scene,cam)
-  }finally{
-   if(house)house.visible=prior;
-   a.hidden.forEach((o,i)=>o.visible=vis[i]);sky.position.copy(prevSky)
-  }
- }
+
  function frame(a){
-  const c=document.createElement('canvas');c.width=660;c.height=440;
-  const old=renderer.getViewport(new T.Vector4());
-  try{
-   const w=Math.min(990,canvas.width,canvas.height*1.5),h=w/1.5,ratio=renderer.getPixelRatio();
-   renderer.setViewport(0,0,w/ratio,h/ratio);
-   render(a,.32,true);
-   c.getContext('2d').drawImage(canvas,0,canvas.height-h,w,h,0,0,c.width,c.height)
-  }finally{renderer.setViewport(old);stop()}
+  const c=flatFriends.photo(b=>flatFriends.family(a,b));stop();
   const back=a.back,retake=()=>atHome(back),seen=memory();
   dialog('Our family photo','heart','picturePage rootsPage');
   simpleUI.returnTo(retake);
@@ -182,7 +141,7 @@ const homecoming=(()=>{
   if(a.w===innerWidth&&a.h===innerHeight&&a.draw<(quietMotion.matches?1:1/21))return true;
   const rect=a.pad.getBoundingClientRect();
   a.offset=(innerHeight-rect.height)/2-rect.top;a.w=innerWidth;a.h=innerHeight;
-  render(a,Math.min(a.draw,.3));a.draw=0;return true
+  flatFriends.family(a);a.draw=0;return true
  }
  return {link,arrive,atHome,tick}
 })();

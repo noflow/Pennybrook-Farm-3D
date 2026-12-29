@@ -108,17 +108,7 @@ const secretWild=(()=>{
    seen=true;a.follow(a.stops.camera);a.praise('Quiet steps… '+name+' ahead!')
   },()=>!seen,{where:'prints'});
   a.stop('camera',bx,bz,'compass','Take photo',name+' · Watch for a good pose',()=>{
-   const cam=a.cam.clone(),frame=document.createElement('canvas');
-   cam.position.set(bx+.69,1.67,bz+2.29);cam.lookAt(bx,[1.55,.81,1.46][i],bz-1.39);
-   cam.fov=2*Math.atan((i===0?.532:.312)*Math.max(1,16/9/cam.aspect))*180/pi;cam.updateProjectionMatrix();
-   frame.width=288;frame.height=162;
-   const hide=[a.shadow,a.mark,a.farmer.root,trail,...a.burst].map(o=>[o,o.visible]);
-   try{
-    for(const [o] of hide)o.visible=false;
-    pet.root.visible=true;valleyWorks.draw(a.scene,cam);
-    const w=Math.min(canvas.width,canvas.height*16/9),h=w*9/16;
-    frame.getContext('2d').drawImage(canvas,(canvas.width-w)/2,(canvas.height-h)/2,w,h,0,0,288,162)
-   }finally{for(const [o,v] of hide)o.visible=v}
+   const frame=flatFriends.photo(b=>{flatFriends.lawn(b);b.sprite('critter'+[1,3,4][i],b.cx,b.cy,b.size*.76);b.tag(name,b.cx,b.h*.87)},288,162,'wood');
    const shot={day:farm.day,pic:frame.toDataURL('image/jpeg',.74),subject:'Wildlife'};
    const bonus=life.read().tracks&bit?0:7;
    const keep=fair=>a.commit((d,m)=>{

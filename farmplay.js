@@ -1,6 +1,5 @@
 'use strict';
-// Full-screen field activities share the main WebGL canvas. Only the controls
-// for the current task are mounted. Closing restores the previous view.
+// Field activities share a flat overhead board and individual touch controls.
 const farmPlay=(()=>{
  const {d,K,F,B,field,page,btn,row,el}=croft;
  let run=null,workDog;
@@ -28,8 +27,7 @@ const farmPlay=(()=>{
  function tick(dt){
   const r=run;if(!r)return;
   r.time+=dt;r.cam.aspect=innerWidth/innerHeight;r.cam.updateProjectionMatrix();r.update(dt);if(run!==r)return;
-  const old=surface.contactMap.value;surface.contactMap.value=null;
-  try{renderer.render(r.scene,r.cam)}finally{surface.contactMap.value=old}
+  r.paint?.(flatPlay.board(r.screen,'grass'))
  }
  function map(f,mode){
   const map=el(content,'rdPlot cfPlot');map.style.gridTemplateColumns='repeat('+f.passes*3+',1fr)';
@@ -100,7 +98,7 @@ const farmPlay=(()=>{
   const steer=e=>{r.auto=false;r.right.textContent='Survey';go(f.start-2+(f.passes*6-2)*e.clientX/innerWidth,f.north+(f.south-f.north)*e.clientY/innerHeight)};
   r.screen.onpointerdown=e=>{if(e.target===r.screen){r.screen.setPointerCapture(e.pointerId);steer(e)}};
   r.screen.onpointermove=e=>{if(r.screen.hasPointerCapture(e.pointerId))steer(e)};
-  el(r.screen,'cfAim','＋');
+  r.paint=b=>flatSports.drone(b,f,x,z,seen,alt);
   btn(r.bar,'Closer',()=>alt=Math.max(7,alt-4));btn(r.bar,'Field map',()=>exit(()=>scout(f)));btn(r.bar,'Higher',()=>alt=Math.min(32,alt+4));
   r.key=k=>{r.auto=false;go(tx+6*((k==='Right')-(k==='Left')),tz+4.8*((k==='Down')-(k==='Up')))};
   r.update=dt=>{
@@ -126,7 +124,7 @@ const farmPlay=(()=>{
    option(tool,villagers[id].name+' · '+friendFarms[id].name,done?'Done today':title+' · '+(reward+(own?8:0))+' coins',()=>{
     page(title,tool,()=>offers());
     note((n===2?'Make seven bales, then haul the load to the barn. ':'')+'Steer towards the gold markers. Finish in '+limit()+' seconds for 10 extra coins. Take as long as you need for the regular payment.');
-    option(tool,own?'Bring my machine':'Borrow a machine',friendFarms[id].name+' · Play in 3D',()=>contract(n,own));
+    option(tool,own?'Bring my machine':'Borrow a machine',friendFarms[id].name+' · Steer along the rows',()=>contract(n,own));
     if(own)option('tractor','Borrow instead','Try the loan machine for base pay',()=>contract(n,false))
    },done)
   })
@@ -177,6 +175,7 @@ const farmPlay=(()=>{
   r.key=k=>steer(lane+(k==='Left'?-1:1));
   for(let i=0;i<3;i++)btn(r.bar,['← Left','Middle','Right →'][i],()=>steer(i));
   r.screen.onpointerdown=e=>{if(e.target===r.screen)steer(Math.floor(e.clientX/innerWidth*3))};
+  r.paint=b=>flatSports.rows(b,x,z,marks,index,n);
   r.update=dt=>{
    r.right.textContent=r.auto?'Steer':'Auto';
    const target=next();
@@ -277,10 +276,10 @@ const farmPlay=(()=>{
    target.z=clamp(target.z+1.22*((key==='Down')-(key==='Up')),-4.6,9)
   };
   r.auto=!play.mode();
-  const cast=new T.Raycaster(),floor=new T.Plane(V(0,1,0),0);
+  r.paint=b=>flatSports.herd(b,p,target,animals,open);
   const steer=e=>{
-   focus=null;r.auto=false;cast.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-2*e.clientY/innerHeight},r.cam);
-   const q=cast.ray.intersectPlane(floor,V());if(q)target.set(clamp(q.x,-9,9),.03,clamp(q.z,-4.6,9))
+   focus=null;r.auto=false;
+   const q=flatSports.herdTouch(e);target.set(clamp(q.x,-9,9),.03,clamp(q.z,-4.6,9))
   };
   r.screen.onpointerdown=e=>{if(e.target===r.screen){r.screen.setPointerCapture(e.pointerId);steer(e)}};
   r.screen.onpointermove=e=>{if(r.screen.hasPointerCapture(e.pointerId))steer(e)};

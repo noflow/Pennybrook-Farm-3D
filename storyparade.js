@@ -165,6 +165,17 @@ const storyParade=(()=>{
     if(k==='arrowleft'||k==='arrowright'){turn(k==='arrowleft'?-1:1);return true}
    };
    a.tap=()=>turn(1);
+   a.theme='night';
+   a.flat=(b,t)=>{
+    const {cx,cy,size,dot,box,sprite,tag,path}=b,r=size*.295;
+    path([[cx,0],[cx,cy]],'#ffdd9e',3);dot(cx,cy,r*1.24,'#ffba4c26');
+    box(cx-r*.43,cy-r*1.06,r*.86,r*2.12,'#793e38',8);
+    dot(cx,cy,r*.86,'#'+colours[shade][1].toString(16),r);
+    for(let s of [-1,1])dot(cx+s*r*.56,cy,r*.07,'#fff2b35c',r*.65);
+    const k=stage?choices[j]:symbol;
+    sprite(['flower','boot','ramp','umbrella','carrot','book','volcano','mountain','bell','next'][k],cx,cy,r);
+    tag(stage?names[k]:colours[shade][0]+' paper',cx,cy+size*.4)
+   };
    a.labelText=()=>a.won?name+'’s light':stage?names[choices[j]]:colours[shade][0]+' paper';
    a.point(0,0,()=>stage?'Stick it on':'Use paper',()=>{
     if(!stage){stage=1;preview();return}

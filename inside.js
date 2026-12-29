@@ -279,6 +279,7 @@ function enterRoom(id,level=0){
  selectRoom(id);warp(0,2.348,pi,0);
  if(id==='mine'&&mining.level)tell('Level '+(mining.level+1)+'  ·  '+mineFloors[mining.level].name,'mineLift');
  else if(id==='mine')tell(mining.deepest?'Tap Lift to revisit a level.':nextFloorReady(1)?'Level 2 is open! Take the lift.':'Mine two seams to open level 2.', 'mineLift');
+ else if(id==='home'&&!farm.school?.stars)tell('Tap the open book by the fireplace for math and stories!','storyBook');
  else if(id==='aquarium')tell('Tap a tank to watch or the desk to donate.','aquarium');
  else if(cottageAt(id)){
   const f=cottageAt(id);

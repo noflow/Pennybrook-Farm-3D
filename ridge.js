@@ -171,8 +171,8 @@ const cloudbell=(()=>{
    const m=a.drag;a.drag=null;
    const i=closest(a);
    if(!m.held&&i>=0){
-    const [x,z]=targets[i],p=a.pixel.set(x,floor(z)+.7,z).project(a.w.cam);
-    if(p.z<1&&Math.hypot(e.clientX-(1+p.x)*innerWidth/2,e.clientY-(1-p.y)*innerHeight/2)<60)use(a)
+    const q=flatPlay.place(pad,e.clientX,e.clientY),[x,z]=a.plan(...targets[i]);
+    if(Math.hypot(q.x-x,q.y-z)<60)use(a)
    }
   }
  }
@@ -250,51 +250,7 @@ const cloudbell=(()=>{
   w.shadow.position.set(p.x,p.y+.039,p.z);
   w.shadow.rotation.x=-pi/2+Math.atan((floor(p.z-.15)-floor(p.z+.15))/.3);
   herd(a,dt,t);
-  const mobile=innerWidth/innerHeight<.88;
-  const yaw=clamp(p.x*.032,-.18,.18);
-  const end=d.home&&a.t-a.win<4;
-  const lead=mobile?1.49:1.13;
-  const shift=calm?1:1-Math.exp(-dt*13.5);
-  a.camera.lerp(p,shift);
-  const c=a.camera;
-  cam.aspect=innerWidth/innerHeight;cam.fov=mobile?60:51;
-  cam.position.set(c.x+1.1*yaw,c.y+(mobile?5.23:4.7),c.z+(mobile?7.23:6.41));
-  cam.lookAt(c.x-yaw,c.y+(end?1.74:.99),c.z-lead);
-  cam.updateProjectionMatrix();cam.updateMatrixWorld();
-  const [x,z]=targets[a.target],y=floor(z);
-  w.ringMark.visible=w.sparkle.visible=!end;
-  w.ringMark.position.set(x,y+.053,z);
-  w.sparkle.position.set(x,y+1.96+.138*Math.sin(t*3.46),z);
-  w.sparkle.rotation.y=t*2;
-  if(!a.aim.hidden){
-   const pixel=a.pixel.set(x,y+1.86,z).project(cam),pad=a.pad;
-   const box=pad.getBoundingClientRect();
-   const behind=pixel.z>1;
-   const ax=(1+(behind?-pixel.x:pixel.x))*innerWidth/2-box.left;
-   const ay=behind?box.height+150:(1-pixel.y)*innerHeight/2-box.top;
-   let tx=clamp(ax,26,box.width-26),ty=clamp(ay,26,box.height-26);
-   if(a.close){
-    tx=clamp(tx+(x<p.x?-43:43),26,box.width-26);
-    ty=clamp(ty-22,26,box.height-26)
-   }
-   a.aim.style.transform='translate('+Math.round(tx-24)+'px,'+Math.round(ty-24)+'px)';
-   const arrow=Math.hypot(ax-tx,ay-ty)>16;
-   const symbol=a.close?'✓':arrow?['→','↘','↓','↙','←','↖','↑','↗'][(Math.round(Math.atan2(ay-ty,ax-tx)*4/pi)+8)%8]:'★';
-   if(symbol!==a.aim.textContent)a.aim.textContent=symbol
-  }
-  w.stream.position.y=-(t*4%1.5);
-  w.water.position.x=(t*1.72)%1.3;
-  w.flowers.visible=horizon.h.quality>0;
-  w.tower.rotation.z=d.home&&t?.24*Math.sin(t*4):0;
-  for(let i=0;i<w.sunbeams.length;i++){
-   const ray=w.sunbeams[i],u=(a.t-a.fx)/1.45;
-   ray.visible=!calm&&u>=0&&u<1;
-   if(!ray.visible)continue;
-   const r=.35+u*1.84,th=i*2.41;
-   ray.position.set(p.x+Math.sin(th)*r,p.y+1.43+u*(6+i%3)-7*u*u,p.z+Math.cos(th)*r);
-   ray.rotation.z=th+t*3.4;ray.scale.setScalar(1-u)
-  }
-  valleyWorks.draw(w.scene,cam)
+  flatSports.ridge(a,targets,eligible)
  }
  function tick(dt){
   const a=current;if(!a)return false;

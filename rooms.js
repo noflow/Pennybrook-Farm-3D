@@ -6,7 +6,7 @@ const familyHome=(()=>{
  const on=()=>h.lights[here()]!==false;
  const tasks={
   tank:['fish','Aquarium'],hall:['home','Rooms'],hearth:['sun','Fireplace'],screen:['compass','Watch TV'],switchLight:['hearthLamp','Lights'],
-  bathTap:['drop','Bath'],shelfRead:['shelf','Read'],sofaRest:['sofa','Rest'],upstairs:['home','Upstairs'],dream:['moon','Sleep'],mirror:['hat','Outfit']
+  schoolBook:['storyBook','Play & read'],bathTap:['drop','Bath'],shelfRead:['shelf','Read'],sofaRest:['sofa','Rest'],upstairs:['home','Upstairs'],dream:['moon','Sleep'],mirror:['hat','Outfit']
  };
  Object.assign(offers,tasks);
  function move(k){
@@ -148,9 +148,11 @@ const familyHome=(()=>{
   if(k==='dream')return sleepPanel();
   if(k==='mirror')return dressPanel();
   if(k==='screen')return television();
+  if(k==='schoolBook')return schoolhouse.open();
   if(k==='shelfRead'){
    dialog('The story shelf','shelf','dayBook');
    note(['Grandma planted an acorn on her first morning. By the time the barn needed a new roof, that oak shaded the whole picnic table.','Biscuit buried a carrot to grow a carrot tree. The next morning he found a rabbit, a leaf and a brand-new friend.','Poppy sat on a blue pebble all week. When it never hatched, she painted it yellow and gave it a name.'][farm.day%3]);
+   option('storyBook','Play & read','Math and stories',schoolhouse.open);
    option('moon','Read tomorrow’s chapter','A new story each morning',closePanel);return
   }
   closePanel();
@@ -182,6 +184,17 @@ const familyHome=(()=>{
   if(k==='artRoom'||homeWings.deck(k))return homeWings.add(root,g,k,use,model,lit);
   let screen,figures,bubbles,tub,photosOnTV,tvSpot,fishTick;
   if(k==='home'){
+   // A book on the mantel uses no floor space, even in a furnished save.
+   const book=group(g,-.58,1.56,-3.01);
+   book.rotation.x=-.24;
+   box(book,0x207683,0,0,0,.86,.68,.124);
+   for(const side of [-1,1]){
+    const page=group(book,.19*side,0,.092);page.rotation.y=-side*.22;
+    box(page,0xffedbd,0,0,0,.38,.574,.053);
+    for(let j=0;j<3;j++)box(page,0x97653e,0,.173-j*.106,.039,.221,.026,.011)
+   }
+   box(book,0xec553a,.195,-.234,.182,.096,.27,.032);
+   use('schoolBook',-.58,-2.02,1.56,-.58,-2.89);
    // The entry mat is reserved by the existing furniture editor.
    use('hall',0,2.25,.4,-.88,3.49);
    use('hearth',0,2.25,1.03,0,-3.09);

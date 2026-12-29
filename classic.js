@@ -297,7 +297,7 @@ const lakeGame=(()=>{
    grad('green',['#bafc59','#42c631'])+grad('float',['#ff8057','#e42319']);
   defs+=gradient('angler-aura',[[0,'#fff8bd',1],[.45,'#a0fff7',.79],[1,'#55f3fb',0]],true);
   for(let k of ['rod','trophy'])defs+='<image id="angler-'+k+'" width="1" height="1" preserveAspectRatio="none" xlink:href="'+ART[k][2]+'"/>';
-  if(angling.enabled){scene.innerHTML='<defs>'+defs+'</defs>';return}
+
   if(spot>=3){scene.innerHTML='<defs>'+defs+'</defs>'+oceanView(W,H,spot);return}
   let width=X(W,H*1.63),height=X(H,W/2.03),x=(W-width)*[.018,.49,.982][spot];
   scene.innerHTML='<defs>'+defs+'</defs><image x="'+N(x)+'" y="0" width="'+N(width)+'" height="'+N(height)+'" preserveAspectRatio="none" xlink:href="'+LAKE[2]+'"/>'
@@ -588,8 +588,8 @@ const lakeGame=(()=>{
   o+=rect(16,60,310,163,19,url('blue'),edge(ink,3));
   let rays='';
   for(let i=0;i<14;i++)rays+=spin(171,141,360*i/14,path('M0 0 L-8 -77 Q0 -87 8 -77Z','#8cfff3','opacity=".14"'));
-  if(angling.enabled&&angling.photo)o+='<image x="18" y="62" width="306" height="159" preserveAspectRatio="xMidYMid slice" xlink:href="'+angling.photo+'"/>';
-  else o+=rays+ellipse(171,190,78,10,'#052642',.48)+'<image width="'+(id==='meg'?282:213)+'" height="151" x="'+(id==='meg'?30:64.5)+'" y="58" xlink:href="'+shoal.uri(id,!calm)+'"/>';
+
+  o+=rays+ellipse(171,190,78,10,'#052642',.48)+'<image width="'+(id==='meg'?282:213)+'" height="151" x="'+(id==='meg'?30:64.5)+'" y="58" xlink:href="'+shoal.uri(id,!calm)+'"/>';
   for(let [x,y,r] of [[84,105,9],[263,129,10],[65,162,5],[279,95,5]])o+=glint(x,y,r);
   for(let j=0;j<3;j++)o+=burstStar(171+49*(j-1),213-(j===1?9:0),j===1?26:21,j<stars);
   let hint;
@@ -631,8 +631,8 @@ const lakeGame=(()=>{
   if(!dialog.open)return;
   const stage=current(),f=S.fish;
   if(prize||f)showFish(prize?.id||f.id);
-  if(angling.enabled)angling.render({stage,f,spot,prize,t:local,elapsed:S.elapsed,pull:f?.stage==='fight'&&fishPull(f),held,calm,aim:aimValue()});
-  let view=prize?result():(angling.enabled?'':water(f,stage))+status(f,stage)+control(f,stage);
+
+  let view=prize?result():water(f,stage)+status(f,stage)+control(f,stage);
   if(!prize){const k=stage==='aim'?lakeLegend(spot):lakeFish[f.id].legend?f.id:null;
    let desc=lesson?'Finn’s lesson · '+(stage==='aim'?'1. Cast':stage==='fight'?'3. Reel':'2. Hook'):k?'Legendary · '+goods[k].name:dateInfo().name+' · '+weatherNames[sky()]+' · '+timeString();
    view+=pill(cx-139,deck[1]-40,278,31,k||lesson?'gold':'blue')+cap(cx,deck[1]-24,desc,15,k||lesson?ink:ivory)
@@ -647,18 +647,18 @@ const lakeGame=(()=>{
   spot=S.fish?.spot??i;local=phase=0;held=false;prize=owner=null;info=mode='';
   calm=S.calm||!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   dialog.setAttribute('aria-label',lesson?'Finn’s fishing lesson':fishingPlace()+' fishing');
-  if(angling.enabled)angling.start(spot);
+
   dialog.showModal();layoutView();press.focus({preventScroll:true});lastFrame=0
  }
  function stop(){
   if(!dialog.open)return;
-  owner=null;held=false;prize=null;dialog.close();angling.stop();
+  owner=null;held=false;prize=null;dialog.close();
   play.innerHTML='';scene.innerHTML='';lastFrame=0;save();lesson=null;fishPanel()
  }
  function activate(token){
   if(!dialog.open||owner!==null)return;
   switch(current()){
-   case 'landed':if(!lesson&&!catchLimit())return stop();prize=null;phase=local=0;if(angling.enabled){angling.stop();angling.start(spot)}break;
+   case 'landed':if(!lesson&&!catchLimit())return stop();prize=null;phase=local=0;break;
    case 'aim':
     if(lesson){
      const zone=castZone(spot);
@@ -721,7 +721,7 @@ const lakeGame=(()=>{
   if(owner==='switch'||owner==='tap')release();else activate('switch')
  });
  leave.addEventListener('click',stop);
- dialog.addEventListener('close',()=>{if(!dialog.open){if(owner!==null)release();lesson=null;angling.stop()}});
+ dialog.addEventListener('close',()=>{if(!dialog.open){if(owner!==null)release();lesson=null;}});
  dialog.addEventListener('cancel',e=>{e.preventDefault();stop()});
  window.addEventListener('blur',()=>release());
  document.addEventListener('visibilitychange',()=>{if(document.hidden)release()});

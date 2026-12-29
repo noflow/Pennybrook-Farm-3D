@@ -62,32 +62,14 @@ const ribbonRides=(()=>{
  function snap(a){
   const i=a.i.passenger,friend=a.people[i],n=seasonIndex();
   if(!friend||i>=d.visitors||d.festival!==farm.day||d.seen!==3||!d.hostRibbons?.[n])return;
-  const camera=new T.PerspectiveCamera(39,1.5,.1,98),seat=a.ride.position;
-  const oldViewport=renderer.getViewport(new T.Vector4()),visible=a.people.map(p=>p.root.visible);
   try{
-   // Pose on the parked wagon. Both actors resume walking on the same frame.
-   a.people.forEach((p,j)=>p.root.visible=i===j);
-   a.actor.rotation.y=-.13;
-   friend.root.position.set(seat.x-.61,1.04,seat.z);
-   friend.root.rotation.y=.19;
-   a.person.animate(.25,1.3,0,false,{seated:true,wave:1,portrait:true});
-   friend.animate(.25,1.4,0,false,{seated:true,portrait:true});
-   camera.position.set(seat.x+.57,2.73,seat.z+5.98);
-   camera.lookAt(seat.x,1.48,seat.z);
-   const ratio=renderer.getPixelRatio(),w=Math.min(732,canvas.width,canvas.height*1.5),h=w/1.5;
-   renderer.setViewport(0,0,w/ratio,h/ratio);
-   valleyWorks.draw(a.scene,camera);
-   const frame=document.createElement('canvas');frame.width=570;frame.height=380;
-   const ctx=frame.getContext('2d');ctx.imageSmoothingQuality='high';
-   ctx.drawImage(canvas,0,canvas.height-h,w,h,0,0,570,380);
-   const pic=postcards.compress(frame);
-   return {n,i,pic,day:farm.day}
-  }catch{
-   return {n,i,day:farm.day}
-  }finally{
-   renderer.setViewport(oldViewport);
-   a.people.forEach((p,j)=>p.root.visible=visible[j])
-  }
+   const frame=flatFriends.photo(b=>{
+    flatFriends.lawn(b);
+    flatFriends.cart(b,b.cx,b.cy+58,b.size*.82,n,i);
+    b.tag(guest(i)+' · '+ride(n),b.cx,39,350)
+   },570,380,n===3?'ice':'grass');
+   return {n,i,pic:postcards.compress(frame),day:farm.day}
+  }catch{return {n,i,day:farm.day}}
  }
  function picture(n,q){
   const frame=croft.el(content,'ridePrint');
