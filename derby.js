@@ -118,9 +118,10 @@ function raceBooth(){
 function derbyPanel(){
  dialog('Pennybrook Derby','raceFlag','kit outing');
  fieldBanner('raceFlag','Hurdle sprint','Town square  ·  180 metres');
+ if(chapter()>=3&&nearby(derbyStop)&&!room)woodland.link();
  rideSchool.link();
  if(!myHorse()){
-  note('You need a horse to enter. Build a stable and visit Copper Tools in town.');stableLink();return
+  note('You need your own horse for the Derby sprint. Build a stable and visit Copper Tools in town.');stableLink();return
  }
  if(room||!nearby(derbyStop)){option('raceFlag','Go to the races','Find the checkered flags in town',()=>goTo('derby'));return}
  note('You ride in the middle lane. Jump when the bar turns green. Use your sprints between fences to beat both riders!');

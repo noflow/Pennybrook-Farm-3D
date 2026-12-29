@@ -68,10 +68,12 @@ const fieldTrip=(()=>{
   if(!valid(a)||!it||a.won)return;
   a.message='';a.keys.clear();a.beforeWalk?.(it);
   const p=it.approach||{x:it.x-1.17,z:it.z+(it.z>a.depth-1?-.75:.75)};
-  a.to={...ground(a,p.x,p.z),item:it};refresh(a)
+  const goal={...ground(a,p.x,p.z),item:it};
+  a.to=a.routeTo?a.routeTo(goal):goal;refresh(a)
  }
  function near(a){
   const p=a.p;
+  if(a.focusOnly){const it=a.target();return it&&dist2(p,it)<(it.radius||1.72)?it:null}
   let best=null,d=1e4;
   for(const it of a.items){
    if(it.ready?.()===false)continue;
@@ -89,7 +91,7 @@ const fieldTrip=(()=>{
   const what=t&&(typeof t.how==='function'?t.how():t.how);
   say(a.label,a.labelText?.()||'Look around');
   say(a.hint,a.message||(a.to?(a.walkWord?'On the way':'Follow the trail'):close?(typeof t.hint==='function'?t.hint():t.hint)||'You found it!':a.clue?.()||'Tap the star to walk'));
-  say(a.action,a.won?a.finishLabel:a.to?'Stop':close?what:t?(a.walkWord||'Walk to')+' '+(t.name||'clue'):'Look around');
+  say(a.action,a.won?a.finishLabel:a.to?(a.enRoute?.()||'Stop'):close?what:t?(a.walkWord||'Walk to')+' '+(t.name||'clue'):'Look around');
   a.aim.hidden=!t||!!a.to||!!a.won||!!a.locked||!!t?.noStar;
   if(t){
    a.aim.classList.toggle('ready',close);a.aim.setAttribute('aria-label',a.action.textContent);
@@ -101,18 +103,18 @@ const fieldTrip=(()=>{
  function use(a){
   if(!valid(a)||a.locked)return;
   if(a.won)return a.won();
-  if(a.to){a.to=null;return refresh(a)}
+  if(a.to){if(a.queue?.())return;a.manual?.();a.to=null;return refresh(a)}
   a.keys.clear();a.message='';
   const it=near(a);
   if(it){it.use();if(valid(a))refresh(a)}
-  else go(a,a.target())
+  else a.go(a.target())
  }
  function controls(a){
   const {pad,cam}=a;
   a.aim.onclick=a.action.onclick=()=>use(a);
   pad.onpointerdown=e=>{
    if(!valid(a)||a.locked||e.target!==pad||e.button!==0||!e.isPrimary||a.won)return;
-   a.to=null;a.message='';a.keys.clear();pad.focus({preventScroll:true});pad.setPointerCapture(e.pointerId);
+   a.manual?.();a.to=null;a.message='';a.keys.clear();pad.focus({preventScroll:true});pad.setPointerCapture(e.pointerId);
    a.drag={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dz:0};refresh(a)
   };
   pad.onpointermove=e=>{
@@ -139,7 +141,7 @@ const fieldTrip=(()=>{
    }
    const ray=new T.Raycaster();ray.setFromCamera({x:e.clientX*2/innerWidth-1,y:1-e.clientY*2/innerHeight},cam);
    if(ray.ray.intersectPlane(new T.Plane(V(0,1,0),0),pixel)){
-    a.resetStick?.();a.to=ground(a,pixel.x,pixel.z);refresh(a)
+    a.resetStick?.();const goal=ground(a,pixel.x,pixel.z);a.to=a.routeTo?a.routeTo(goal):goal;refresh(a)
    }
   }
  }
@@ -148,7 +150,7 @@ const fieldTrip=(()=>{
   const k=e.key.toLowerCase();
   if(a.shortcut?.(k,e)){e.preventDefault();return}
   if(['w','a','s','d','arrowup','arrowleft','arrowright','arrowdown'].includes(k)){
-   e.preventDefault();a.keys.add(k);a.to=null;a.message='';refresh(a)
+   e.preventDefault();a.manual?.();a.keys.add(k);a.to=null;a.message='';refresh(a)
   }else if((k==='enter'||k===' ')&&e.target===a.pad&&!e.repeat){e.preventDefault();use(a)}
  });
  addEventListener('keyup',e=>current?.keys.delete(e.key.toLowerCase()));
@@ -174,7 +176,8 @@ const fieldTrip=(()=>{
    else{a.to=null;a.message='Try another path.'}
    a.farmer.root.rotation.y=nearAngle(a.farmer.root.rotation.y,Math.atan2(dx,dz),quietMotion.matches?1:1-Math.exp(-dt*21))
   }
-  if(to&&n<=step+.001){
+  if(to&&a.to===to&&n<=step+.001){
+   if(to.next){a.to=to.next;return speed}
    if(to.item)a.farmer.root.rotation.y=Math.atan2(to.item.x-p.x,to.item.z-p.z);
    a.to=null;refresh(a)
   }
@@ -209,6 +212,7 @@ const fieldTrip=(()=>{
   if(a.placeCamera)a.placeCamera(cam,c,portrait);
   else cam.lookAt(c.x,a.view?.look??.86,c.z-.88);
   cam.updateProjectionMatrix();cam.updateMatrixWorld();
+  a.afterCamera?.(cam);
   if(!aim.hidden&&a.focus){
    const it=a.focus,pix=a.pixel.set(it.x,it.badgeHeight??(it.height||1.35),it.z).project(cam),box=a.pad.getBoundingClientRect();
    const x=(1+pix.x)*innerWidth/2-box.left,y=(1-pix.y)*innerHeight/2-box.top;
@@ -232,6 +236,7 @@ const fieldTrip=(()=>{
   if(!valid(a)){release();return false}
   a.draw+=dt;a.time+=dt;
   const speed=move(a,dt);a.step?.(dt,speed);
+  if(!valid(a))return true;
   if(speed)a.lastMove=a.time;
   const idle=!(speed||a.busy||a.time-(a.lastMove||0)<1.2||a.time-a.fx<1.2);
   const fps=idle?(quietMotion.matches?2:horizon.h.quality===0?8:15):horizon.h.quality===0?24:30;

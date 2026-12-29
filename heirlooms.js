@@ -23,19 +23,22 @@ const heirlooms=(()=>{
   ['Friendship cup','Finish five friend stories',townLife.talesDone()===5,0xc94375],
   ['Oak cup','Finish the treehouse and four lessons',wildPaths.level()===3&&townLife.classes()===4,0x9a5aca],
   ['Festival cup','Win two fair ribbons',farm.life?.ribbons>=2,0xe7702f],
-  ['Master Farmer','Finish the five chapters',farm.life?.chapter===5,0xf6d63e]
+  ['Master Farmer','Finish the five chapters',farm.life?.chapter===5,0xf6d63e],
+  ['Woodland champion','Finish all three riding events',!!farm.life?.trail?.cup,0x267668],
+  ['Playground pals','Play tag, hide-and-seek and finish the bike race',farm.life?.trail?.games===7,0x68cced]
  ];
  function legacy(msg=''){
   page('Grandma’s legacy','star',book,msg);
   option('sun','A year of letters',pages()+' / 4 seasons · '+seasons[seasonIndex()]+' today',()=>year());
   option('star','Farm reputation',stars()+' / 5 stars',rank);
-  option('diamond','Golden trophies',awards().filter(a=>a[2]).length+' / 4 cups',()=>cups());
+  option('diamond','Golden trophies',awards().filter(a=>a[2]).length+' / '+awards().length+' cups',()=>cups());
   option('axe','Legendary tools','The old forge trials',()=>trials());
   option('home','The last secret',get().legacy?'✓ Read again':'Four letters and a brass compass',secret,!get().legacy&&(pages()<4||wildPaths.finds()<3))
  }
  function rank(){
   page('Farm reputation','star',legacy);
   note('★'.repeat(stars())+'☆'.repeat(5-stars())+' · '+stars()+' of 5');
+  option('sprout','Shop speciality',farmPride.banner(),()=>farmPride.home());
   const route=[()=>growing.garden(),()=>adventures.show('friends','',rank),()=>townLife.square(),()=>townLife.square(),()=>year()];
   tests().forEach(([title,art,tip,ok],i)=>option(art,(ok?'✓ ':'')+title,tip,route[i]))
  }

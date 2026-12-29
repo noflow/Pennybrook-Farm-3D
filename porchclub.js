@@ -11,6 +11,7 @@ const porchClub=(()=>{
   const tile=simpleUI.grid();
   tile('orders','Morning paper',paper,'Day '+farm.day);
   townShow.tile(tile);
+  tile('orders','Grandma’s map',()=>secrets.book(),life.pageCount()+' / 3 pages');
   tile('sprout','Hoe here',smallholding.book,'Fields & flowers');
   tile('compass','Adventures',faraway.book,'Follow the signs');
   tile('basket','Tea room',go('tea'),'Eat together');

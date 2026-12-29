@@ -4,6 +4,19 @@
 
 A third-person farm for touch screens and desktop browsers. Grandma left you a cottage, three carrot seeds, a full watering can and Biscuit the puppy. The rest is grass. Dig a garden and turn it into a working farm.
 
+## Life in Pennybrook • Grandma’s map
+
+Look for a rabbit at the entrance to the Forgotten Forest. You can walk there or open **Village life → Grandma’s map → Follow the clues**. The gold lights show a way around trees and water. Tap a star or use the large action button. Walk on your own by dragging or using the arrow keys.
+
+- **The three pages** lead to a hidden tin. Each piece colours in part of the map. You can stop halfway through the hunt and return later. The mine lift also has a tunnel to Glow Lake.
+- **Trails** shows side trips. Pitch a tent and cook by firelight, fish from the lake pier or follow footprints. Your wildlife portraits appear in Grandma’s map. Choose **Use for the fair** to replace the current Valley camera photo as well.
+- **Bell Island** has two beach caches. Each holds enough material for one building. Meet Uma and Nico after helping restore their homes and businesses.
+- **Farm shop → Reputation** shows stars for crops, livestock, cooking and crafts. Pick a speciality to put its ribbon on your shop. You can collect one parcel each day across all four trades.
+- **Riding school → Woodland championship** lends you a pony. Tap early to queue a jump or wait until you reach the rail. Every finish counts toward the cup.
+- **Playground → Play with friends** starts tag, hide-and-seek and a bike race with Ollie. Try **Hint** if you get stuck. Finish all three games for a second cup. The trophy shelf lets you choose which cup to display at home.
+
+Run `node tests/secrets.cjs` with Node, Playwright and Chromium from the project root. The test uses its own browser context and a separate farm. It checks the mid-dig reload, campsite, animal photos, fishing, new residents, playground games, races, trophies and daily parcels.
+
 ## Market Day in Pennybrook
 
 Follow the path from the kitchen to the farm shop, then head over the bridge to see what’s happening in town.

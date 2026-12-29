@@ -87,7 +87,7 @@ const homemade=(()=>{
   tile('shelf','Stock shelf',()=>stock());
   tile('wheat','Make goods',()=>make());
   tile('sun','Greenhouse',()=>glass());
-  tile('star','Reputation',()=>seasonsBook.story());
+  tile('star','Reputation',()=>farmPride.home(),farmPride.banner());
   tile('basket','Market stall',()=>townLife.square());
   tile('home','Roadside stand',()=>patchwork.stand())
  }

@@ -44,6 +44,7 @@ const rideSchool=(()=>{
   if(!open())return;
   page('Riding school','horse',()=>shelf('friends'),msg);
   if(!here())return option('town','Walk to riding school','Ask at the fountain',go);
+  woodland.link();
   const h=courseHorse();
   note(wins()+' / 3 rosettes · '+(h===spotted?'Dapple the spotted pony':myHorse()?horseName()+' is ready!':'Borrow Maple for free.'));
   if(mastered()){
@@ -61,13 +62,14 @@ const rideSchool=(()=>{
  function link(){
   if(open())option('horse','Riding school',wins()+' / 3 rosettes · '+(mastered()?using()?'Riding Dapple':'Meet Dapple':'Lessons and jumps'),go)
  }
- function arena(a,fences,zEnd){
+ function arena(a,fences,zEnd,woods=false){
   const g=group(a.scene),r=brushSeed(244);
-  box(g,0x82be55,0,-.212,0,62,.392,106);
-  box(g,0xe0b97b,0,-.091,0,13.4,.187,zEnd*2+4.05);
+  box(g,0x82be55,0,-.212,0,62,.392,Math.max(106,zEnd*2+12));
+  box(g,woods?0x8ec35c:0xe0b97b,0,-.091,0,13.4,.187,zEnd*2+4.05);
   for(const s of [-1,1]){
-   for(let j=0;j<2;j++)box(g,0xd7a561,6.86*s,.549*j+.358,0,.147,.202,zEnd*2+3.27);
+   if(!woods)for(let j=0;j<2;j++)box(g,0xd7a561,6.86*s,.549*j+.358,0,.147,.202,zEnd*2+3.27);
    for(let z=-zEnd-1.37;z<zEnd+2;z+=2.36){
+    if(woods&&r()>.4){valleyWorks.pine(g,s*(6.99+r()),z,.92+r()*.83,seasonIndex()===3);continue}
     box(g,0x886343,6.861*s,.684,z,.254,1.37,.252);
     box(g,0xffeca9,6.861*s,1.37,z,.294,.128,.29);
     if(r()>.24)valleyWorks.pine(g,(9.375+r()*2.7)*s,z,2*r()+.832,seasonIndex()===3);
@@ -177,5 +179,5 @@ const rideSchool=(()=>{
   }})
  }
  valleyBook.add('friends','horse','Riding school',()=>wins()+' / 3 rosettes · '+(mastered()?'Dapple the spotted pony':'Practise jumps and turns'),go,open,()=>!wins());
- return {spotted,mount,rideName,mastered,using,link,go}
+ return {spotted,mount,courseHorse,arena,rideName,mastered,using,link,go}
 })();

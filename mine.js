@@ -151,7 +151,7 @@ function minePanel(){
  banner.innerHTML=icon('pickaxe')+'<span>'+kitName('pickaxe')+'<small>Day '+farm.day+' · Seams refill overnight</small></span><b>'+knownMinerals()+' / '+mineKeys.length+icon('diamond')+'</b>';
  content.append(banner);
  if(here<0)option('mine','Enter Starfall Mine','Walk to the mountain north of West Orchard',()=>goTo('mine'));
- if(here>=0)option('fish','Underground lake','Follow the tunnel to the glowing fish',()=>brook.journal(1));
+ if(here>=0)option('fish','Underground lake','Follow the tunnel to the glowing fish',()=>secrets.enter(1));
  const next=mining.deepest+1;
  if(next<mineFloors.length){
   if(nextFloorReady(next))note('Level '+(next+1)+' is ready! '+(here<0?'Tap its name to travel.':'Tap its name to go down.'));

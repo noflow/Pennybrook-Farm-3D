@@ -10,7 +10,7 @@ const brook=(()=>{
   const s=point(id,name,ic,x,z,open,ready);
   places.push(s);
   const cover={dairy:[2.49,1.3,2.11,0,-.72],jun:[2.89,1.52,2.38,0,-.64],forest:[3.85,3.73,5.62,0,-1.7]};
-  s.root=layer(x,z,()=>openBeds()&&ready()?(id==='dairy'?'stock'+homemade.shelf().map(item=>item.i).join('-'):id==='playpark'?1+townLife.repairs():id==='islet'?1+(read().island||0):1):0,(g,n)=>{
+  s.root=layer(x,z,()=>openBeds()&&ready()?(id==='dairy'?'stock'+homemade.shelf().map(item=>item.i).join('-')+':'+farmPride.key():id==='playpark'?1+townLife.repairs():id==='islet'?1+(read().island||0):1):0,(g,n)=>{
    const base=group(g,0,outdoorGround(x,z)-g.position.y,0);paint(base,n)
   },cover[id])
  }
@@ -66,12 +66,12 @@ const brook=(()=>{
   if(n>=5){const c=group(g,3.74,0,-3.7);c.scale.setScalar(.58);cabin(c,0xfcba62)}
  }
  function build(){
-  register('forest','Forgotten Forest','wood',-44,5,()=>journal(0),g=>{oak(group(g,0,0,-1.7));post(g,0x28766b)});
-  register('deep','Glow lake','diamond',-30,-22,()=>journal(1),g=>{
+  register('forest','Forgotten Forest','wood',-44,5,()=>secrets.enter(0),g=>{oak(group(g,0,0,-1.7));post(g,0x28766b)});
+  register('deep','Glow lake','diamond',-30,-22,()=>secrets.enter(1),g=>{
    for(let i=-2;i<=2;i++)gem(g,i%2?0x78f6ea:0xb59af4,i*.5,.62,-.44,.6,1.6-.42*Math.abs(i),.9).rotation.z=-i*.26;
    post(g,0x50488f)
   });
-  register('islet','Secret ferry','sailboat',-16,60,()=>journal(2),g=>{
+  register('islet','Secret ferry','sailboat',-16,60,()=>secrets.enter(2),g=>{
    oval(g,0xb77245,0,.21,-.49,2.34,.68,1.08);box(g,cream,0,.55,-.49,1.14,.12,.78);post(g,0x317bbc)
   });
   register('playpark','Playground','star',21,5,playground,park);
@@ -82,7 +82,7 @@ const brook=(()=>{
   const parcel=rectAt(-4,8.48,1.43,1.21),byHouse=freeSite(parcel);
   if(byHouse)extraSites.push({box:parcel,active:()=>chapter()>=3});
   register('dairy','Farm shop','basket',-4,byHouse?9:21,()=>homemade.shop(),g=>{
-   highStreet.display(g)
+   highStreet.display(g);farmPride.flag(g)
   },()=>chapter()>=3);
   register('fairlife','Village fair','star',25,6,()=>seasonsBook.fair(),g=>{post(g,0xea6955);for(const i of [-1,1])oval(g,i===1?0xffaf24:0x7ebcff,i*.38,1.76,0,.45,.57,.47)});
   register('board','Help the town','build',23,-7,()=>seasonsBook.story(),g=>post(g,0x247779));
@@ -139,6 +139,7 @@ const brook=(()=>{
   page(i?'Ollie':'Mina','heart',outings);
   note(i?'My bike bell went ding, and something in the old oak rang back. Come look!':'Race you to the slide! I can see the ferry from the top.');
   option('boot',i?'Look for the oak':'Play together','Walk with me',walk(i?'forest':'playpark'));
+  option('raceFlag','Play with friends','Tag, hide-and-seek or a bike race',walk('playpark'));
   option('sprout','Schoolhouse','Try a puzzle',()=>townLife.square())
  }
  function playground(){
@@ -161,6 +162,7 @@ const brook=(()=>{
    a.labelText=()=>played.size+'/3 · Playground';a.clue=()=> 'Tap a star to play';
    for(const [x,z,m] of [[-2,0,'Swing'],[2,-1.7,'Climb & slide'],[0,3,'Kick ball']])
     a.point(x,z,m,()=>play(m),{name:m,ready:()=>!played.has(m)||played.size===3,approach:{x,z:z+.98}});
+   playClub.join(a);
    a.step=()=>{
     if(!mode)return;
     const u=Math.min(1,(a.time-start)/(mode==='Swing'?3.2:2.1));
@@ -193,6 +195,7 @@ const brook=(()=>{
   const found=read().pages&(1<<i);
   page(pages[i][0],['wood','fish','sailboat'][i],outings,msg);
   note(found?pages[i][2]:'A torn page is hidden here. Can you follow the trail?');
+  option('boot','Explore on foot','Walk, look around or follow the fireflies',()=>secrets.enter(i));
   option('orders',found?'Walk the trail again':'Find the missing page',life.pageCount()+' of 3 map pieces',()=>quest(i));
   if(i===1)option('fish','Fish by lantern light',read().fished===farm.day?'Come back tomorrow':'Two kinds of glowing fish',glow,read().fished===farm.day);
   if(i===2)settlement();
@@ -264,5 +267,5 @@ const brook=(()=>{
    record:(_,n)=>{if(n===3&&!(read().tracks&(1<<i))){data().tracks=(read().tracks||0)|(1<<i);farm.coins+=7}},
    finish:()=>journal(i,'You met the '+name+'!')})
  }
- return {build,tick,remember,outings,mist,journal,arrival}
+ return {oak,pages,playground,build,tick,remember,outings,mist,journal,arrival}
 })();

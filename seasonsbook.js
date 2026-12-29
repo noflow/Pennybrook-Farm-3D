@@ -13,6 +13,7 @@ const seasonsBook=(()=>{
  function story(msg=''){
   page('Grandma’s five years','star',brook.outings,msg);
   note('Year '+year()+' · '+seasons[seasonIndex()]+' · '+stars()+' reputation stars');
+  option('star','Choose a speciality',farmPride.banner(),()=>farmPride.home());
   const chapters=[
    ['First roots','Harvest five crops.','sprout',farm.harvest>=5,'I found your first basket on the step. It smelled of warm earth and carrot leaves.'],
    ['The long table','Meet five neighbours and make three foods.','heart',Object.keys(farm.friends).length>=5&&cooked()>=3,'We needed two more chairs this year. Rosie carried hers all the way over the bridge!'],
@@ -184,5 +185,5 @@ const seasonsBook=(()=>{
   if(chapter()>=3)option('horse','Riding school','Jump, weave and race',rideSchool.go);
   option('town','Valley square','All events and projects',()=>townLife.square())
  }
- return {story,review,home,photo,tank,aquarium,fair,dawn}
+ return {scores,rank,story,review,home,photo,tank,aquarium,fair,dawn}
 })();
